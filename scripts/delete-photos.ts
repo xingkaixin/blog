@@ -51,7 +51,7 @@ async function main(): Promise<void> {
   try {
     const result = await deletePhotos({ photoIds, store });
     console.log(
-      `完成：移除 ${result.deleted} 张照片，清理 ${result.removedObjects} 个对象，更新 ${result.updatedPeriods} 个月份`,
+      `完成：移除 ${result.deleted} 张照片，已有 ${result.alreadyRetired} 张在回收队列，延迟回收 ${result.retiredObjects} 个对象，更新 ${result.updatedPeriods} 个月份`,
     );
   } finally {
     store.close?.();
