@@ -457,7 +457,7 @@ export function PhotoWall({ baseUrl, locale }: PhotoWallProps) {
           {photoSelection.status === "error" && (
             <div
               role="alert"
-              className="fixed bottom-11 left-1/2 z-20 flex w-[min(420px,calc(100vw-1.5rem))] -translate-x-1/2 items-center justify-between gap-4 rounded-[8px] border border-line bg-surface px-4 py-3 shadow-lg"
+              className="fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom,0px))] left-1/2 z-20 flex w-[min(420px,calc(100vw-1.5rem))] -translate-x-1/2 items-center justify-between gap-4 rounded-[8px] border border-line bg-surface px-4 py-3 shadow-lg lg:bottom-11"
             >
               <div className="min-w-0">
                 <p className="text-sm font-medium text-ink-800">{t.photoOpenFailed}</p>

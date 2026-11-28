@@ -1,0 +1,61 @@
+{
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "name": "行开心的颠倒世界",
+  "short_name": "行开心",
+  "description": "XingKaiXin 的个人博客，聚焦 AI 编程、Agent 工程与开发者工具，也写产品观察与生活体验。",
+  "lang": "zh-CN",
+  "display": "standalone",
+  "background_color": "#f8faf9",
+  "theme_color": "#f8faf9",
+  "launch_handler": {
+    "client_mode": ["navigate-existing", "auto"]
+  },
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "文章日志",
+      "short_name": "文章",
+      "url": "/posts/",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "工具箱",
+      "short_name": "工具箱",
+      "url": "/projects/",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "照片墙",
+      "short_name": "照片",
+      "url": "/photos/",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "订阅 RSS",
+      "short_name": "RSS",
+      "url": "/rss/",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}

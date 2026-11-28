@@ -153,7 +153,7 @@ export function PhotoTimeline({
         )}
 
         {albums.length > 0 && (
-          <div className="sticky top-[60px] z-10 -mx-4 mt-8 flex items-center gap-4 border-y border-line bg-paper/95 py-3 pl-4 backdrop-blur sm:-mx-6 sm:pl-6 lg:-mx-10 lg:pl-10">
+          <div className="sticky top-[calc(60px+env(safe-area-inset-top,0px))] z-10 -mx-4 mt-8 flex items-center gap-4 border-y border-line bg-paper/95 py-3 pl-4 backdrop-blur sm:-mx-6 sm:pl-6 lg:-mx-10 lg:pl-10">
             <div
               ref={albumTrackRef}
               role="group"
