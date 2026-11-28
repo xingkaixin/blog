@@ -1,0 +1,563 @@
+---
+import type { Locale } from "@/lib/i18n";
+import { chromeMessages } from "@/lib/messages/chrome";
+import {
+  isSiteRouteActive,
+  mobileNavigation,
+  type SiteRouteId,
+} from "@/lib/site-navigation";
+
+export type ReaderNavItem = {
+  href: string;
+  title: string;
+};
+
+export type FootBarConfig =
+  | { kind: "tabs" }
+  | {
+      kind: "reader";
+      prev: ReaderNavItem;
+      next: ReaderNavItem;
+      hasToc: boolean;
+    }
+  | { kind: "none" };
+
+type Props = {
+  config: FootBarConfig;
+  currentPath: string;
+  locale: Locale;
+};
+
+const { config, currentPath, locale } = Astro.props;
+const t = chromeMessages[locale];
+const routes = config.kind === "tabs" ? mobileNavigation(locale) : [];
+
+const tabShortLabels: Partial<Record<SiteRouteId, string>> =
+  locale === "en"
+    ? { projects: "Tools", feed: "RSS" }
+    : { feed: "RSS" };
+
+// Phosphor duotone SVG pairs (light tone reads --mfb-duo, stroke reads currentColor).
+const routeIcons: Record<SiteRouteId, { duo: string; stroke: string }> = {
+  home: {
+    duo: "M216,115.54V208a8,8,0,0,1-8,8H152V152a8,8,0,0,0-8-8H112a8,8,0,0,0-8,8v64H48a8,8,0,0,1-8-8V115.54a8,8,0,0,1,2.62-5.92l80-75.54a8,8,0,0,1,10.77,0l80,75.54A8,8,0,0,1,216,115.54Z",
+    stroke:
+      "M219.31,108.68l-80-80a16,16,0,0,0-22.62,0l-80,80A15.87,15.87,0,0,0,32,120v96a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V160h32v56a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V120A15.87,15.87,0,0,0,219.31,108.68ZM208,208H160V152a8,8,0,0,0-8-8H104a8,8,0,0,0-8,8v56H48V120l80-80,80,80Z",
+  },
+  posts: {
+    duo: "M208,88V216a8,8,0,0,1-8,8H56a8,8,0,0,1-8-8V40a8,8,0,0,1,8-8h96l56,56Z",
+    stroke:
+      "M213.66,82.34l-56-56A8,8,0,0,0,152,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V88A8,8,0,0,0,213.66,82.34ZM160,51.31,188.69,80H160ZM200,216H56V40h88V88a8,8,0,0,0,8,8h48V216Zm-32-80a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,136Zm0,32a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,168Z",
+  },
+  projects: {
+    duo: "M187.32,193,153,227.3a15.91,15.91,0,0,1-11.31,4.69,16.11,16.11,0,0,1-5.1-.83,15.94,15.94,0,0,1-10.78-12.92l-5.37-38.49L76.24,135.54l-38.47-5.37A16,16,0,0,1,28.7,103L63,68.68A15.91,15.91,0,0,1,74.36,64h58.33l4.77-4.77c26.68-26.67,58.83-27.82,71.41-27.07a16,16,0,0,1,15,15c.75,12.59-.4,44.74-27.07,71.42L192,123.31v58.33A15.91,15.91,0,0,1,187.32,193Z",
+    stroke:
+      "M223.85,47.12a16,16,0,0,0-15-15c-12.58-.75-44.73.4-71.41,27.07L132.69,64H74.36A15.91,15.91,0,0,0,63,68.68L28.7,103a16,16,0,0,0,9.07,27.16l38.47,5.37,44.21,44.21,5.37,38.49a15.94,15.94,0,0,0,10.78,12.92,16.11,16.11,0,0,0,5.1.83A15.91,15.91,0,0,0,153,227.3L187.32,193A15.91,15.91,0,0,0,192,181.64V123.31l4.77-4.77C223.45,91.86,224.6,59.71,223.85,47.12ZM74.36,80h42.33L77.16,119.52,40,114.34Zm74.41-9.45a76.65,76.65,0,0,1,59.11-22.47,76.46,76.46,0,0,1-22.42,59.16L128,164.68,91.32,128ZM176,181.64,141.67,216l-5.19-37.17L176,139.31Zm-74.16,9.5C97.34,201,82.29,224,40,224a8,8,0,0,1-8-8c0-42.29,23-57.34,32.86-61.85a8,8,0,0,1,6.64,14.56c-6.43,2.93-20.62,12.36-23.12,38.91,26.55-2.5,36-16.69,38.91-23.12a8,8,0,1,1,14.56,6.64Z",
+  },
+  photos: {
+    duo: "M216,48H72a8,8,0,0,0-8,8V176a8,8,0,0,0,8,8H216a8,8,0,0,0,8-8V56A8,8,0,0,0,216,48Z",
+    stroke:
+      "M216,40H72A16,16,0,0,0,56,56V72H40A16,16,0,0,0,24,88V200a16,16,0,0,0,16,16H184a16,16,0,0,0,16-16V184h16a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM72,56H216v62.75l-10.07-10.06a16,16,0,0,0-22.63,0l-20,20-44-44a16,16,0,0,0-22.62,0L72,109.37ZM184,200H40V88H56v80a16,16,0,0,0,16,16H184Zm32-32H72V132l36-36,49.66,49.66a8,8,0,0,0,11.31,0L194.63,120,216,141.38V168ZM160,84a12,12,0,1,1,12,12A12,12,0,0,1,160,84Z",
+  },
+  tags: {
+    duo: "M232,147.31,147.31,232,48,132.69V48h84.69Z",
+    stroke:
+      "M243.31,136,144,36.69A15.86,15.86,0,0,0,132.69,32H40a8,8,0,0,0-8,8v92.69A15.86,15.86,0,0,0,36.69,144L136,243.31a16,16,0,0,0,22.63,0l84.68-84.68a16,16,0,0,0,0-22.63ZM147.31,232,48,132.69V48h84.69L232,147.31ZM96,84A12,12,0,1,1,84,72,12,12,0,0,1,96,84Z",
+  },
+  feed: {
+    duo: "M60,172a24,24,0,1,0,24,24A24,24,0,0,0,60,172Z",
+    stroke:
+      "M106.91,149.09A71.53,71.53,0,0,1,128,200a8,8,0,0,1-16,0,56,56,0,0,0-56-56,8,8,0,0,1,0-16A71.53,71.53,0,0,1,106.91,149.09ZM56,80a8,8,0,0,0,0,16A104,104,0,0,1,160,200a8,8,0,0,0,16,0A120,120,0,0,0,56,80Zm118.79,1.21A166.9,166.9,0,0,0,56,32a8,8,0,0,0,0,16A151,151,0,0,1,163.48,92.52,151,151,0,0,1,208,200a8,8,0,0,0,16,0A166.9,166.9,0,0,0,174.79,81.21ZM60,184a12,12,0,1,0,12,12A12,12,0,0,0,60,184Z",
+  },
+};
+---
+
+{
+  config.kind === "tabs" && (
+    <div
+      class="mfb-root print:hidden lg:hidden"
+      data-mobile-foot-bar
+      data-foot-kind="tabs"
+      data-folded="false"
+    >
+      <nav aria-label={t.mobileNav} class="mfb-capsule mfb-tabs" data-foot-bar-capsule>
+        <span aria-hidden="true" class="mfb-pill" data-foot-bar-pill />
+        {
+          routes.map((route) => {
+            const active = isSiteRouteActive(currentPath, route.path);
+            const icon = routeIcons[route.id];
+            const label = tabShortLabels[route.id] ?? route.label;
+            return (
+              <a
+                href={route.href}
+                data-foot-tab={route.id}
+                data-astro-reload={route.reload ? "" : undefined}
+                aria-current={active ? "page" : undefined}
+                class="mfb-tab"
+              >
+                <svg aria-hidden="true" viewBox="0 0 256 256" class="mfb-icon">
+                  <path class="mfb-icon-duo" d={icon.duo} />
+                  <path fill="currentColor" d={icon.stroke} />
+                </svg>
+                <span class="mfb-label">{label}</span>
+              </a>
+            );
+          })
+        }
+      </nav>
+    </div>
+  )
+}
+
+{
+  config.kind === "reader" && (
+    <div
+      class="mfb-root mfb-reader-root print:hidden lg:hidden"
+      data-mobile-foot-bar
+      data-foot-kind="reader"
+      data-folded="false"
+    >
+      {
+        config.hasToc && (
+          <button
+            type="button"
+            class="mfb-round"
+            data-foot-toc
+            aria-label={t.footBar.openToc}
+          >
+            <svg aria-hidden="true" viewBox="0 0 256 256" class="mfb-icon">
+              <path
+                class="mfb-icon-duo"
+                d="M44,52A12,12,0,1,0,56,64,12,12,0,0,0,44,52Zm0,64a12,12,0,1,0,12,12A12,12,0,0,0,44,116Zm0,64a12,12,0,1,0,12,12A12,12,0,0,0,44,180Z"
+              />
+              <path
+                fill="currentColor"
+                d="M80,64a8,8,0,0,1,8-8H216a8,8,0,0,1,0,16H88A8,8,0,0,1,80,64Zm136,56H88a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Zm0,64H88a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16ZM44,52A12,12,0,1,0,56,64,12,12,0,0,0,44,52Zm0,64a12,12,0,1,0,12,12A12,12,0,0,0,44,116Zm0,64a12,12,0,1,0,12,12A12,12,0,0,0,44,180Z"
+              />
+            </svg>
+          </button>
+        )
+      }
+      <nav aria-label={t.footBar.readerNav} class="mfb-capsule mfb-pn" data-foot-bar-capsule>
+        <a
+          href={config.prev.href}
+          aria-label={t.footBar.prevPost(config.prev.title)}
+          class="mfb-pn-key mfb-pn-prev"
+        >
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="mfb-pn-arrow"
+          >
+            <path d="m15 18-6-6 6-6" />
+          </svg>
+          <span class="mfb-pn-title">{config.prev.title}</span>
+        </a>
+        <span aria-hidden="true" class="mfb-pn-divider" />
+        <a
+          href={config.next.href}
+          aria-label={t.footBar.nextPost(config.next.title)}
+          class="mfb-pn-key mfb-pn-next"
+        >
+          <span class="mfb-pn-title">{config.next.title}</span>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="mfb-pn-arrow"
+          >
+            <path d="m9 18 6-6-6-6" />
+          </svg>
+        </a>
+      </nav>
+    </div>
+  )
+}
+
+<style is:global>
+  .mfb-root {
+    --mfb-inset-x: 12px;
+    --mfb-bottom: 12px;
+    --mfb-h: 56px;
+    --mfb-h-folded: 40px;
+    --mfb-icon: 20px;
+    --mfb-label: 11px;
+    --mfb-lh: 14px;
+    --mfb-plate-bg: color-mix(in srgb, var(--surface) 84%, transparent);
+    --mfb-hairline: rgba(20, 21, 26, 0.06);
+    --mfb-shadow: 0 2px 8px -2px rgba(20, 21, 26, 0.16);
+    --mfb-pill-bg: color-mix(in srgb, var(--ink-800) 7%, transparent);
+
+    position: fixed;
+    left: var(--mfb-inset-x);
+    right: var(--mfb-inset-x);
+    bottom: calc(var(--mfb-bottom) + env(safe-area-inset-bottom, 0px));
+    height: var(--mfb-h);
+    z-index: 25;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    /* Keep the fixed bar itself transparent so iOS 26 Safari does not tint the bottom toolbar strip flat. */
+    background: transparent;
+    pointer-events: none;
+  }
+
+  [data-theme="dark"] .mfb-root,
+  :root:has([data-photo-darkroom]) .mfb-root,
+  :root:has(home-story[data-night]) .mfb-root {
+    --mfb-plate-bg: color-mix(in srgb, var(--surface) 82%, transparent);
+    --mfb-hairline: rgba(255, 255, 255, 0.09);
+    --mfb-shadow: 0 2px 8px -2px rgba(0, 0, 0, 0.45);
+    --mfb-pill-bg: color-mix(in srgb, var(--ink-800) 11%, transparent);
+  }
+
+  @media (display-mode: standalone) {
+    .mfb-root {
+      --mfb-inset-x: 21px;
+      --mfb-bottom: 21px;
+      --mfb-h: 62px;
+      --mfb-h-folded: 44px;
+      --mfb-icon: 24px;
+      --mfb-label: 10px;
+      --mfb-lh: 13px;
+    }
+  }
+
+  .mfb-reader-root {
+    gap: 8px;
+    transition: gap 280ms ease-out;
+  }
+
+  .mfb-reader-root[data-folded="true"] {
+    gap: 0;
+  }
+
+  /* Glass plate lives on ::before so the fixed element itself has no background for Safari 26 edge sampling. */
+  .mfb-capsule,
+  .mfb-round {
+    position: relative;
+    background: transparent;
+    border-radius: 9999px;
+    pointer-events: auto;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  .mfb-capsule::before,
+  .mfb-round::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--mfb-plate-bg);
+    backdrop-filter: blur(18px) saturate(1.4);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
+    box-shadow:
+      0 0 0 0.5px var(--mfb-hairline),
+      var(--mfb-shadow);
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .mfb-capsule {
+    display: flex;
+    align-items: center;
+    height: var(--mfb-h);
+    padding: 4px;
+    width: 100%;
+    transition:
+      width 280ms ease-out,
+      height 280ms ease-out,
+      padding 280ms ease-out;
+  }
+
+  .mfb-pill {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 4px;
+    z-index: 1;
+    border-radius: 9999px;
+    background: var(--mfb-pill-bg);
+    pointer-events: none;
+    transition:
+      transform 320ms ease-out,
+      opacity 100ms ease-out;
+  }
+
+  .mfb-tab {
+    position: relative;
+    z-index: 2;
+    flex: 1 1 0%;
+    min-width: 0;
+    height: 100%;
+    border-radius: 9999px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 0 4px;
+    color: var(--ink-500);
+    text-decoration: none;
+    transition:
+      color 150ms ease-out,
+      opacity 140ms ease-out 140ms,
+      max-width 280ms ease-out,
+      padding 280ms ease-out,
+      transform 110ms ease-out;
+  }
+
+  .mfb-tab[aria-current="page"] {
+    color: var(--accent);
+  }
+
+  .mfb-tab:active {
+    transform: scale(0.95);
+  }
+
+  .mfb-tab:focus-visible,
+  .mfb-round:focus-visible,
+  .mfb-pn-key:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+
+  .mfb-icon {
+    position: relative;
+    z-index: 1;
+    width: var(--mfb-icon);
+    height: var(--mfb-icon);
+    flex-shrink: 0;
+  }
+
+  .mfb-icon-duo {
+    fill: color-mix(in srgb, currentColor 28%, var(--surface));
+  }
+
+  .mfb-label {
+    font-size: var(--mfb-label);
+    line-height: var(--mfb-lh);
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+    transition: font-size 200ms ease-out;
+  }
+
+  /* Folded tab bar: centered 40px (44px standalone) pill with icon left of active label */
+  .mfb-root[data-foot-kind="tabs"][data-folded="true"] .mfb-capsule {
+    width: auto;
+    height: var(--mfb-h-folded);
+    padding: 0 14px;
+  }
+
+  .mfb-root[data-foot-kind="tabs"][data-folded="true"] .mfb-pill {
+    opacity: 0 !important;
+  }
+
+  .mfb-root[data-foot-kind="tabs"][data-folded="true"] .mfb-tab:not([aria-current="page"]) {
+    flex: 0 0 0%;
+    max-width: 0;
+    padding: 0;
+    opacity: 0;
+    overflow: hidden;
+    pointer-events: none;
+    transition:
+      opacity 100ms ease-out,
+      max-width 220ms ease-out 60ms,
+      padding 220ms ease-out 60ms;
+  }
+
+  .mfb-root[data-foot-kind="tabs"][data-folded="true"] .mfb-tab[aria-current="page"] {
+    flex: 0 0 auto;
+    flex-direction: row;
+    gap: 6px;
+    padding: 0;
+  }
+
+  .mfb-root[data-foot-kind="tabs"][data-folded="true"] .mfb-tab[aria-current="page"] .mfb-label {
+    font-size: calc(var(--mfb-label) * 1.1);
+  }
+
+  /* Reader bar: optional round TOC button + prev/next capsule */
+  .mfb-round {
+    display: grid;
+    place-items: center;
+    width: var(--mfb-h);
+    height: var(--mfb-h);
+    flex-shrink: 0;
+    border: 0;
+    padding: 0;
+    color: var(--ink-700);
+    cursor: pointer;
+    opacity: 1;
+    transform: scale(1);
+    transition:
+      opacity 140ms ease-out 140ms,
+      transform 280ms ease-out,
+      width 280ms ease-out;
+  }
+
+  .mfb-round:active {
+    transform: scale(0.95);
+  }
+
+  .mfb-reader-root[data-folded="true"] .mfb-round {
+    opacity: 0;
+    transform: scale(0.8);
+    width: 0;
+    overflow: hidden;
+    pointer-events: none;
+    transition:
+      opacity 100ms ease-out,
+      transform 140ms ease-out,
+      width 220ms ease-out 60ms;
+  }
+
+  .mfb-pn {
+    flex: 1 1 0%;
+    min-width: 0;
+    justify-content: space-between;
+  }
+
+  .mfb-pn-key {
+    position: relative;
+    z-index: 2;
+    flex: 1 1 0%;
+    min-width: 0;
+    height: 100%;
+    border-radius: 9999px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 12px;
+    color: var(--ink-700);
+    text-decoration: none;
+    transition:
+      padding 280ms ease-out,
+      transform 110ms ease-out;
+  }
+
+  .mfb-pn-next {
+    justify-content: flex-end;
+    text-align: right;
+  }
+
+  .mfb-pn-key:active {
+    transform: scale(0.96);
+  }
+
+  .mfb-pn-arrow {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    color: var(--accent);
+  }
+
+  .mfb-pn-title {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ink-700);
+    opacity: 1;
+    transition:
+      opacity 140ms ease-out 140ms,
+      max-width 280ms ease-out;
+  }
+
+  .mfb-pn-divider {
+    position: relative;
+    z-index: 2;
+    width: 1px;
+    height: 20px;
+    flex-shrink: 0;
+    background: var(--line);
+    opacity: 1;
+    transition: opacity 100ms ease-out 120ms;
+  }
+
+  /* Folded reader bar: centered 80px capsule with two arrows 14px from center */
+  .mfb-reader-root[data-folded="true"] .mfb-pn {
+    flex: 0 0 auto;
+    width: 80px;
+    height: var(--mfb-h-folded);
+    padding: 0 10px;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  @media (display-mode: standalone) {
+    .mfb-reader-root[data-folded="true"] .mfb-pn {
+      width: 88px;
+    }
+  }
+
+  .mfb-reader-root[data-folded="true"] .mfb-pn-divider {
+    opacity: 0;
+    width: 0;
+    transition: opacity 100ms ease-out;
+  }
+
+  .mfb-reader-root[data-folded="true"] .mfb-pn-title {
+    opacity: 0;
+    max-width: 0;
+    transition:
+      opacity 100ms ease-out,
+      max-width 200ms ease-out 60ms;
+  }
+
+  .mfb-reader-root[data-folded="true"] .mfb-pn-key {
+    flex: 0 0 auto;
+    padding: 0;
+    gap: 0;
+    justify-content: center;
+  }
+
+  /* Bottom clearance so the last line of content/footer never hides under the mobile foot bar */
+  @media (max-width: 1023px) {
+    [data-site-shell][data-has-foot-bar] {
+      padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+    }
+  }
+
+  @media (max-width: 1023px) and (display-mode: standalone) {
+    [data-site-shell][data-has-foot-bar] {
+      padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mfb-reader-root,
+    .mfb-capsule,
+    .mfb-pill,
+    .mfb-tab,
+    .mfb-label,
+    .mfb-round,
+    .mfb-pn-key,
+    .mfb-pn-title,
+    .mfb-pn-divider {
+      transition: none !important;
+    }
+
+    .mfb-tab:active,
+    .mfb-round:active,
+    .mfb-pn-key:active {
+      transform: none;
+    }
+  }
+</style>
