@@ -317,6 +317,9 @@ export function SearchPanel({
     }
   };
 
+  // Position mobile scrim in page coordinates so Safari iOS 26 draws the dimmed page under its toolbar instead of a flat strip.
+  const scrimTop = open && typeof window !== "undefined" ? window.scrollY : 0;
+
   return (
     <Dialog open={open} onOpenChange={handleDialogOpenChange}>
       <DialogContent
@@ -325,6 +328,8 @@ export function SearchPanel({
         data-search-source={source}
         title={t.commandPalette}
         description={t.search.description}
+        backdropClassName="max-sm:absolute max-sm:inset-x-0 max-sm:top-(--scrim-top,0px) max-sm:bottom-auto max-sm:h-[100lvh]"
+        backdropStyle={{ "--scrim-top": `${scrimTop}px` } as CSSProperties}
         finalFocus={() => {
           if (suppressReturnFocusRef.current) {
             return false;
@@ -339,7 +344,7 @@ export function SearchPanel({
       >
         <div
           style={{ transform: "translate3d(0, calc(var(--keyboard-inset, 0px) * -1), 0)" }}
-          className="pointer-events-auto flex max-h-[min(82dvh,calc(100dvh-var(--keyboard-inset)-3rem))] w-full flex-col overflow-hidden rounded-t-[16px] border border-line bg-surface shadow-[0_-20px_60px_-32px_rgba(20,21,26,0.55)] sm:rounded-[16px] sm:shadow-[0_30px_70px_-34px_rgba(20,21,26,0.55)]"
+          className="pointer-events-auto flex max-h-[min(82dvh,calc(100dvh-var(--keyboard-inset)-3rem))] w-full flex-col overflow-hidden rounded-t-[16px] border border-line bg-surface pb-[env(safe-area-inset-bottom,0px)] shadow-[0_-20px_60px_-32px_rgba(20,21,26,0.55)] sm:rounded-[16px] sm:pb-0 sm:shadow-[0_30px_70px_-34px_rgba(20,21,26,0.55)]"
         >
           <div className="flex shrink-0 justify-center pb-1 pt-2 sm:hidden" aria-hidden="true">
             <span className="h-1 w-9 rounded-full bg-ink-200" />

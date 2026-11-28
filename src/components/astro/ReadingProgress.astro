@@ -25,9 +25,10 @@ import feifei from "@/assets/about/feifei-angel.png";
 
   .reading-bar {
     position: fixed;
-    inset: 0 0 auto;
+    /* Sit below the sticky header so Safari iOS 26 does not sample this accent bar into the status bar. */
+    inset: calc(60px + env(safe-area-inset-top, 0px)) 0 auto;
     height: 2px;
-    z-index: 40;
+    z-index: 21;
     background: var(--accent);
     transform: scaleX(var(--progress));
     transform-origin: left;
@@ -38,7 +39,8 @@ import feifei from "@/assets/about/feifei-angel.png";
     display: none;
   }
 
-  @media (min-width: 1024px) {
+  /* Restrict bottom-edge walker to fine pointers so iPad landscape has no transparent fixed bottom strip for Safari 26. */
+  @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
     .reading-bar {
       display: none;
     }
@@ -53,7 +55,9 @@ import feifei from "@/assets/about/feifei-angel.png";
       height: 64px;
       container-type: inline-size;
       pointer-events: none;
-      transition: opacity var(--duration-slow) var(--ease-smooth-out);
+      transition:
+        opacity var(--duration-slow) var(--ease-smooth-out),
+        visibility 0s linear 0s;
     }
 
     /* Agent 视角占了右半边，菲菲只在左半边走 */
@@ -63,7 +67,10 @@ import feifei from "@/assets/about/feifei-angel.png";
 
     .reading-progress[data-done] .reading-walk {
       opacity: 0;
-      transition-delay: 800ms;
+      visibility: hidden;
+      transition:
+        opacity var(--duration-slow) var(--ease-smooth-out) 800ms,
+        visibility 0s linear 1200ms;
     }
 
     /* 爪印固定在地面上，这层只露出菲菲身后的一小段 */
