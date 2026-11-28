@@ -115,7 +115,7 @@ export function PhotoOverview({
         )}
       </section>
 
-      <div className="sticky top-[60px] z-10 -mx-4 mt-16 border-y border-line bg-paper/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-10 lg:mt-24 lg:px-10">
+      <div className="sticky top-[calc(60px+env(safe-area-inset-top,0px))] z-10 -mx-4 mt-16 border-y border-line bg-paper/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-10 lg:mt-24 lg:px-10">
         <ViewSwitch
           view="overview"
           previousView={previousView}

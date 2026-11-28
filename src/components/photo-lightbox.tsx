@@ -929,7 +929,7 @@ export function PhotoLightbox({
       >
         <div
           ref={headerRef}
-          className="relative z-10 flex h-18 shrink-0 items-center justify-between gap-4 px-3 sm:px-6"
+          className="relative z-10 flex h-[calc(4.5rem+env(safe-area-inset-top,0px))] shrink-0 items-center justify-between gap-4 px-3 pt-[env(safe-area-inset-top,0px)] sm:px-6"
         >
           <div className="min-w-0">
             {albumTitles.length > 0 && (
@@ -995,7 +995,7 @@ export function PhotoLightbox({
 
         <footer
           ref={footerRef}
-          className="relative z-10 flex shrink-0 items-center justify-between gap-4 border-t border-line px-3 py-2.5 font-mono text-[10px] text-ink-500 sm:px-6 sm:py-3"
+          className="relative z-10 flex shrink-0 items-center justify-between gap-4 border-t border-line px-3 pb-[max(0.625rem,env(safe-area-inset-bottom,0px))] pt-2.5 font-mono text-[10px] text-ink-500 sm:px-6 sm:pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] sm:pt-3"
         >
           <span aria-live="polite" className="min-w-16 text-ink-700">
             {navigation.position} / {navigation.total}
