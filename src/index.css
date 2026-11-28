@@ -161,6 +161,7 @@ samp {
 
 html {
   scroll-behavior: smooth;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
@@ -168,7 +169,6 @@ body {
   min-height: 100dvh;
   overflow-x: hidden;
   touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
   background: var(--bg);
   color: var(--ink-800);
 }
@@ -347,69 +347,132 @@ body {
   opacity: 0;
 }
 
+.site-brand:focus-visible:not([data-day-part="day"]) .site-brand-domain {
+  opacity: 0;
+}
+
+.site-brand:focus-visible[data-day-part="morning"] [data-greeting="morning"],
+.site-brand:focus-visible[data-day-part="noon"] [data-greeting="noon"],
+.site-brand:focus-visible[data-day-part="evening"] [data-greeting="evening"],
+.site-brand:focus-visible[data-day-part="night"] [data-greeting="night"] {
+  opacity: 1;
+}
+
+.site-brand:focus-visible[data-day-part="evening"] .site-logo-rays {
+  fill: var(--film);
+  opacity: 1;
+  transform: translate(calc(var(--ray-x) * 3px), calc(var(--ray-y) * 3px));
+}
+
+.site-brand:focus-visible[data-day-part="night"] .site-logo-rays {
+  opacity: 0.12;
+}
+
+.site-brand:focus-visible[data-day-part="night"] .site-logo-sleep {
+  opacity: 1;
+}
+
 @media (hover: hover) and (pointer: fine) {
-  .site-brand:is(:hover, :focus-visible):not([data-day-part="day"]) .site-brand-domain {
+  .site-brand:hover:not([data-day-part="day"]) .site-brand-domain {
     opacity: 0;
   }
 
-  .site-brand:is(:hover, :focus-visible)[data-day-part="morning"] [data-greeting="morning"],
-  .site-brand:is(:hover, :focus-visible)[data-day-part="noon"] [data-greeting="noon"],
-  .site-brand:is(:hover, :focus-visible)[data-day-part="evening"] [data-greeting="evening"],
-  .site-brand:is(:hover, :focus-visible)[data-day-part="night"] [data-greeting="night"] {
+  .site-brand:hover[data-day-part="morning"] [data-greeting="morning"],
+  .site-brand:hover[data-day-part="noon"] [data-greeting="noon"],
+  .site-brand:hover[data-day-part="evening"] [data-greeting="evening"],
+  .site-brand:hover[data-day-part="night"] [data-greeting="night"] {
     opacity: 1;
   }
 
-  .site-brand:is(:hover, :focus-visible)[data-day-part="evening"] .site-logo-rays {
+  .site-brand:hover[data-day-part="evening"] .site-logo-rays {
     fill: var(--film);
     opacity: 1;
     transform: translate(calc(var(--ray-x) * 3px), calc(var(--ray-y) * 3px));
   }
 
-  .site-brand:is(:hover, :focus-visible)[data-day-part="night"] .site-logo-rays {
+  .site-brand:hover[data-day-part="night"] .site-logo-rays {
     opacity: 0.12;
   }
 
-  .site-brand:is(:hover, :focus-visible)[data-day-part="night"] .site-logo-sleep {
+  .site-brand:hover[data-day-part="night"] .site-logo-sleep {
     opacity: 1;
   }
 }
 
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .site-brand:is(:hover, :focus-visible)[data-day-part="day"] .site-logo-body {
+@media (prefers-reduced-motion: no-preference) {
+  .site-brand:focus-visible[data-day-part="day"] .site-logo-body {
     animation: site-logo-stamp var(--duration-fast) var(--ease-smooth-out);
   }
 
-  .site-brand:is(:hover, :focus-visible)[data-day-part="day"] .site-logo-rays {
+  .site-brand:focus-visible[data-day-part="day"] .site-logo-rays {
     transform: translate(calc(var(--ray-x) * 9px), calc(var(--ray-y) * 9px));
   }
 
-  .site-brand:is(:hover, :focus-visible):is([data-day-part="day"], [data-day-part="noon"])
-    .site-logo-mouth {
+  .site-brand:focus-visible:is([data-day-part="day"], [data-day-part="noon"]) .site-logo-mouth {
     transform: scale(1.3);
   }
 
-  .site-brand:is(:hover, :focus-visible)[data-day-part="morning"] .site-logo-body {
+  .site-brand:focus-visible[data-day-part="morning"] .site-logo-body {
     animation: site-logo-stretch var(--duration-slow) var(--ease-smooth-out);
   }
 
-  .site-brand:is(:hover, :focus-visible)[data-day-part="morning"] .site-logo-rays {
+  .site-brand:focus-visible[data-day-part="morning"] .site-logo-rays {
     animation: site-logo-ray-rise var(--duration-fast) var(--ease-smooth-out) backwards;
     animation-delay: calc(var(--ray-order) * var(--duration-stagger) * 2);
   }
 
-  .site-brand:is(:hover, :focus-visible)[data-day-part="noon"] .site-logo-body {
+  .site-brand:focus-visible[data-day-part="noon"] .site-logo-body {
     animation: site-logo-wiggle var(--duration-medium) var(--ease-in-out);
   }
 
-  .site-brand:is(:hover, :focus-visible)[data-day-part="night"] .site-logo-eye {
+  .site-brand:focus-visible[data-day-part="night"] .site-logo-eye {
     transform: scaleY(0.2);
   }
 
-  .site-brand:is(:hover, :focus-visible)[data-day-part="night"] .site-logo-mouth {
+  .site-brand:focus-visible[data-day-part="night"] .site-logo-mouth {
     transform: scale(0.55);
   }
 
-  .site-brand:is(:hover, :focus-visible)[data-day-part="night"] .site-logo-sleep {
+  .site-brand:focus-visible[data-day-part="night"] .site-logo-sleep {
+    animation: site-logo-sleep 1.8s ease-out infinite;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .site-brand:hover[data-day-part="day"] .site-logo-body {
+    animation: site-logo-stamp var(--duration-fast) var(--ease-smooth-out);
+  }
+
+  .site-brand:hover[data-day-part="day"] .site-logo-rays {
+    transform: translate(calc(var(--ray-x) * 9px), calc(var(--ray-y) * 9px));
+  }
+
+  .site-brand:hover:is([data-day-part="day"], [data-day-part="noon"]) .site-logo-mouth {
+    transform: scale(1.3);
+  }
+
+  .site-brand:hover[data-day-part="morning"] .site-logo-body {
+    animation: site-logo-stretch var(--duration-slow) var(--ease-smooth-out);
+  }
+
+  .site-brand:hover[data-day-part="morning"] .site-logo-rays {
+    animation: site-logo-ray-rise var(--duration-fast) var(--ease-smooth-out) backwards;
+    animation-delay: calc(var(--ray-order) * var(--duration-stagger) * 2);
+  }
+
+  .site-brand:hover[data-day-part="noon"] .site-logo-body {
+    animation: site-logo-wiggle var(--duration-medium) var(--ease-in-out);
+  }
+
+  .site-brand:hover[data-day-part="night"] .site-logo-eye {
+    transform: scaleY(0.2);
+  }
+
+  .site-brand:hover[data-day-part="night"] .site-logo-mouth {
+    transform: scale(0.55);
+  }
+
+  .site-brand:hover[data-day-part="night"] .site-logo-sleep {
     animation: site-logo-sleep 1.8s ease-out infinite;
   }
 }

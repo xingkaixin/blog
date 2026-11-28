@@ -19,9 +19,10 @@ export function mountProjectLogoEffects(root: HTMLElement): (() => void) | undef
       texture: WebGLTexture | null;
       card: HTMLElement;
       visible: boolean;
+      hovered: boolean;
       started: number | null;
       elapsed: number;
-      enter: () => void;
+      enter: (event?: PointerEvent) => void;
       leave: () => void;
     }
   >();
@@ -88,7 +89,7 @@ export function mountProjectLogoEffects(root: HTMLElement): (() => void) | undef
         entry.visible = change.isIntersecting;
         if (!entry.visible) {
           entry.leave();
-        } else if (entry.card.matches(":hover")) {
+        } else if (entry.hovered) {
           entry.enter();
         }
       }
@@ -134,9 +135,14 @@ export function mountProjectLogoEffects(root: HTMLElement): (() => void) | undef
         card,
         texture: null as WebGLTexture | null,
         visible: false,
+        hovered: false,
         started: null as number | null,
         elapsed: SWEEP_DURATION,
-        enter: () => {
+        enter: (event?: PointerEvent) => {
+          if (event && event.pointerType !== "mouse") {
+            return;
+          }
+          entry.hovered = true;
           if (disposed || !hover.matches || entry.started !== null) {
             return;
           }
@@ -145,6 +151,7 @@ export function mountProjectLogoEffects(root: HTMLElement): (() => void) | undef
           schedule();
         },
         leave: () => {
+          entry.hovered = false;
           entry.started = null;
           delete element.dataset.crt;
         },
@@ -166,7 +173,7 @@ export function mountProjectLogoEffects(root: HTMLElement): (() => void) | undef
       entries.forEach((entry) => entry.leave());
     } else {
       entries.forEach((entry) => {
-        if (entry.visible && entry.card.matches(":hover")) {
+        if (entry.visible && entry.hovered) {
           entry.enter();
         }
       });

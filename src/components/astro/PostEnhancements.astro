@@ -87,14 +87,15 @@ const t = postsMessages[locale].enhancements;
     justify-content: center;
     width: 100%;
     height: 100%;
-    padding: 4.5rem 1rem 2rem;
+    padding: calc(4.5rem + env(safe-area-inset-top, 0px)) 1rem
+      calc(2rem + env(safe-area-inset-bottom, 0px));
     cursor: zoom-out;
   }
 
   .post-lightbox-close {
     position: fixed;
-    top: 1rem;
-    right: 1rem;
+    top: calc(1rem + env(safe-area-inset-top, 0px));
+    right: calc(1rem + env(safe-area-inset-right, 0px));
     z-index: 2;
     display: inline-flex;
     align-items: center;
@@ -112,9 +113,11 @@ const t = postsMessages[locale].enhancements;
       transform var(--duration-quick) var(--ease-smooth-out);
   }
 
-  .post-lightbox-close:hover {
-    border-color: var(--ink-400);
-    color: var(--accent);
+  @media (hover: hover) {
+    .post-lightbox-close:hover {
+      border-color: var(--ink-400);
+      color: var(--accent);
+    }
   }
 
   .post-lightbox-close:focus-visible {
