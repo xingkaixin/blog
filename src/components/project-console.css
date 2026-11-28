@@ -78,17 +78,32 @@
   transition: opacity 170ms var(--ease-smooth-out);
 }
 
-.project-card:where(:hover, :focus-within) {
+.project-card:focus-within {
   z-index: 10;
 }
 
-.project-card:where(:hover, :focus-within) .project-card-art,
-.project-card:where(:hover, :focus-within) .project-card-scrim {
+.project-card:focus-within .project-card-art,
+.project-card:focus-within .project-card-scrim {
   opacity: 1;
 }
 
-.project-card:where(:hover, :focus-within) .project-card-art {
+.project-card:focus-within .project-card-art {
   transform: scale(1);
+}
+
+@media (hover: hover) {
+  .project-card:hover {
+    z-index: 10;
+  }
+
+  .project-card:hover .project-card-art,
+  .project-card:hover .project-card-scrim {
+    opacity: 1;
+  }
+
+  .project-card:hover .project-card-art {
+    transform: scale(1);
+  }
 }
 
 [data-theme="dark"] .project-card-art {

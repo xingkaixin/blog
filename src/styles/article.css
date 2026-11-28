@@ -56,15 +56,25 @@
     background-color var(--duration-quick) var(--ease-smooth-out);
 }
 
-.article-prose :where(h2, h3):hover .heading-anchor,
 .article-prose :where(h2, h3):focus-within .heading-anchor,
 .article-prose .heading-anchor[data-copied] {
   opacity: 1;
 }
 
-.article-prose .heading-anchor:hover {
-  background: var(--ink-50);
+.article-prose .heading-anchor:active {
+  background: var(--ink-100);
   color: var(--accent);
+}
+
+@media (hover: hover) {
+  .article-prose :where(h2, h3):hover .heading-anchor {
+    opacity: 1;
+  }
+
+  .article-prose .heading-anchor:hover {
+    background: var(--ink-50);
+    color: var(--accent);
+  }
 }
 
 .article-prose .heading-anchor[data-copied] {
@@ -134,9 +144,16 @@
     background-color var(--duration-quick) var(--ease-smooth-out);
 }
 
-.article-prose .code-block-copy:hover {
-  border-color: var(--ink-300);
-  color: var(--accent);
+.article-prose .code-block-copy:active {
+  transform: scale(0.97);
+  background: var(--ink-50);
+}
+
+@media (hover: hover) {
+  .article-prose .code-block-copy:hover {
+    border-color: var(--ink-300);
+    color: var(--accent);
+  }
 }
 
 .article-prose .code-block-copy[data-copied] {

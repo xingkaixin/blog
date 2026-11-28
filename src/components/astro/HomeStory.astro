@@ -296,7 +296,8 @@ const deferredSprites = await Promise.all(
   .rail-dot { width: 8px; height: 8px; border-radius: 9999px; background: var(--ink-200); transition: height 200ms var(--ease-smooth-out), background-color 200ms; }
   .rail a[aria-current] { color: var(--ink-800); }
   .rail a[aria-current] .rail-dot { height: 22px; background: var(--accent); }
-  .rail a[aria-current] .rail-label, .rail a:hover .rail-label, .rail a:focus-visible .rail-label { opacity: 1; translate: 0; }
+  .rail a[aria-current] .rail-label, .rail a:focus-visible .rail-label { opacity: 1; translate: 0; }
+  @media (hover: hover) { .rail a:hover .rail-label { opacity: 1; translate: 0; } }
 
   .season-chip { position: absolute; top: 20px; right: 20px; align-items: center; gap: 7px; height: 32px; padding: 0 4px 0 11px; border: 1px solid var(--line); border-radius: 9999px; background: var(--surface); color: var(--ink-500); font-size: 11px; font-weight: 500; pointer-events: auto; }
   .season-chip:not([hidden]) { display: flex; }
@@ -324,7 +325,8 @@ const deferredSprites = await Promise.all(
   .status-pill > span { width: 6px; height: 6px; border-radius: 9999px; background: var(--accent); }
   .intro-extra { margin: 0; font-size: 15px; line-height: 27px; color: var(--ink-500); }
   .motto { position: relative; align-self: flex-start; max-width: 420px; margin: 2px 0 0; padding: 16px 20px 16px 40px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); box-shadow: var(--shadow-card); rotate: -1.2deg; text-align: left; font: inherit; cursor: pointer; transition: rotate 220ms var(--ease-smooth-out), border-color 180ms; }
-  .motto:hover { border-color: var(--ink-300); }
+  .motto:active { transform: scale(0.985); }
+  @media (hover: hover) { .motto:hover { border-color: var(--ink-300); } }
   .motto:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .motto[data-flipped="true"] { rotate: 1.4deg; border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
   .motto::before { content: ""; position: absolute; top: 12px; bottom: 12px; left: 22px; border-left: 1px dashed var(--ink-200); }
@@ -348,8 +350,12 @@ const deferredSprites = await Promise.all(
   .key-white:first-child { border-left-width: 1px; border-radius: 3px 0 0 3px; }
   .key-last { border-radius: 0 3px 3px 0; }
   .key-black { position: absolute; top: 0; left: calc(var(--seam) * 100% - 4.5px); z-index: 1; width: 9px; height: 16px; padding: 0; border: 0; border-radius: 0 0 2px 2px; background: var(--ink-700); cursor: pointer; transition: background-color 120ms ease-out; }
-  .key-white:hover { background: var(--ink-50); }
-  .key-black:hover { background: var(--ink-800); }
+  .key-white:active { background: var(--ink-100); }
+  .key-black:active { background: var(--ink-800); }
+  @media (hover: hover) {
+    .key-white:hover { background: var(--ink-50); }
+    .key-black:hover { background: var(--ink-800); }
+  }
   .key-white:focus-visible, .key-black:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; z-index: 2; }
   .record-keys [data-lit] { background: var(--accent); }
   .cue { position: absolute; left: var(--gutter); bottom: 28px; display: inline-flex; align-items: center; gap: 8px; color: var(--ink-500); font-size: 12px; font-weight: 500; }
@@ -366,15 +372,18 @@ const deferredSprites = await Promise.all(
   .home-tools-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0 8px; border-bottom: 1px solid var(--ink-100); font-family: var(--font-mono); font-size: 10px; }
   .home-tools-head h3 { margin: 0; font-weight: 500; letter-spacing: .06em; color: var(--ink-400); }
   .home-tools-head a { color: var(--accent); font-weight: 500; text-decoration: none; }
-  .home-tools-head a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .home-tools-head a:focus-visible, .home-tool-row:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
   .home-tool-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--ink-100); text-decoration: none; color: inherit; }
+  .home-tool-row:active .home-tool-name { color: var(--accent); }
   .home-tool-row img { width: 20px; height: 20px; border-radius: 5px; object-fit: contain; flex-shrink: 0; }
   .home-tool-copy { min-width: 0; flex: 1; display: flex; align-items: baseline; gap: 8px; }
   .home-tool-name { font-size: 12px; font-weight: 500; color: var(--ink-700); white-space: nowrap; transition: color 150ms ease-out; }
   .home-tool-summary { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; color: var(--ink-400); }
   .home-tool-meta { flex-shrink: 0; font-family: var(--font-mono); font-size: 10px; color: var(--ink-300); transition: color 150ms ease-out; }
-  .home-tool-row:hover .home-tool-name, .home-tool-row:hover .home-tool-meta { color: var(--accent); }
+  @media (hover: hover) {
+    .home-tools-head a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .home-tool-row:hover .home-tool-name, .home-tool-row:hover .home-tool-meta { color: var(--accent); }
+  }
 
   .credits-copy { display: flex; flex-direction: column; gap: 12px; width: 40%; }
   home-story[data-rolling] :global(.roll) { animation-play-state: running; }

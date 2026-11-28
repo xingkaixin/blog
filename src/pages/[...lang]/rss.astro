@@ -276,9 +276,14 @@ const meta = {
     font-size: 12.5px;
     font-weight: 500;
   }
-  .stop-btn:hover {
-    border-color: var(--ink-300);
-    color: var(--ink-800);
+  .stop-btn:active {
+    transform: scale(0.97);
+  }
+  @media (hover: hover) {
+    .stop-btn:hover {
+      border-color: var(--ink-300);
+      color: var(--ink-800);
+    }
   }
   .stop-btn[aria-checked="true"] {
     border-color: var(--accent);
@@ -327,8 +332,10 @@ const meta = {
     text-decoration: none;
     transition: color var(--duration-quick);
   }
-  .on-air-list :global(a:hover) {
-    color: var(--accent);
+  @media (hover: hover) {
+    .on-air-list :global(a:hover) {
+      color: var(--accent);
+    }
   }
   .on-air-list :global(a:focus-visible) {
     outline: 2px solid var(--accent);
@@ -371,7 +378,9 @@ const meta = {
   .copy-status[data-quiet] { clip-path: inset(50%); }
   .instructions { margin: 8px 0 16px; font-size: 13px; line-height: 1.9; color: var(--ink-500); }
   .feed-link { font-size: 12px; color: var(--ink-500); text-decoration: underline; text-underline-offset: 4px; }
-  .feed-link:hover { color: var(--accent); }
+  @media (hover: hover) {
+    .feed-link:hover { color: var(--accent); }
+  }
   @media (max-width: 640px) {
     .rss-page { padding: 48px 20px 48px; }
     .rss-background { width: 260px; height: 260px; right: -80px; top: 0; }

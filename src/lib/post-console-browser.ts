@@ -429,7 +429,11 @@ export function initializePostConsole(root: HTMLElement): void {
 
   for (const row of rows) {
     const selectRow = () => selectPreview(row.dataset.postRow ?? "");
-    row.addEventListener("mouseenter", selectRow);
+    row.addEventListener("pointerenter", (event) => {
+      if (event.pointerType === "mouse") {
+        selectRow();
+      }
+    });
     row.addEventListener("focus", selectRow);
   }
 

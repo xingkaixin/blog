@@ -182,7 +182,10 @@ const formattedKm = (km: number) => km.toLocaleString(locale === "en" ? "en-US" 
     text-decoration: none;
     transition: filter var(--duration-quick) var(--ease-smooth-out);
   }
-  .ticket-link:hover { filter: brightness(1.1); }
+  .ticket-link:active { filter: brightness(0.95); }
+  @media (hover: hover) {
+    .ticket-link:hover { filter: brightness(1.1); }
+  }
   .ticket-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
   @media (prefers-reduced-motion: reduce) {
