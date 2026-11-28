@@ -1,5 +1,5 @@
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
-import type { ComponentProps } from "react";
+import type { ComponentProps, CSSProperties } from "react";
 import { cn } from "@/lib/utils";
 
 export const Dialog = DialogPrimitive.Root;
@@ -8,6 +8,7 @@ type DialogContentProps = ComponentProps<typeof DialogPrimitive.Popup> & {
   title?: string;
   description?: string;
   backdropClassName?: string;
+  backdropStyle?: CSSProperties;
 };
 
 export function DialogContent({
@@ -16,11 +17,13 @@ export function DialogContent({
   title,
   description,
   backdropClassName,
+  backdropStyle,
   ...props
 }: DialogContentProps) {
   return (
     <DialogPrimitive.Portal>
       <DialogPrimitive.Backdrop
+        style={backdropStyle}
         className={cn(
           "dialog-backdrop fixed inset-0 z-40 bg-black/40 backdrop-blur-sm",
           backdropClassName,
