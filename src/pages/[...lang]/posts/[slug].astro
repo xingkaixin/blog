@@ -24,11 +24,18 @@ import { estimateReadingMetrics } from "@/lib/reading-metrics";
 import { siteConfig } from "@/lib/site";
 import "@/styles/article.css";
 
+type ReaderLink = {
+  href: string;
+  title: string;
+};
+
 type Props = {
   entry: LocalizedBlogPostEntry;
   locale: Locale;
   archivedTags: string[];
   related: PublishedPost[];
+  prevPost: ReaderLink;
+  nextPost: ReaderLink;
 };
 
 export async function getStaticPaths() {
@@ -42,19 +49,32 @@ export async function getStaticPaths() {
   return byLocale.flatMap(({ locale, entries }) => {
     const items = entries.map((entry) => entry.post);
     const archivedTags = buildPostTaxonomy(items).archives.map(({ tag }) => tag);
-    return entries.map((entry) => ({
-      params: { lang: locale === "en" ? "en" : undefined, slug: entry.slug },
-      props: {
-        entry,
-        locale,
-        archivedTags,
-        related: relatedPosts(items, entry.post, 3),
-      },
-    }));
+    const total = entries.length;
+    return entries.map((entry, index) => {
+      const prevEntry = entries[(index - 1 + total) % total];
+      const nextEntry = entries[(index + 1) % total];
+      return {
+        params: { lang: locale === "en" ? "en" : undefined, slug: entry.slug },
+        props: {
+          entry,
+          locale,
+          archivedTags,
+          related: relatedPosts(items, entry.post, 3),
+          prevPost: {
+            href: postHref(prevEntry.slug, locale),
+            title: prevEntry.post.title,
+          },
+          nextPost: {
+            href: postHref(nextEntry.slug, locale),
+            title: nextEntry.post.title,
+          },
+        },
+      };
+    });
   });
 }
 
-const { entry, locale, archivedTags, related } = Astro.props as Props;
+const { entry, locale, archivedTags, related, prevPost, nextPost } = Astro.props as Props;
 const t = postsMessages[locale].detail;
 const archivedTagSet = new Set(archivedTags);
 const readingMetrics = estimateReadingMetrics(entry.body);
@@ -101,6 +121,12 @@ const meta = {
     title: postMeta.title,
     backHref: postsListHref,
     backLabel: t.posts,
+    hasToc: postMeta.toc.length > 0,
+  }}
+  footBar={{
+    kind: "reader",
+    prev: prevPost,
+    next: nextPost,
     hasToc: postMeta.toc.length > 0,
   }}
 >

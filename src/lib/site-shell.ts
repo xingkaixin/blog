@@ -10,6 +10,7 @@ import { refreshHolidayLogo, refreshSiteBrandDayPart } from "@/lib/holiday-logo-
 import { holidayDateAt } from "@/lib/holiday-logo-lookup";
 import { LOCALE_COOKIE } from "@/lib/i18n";
 import type { PondHandle } from "@/lib/koi-pond/pond";
+import { attachMobileFootBar } from "@/lib/mobile-foot-bar";
 import { installPostTransitions } from "@/lib/post-transition";
 import { openSearch } from "@/lib/search-launcher";
 import { THEME_TOGGLE_EVENT } from "@/lib/site-events";
@@ -693,6 +694,9 @@ export function installSiteShell(): void {
     customElements.define("stamp-book", StampBook);
   }
 
+  // Safari on iOS only applies :active on touch when the document listens for touchstart.
+  document.addEventListener("touchstart", () => {}, { passive: true });
+
   document.addEventListener("click", skipToContent, true);
   document.addEventListener("click", (event) => {
     const target = event.target instanceof Element ? event.target : null;
@@ -739,10 +743,18 @@ export function installSiteShell(): void {
   installAnalytics();
 
   let headerController: SmartHeaderController | null = null;
+  let footBarCleanup: (() => void) | null = null;
 
   function setupSmartHeader() {
     headerController?.destroy();
     headerController = null;
+    footBarCleanup?.();
+    footBarCleanup = null;
+
+    const footBar = document.querySelector<HTMLElement>("[data-mobile-foot-bar]");
+    if (footBar) {
+      footBarCleanup = attachMobileFootBar(footBar);
+    }
 
     const header = document.querySelector<HTMLElement>("header[data-smart-header]");
     if (!header) {
@@ -763,5 +775,7 @@ export function installSiteShell(): void {
   document.addEventListener("astro:before-swap", () => {
     headerController?.destroy();
     headerController = null;
+    footBarCleanup?.();
+    footBarCleanup = null;
   });
 }

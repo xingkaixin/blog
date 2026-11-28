@@ -16,7 +16,7 @@ const meta = {
 };
 ---
 
-<SiteLayout meta={meta} footerStage={false}>
+<SiteLayout meta={meta} footerStage={false} footBar={{ kind: "none" }}>
   <h1 class="sr-only">Agent 终端漫游器</h1>
   <AgentShell featuredSlug={featuredSlug} client:load />
 </SiteLayout>
