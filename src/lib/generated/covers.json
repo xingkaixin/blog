@@ -349,6 +349,16 @@
     "width": 1923,
     "height": 818
   },
+  "agent-timeout-retry.png": {
+    "mobile": "/cover/agent-timeout-retry-400.2d3f9046.webp",
+    "desktop": "/cover/agent-timeout-retry-800.2d3f9046.webp",
+    "full": "/cover/agent-timeout-retry.2d3f9046.webp",
+    "mobileAvif": "/cover/agent-timeout-retry-400.d7686916.avif",
+    "desktopAvif": "/cover/agent-timeout-retry-800.d7686916.avif",
+    "fullAvif": "/cover/agent-timeout-retry.d7686916.avif",
+    "width": 1880,
+    "height": 800
+  },
   "agentic-workflow-waiting-revalued.png": {
     "mobile": "/cover/agentic-workflow-waiting-revalued-400.80d02f6b.webp",
     "desktop": "/cover/agentic-workflow-waiting-revalued-800.80d02f6b.webp",
