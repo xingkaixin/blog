@@ -94,6 +94,54 @@ describe("artifact reconciliation", () => {
     ).toEqual({ generated: 1, reused: 0, removed: 0 });
     expect(fs.readFileSync(output, "utf8")).toBe("rendered");
   });
+
+  it("writes manifest entries in plan order even when concurrent plans finish out of order", async () => {
+    const root = temporaryDirectory();
+    const outputDirectory = path.join(root, "output");
+    const manifestFile = path.join(root, "cache", "manifest.json");
+    const slowOutput = path.join(outputDirectory, "alpha.webp");
+    const fastOutput = path.join(outputDirectory, "zeta.webp");
+    const plans: ArtifactPlan[] = [
+      {
+        key: "alpha",
+        fingerprint: () => fingerprint(["alpha"]),
+        outputs: [slowOutput],
+        generate: async () => {
+          await Bun.sleep(40);
+          fs.writeFileSync(slowOutput, "alpha");
+        },
+      },
+      {
+        key: "zeta",
+        fingerprint: () => fingerprint(["zeta"]),
+        outputs: [fastOutput],
+        generate: async () => {
+          fs.writeFileSync(fastOutput, "zeta");
+        },
+      },
+    ];
+
+    await reconcileArtifacts({
+      outputDirectory,
+      manifestFile,
+      artifactExtension: ".webp",
+      plans,
+      concurrency: 2,
+    });
+
+    const firstWrite = fs.readFileSync(manifestFile, "utf8");
+    expect(Object.keys(JSON.parse(firstWrite).entries)).toEqual(["alpha", "zeta"]);
+
+    await reconcileArtifacts({
+      outputDirectory,
+      manifestFile,
+      artifactExtension: ".webp",
+      plans,
+      concurrency: 2,
+    });
+
+    expect(fs.readFileSync(manifestFile, "utf8")).toBe(firstWrite);
+  });
 });
 
 function temporaryDirectory(): string {
