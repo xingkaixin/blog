@@ -46,12 +46,12 @@ const t = postsMessages[locale].enhancements;
     max-height: none;
     overflow: hidden;
     opacity: 1;
-    transition: opacity var(--duration-fast) var(--ease-smooth-out);
+    transition: opacity 160ms ease-out;
   }
 
   .post-lightbox[data-closing] {
     opacity: 0;
-    transition-duration: var(--duration-quick);
+    transition: opacity 150ms var(--ease-exit);
     pointer-events: none;
   }
 
@@ -65,12 +65,12 @@ const t = postsMessages[locale].enhancements;
     background: color-mix(in srgb, #000000 84%, transparent);
     backdrop-filter: blur(8px);
     opacity: 1;
-    transition: opacity var(--duration-fast) var(--ease-smooth-out);
+    transition: opacity 180ms ease-out;
   }
 
   .post-lightbox[data-closing]::backdrop {
     opacity: 0;
-    transition-duration: var(--duration-quick);
+    transition: opacity 150ms var(--ease-exit);
   }
 
   @starting-style {
@@ -107,10 +107,29 @@ const t = postsMessages[locale].enhancements;
     background: var(--surface);
     color: var(--ink-800);
     cursor: pointer;
+    opacity: 1;
+    scale: 1;
     transition:
+      opacity 220ms ease-out 60ms,
+      scale 260ms var(--ease-smooth-out) 60ms,
       border-color var(--duration-quick) var(--ease-smooth-out),
       color var(--duration-quick) var(--ease-smooth-out),
       transform var(--duration-quick) var(--ease-smooth-out);
+  }
+
+  .post-lightbox[data-closing] .post-lightbox-close {
+    opacity: 0;
+    scale: 0.86;
+    transition:
+      opacity 110ms var(--ease-exit) 0ms,
+      scale 110ms var(--ease-exit) 0ms;
+  }
+
+  @starting-style {
+    .post-lightbox[open] .post-lightbox-close {
+      opacity: 0;
+      scale: 0.78;
+    }
   }
 
   @media (hover: hover) {
@@ -149,17 +168,31 @@ const t = postsMessages[locale].enhancements;
     background: var(--surface);
     box-shadow: 0 24px 72px -24px rgb(0 0 0 / 0.6);
     object-fit: contain;
+    transform-origin: var(--lightbox-origin-x, 50%) var(--lightbox-origin-y, 50%);
+    opacity: 1;
     scale: 1;
-    transition: scale var(--duration-fast) var(--ease-smooth-out);
+    translate: 0 0;
+    transition:
+      opacity 110ms ease-out,
+      scale 460ms var(--ease-spring-preview),
+      translate 460ms var(--ease-spring-preview);
   }
 
   .post-lightbox[data-closing] .post-lightbox-img {
-    scale: 0.96;
+    opacity: 0;
+    scale: 0.9;
+    translate: calc(var(--lightbox-from-x, 0px) * 0.5) calc(var(--lightbox-from-y, 0px) * 0.5);
+    transition:
+      opacity 140ms var(--ease-exit),
+      scale 150ms var(--ease-exit),
+      translate 150ms var(--ease-exit);
   }
 
   @starting-style {
     .post-lightbox[open] .post-lightbox-img {
-      scale: 0.96;
+      opacity: 0;
+      scale: 0.78;
+      translate: var(--lightbox-from-x, 0px) var(--lightbox-from-y, 0px);
     }
   }
 
@@ -173,12 +206,34 @@ const t = postsMessages[locale].enhancements;
     font-size: 12px;
     line-height: 1.5;
     text-align: center;
+    opacity: 1;
+    scale: 1;
+    transition:
+      opacity 220ms ease-out 60ms,
+      scale 260ms var(--ease-smooth-out) 60ms;
+  }
+
+  .post-lightbox[data-closing] .post-lightbox-caption {
+    opacity: 0;
+    scale: 0.92;
+    transition:
+      opacity 110ms var(--ease-exit) 0ms,
+      scale 110ms var(--ease-exit) 0ms;
+  }
+
+  @starting-style {
+    .post-lightbox[open] .post-lightbox-caption {
+      opacity: 0;
+      scale: 0.86;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .post-lightbox,
     .post-lightbox::backdrop,
-    .post-lightbox-img {
+    .post-lightbox-img,
+    .post-lightbox-close,
+    .post-lightbox-caption {
       transition: none;
     }
   }
@@ -187,6 +242,7 @@ const t = postsMessages[locale].enhancements;
 <script>
   import { localeFromLang } from "@/lib/i18n";
   import { postsMessages } from "@/lib/messages/posts";
+  import { acquireShellRecede, releaseShellRecede } from "@/lib/shell-recede";
   import { POST_CONTENT_CHANGED_EVENT } from "@/lib/site-events";
 
   const FEEDBACK_MS = 1600;
@@ -404,6 +460,7 @@ const t = postsMessages[locale].enhancements;
       }
 
       let returnFocusTo: HTMLElement | null = null;
+      const recedeHolder = Symbol("post-lightbox");
       const prefersReducedMotion = () =>
         typeof window.matchMedia === "function" &&
         window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -419,6 +476,7 @@ const t = postsMessages[locale].enhancements;
       const finishClose = () => {
         clearTimeout(this.closeTimer);
         this.closeTimer = 0;
+        releaseShellRecede(recedeHolder);
         if (dialog.open) {
           dialog.close();
         }
@@ -428,9 +486,11 @@ const t = postsMessages[locale].enhancements;
       const close = () => {
         if (!dialog.open) {
           delete dialog.dataset.closing;
+          releaseShellRecede(recedeHolder);
           return;
         }
         clearTimeout(this.closeTimer);
+        releaseShellRecede(recedeHolder);
         if (prefersReducedMotion()) {
           finishClose();
           return;
@@ -451,6 +511,27 @@ const t = postsMessages[locale].enhancements;
         this.closeTimer = window.setTimeout(finishClose, 180);
       };
 
+      const setOriginFromSource = (img: HTMLImageElement) => {
+        const rect = img.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) {
+          dialog.style.removeProperty("--lightbox-origin-x");
+          dialog.style.removeProperty("--lightbox-origin-y");
+          dialog.style.removeProperty("--lightbox-from-x");
+          dialog.style.removeProperty("--lightbox-from-y");
+          return;
+        }
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const originX = Math.min(80, Math.max(20, (cx / window.innerWidth) * 100));
+        const originY = Math.min(80, Math.max(20, (cy / window.innerHeight) * 100));
+        const fromX = Math.min(110, Math.max(-110, (cx - window.innerWidth / 2) * 0.35));
+        const fromY = Math.min(110, Math.max(-110, (cy - window.innerHeight / 2) * 0.35));
+        dialog.style.setProperty("--lightbox-origin-x", `${originX.toFixed(1)}%`);
+        dialog.style.setProperty("--lightbox-origin-y", `${originY.toFixed(1)}%`);
+        dialog.style.setProperty("--lightbox-from-x", `${fromX.toFixed(1)}px`);
+        dialog.style.setProperty("--lightbox-from-y", `${fromY.toFixed(1)}px`);
+      };
+
       const openImage = (img: HTMLImageElement, restoreOnClose: boolean) => {
         const fullSrc = img.getAttribute("src") || img.currentSrc;
         if (!fullSrc) {
@@ -459,15 +540,25 @@ const t = postsMessages[locale].enhancements;
         clearTimeout(this.closeTimer);
         delete dialog.dataset.closing;
         returnFocusTo = restoreOnClose ? img : null;
+        setOriginFromSource(img);
         preview.src = fullSrc;
         const altText = img.alt.trim();
         preview.alt = altText;
         caption.textContent = altText;
         caption.hidden = altText.length === 0;
+        acquireShellRecede(recedeHolder);
         if (!dialog.open) {
           dialog.showModal();
         }
       };
+
+      signal.addEventListener(
+        "abort",
+        () => {
+          releaseShellRecede(recedeHolder);
+        },
+        { once: true },
+      );
 
       prose.addEventListener(
         "click",
@@ -524,6 +615,7 @@ const t = postsMessages[locale].enhancements;
         () => {
           clearTimeout(this.closeTimer);
           delete dialog.dataset.closing;
+          releaseShellRecede(recedeHolder);
           restoreFocus();
         },
         { signal },

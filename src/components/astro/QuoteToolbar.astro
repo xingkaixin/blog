@@ -73,13 +73,35 @@ const dialogButton =
 <style>
   [data-quote-toolbar] {
     opacity: 1;
-    scale: 1;
+    scale: 1 1;
+    translate: 0 0;
+    transform-origin: bottom center;
+    overflow: hidden;
+    transition:
+      opacity 120ms ease-out,
+      scale 200ms var(--ease-smooth-out),
+      translate 200ms var(--ease-smooth-out);
+  }
+
+  [data-quote-toolbar][data-side="bottom"] {
+    transform-origin: top center;
+  }
+
+  [data-quote-toolbar] > * {
+    opacity: 1;
     translate: 0 0;
     transition:
-      opacity var(--duration-quick) var(--ease-smooth-out),
-      scale var(--duration-quick) var(--ease-smooth-out),
-      translate var(--duration-quick) var(--ease-smooth-out);
+      opacity 220ms var(--ease-smooth-out) var(--qt-delay, 28ms),
+      translate 220ms var(--ease-smooth-out) var(--qt-delay, 28ms),
+      background-color var(--duration-quick) var(--ease-smooth-out),
+      color var(--duration-quick) var(--ease-smooth-out);
   }
+
+  [data-quote-toolbar] > :nth-child(1) { --qt-delay: 28ms; }
+  [data-quote-toolbar] > :nth-child(2) { --qt-delay: 44ms; }
+  [data-quote-toolbar] > :nth-child(3) { --qt-delay: 60ms; }
+  [data-quote-toolbar] > :nth-child(4) { --qt-delay: 76ms; }
+  [data-quote-toolbar] > :nth-child(5) { --qt-delay: 92ms; }
 
   [data-quote-toolbar][hidden] {
     display: none;
@@ -87,16 +109,33 @@ const dialogButton =
 
   [data-quote-toolbar][data-closing] {
     opacity: 0;
-    scale: 0.96;
-    translate: 0 6px;
+    scale: 0.96 0.96;
+    translate: 0 5px;
+    transition:
+      opacity 120ms var(--ease-exit),
+      scale 130ms var(--ease-exit),
+      translate 130ms var(--ease-exit);
     pointer-events: none;
+  }
+
+  [data-quote-toolbar][data-side="bottom"][data-closing] {
+    translate: 0 -5px;
   }
 
   @starting-style {
     [data-quote-toolbar] {
       opacity: 0;
-      scale: 0.96;
-      translate: 0 6px;
+      scale: 0.92 0.96;
+      translate: 0 5px;
+    }
+
+    [data-quote-toolbar][data-side="bottom"] {
+      translate: 0 -5px;
+    }
+
+    [data-quote-toolbar] > * {
+      opacity: 0.45;
+      translate: -8px 0;
     }
   }
 
@@ -105,40 +144,46 @@ const dialogButton =
     scale: 1;
     translate: 0 0;
     transition:
-      opacity var(--duration-fast) var(--ease-smooth-out),
-      scale var(--duration-fast) var(--ease-smooth-out),
-      translate var(--duration-fast) var(--ease-smooth-out),
-      display var(--duration-fast) allow-discrete,
-      overlay var(--duration-fast) allow-discrete;
+      opacity 95ms ease-out,
+      scale 300ms var(--ease-spring-panel),
+      translate 300ms var(--ease-spring-panel),
+      display 300ms allow-discrete,
+      overlay 300ms allow-discrete;
   }
 
   [data-quote-dialog][data-closing] {
     opacity: 0;
-    scale: 0.97;
+    scale: 0.96;
     translate: 0 6px;
-    transition-duration: var(--duration-quick);
+    transition:
+      opacity 130ms var(--ease-exit),
+      scale 140ms var(--ease-exit),
+      translate 140ms var(--ease-exit),
+      display 140ms allow-discrete,
+      overlay 140ms allow-discrete;
     pointer-events: none;
   }
 
   @starting-style {
     [data-quote-dialog][open] {
       opacity: 0;
-      scale: 0.97;
-      translate: 0 6px;
+      scale: 0.94;
+      translate: 0 8px;
     }
   }
 
   [data-quote-dialog]::backdrop {
     opacity: 1;
     transition:
-      opacity var(--duration-fast) var(--ease-smooth-out),
-      display var(--duration-fast) allow-discrete,
-      overlay var(--duration-fast) allow-discrete;
+      opacity 160ms ease-out,
+      display 160ms allow-discrete,
+      overlay 160ms allow-discrete;
   }
 
   [data-quote-dialog][data-closing]::backdrop {
     opacity: 0;
-    transition-duration: var(--duration-quick);
+    transition-duration: 140ms;
+    transition-timing-function: var(--ease-exit);
   }
 
   @starting-style {
@@ -149,6 +194,7 @@ const dialogButton =
 
   @media (prefers-reduced-motion: reduce) {
     [data-quote-toolbar],
+    [data-quote-toolbar] > *,
     [data-quote-dialog],
     [data-quote-dialog]::backdrop {
       transition: none;
@@ -171,6 +217,7 @@ const dialogButton =
   import { postsMessages } from "@/lib/messages/posts";
   import type { PostContentChangedDetail } from "@/lib/post-original-switch";
   import { quoteCitation, renderQuoteCard, textFragmentUrl, type SelectedText } from "@/lib/quote-card";
+  import { acquireShellRecede, releaseShellRecede } from "@/lib/shell-recede";
   import { POST_CONTENT_CHANGED_EVENT } from "@/lib/site-events";
 
   function flashHighlightMarks(scope: HTMLElement, id: string) {
@@ -321,6 +368,7 @@ const dialogButton =
         const below = matchMedia("(pointer: coarse)").matches || rect.top - height - 10 < 8;
         const top = below ? rect.bottom + 10 : rect.top - height - 10;
         const left = Math.min(Math.max(rect.left + rect.width / 2 - width / 2, 8), innerWidth - width - 8);
+        toolbar.dataset.side = below ? "bottom" : "top";
         toolbar.style.transform = `translate(${left}px, ${top}px)`;
       };
       const evaluate = () => {
@@ -364,12 +412,15 @@ const dialogButton =
         }
       };
 
+      const recedeHolder = Symbol("quote-dialog");
+
       const openDialog = () => {
         clearDialogClose();
         const active = document.activeElement;
         if (active instanceof HTMLElement && !dialog.contains(active)) {
           returnFocusTo = active;
         }
+        acquireShellRecede(recedeHolder);
         if (!dialog.open) {
           dialog.showModal();
         }
@@ -378,8 +429,10 @@ const dialogButton =
       const closeDialog = () => {
         if (!dialog.open) {
           clearDialogClose();
+          releaseShellRecede(recedeHolder);
           return;
         }
+        releaseShellRecede(recedeHolder);
         if (prefersReducedMotion()) {
           clearDialogClose();
           dialog.close();
@@ -421,6 +474,7 @@ const dialogButton =
         () => {
           clearToolbarClose();
           clearDialogClose();
+          releaseShellRecede(recedeHolder);
         },
         { once: true },
       );
@@ -525,6 +579,7 @@ const dialogButton =
         "close",
         () => {
           clearDialogClose();
+          releaseShellRecede(recedeHolder);
           restoreFocus();
         },
         { signal },
