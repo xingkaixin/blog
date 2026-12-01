@@ -11,6 +11,14 @@ type ProjectSearchEntry = {
 
 type PillBox = { x: number; y: number; width: number; height: number };
 
+type DetailsAnimationEntry = {
+  anim: Animation;
+  bodyAnim?: Animation;
+  closing: boolean;
+};
+
+const MAX_STAGGER_ITEMS = 8;
+const STAGGER_STEP_MS = 28;
 const initializedRoots = new WeakSet<HTMLElement>();
 
 function prefersReducedMotion(): boolean {
@@ -228,7 +236,153 @@ export function initializeProjectConsole(root: HTMLElement): () => void {
   const controller = new AbortController();
   const { signal } = controller;
   const pill = filterTrack ? mountFilterPill(filterTrack) : null;
-  const cardAnimations = new Map<string, Animation>();
+  const cardAnimations = new Set<Animation>();
+  const detailsList = [...root.querySelectorAll<HTMLDetailsElement>(".project-details")];
+  const detailsAnimations = new WeakMap<HTMLDetailsElement, DetailsAnimationEntry>();
+
+  const measureClosedHeight = (details: HTMLDetailsElement): number | null => {
+    const summary = details.querySelector("summary");
+    if (!(summary instanceof HTMLElement)) {
+      return null;
+    }
+    const cs = getComputedStyle(details);
+    return (
+      summary.getBoundingClientRect().height +
+      parseFloat(cs.paddingTop) +
+      parseFloat(cs.paddingBottom) +
+      parseFloat(cs.borderTopWidth) +
+      parseFloat(cs.borderBottomWidth)
+    );
+  };
+
+  const clearDetailsAnimation = (details: HTMLDetailsElement) => {
+    const entry = detailsAnimations.get(details);
+    if (!entry) {
+      return;
+    }
+    detailsAnimations.delete(details);
+    entry.anim.cancel();
+    entry.bodyAnim?.cancel();
+    if (entry.closing) {
+      details.open = false;
+    }
+    details.style.height = "";
+    details.style.overflow = "";
+  };
+
+  const setDetailsOpen = (details: HTMLDetailsElement, targetOpen: boolean) => {
+    const entry = detailsAnimations.get(details);
+    if (entry) {
+      if (entry.closing !== targetOpen) {
+        return;
+      }
+    } else if (details.open === targetOpen) {
+      return;
+    }
+
+    const startHeight = details.getBoundingClientRect().height || details.offsetHeight;
+    if (entry) {
+      detailsAnimations.delete(details);
+      entry.anim.cancel();
+      entry.bodyAnim?.cancel();
+    }
+
+    if (prefersReducedMotion() || typeof details.animate !== "function") {
+      details.style.height = "";
+      details.style.overflow = "";
+      details.open = targetOpen;
+      return;
+    }
+
+    const easing = getCssEasing("--ease-smooth-out", "cubic-bezier(0.22, 1, 0.36, 1)");
+    const body = details.querySelector<HTMLElement>("[data-project-details-body]");
+
+    if (targetOpen) {
+      details.style.height = "";
+      details.open = true;
+      const endHeight = details.getBoundingClientRect().height || details.offsetHeight;
+      if (Math.abs(endHeight - startHeight) < 1) {
+        details.style.overflow = "";
+        return;
+      }
+      details.style.overflow = "hidden";
+      const anim = details.animate([{ height: `${startHeight}px` }, { height: `${endHeight}px` }], {
+        duration: 260,
+        easing,
+      });
+      const bodyAnim =
+        body && typeof body.animate === "function"
+          ? body.animate(
+              [
+                { opacity: 0, transform: "translate3d(0, -6px, 0)" },
+                { opacity: 1, transform: "translate3d(0, 0, 0)" },
+              ],
+              { duration: 200, delay: 40, easing, fill: "backwards" },
+            )
+          : undefined;
+      detailsAnimations.set(details, { anim, bodyAnim, closing: false });
+      void anim.finished
+        .catch(() => {})
+        .finally(() => {
+          if (detailsAnimations.get(details)?.anim !== anim) {
+            return;
+          }
+          detailsAnimations.delete(details);
+          details.style.height = "";
+          details.style.overflow = "";
+        });
+      return;
+    }
+
+    const closedHeight = measureClosedHeight(details);
+    if (closedHeight === null || startHeight <= closedHeight + 1) {
+      details.style.height = "";
+      details.style.overflow = "";
+      details.open = false;
+      return;
+    }
+
+    details.style.overflow = "hidden";
+    details.style.height = `${closedHeight}px`;
+    const anim = details.animate(
+      [{ height: `${startHeight}px` }, { height: `${closedHeight}px` }],
+      {
+        duration: 190,
+        easing,
+      },
+    );
+    const bodyAnim =
+      body && typeof body.animate === "function"
+        ? body.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 100, fill: "forwards" })
+        : undefined;
+    detailsAnimations.set(details, { anim, bodyAnim, closing: true });
+    void anim.finished
+      .catch(() => {})
+      .finally(() => {
+        if (detailsAnimations.get(details)?.anim !== anim) {
+          return;
+        }
+        bodyAnim?.cancel();
+        detailsAnimations.delete(details);
+        details.open = false;
+        details.style.height = "";
+        details.style.overflow = "";
+      });
+  };
+
+  for (const details of detailsList) {
+    const summary = details.querySelector("summary");
+    summary?.addEventListener(
+      "click",
+      (event) => {
+        event.preventDefault();
+        const entry = detailsAnimations.get(details);
+        const isOpen = entry ? !entry.closing : details.open;
+        setDetailsOpen(details, !isOpen);
+      },
+      { signal },
+    );
+  }
 
   let activeFilter = "all";
   let query = "";
@@ -261,10 +415,19 @@ export function initializeProjectConsole(root: HTMLElement): () => void {
   );
 
   const cancelCardAnimations = () => {
-    for (const anim of cardAnimations.values()) {
+    for (const anim of cardAnimations) {
       anim.cancel();
     }
     cardAnimations.clear();
+  };
+
+  const trackCardAnimation = (anim: Animation) => {
+    cardAnimations.add(anim);
+    void anim.finished
+      .catch(() => {})
+      .finally(() => {
+        cardAnimations.delete(anim);
+      });
   };
 
   const applyView = () => {
@@ -313,6 +476,7 @@ export function initializeProjectConsole(root: HTMLElement): () => void {
     const reducedMotion = prefersReducedMotion();
     const duration = isDesktopViewport() ? 190 : 280;
     const easing = getCssEasing("--ease-smooth-out", "cubic-bezier(0.22, 1, 0.36, 1)");
+    let revealIndex = 0;
 
     for (const entry of filtered) {
       const element = cards.get(entry.id);
@@ -324,7 +488,6 @@ export function initializeProjectConsole(root: HTMLElement): () => void {
         continue;
       }
       const prevRect = prevRects.get(entry.id);
-      let anim: Animation | null = null;
       if (prevRect) {
         if (reducedMotion) {
           continue;
@@ -334,33 +497,40 @@ export function initializeProjectConsole(root: HTMLElement): () => void {
         if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) {
           continue;
         }
-        anim = element.animate(
-          [
-            { transform: `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0)` },
-            { transform: "translate3d(0, 0, 0)" },
-          ],
-          { duration, easing },
+        trackCardAnimation(
+          element.animate(
+            [
+              { transform: `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0)` },
+              { transform: "translate3d(0, 0, 0)" },
+            ],
+            { duration, easing },
+          ),
+        );
+      } else if (reducedMotion) {
+        trackCardAnimation(
+          element.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing }),
         );
       } else {
-        anim = element.animate(
-          reducedMotion
-            ? [{ opacity: 0 }, { opacity: 1 }]
-            : [
-                { opacity: 0, transform: "translate3d(0, 8px, 0) scale(0.985)" },
-                { opacity: 1, transform: "translate3d(0, 0, 0) scale(1)" },
-              ],
-          { duration: reducedMotion ? 150 : duration, easing },
+        const delay = Math.min(revealIndex, MAX_STAGGER_ITEMS - 1) * STAGGER_STEP_MS;
+        revealIndex += 1;
+        trackCardAnimation(
+          element.animate(
+            [
+              { transform: "translate3d(0, 8px, 0) scale(0.985)" },
+              { transform: "translate3d(0, 0, 0) scale(1)" },
+            ],
+            { duration: 240, delay, easing, fill: "backwards" },
+          ),
+        );
+        trackCardAnimation(
+          element.animate([{ opacity: 0 }, { opacity: 1 }], {
+            duration: 130,
+            delay,
+            easing: "ease-out",
+            fill: "backwards",
+          }),
         );
       }
-      cardAnimations.set(entry.id, anim);
-      const currentAnim = anim;
-      void currentAnim.finished
-        .catch(() => {})
-        .finally(() => {
-          if (cardAnimations.get(entry.id) === currentAnim) {
-            cardAnimations.delete(entry.id);
-          }
-        });
     }
   };
 
@@ -442,6 +612,9 @@ export function initializeProjectConsole(root: HTMLElement): () => void {
     }
     disposeLogos?.();
     cancelCardAnimations();
+    for (const details of detailsList) {
+      clearDetailsAnimation(details);
+    }
     pill?.destroy();
     controller.abort();
   };

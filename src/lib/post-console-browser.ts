@@ -27,8 +27,12 @@ type PostConsoleRow = {
 
 type DetailsAnimationEntry = {
   anim: Animation;
+  children: Animation[];
   closing: boolean;
 };
+
+const MAX_STAGGER_ITEMS = 8;
+const STAGGER_STEP_MS = 28;
 
 const initializedRoots = new WeakSet<HTMLElement>();
 
@@ -88,7 +92,7 @@ export function initializePostConsole(root: HTMLElement): void {
   let previewSlug = initialActiveRow?.dataset.postRow ?? posts[0]?.slug ?? "";
 
   const monthAnimations = new WeakMap<HTMLDetailsElement, DetailsAnimationEntry>();
-  const rowAnimations = new Map<HTMLElement, Animation>();
+  const rowAnimations = new Set<Animation>();
 
   const isMonthTargetOpen = (month: HTMLDetailsElement) => {
     const entry = monthAnimations.get(month);
@@ -102,6 +106,9 @@ export function initializePostConsole(root: HTMLElement): void {
     }
     monthAnimations.delete(month);
     entry.anim.cancel();
+    for (const child of entry.children) {
+      child.cancel();
+    }
     if (entry.closing) {
       month.open = false;
     }
@@ -110,10 +117,19 @@ export function initializePostConsole(root: HTMLElement): void {
   };
 
   const cancelRowAnimations = () => {
-    for (const anim of rowAnimations.values()) {
+    for (const anim of rowAnimations) {
       anim.cancel();
     }
     rowAnimations.clear();
+  };
+
+  const trackRowAnimation = (anim: Animation) => {
+    rowAnimations.add(anim);
+    void anim.finished
+      .catch(() => {})
+      .finally(() => {
+        rowAnimations.delete(anim);
+      });
   };
 
   const visibleMonths = () => months.filter((month) => !month.hidden);
@@ -141,6 +157,9 @@ export function initializePostConsole(root: HTMLElement): void {
     if (entry) {
       monthAnimations.delete(month);
       entry.anim.cancel();
+      for (const child of entry.children) {
+        child.cancel();
+      }
     }
 
     if (!animate || prefersReducedMotion() || typeof month.animate !== "function") {
@@ -151,7 +170,7 @@ export function initializePostConsole(root: HTMLElement): void {
     }
 
     const easing = getCssEasing("--ease-smooth-out", "cubic-bezier(0.22, 1, 0.36, 1)");
-    const duration = 160;
+    const duration = targetOpen ? 240 : 180;
 
     if (targetOpen) {
       month.style.height = "";
@@ -166,7 +185,26 @@ export function initializePostConsole(root: HTMLElement): void {
         duration,
         easing,
       });
-      monthAnimations.set(month, { anim, closing: false });
+      const children: Animation[] = [];
+      const visibleMonthRows = [
+        ...month.querySelectorAll<HTMLElement>("[data-post-row]:not([hidden])"),
+      ];
+      visibleMonthRows.forEach((row, index) => {
+        if (typeof row.animate !== "function") {
+          return;
+        }
+        const delay = 35 + Math.min(index, 5) * 20;
+        children.push(
+          row.animate(
+            [
+              { opacity: 0, transform: "translate3d(0, -6px, 0)" },
+              { opacity: 1, transform: "translate3d(0, 0, 0)" },
+            ],
+            { duration: 200, delay, easing, fill: "backwards" },
+          ),
+        );
+      });
+      monthAnimations.set(month, { anim, children, closing: false });
       void anim.finished
         .catch(() => {})
         .finally(() => {
@@ -194,12 +232,23 @@ export function initializePostConsole(root: HTMLElement): void {
       duration,
       easing,
     });
-    monthAnimations.set(month, { anim, closing: true });
+    const children: Animation[] = [];
+    for (const row of month.querySelectorAll<HTMLElement>("[data-post-row]:not([hidden])")) {
+      if (typeof row.animate === "function") {
+        children.push(
+          row.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 100, fill: "forwards" }),
+        );
+      }
+    }
+    monthAnimations.set(month, { anim, children, closing: true });
     void anim.finished
       .catch(() => {})
       .finally(() => {
         if (monthAnimations.get(month)?.anim !== anim) {
           return;
+        }
+        for (const child of children) {
+          child.cancel();
         }
         monthAnimations.delete(month);
         month.open = false;
@@ -356,41 +405,40 @@ export function initializePostConsole(root: HTMLElement): void {
 
     const duration = rowFlipDuration();
     const easing = getCssEasing("--ease-smooth-out", "cubic-bezier(0.22, 1, 0.36, 1)");
+    let revealIndex = 0;
     for (const row of visibleRows) {
       const rect = row.getBoundingClientRect();
       if (rect.height === 0) {
         continue;
       }
       const beforeTop = beforeTopByRow.get(row);
-      let anim: Animation | null = null;
       if (beforeTop !== undefined) {
         const dy = beforeTop - rect.top;
         if (Math.abs(dy) >= 0.5) {
-          anim = row.animate(
-            [{ transform: `translate3d(0, ${dy}px, 0)` }, { transform: "translate3d(0, 0, 0)" }],
-            { duration, easing },
+          trackRowAnimation(
+            row.animate(
+              [{ transform: `translate3d(0, ${dy}px, 0)` }, { transform: "translate3d(0, 0, 0)" }],
+              { duration, easing },
+            ),
           );
         }
       } else if (wasHidden.has(row)) {
-        anim = row.animate(
-          [
-            { opacity: 0, transform: "translate3d(0, 8px, 0)" },
-            { opacity: 1, transform: "translate3d(0, 0, 0)" },
-          ],
-          { duration, easing },
+        const delay = Math.min(revealIndex, MAX_STAGGER_ITEMS - 1) * STAGGER_STEP_MS;
+        revealIndex += 1;
+        trackRowAnimation(
+          row.animate(
+            [{ transform: "translate3d(0, 8px, 0)" }, { transform: "translate3d(0, 0, 0)" }],
+            { duration: 240, delay, easing, fill: "backwards" },
+          ),
         );
-      }
-
-      if (anim) {
-        rowAnimations.set(row, anim);
-        const currentAnim = anim;
-        void currentAnim.finished
-          .catch(() => {})
-          .finally(() => {
-            if (rowAnimations.get(row) === currentAnim) {
-              rowAnimations.delete(row);
-            }
-          });
+        trackRowAnimation(
+          row.animate([{ opacity: 0 }, { opacity: 1 }], {
+            duration: 130,
+            delay,
+            easing: "ease-out",
+            fill: "backwards",
+          }),
+        );
       }
     }
   };

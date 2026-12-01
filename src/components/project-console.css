@@ -136,6 +136,22 @@
   display: none;
 }
 
+.project-details-chevron {
+  width: 0.35rem;
+  height: 0.35rem;
+  margin-top: -2px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform 260ms var(--ease-smooth-out);
+}
+
+.project-details[open] .project-details-chevron {
+  margin-top: 2px;
+  color: var(--accent);
+  transform: rotate(225deg);
+}
+
 .project-details .project-details-open,
 .project-details[open] .project-details-closed {
   display: none;
@@ -148,4 +164,10 @@
 
 .project-card:has(.project-details[open]) .project-card-surface {
   border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-details-chevron {
+    transition: none;
+  }
 }
