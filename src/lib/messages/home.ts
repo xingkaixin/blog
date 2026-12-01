@@ -118,10 +118,7 @@ const zh = {
     },
     species: ["红白锦鲤", "秋翠锦鲤", "黄金锦鲤", "白别甲", "丹顶锦鲤", "乌鲤"],
     failures: {
-      webgl2: "当前浏览器不支持 WebGL2，无法运行这片水面。",
-      "float-target": "当前设备不支持浮点渲染目标，无法运行波动仿真。",
-      canvas2d: "当前浏览器不支持 Canvas 2D，无法显示垂钓互动。",
-      shader: "着色器编译失败，无法运行这片水面。",
+      canvas2d: "当前浏览器不支持 Canvas 2D，无法运行这片水面。",
     } satisfies Record<PondFailure, string>,
   },
 };
@@ -253,11 +250,7 @@ const en: HomeMessages = {
     },
     species: ["Kohaku", "Shusui", "Ogon", "Shiro Bekko", "Tancho", "Karasu"],
     failures: {
-      webgl2: "This browser doesn't support WebGL2, so the pond can't run.",
-      "float-target":
-        "This device can't render to float targets, so the ripples can't be simulated.",
-      canvas2d: "This browser doesn't support Canvas 2D, so fishing isn't available.",
-      shader: "The shaders failed to compile, so the pond can't run.",
+      canvas2d: "This browser doesn't support Canvas 2D, so the pond can't run.",
     },
   },
 };

@@ -620,17 +620,14 @@ function installScreensaver() {
     const fragment = template.content.cloneNode(true) as DocumentFragment;
     const element = fragment.querySelector<HTMLElement>(".screensaver");
     const water = fragment.querySelector<HTMLCanvasElement>(".screensaver-water");
-    const overlay = fragment.querySelector<HTMLCanvasElement>(".screensaver-overlay");
-    if (!element || !water || !overlay) {
+    if (!element || !water) {
       return;
     }
 
     document.body.append(element);
     const result = createPond(water, {
       animated: true,
-      overlay,
       onFishingChange: () => {},
-      onContextRestored: hide,
     });
     if (!result.ok) {
       element.remove();
@@ -652,7 +649,7 @@ function installScreensaver() {
     element.dataset.leaving = "";
     void Promise.allSettled(element.getAnimations().map((animation) => animation.finished)).then(
       () => {
-        leaving?.destroy(true);
+        leaving?.destroy();
         element.remove();
       },
     );
