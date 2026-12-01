@@ -36,7 +36,7 @@ const t = chromeMessages[localeFromPath(Astro.url.pathname)].stamps;
       <ul class="stamp-grid">
         {
           stamps.map((stamp, index) => (
-            <li data-stamp={stamp.id}>
+            <li data-stamp={stamp.id} style={`--stamp-delay: ${30 + Math.min(index, 7) * 24}ms`}>
               <span class="stamp-seal" style={`--tilt: ${[-7, 4, -3, 6, -5, 3, -4, 7, -2, 5][index] ?? 0}deg`}>
                 <span lang="zh-CN">{stamp.seal}</span>
               </span>
@@ -107,9 +107,13 @@ const t = chromeMessages[localeFromPath(Astro.url.pathname)].stamps;
     font-size: 14px;
     text-align: left;
     cursor: pointer;
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
     transition:
-      opacity var(--duration-fast) var(--ease-smooth-out),
-      translate var(--duration-fast) var(--ease-smooth-out);
+      opacity 100ms ease-out,
+      translate 360ms var(--ease-spring-toast),
+      scale 360ms var(--ease-spring-toast);
   }
 
   .stamp-toast[hidden] {
@@ -118,20 +122,31 @@ const t = chromeMessages[localeFromPath(Astro.url.pathname)].stamps;
 
   .stamp-toast[data-closing] {
     opacity: 0;
-    translate: 0 -8px;
-    transition-duration: var(--duration-quick);
+    translate: 0 -10px;
+    scale: 0.97;
+    transition:
+      opacity 120ms var(--ease-exit),
+      translate 140ms var(--ease-exit),
+      scale 140ms var(--ease-exit);
     pointer-events: none;
   }
 
   @starting-style {
     .stamp-toast {
       opacity: 0;
-      translate: 0 -8px;
+      translate: 0 -12px;
+      scale: 0.95;
+    }
+
+    .stamp-toast .stamp-seal {
+      scale: 1.18;
     }
   }
 
   .stamp-toast .stamp-seal {
     width: 48px;
+    scale: 1;
+    transition: scale 260ms var(--ease-spring-toast) 30ms;
   }
 
   .stamp-toast .stamp-seal > span {
@@ -165,26 +180,37 @@ const t = chromeMessages[localeFromPath(Astro.url.pathname)].stamps;
     scale: 1;
     translate: 0 0;
     transition:
-      opacity var(--duration-fast) var(--ease-smooth-out),
-      scale var(--duration-fast) var(--ease-smooth-out),
-      translate var(--duration-fast) var(--ease-smooth-out),
-      display var(--duration-fast) allow-discrete,
-      overlay var(--duration-fast) allow-discrete;
+      opacity 95ms ease-out,
+      scale 320ms var(--ease-spring-panel),
+      translate 320ms var(--ease-spring-panel),
+      display 320ms allow-discrete,
+      overlay 320ms allow-discrete;
   }
 
   .stamp-dialog[data-closing] {
     opacity: 0;
-    scale: 0.97;
+    scale: 0.96;
     translate: 0 6px;
-    transition-duration: var(--duration-quick);
+    transition:
+      opacity 130ms var(--ease-exit),
+      scale 140ms var(--ease-exit),
+      translate 140ms var(--ease-exit),
+      display 140ms allow-discrete,
+      overlay 140ms allow-discrete;
     pointer-events: none;
   }
 
   @starting-style {
     .stamp-dialog[open] {
       opacity: 0;
-      scale: 0.97;
+      scale: 0.94;
+      translate: 0 8px;
+    }
+
+    .stamp-dialog[open] .stamp-grid li {
+      opacity: 0;
       translate: 0 6px;
+      scale: 0.94;
     }
   }
 
@@ -192,14 +218,15 @@ const t = chromeMessages[localeFromPath(Astro.url.pathname)].stamps;
     background: rgb(0 0 0 / 0.4);
     opacity: 1;
     transition:
-      opacity var(--duration-fast) var(--ease-smooth-out),
-      display var(--duration-fast) allow-discrete,
-      overlay var(--duration-fast) allow-discrete;
+      opacity 160ms ease-out,
+      display 160ms allow-discrete,
+      overlay 160ms allow-discrete;
   }
 
   .stamp-dialog[data-closing]::backdrop {
     opacity: 0;
-    transition-duration: var(--duration-quick);
+    transition-duration: 140ms;
+    transition-timing-function: var(--ease-exit);
   }
 
   @starting-style {
@@ -210,8 +237,10 @@ const t = chromeMessages[localeFromPath(Astro.url.pathname)].stamps;
 
   @media (prefers-reduced-motion: reduce) {
     .stamp-toast,
+    .stamp-toast .stamp-seal,
     .stamp-dialog,
-    .stamp-dialog::backdrop {
+    .stamp-dialog::backdrop,
+    .stamp-grid li {
       transition: none;
     }
   }
@@ -278,6 +307,13 @@ const t = chromeMessages[localeFromPath(Astro.url.pathname)].stamps;
     justify-items: center;
     align-content: start;
     gap: 10px;
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+    transition:
+      opacity 220ms var(--ease-smooth-out) var(--stamp-delay, 30ms),
+      translate 220ms var(--ease-smooth-out) var(--stamp-delay, 30ms),
+      scale 220ms var(--ease-smooth-out) var(--stamp-delay, 30ms);
   }
 
   .stamp-hint {

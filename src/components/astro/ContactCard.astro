@@ -96,24 +96,63 @@ const label = t.labels[contact.id] ?? contact.label;
     overflow: visible;
     background: transparent;
     opacity: 0;
+    transform-origin: bottom center;
+    translate: 0 6px;
+    scale: 0.98 0.92;
     pointer-events: none;
     --artifact-shadow: 0 2px 6px rgba(20, 21, 26, 0.08), 0 18px 36px -14px rgba(20, 21, 26, 0.35);
     width: max-content;
     max-width: calc(100vw - 24px);
     transition:
-      opacity 150ms ease-out,
-      display 150ms allow-discrete,
-      overlay 150ms allow-discrete;
+      opacity 120ms var(--ease-exit),
+      translate 120ms var(--ease-exit),
+      scale 120ms var(--ease-exit),
+      display 120ms allow-discrete,
+      overlay 120ms allow-discrete;
+  }
+
+  .artifact[data-side="left"] {
+    transform-origin: right center;
+    translate: 6px 0;
+    scale: 0.92 0.98;
+  }
+
+  .artifact[data-side="bottom"] {
+    transform-origin: top center;
+    translate: 0 -6px;
+    scale: 0.98 0.92;
   }
 
   .artifact:popover-open {
     display: block;
     opacity: 1;
+    translate: 0 0;
+    scale: 1 1;
     pointer-events: auto;
+    transition:
+      opacity 90ms ease-out,
+      translate 170ms var(--ease-smooth-out),
+      scale 170ms var(--ease-smooth-out),
+      display 170ms allow-discrete,
+      overlay 170ms allow-discrete;
   }
 
   @starting-style {
-    .artifact:popover-open { opacity: 0; }
+    .artifact:popover-open {
+      opacity: 0;
+      translate: 0 6px;
+      scale: 0.98 0.92;
+    }
+
+    .artifact[data-side="left"]:popover-open {
+      translate: 6px 0;
+      scale: 0.92 0.98;
+    }
+
+    .artifact[data-side="bottom"]:popover-open {
+      translate: 0 -6px;
+      scale: 0.98 0.92;
+    }
   }
 
   .artifact::before { content: ""; position: absolute; }
@@ -133,7 +172,13 @@ const label = t.labels[contact.id] ?? contact.label;
   .artifact[data-keyboard] .contact-surface { transform: none; }
 
   @media (prefers-reduced-motion: reduce) {
-    .artifact { transition: none; }
+    .artifact,
+    .artifact[data-side="left"],
+    .artifact[data-side="bottom"] {
+      translate: 0 0;
+      scale: 1 1;
+      transition: none;
+    }
     .contact-surface { transform: none; }
   }
 </style>
