@@ -1,5 +1,5 @@
 import { HIGHLIGHT_ATTR } from "@/lib/article-highlights";
-import { htmlLang, type Locale } from "@/lib/i18n";
+import { htmlLang, localeFromLang, ORIGINAL_CONTENT_PARAM, type Locale } from "@/lib/i18n";
 import { postsMessages } from "@/lib/messages/posts";
 import type { TocItem } from "@/lib/post-toc";
 import { POST_CONTENT_CHANGED_EVENT } from "@/lib/site-events";
@@ -111,6 +111,10 @@ export function parseOriginalPostHtml(
   uiLocale: Locale = "en",
 ): PostContentSnapshot | null {
   const parsed = new DOMParser().parseFromString(html, "text/html");
+  const docLang = parsed.documentElement?.getAttribute("lang")?.trim() ?? "";
+  if (docLang && localeFromLang(docLang) !== "zh") {
+    return null;
+  }
   const titleEl = parsed.querySelector<HTMLElement>("[data-post-title]");
   const summaryEl = parsed.querySelector<HTMLElement>("[data-post-summary]");
   const proseEl = parsed.querySelector<HTMLElement>("[data-quote-scope]");
@@ -145,6 +149,11 @@ export function parseOriginalPostHtml(
   };
 }
 
+function originalFetchHref(originalHref: string): string {
+  const separator = originalHref.includes("?") ? "&" : "?";
+  return `${originalHref}${separator}${ORIGINAL_CONTENT_PARAM}=1`;
+}
+
 async function fetchOriginalSnapshot(
   originalHref: string,
   uiLocale: Locale,
@@ -155,7 +164,7 @@ async function fetchOriginalSnapshot(
     return cached;
   }
   const pending = (async () => {
-    const response = await fetcher(originalHref, {
+    const response = await fetcher(originalFetchHref(originalHref), {
       headers: { Accept: "text/html" },
       credentials: "same-origin",
     });

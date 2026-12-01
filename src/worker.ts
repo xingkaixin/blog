@@ -1,4 +1,10 @@
-import { cookieLocale, localeFromPath, preferredLocale, translatedPath } from "./lib/i18n";
+import {
+  cookieLocale,
+  localeFromPath,
+  ORIGINAL_CONTENT_PARAM,
+  preferredLocale,
+  translatedPath,
+} from "./lib/i18n";
 import {
   estimateMarkdownTokens,
   markdownPathForPage,
@@ -49,6 +55,9 @@ function isChineseBilingualPage(pathname: string) {
 
 /** 中文双语页按访客的语言选择跳到英文版；手动选择记在 cookie 里，优先于浏览器语言。 */
 function englishRedirect(request: Request, url: URL) {
+  if (url.searchParams.get(ORIGINAL_CONTENT_PARAM) === "1") {
+    return null;
+  }
   const englishPath = translatedPath(url.pathname, "en");
   if (!isChineseBilingualPage(url.pathname) || !englishPath) {
     return null;

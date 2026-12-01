@@ -105,6 +105,11 @@ describe("post-original-switch", () => {
     ]);
   });
 
+  it("rejects English HTML when parsing original Chinese post", () => {
+    const englishHtml = ORIGINAL_POST_HTML.replace('lang="zh-CN"', 'lang="en"');
+    expect(parseOriginalPostHtml(englishHtml, "/posts/ai-thinking-effort/", "en")).toBeNull();
+  });
+
   it("switches article content in place to Chinese and back without changing UI locale", async () => {
     mountEnglishPostDom();
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(
@@ -131,6 +136,13 @@ describe("post-original-switch", () => {
     });
 
     expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(fetcher).toHaveBeenCalledWith(
+      "/posts/ai-thinking-effort/?original=1",
+      expect.objectContaining({
+        headers: { Accept: "text/html" },
+        credentials: "same-origin",
+      }),
+    );
     expect(document.documentElement.lang).toBe("en");
     expect(document.querySelector<HTMLElement>("[data-quote-scope]")?.lang).toBe("zh-CN");
     expect(document.querySelector<HTMLElement>("[data-quote-scope]")?.dataset.highlightPath).toBe(
