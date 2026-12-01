@@ -386,6 +386,17 @@
         "c47bebb12a99600c0d146de50df5e9e62827c6a52c1bc3475cbbff9711cf1d21"
       ]
     },
+    "agent-timeout-retry.png": {
+      "fingerprint": "f9b500601da60b5306fa979018ee6806bd30b5c5af5564d5381baaabd613374a",
+      "outputFingerprints": [
+        "1d2f8ceb5b61a306697c0a3c0cee7ff18fd1a75cc2a69508bb380f8cecf69ae8",
+        "44162d291e093d1ec13c9cd2b73d49d4ded5325f8b9d3aef802357e4726bfde6",
+        "3076042d7b304d5edd120c3f738cbb0d7c0b0da08287ef6199124e09b02e95bb",
+        "73786bccae2fab1831826889edda618d39503ac08ccbf5dfbccb4cdc37436847",
+        "67cf47e9e66f7cd397cf1d15e5301fc41bf752b54ec50367b519f99ef6dcd124",
+        "bc921b92dd8d9dce97a2b5429b14cbeb933c135e19a385169f7e547bc2a912ae"
+      ]
+    },
     "agentic-workflow-waiting-revalued.png": {
       "fingerprint": "799e31cd43fc6e4c4693bbd2f1b09ba9c5cbe7a54a272e307d59fa1febf8fb1f",
       "outputFingerprints": [
@@ -1352,17 +1363,6 @@
         "32fbaf33a6b353f589d02b33c208a77f26e569d5eea53ea3bf75feb1bcce1b42",
         "1dcda7ba2bb383b2df34d096e28f34074be77d353bf66d591cfb7f929d88877b",
         "e23d2e7e5151afab5761546608220e1945ef6e356f779364802ecb26bd35b3a7"
-      ]
-    },
-    "agent-timeout-retry.png": {
-      "fingerprint": "f9b500601da60b5306fa979018ee6806bd30b5c5af5564d5381baaabd613374a",
-      "outputFingerprints": [
-        "1d2f8ceb5b61a306697c0a3c0cee7ff18fd1a75cc2a69508bb380f8cecf69ae8",
-        "44162d291e093d1ec13c9cd2b73d49d4ded5325f8b9d3aef802357e4726bfde6",
-        "3076042d7b304d5edd120c3f738cbb0d7c0b0da08287ef6199124e09b02e95bb",
-        "73786bccae2fab1831826889edda618d39503ac08ccbf5dfbccb4cdc37436847",
-        "67cf47e9e66f7cd397cf1d15e5301fc41bf752b54ec50367b519f99ef6dcd124",
-        "bc921b92dd8d9dce97a2b5429b14cbeb933c135e19a385169f7e547bc2a912ae"
       ]
     }
   }
