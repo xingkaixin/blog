@@ -1,4 +1,4 @@
-import { KOI_COUNT, type KoiPose, type KoiSchool } from "./koi";
+import { KOI_COUNT, type KoiSchool, type PondBounds } from "./koi";
 
 export enum FishingPhase {
   Idle = "idle",
@@ -25,13 +25,43 @@ export const KOI_SPECIES = [
 
 export type Catch = { kind: "koi"; palette: number; length: number } | { kind: "bottle" };
 
-const BOTTLE_CHANCE = 0.25;
+export interface KoiCatchMotion {
+  readonly kind: "koi";
+  readonly duration: number;
+  readonly apex: number;
+  readonly sideCurve: number;
+  readonly startAngle: number;
+  readonly thrashFreq1: number;
+  readonly thrashFreq2: number;
+  readonly thrashPhase: number;
+  readonly burstTime: number;
+}
 
-type FishingState =
+export interface BottleCatchMotion {
+  readonly kind: "bottle";
+  readonly duration: number;
+  readonly apex: number;
+  readonly sideCurve: number;
+  readonly baseYaw: number;
+  readonly yawDrift: number;
+  readonly swingFreq: number;
+  readonly swingPhase: number;
+  readonly swingAmp: number;
+}
+
+export type CatchMotion = KoiCatchMotion | BottleCatchMotion;
+
+export type FishingState =
   | { phase: FishingPhase.Idle }
   | { phase: FishingPhase.Waiting; delay: number }
   | { phase: FishingPhase.Nibble | FishingPhase.Bite; fish: number }
-  | { phase: FishingPhase.Reeling; fish: number; catch: Catch; pose: KoiPose };
+  | {
+      phase: FishingPhase.Reeling;
+      fish: number;
+      catch: Catch;
+      origin: Point;
+      motion: CatchMotion;
+    };
 
 export interface FishingStatus {
   phase: FishingPhase;
@@ -40,18 +70,19 @@ export interface FishingStatus {
   missed?: boolean;
 }
 
-export const REEL_DURATION = 1.2;
+const BOTTLE_CHANCE = 0.25;
 
 export class Fishing {
   private current: FishingState = { phase: FishingPhase.Idle };
   private age = 0;
   private caught = 0;
-  private aim: Point = { x: 1.5, y: 0.5 };
-  readonly bobber: Point = { x: 1.5, y: 0.5 };
+  private aim: Point = { x: 0, y: 0 };
+  readonly bobber: Point = { x: 0, y: 0 };
 
   constructor(
     private readonly koi: KoiSchool,
-    private readonly addDrop: (u: number, v: number, amplitude: number) => void,
+    private readonly addRipple: (x: number, y: number, maxR: number, golden?: boolean) => void,
+    private readonly onSplash: (x: number, y: number) => void,
     private readonly onChange: (status: FishingStatus) => void,
   ) {}
 
@@ -80,123 +111,147 @@ export class Fishing {
     }
     this.aim = { ...this.bobber };
     this.transition(
-      active ? { phase: FishingPhase.Waiting, delay: 0 } : { phase: FishingPhase.Idle },
+      active ? { phase: FishingPhase.Waiting, delay: 0.4 } : { phase: FishingPhase.Idle },
     );
     if (active) {
-      this.ripple(0.018);
+      this.addRipple(this.bobber.x, this.bobber.y, 22, false);
     }
   }
 
-  move(x: number, y: number): void {
+  move(x: number, y: number, bounds: PondBounds): void {
     if (!Number.isFinite(x) || !Number.isFinite(y)) {
       return;
     }
     if (this.current.phase === FishingPhase.Waiting) {
-      this.aim = { x: Math.max(0.08, Math.min(2.92, x)), y: Math.max(0.1, Math.min(0.9, y)) };
+      const limitX = Math.max(12, bounds.halfX * 0.88);
+      const limitY = Math.max(10, bounds.halfY * 0.84);
+      this.aim = {
+        x: Math.max(-limitX, Math.min(limitX, x)),
+        y: Math.max(-limitY, Math.min(limitY, y)),
+      };
     }
   }
 
-  constrain(left: number, right: number): void {
-    this.aim.x = Math.max(left, Math.min(right, this.aim.x));
-    this.bobber.x = Math.max(left, Math.min(right, this.bobber.x));
+  constrain(bounds: PondBounds): void {
+    const limitX = Math.max(12, bounds.halfX * 0.88);
+    const limitY = Math.max(10, bounds.halfY * 0.84);
+    this.aim.x = Math.max(-limitX, Math.min(limitX, this.aim.x));
+    this.aim.y = Math.max(-limitY, Math.min(limitY, this.aim.y));
+    this.bobber.x = Math.max(-limitX, Math.min(limitX, this.bobber.x));
+    this.bobber.y = Math.max(-limitY, Math.min(limitY, this.bobber.y));
   }
 
   strike(): void {
     if (this.current.phase !== FishingPhase.Bite) {
       return;
     }
-    const fish = this.current.fish;
+    const fishIndex = this.current.fish;
+    const origin = { ...this.bobber };
+    const sign = Math.random() < 0.5 ? -1 : 1;
+
     // 第一竿总是鱼；之后偶尔提上来的是漂流瓶，咬钩的鱼松口游走
     if (this.caught > 0 && Math.random() < BOTTLE_CHANCE) {
       this.transition({
         phase: FishingPhase.Reeling,
         fish: -1,
         catch: { kind: "bottle" },
-        pose: {
-          vertices: new Float32Array(0),
-          mouth: { ...this.bobber },
-          angle: 0,
-          phase: 0,
-          length: 0,
+        origin,
+        motion: {
+          kind: "bottle",
+          duration: 1.55 + Math.random() * 0.22,
+          apex: 52 + Math.random() * 16,
+          sideCurve: (Math.random() - 0.5) * 24,
+          baseYaw: (Math.random() - 0.5) * 1.1,
+          yawDrift: sign * (0.45 + Math.random() * 0.7),
+          swingFreq: 7.5 + Math.random() * 2.4,
+          swingPhase: Math.random() * Math.PI * 2,
+          swingAmp: 0.42 + Math.random() * 0.16,
         },
       });
-      this.ripple(0.04);
+      this.addRipple(origin.x, origin.y, 34, true);
+      this.onSplash(origin.x, origin.y);
       return;
     }
-    const palette = this.koi.b[fish * 4 + 3];
-    const species = KOI_SPECIES[palette];
-    const mesh = this.koi.meshes[fish];
+
+    const fish = this.koi.fishes[fishIndex];
+    const species = KOI_SPECIES[fish.palette];
     this.transition({
       phase: FishingPhase.Reeling,
-      fish,
+      fish: fishIndex,
       catch: {
         kind: "koi",
-        palette,
+        palette: fish.palette,
         length: Math.round(species.min + Math.random() * (species.max - species.min)),
       },
-      pose: {
-        vertices: mesh.vertices.slice(),
-        mouth: { x: mesh.spine[0], y: mesh.spine[1] },
-        angle: Math.atan2(mesh.vertices[5], mesh.vertices[4]),
-        phase: this.koi.b[fish * 4 + 1],
-        length: this.koi.b[fish * 4] * 2,
+      origin,
+      motion: {
+        kind: "koi",
+        duration: 1.28 + Math.random() * 0.2,
+        apex: 62 + Math.random() * 16,
+        sideCurve: (Math.random() - 0.5) * 26,
+        startAngle: fish.angle,
+        thrashFreq1: 19 + Math.random() * 6,
+        thrashFreq2: 31 + Math.random() * 9,
+        thrashPhase: Math.random() * Math.PI * 2,
+        burstTime: 0.28 + Math.random() * 0.24,
       },
     });
-    this.ripple(0.04);
-  }
-
-  private ripple(amplitude: number): void {
-    this.addDrop(this.bobber.x / 3, this.bobber.y, amplitude);
+    this.addRipple(origin.x, origin.y, 34, true);
+    this.onSplash(origin.x, origin.y);
   }
 
   private distanceToMouth(index: number): number {
-    const { spine } = this.koi.meshes[index];
-    return Math.hypot(this.bobber.x - spine[0], this.bobber.y - spine[1]);
+    const mouth = this.koi.mouth(index);
+    return Math.hypot(this.bobber.x - mouth.x, this.bobber.y - mouth.y);
   }
 
-  private nearestFish(): number {
+  private nearestFish(attractRadius: number): number {
     let nearest = -1;
-    let distance = 0.55;
+    let best = attractRadius;
     for (let i = 0; i < KOI_COUNT; i++) {
-      const next = this.distanceToMouth(i);
-      if (next < distance) {
+      const dist = this.distanceToMouth(i);
+      if (dist < best) {
+        best = dist;
         nearest = i;
-        distance = next;
       }
     }
     return nearest;
   }
 
-  update(t: number, dt: number): void {
+  update(t: number, dt: number, bounds: PondBounds): void {
     const previousAge = this.age;
     this.age += dt;
     const state = this.current;
 
     if (state.phase === FishingPhase.Waiting) {
-      const blend = 1 - Math.exp(-dt * 10);
+      const blend = 1 - Math.exp(-dt * 9);
       const dx = (this.aim.x - this.bobber.x) * blend;
       const dy = (this.aim.y - this.bobber.y) * blend;
       this.bobber.x += dx;
       this.bobber.y += dy;
-      if (Math.hypot(dx, dy) > 0.004) {
-        this.ripple(0.004);
+      if (Math.hypot(dx, dy) > 1.8) {
+        this.addRipple(this.bobber.x, this.bobber.y, 12, false);
       }
     }
 
+    const attractRadius = Math.max(46, Math.min(bounds.halfX, bounds.halfY) * 0.72);
     const fish =
       "fish" in state
         ? state.fish
         : state.phase === FishingPhase.Waiting && this.age >= state.delay
-          ? this.nearestFish()
+          ? this.nearestFish(attractRadius)
           : -1;
     const underwater = fish >= 0 && state.phase !== FishingPhase.Reeling;
+
     this.koi.update(
       t,
       dt,
+      bounds,
       underwater
         ? {
             index: fish,
-            ...this.bobber,
+            x: this.bobber.x,
+            y: this.bobber.y,
             biting: state.phase === FishingPhase.Bite,
           }
         : undefined,
@@ -205,33 +260,33 @@ export class Fishing {
 
     switch (state.phase) {
       case FishingPhase.Waiting:
-        if (fish >= 0 && this.distanceToMouth(fish) < 0.06) {
+        if (fish >= 0 && this.distanceToMouth(fish) < 13) {
           this.transition({ phase: FishingPhase.Nibble, fish });
-          this.ripple(0.008);
+          this.addRipple(this.bobber.x, this.bobber.y, 18, false);
         }
         break;
       case FishingPhase.Nibble:
         if (this.age >= 0.95) {
           this.transition({ phase: FishingPhase.Bite, fish });
-          this.ripple(0.026);
+          this.addRipple(this.bobber.x, this.bobber.y, 28, true);
         }
         break;
       case FishingPhase.Bite:
-        if (Math.floor(this.age / 0.13) > Math.floor(previousAge / 0.13)) {
-          this.ripple(0.014);
+        if (Math.floor(this.age / 0.24) > Math.floor(previousAge / 0.24)) {
+          this.addRipple(this.bobber.x, this.bobber.y, 22, true);
         }
-        if (this.age >= 2) {
-          this.transition({ phase: FishingPhase.Waiting, delay: 3 }, true);
-          this.ripple(0.022);
+        if (this.age >= 2.2) {
+          this.transition({ phase: FishingPhase.Waiting, delay: 2.6 }, true);
+          this.addRipple(this.bobber.x, this.bobber.y, 24, false);
         }
         break;
       case FishingPhase.Reeling:
-        if (this.age >= REEL_DURATION) {
+        if (this.age >= state.motion.duration) {
           if (state.catch.kind === "koi") {
             this.caught++;
           }
-          this.transition({ phase: FishingPhase.Waiting, delay: 3 });
-          this.ripple(0.025);
+          this.transition({ phase: FishingPhase.Waiting, delay: 2.6 });
+          this.addRipple(this.bobber.x, this.bobber.y, 22, false);
         }
         break;
       case FishingPhase.Idle:

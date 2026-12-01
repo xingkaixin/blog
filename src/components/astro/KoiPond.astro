@@ -1,7 +1,7 @@
 ---
 /**
- * 锦鲤池：WebGL2 实时水面。渲染代码在滚进视口时才动态载入，
- * 并只在可见且用户未要求减少动效时消耗 GPU。
+ * 锦鲤池：纯 Canvas 2D 1x 整数像素体素池塘。
+ * 渲染代码在滚进视口时才动态载入，只在可见且用户未要求减少动效时运行。
  */
 import { localeFromPath } from "@/lib/i18n";
 import { homeMessages } from "@/lib/messages/home";
@@ -17,7 +17,6 @@ const t = homeMessages[localeFromPath(Astro.url.pathname)].koi;
     tabindex="0"
     aria-label={t.surface}
     aria-describedby="pond-instructions"></canvas>
-  <canvas class="pond-overlay" data-pond-overlay aria-hidden="true"></canvas>
   <p class="pond-hint" data-pond-hint role="status" aria-live="polite" aria-atomic="true">{t.phases.idle}</p>
   <div class="pond-dock" data-pond-dock hidden>
     <button type="button" class="pond-rod" data-pond-rod aria-pressed="false">
@@ -60,26 +59,14 @@ const t = homeMessages[localeFromPath(Astro.url.pathname)].koi;
     -webkit-user-select: none;
   }
 
-  /* 池子的世界坐标是 3:1，取景框比它高时横向裁切，画面才不会被压扁。
-     宽度必须由高度和 aspect-ratio 推出：一旦让 canvas 的内在尺寸参与布局，
-     绘制缓冲会把自己撑大，再触发 ResizeObserver，一路放大到像素上限。 */
   .pond-canvas {
     position: absolute;
-    top: 50%;
-    left: 50%;
-    display: block;
-    translate: -50% -50%;
-    aspect-ratio: 3 / 1;
-    height: 100%;
-    width: auto;
-  }
-
-  .pond-overlay {
-    position: absolute;
     inset: 0;
+    display: block;
     width: 100%;
     height: 100%;
-    pointer-events: none;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
   }
 
   .pond-stage:has(.pond-canvas:focus-visible) {
@@ -334,11 +321,11 @@ const t = homeMessages[localeFromPath(Astro.url.pathname)].koi;
   let controls: AbortController | null = null;
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
 
-  function teardown(loseContext = false) {
+  function teardown() {
     generation++;
     pending?.disconnect();
     pending = null;
-    pond?.destroy(loseContext);
+    pond?.destroy();
     pond = null;
     controls?.abort();
     controls = null;
@@ -346,7 +333,6 @@ const t = homeMessages[localeFromPath(Astro.url.pathname)].koi;
 
   async function mount(stage: HTMLElement, canvas: HTMLCanvasElement) {
     const hint = stage.querySelector<HTMLElement>("[data-pond-hint]");
-    const overlay = stage.querySelector<HTMLCanvasElement>("[data-pond-overlay]");
     const dock = stage.querySelector<HTMLElement>("[data-pond-dock]");
     const button = stage.querySelector<HTMLButtonElement>("[data-pond-rod]");
     const label = stage.querySelector<HTMLElement>("[data-pond-rod-label]");
@@ -354,7 +340,7 @@ const t = homeMessages[localeFromPath(Astro.url.pathname)].koi;
     const bottle = stage.querySelector<HTMLElement>("[data-pond-bottle]");
     const bottleOpen = stage.querySelector<HTMLAnchorElement>("[data-pond-bottle-open]");
     const bottleRelease = stage.querySelector<HTMLButtonElement>("[data-pond-bottle-release]");
-    if (!hint || !overlay || !dock || !button || !label || !count || !bottle || !bottleOpen || !bottleRelease) {return;}
+    if (!hint || !dock || !button || !label || !count || !bottle || !bottleOpen || !bottleRelease) {return;}
     const mine = generation;
     const [
       { createPond },
@@ -428,10 +414,8 @@ const t = homeMessages[localeFromPath(Astro.url.pathname)].koi;
     }
     const result = createPond(canvas, {
       animated: !motion.matches,
-      overlay,
       onFishingChange: updateFishing,
       onFirstDrop: () => hint?.classList.add("is-hidden"),
-      onContextRestored: setup,
     });
 
     if (!result.ok) {
@@ -482,6 +466,6 @@ const t = homeMessages[localeFromPath(Astro.url.pathname)].koi;
   }
 
   document.addEventListener("astro:page-load", setup);
-  document.addEventListener("astro:before-swap", () => teardown(true));
+  document.addEventListener("astro:before-swap", teardown);
   motion.addEventListener("change", setup);
 </script>
