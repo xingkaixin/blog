@@ -132,13 +132,18 @@ const SHANGHAI_OUTLINE =
     background: var(--surface);
     color: var(--ink-700);
     box-shadow: var(--shadow-card);
+    transform-origin: bottom center;
     opacity: 1;
-    scale: 1;
+    scale: 1 1;
     translate: 0 0;
     transition:
-      opacity 180ms ease-out,
-      scale 180ms var(--ease-smooth-out),
-      translate 180ms var(--ease-smooth-out);
+      opacity 120ms ease-out,
+      scale 300ms var(--ease-elastic-soft),
+      translate 300ms var(--ease-elastic-soft);
+  }
+
+  .shanghai-preview[data-side="bottom"] {
+    transform-origin: top center;
   }
 
   .shanghai-preview[hidden] {
@@ -147,25 +152,28 @@ const SHANGHAI_OUTLINE =
 
   .shanghai-preview[data-closing] {
     opacity: 0;
-    scale: 0.97;
-    translate: 0 4px;
-    transition-duration: 120ms;
+    scale: 0.97 0.94;
+    translate: 0 6px;
+    transition:
+      opacity 120ms var(--ease-exit),
+      scale 130ms var(--ease-exit),
+      translate 130ms var(--ease-exit);
     pointer-events: none;
   }
 
   .shanghai-preview[data-side="bottom"][data-closing] {
-    translate: 0 -4px;
+    translate: 0 -6px;
   }
 
   @starting-style {
     .shanghai-preview {
       opacity: 0;
-      scale: 0.97;
-      translate: 0 4px;
+      scale: 0.96 0.88;
+      translate: 0 6px;
     }
 
     .shanghai-preview[data-side="bottom"] {
-      translate: 0 -4px;
+      translate: 0 -6px;
     }
   }
 
@@ -247,12 +255,34 @@ const SHANGHAI_OUTLINE =
 
   .map-marker-halo {
     fill: var(--accent-soft);
+    transform-box: fill-box;
+    transform-origin: center;
+    opacity: 1;
+    scale: 1;
+    transition:
+      opacity 220ms var(--ease-smooth-out) 40ms,
+      scale 220ms var(--ease-smooth-out) 40ms;
   }
 
   .map-marker {
     fill: var(--accent);
     stroke: var(--surface);
     stroke-width: 1.5;
+    transform-box: fill-box;
+    transform-origin: center;
+    opacity: 1;
+    scale: 1;
+    transition:
+      opacity 220ms var(--ease-smooth-out) 40ms,
+      scale 220ms var(--ease-smooth-out) 40ms;
+  }
+
+  @starting-style {
+    .shanghai-preview .map-marker,
+    .shanghai-preview .map-marker-halo {
+      opacity: 0;
+      scale: 0.6;
+    }
   }
 
   .map-leader {
@@ -310,7 +340,12 @@ const SHANGHAI_OUTLINE =
 
   @media (prefers-reduced-motion: reduce) {
     .shanghai-preview {
-      transition-property: opacity;
+      transition: opacity 120ms ease-out;
+    }
+
+    .map-marker,
+    .map-marker-halo {
+      transition: none;
     }
 
     .shanghai-preview[data-closing],

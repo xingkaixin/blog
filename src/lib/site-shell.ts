@@ -13,6 +13,7 @@ import type { PondHandle } from "@/lib/koi-pond/pond";
 import { attachMobileFootBar } from "@/lib/mobile-foot-bar";
 import { installPostTransitions } from "@/lib/post-transition";
 import { openSearch } from "@/lib/search-launcher";
+import { acquireShellRecede, releaseShellRecede } from "@/lib/shell-recede";
 import { THEME_TOGGLE_EVENT } from "@/lib/site-events";
 import { installSiteShortcuts } from "@/lib/site-shortcuts";
 import { skipToContent } from "@/lib/skip-to-content";
@@ -242,12 +243,15 @@ class StampBook extends HTMLElement {
       delete dialog.dataset.closing;
     };
 
+    const recedeHolder = Symbol("stamp-dialog");
+
     const openDialog = () => {
       clearDialogClose();
       const active = document.activeElement;
       if (active instanceof HTMLElement && !dialog.contains(active)) {
         returnFocusTo = active;
       }
+      acquireShellRecede(recedeHolder);
       if (!dialog.open) {
         dialog.showModal();
       }
@@ -256,8 +260,10 @@ class StampBook extends HTMLElement {
     const closeDialog = () => {
       if (!dialog.open) {
         clearDialogClose();
+        releaseShellRecede(recedeHolder);
         return;
       }
+      releaseShellRecede(recedeHolder);
       if (prefersReducedMotion()) {
         clearDialogClose();
         dialog.close();
@@ -299,6 +305,7 @@ class StampBook extends HTMLElement {
       () => {
         clearToastClose();
         clearDialogClose();
+        releaseShellRecede(recedeHolder);
       },
       { once: true },
     );
@@ -339,6 +346,7 @@ class StampBook extends HTMLElement {
       "close",
       () => {
         clearDialogClose();
+        releaseShellRecede(recedeHolder);
         restoreFocus();
       },
       { signal },
