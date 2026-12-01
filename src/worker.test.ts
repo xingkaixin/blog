@@ -10,7 +10,7 @@ const env = {
           headers: { "Content-Type": "text/plain", "Cache-Control": "max-age=0" },
         });
       }
-      if (pathname === "/" || pathname === "/about/") {
+      if (pathname === "/" || pathname === "/about/" || pathname === "/posts/demo-post/") {
         return new Response("<h1>博客</h1>", {
           headers: { "Content-Type": "text/html", Vary: "Accept-Encoding" },
         });
@@ -111,6 +111,22 @@ describe("Worker language redirect", () => {
       const response = await worker.fetch(new Request("https://xingkaixin.me/", { headers }), env);
 
       expect(response.status).toBe(200);
+    },
+  );
+
+  it.each([
+    ["an English cookie", { Cookie: "lang=en" }],
+    ["an English browser", { "Accept-Language": "en-US,en;q=0.9" }],
+  ])(
+    "serves the Chinese post without redirecting when original=1 is set (%s)",
+    async (_, headers) => {
+      const response = await worker.fetch(
+        new Request("https://xingkaixin.me/posts/demo-post/?original=1", { headers }),
+        env,
+      );
+
+      expect(response.status).toBe(200);
+      expect(await response.text()).toBe("<h1>博客</h1>");
     },
   );
 });
