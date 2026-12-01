@@ -83,13 +83,18 @@ export async function reconcileArtifacts(
 
   fs.mkdirSync(options.outputDirectory, { recursive: true });
   const manifest = readManifest(options.manifestFile);
-  const nextManifest: ArtifactManifest = { version: MANIFEST_VERSION, entries: {} };
   const expectedOutputs = validatePlans(options.outputDirectory, options.plans);
 
-  const states = await mapWithConcurrency(
+  const reconciled = await mapWithConcurrency(
     options.plans,
     options.concurrency ?? 1,
-    async (plan): Promise<"generated" | "reused"> => {
+    async (
+      plan,
+    ): Promise<{
+      key: string;
+      state: "generated" | "reused";
+      entry: ArtifactManifestEntry;
+    }> => {
       const currentFingerprint = plan.fingerprint();
       const currentEntry = manifest.entries[plan.key];
       if (
@@ -101,23 +106,30 @@ export async function reconcileArtifacts(
             fingerprint([fs.readFileSync(output)]) === currentEntry.outputFingerprints[index],
         )
       ) {
-        nextManifest.entries[plan.key] = currentEntry;
-        return "reused";
+        return { key: plan.key, state: "reused", entry: currentEntry };
       }
 
       await plan.generate();
-      nextManifest.entries[plan.key] = {
-        fingerprint: currentFingerprint,
-        outputFingerprints: plan.outputs.map((output) => {
-          if (!fs.existsSync(output)) {
-            throw new Error(`生成计划未写入声明的输出: ${output}`);
-          }
-          return fingerprint([fs.readFileSync(output)]);
-        }),
+      return {
+        key: plan.key,
+        state: "generated",
+        entry: {
+          fingerprint: currentFingerprint,
+          outputFingerprints: plan.outputs.map((output) => {
+            if (!fs.existsSync(output)) {
+              throw new Error(`生成计划未写入声明的输出: ${output}`);
+            }
+            return fingerprint([fs.readFileSync(output)]);
+          }),
+        },
       };
-      return "generated";
     },
   );
+
+  const nextManifest: ArtifactManifest = {
+    version: MANIFEST_VERSION,
+    entries: Object.fromEntries(reconciled.map((item) => [item.key, item.entry])),
+  };
 
   const extensions = Array.isArray(options.artifactExtension)
     ? options.artifactExtension
@@ -130,8 +142,8 @@ export async function reconcileArtifacts(
   );
   writeManifest(options.manifestFile, nextManifest);
   return {
-    generated: states.filter((state) => state === "generated").length,
-    reused: states.filter((state) => state === "reused").length,
+    generated: reconciled.filter((item) => item.state === "generated").length,
+    reused: reconciled.filter((item) => item.state === "reused").length,
     removed,
   };
 }
