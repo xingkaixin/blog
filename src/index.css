@@ -58,7 +58,94 @@
   --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --ease-recede: cubic-bezier(0.2, 0.9, 0.1, 1);
+  --ease-elastic-menu: cubic-bezier(0.2, 1.45, 0.35, 1);
+  --ease-elastic-soft: cubic-bezier(0.2, 1.32, 0.35, 1);
+  --ease-spring-panel: cubic-bezier(0.18, 1.32, 0.32, 1);
+  --ease-spring-preview: cubic-bezier(0.2, 1.24, 0.35, 1);
+  --ease-spring-toast: cubic-bezier(0.2, 1.28, 0.35, 1);
   --distance-base: 8px;
+}
+
+@supports (animation-timing-function: linear(0, 1)) {
+  :root {
+    --ease-spring-panel: linear(
+      0,
+      0.0617,
+      0.2047,
+      0.3798,
+      0.5541,
+      0.708,
+      0.8325,
+      0.9253,
+      0.9888,
+      1.0278,
+      1.0478,
+      1.0542,
+      1.0518,
+      1.0446,
+      1.0352,
+      1.0256,
+      1.0171,
+      1.01,
+      1.0047,
+      1.0011,
+      1
+    );
+    --ease-spring-preview: linear(
+      0,
+      0.0923,
+      0.3031,
+      0.5499,
+      0.7766,
+      0.9524,
+      1.0673,
+      1.1256,
+      1.1397,
+      1.1244,
+      1.0939,
+      1.0594,
+      1.0283,
+      1.0046,
+      0.9894,
+      0.982,
+      0.9805,
+      0.983,
+      0.9874,
+      0.9922,
+      0.9964,
+      0.9996,
+      1.0016,
+      1.0026,
+      1
+    );
+    --ease-spring-toast: linear(
+      0,
+      0.0678,
+      0.226,
+      0.4199,
+      0.6112,
+      0.777,
+      0.9064,
+      0.9973,
+      1.0533,
+      1.0809,
+      1.0877,
+      1.0808,
+      1.0665,
+      1.0494,
+      1.0328,
+      1.0185,
+      1.0074,
+      0.9997,
+      0.995,
+      0.9928,
+      0.9923,
+      0.993,
+      1
+    );
+  }
 }
 
 /* 首页夜景（片尾、池塘）沿用暗色 token；滚到夜景时页眉、页脚、场景导航和季节标签一起变暗 */
@@ -525,6 +612,21 @@ body {
    通用动效
    ============================================================ */
 
+[data-site-shell] {
+  transform-origin: 50% var(--recede-origin-y, 50vh);
+  transition:
+    transform 220ms var(--ease-smooth-out),
+    filter 220ms var(--ease-smooth-out);
+}
+
+[data-site-shell][data-shell-recede] {
+  transform: scale(0.975);
+  filter: blur(2px);
+  transition:
+    transform 340ms var(--ease-recede),
+    filter 340ms var(--ease-recede);
+}
+
 .sliding-pill {
   pointer-events: none;
   will-change: transform;
@@ -591,7 +693,7 @@ body:has([data-command-palette]:not([data-search-source="pointer"]))
 @media (max-width: 639px) {
   .dialog-popup[data-command-palette][data-search-source="pointer"] {
     transition:
-      opacity var(--duration-fast) var(--ease-drawer),
+      opacity 110ms ease-out,
       translate var(--duration-fast) var(--ease-drawer);
   }
 
@@ -619,12 +721,12 @@ body:has([data-command-palette]:not([data-search-source="pointer"]))
 @media (min-width: 640px) {
   .dialog-popup[data-command-palette][data-search-source="pointer"] {
     transition:
-      opacity 180ms var(--ease-drawer),
+      opacity 90ms ease-out,
       transform 180ms var(--ease-drawer);
   }
 
   body:has([data-command-palette][data-search-source="pointer"]) .dialog-backdrop {
-    transition-duration: 180ms;
+    transition-duration: 160ms;
     transition-timing-function: var(--ease-drawer);
   }
 
@@ -672,21 +774,25 @@ body:has([data-command-palette]:not([data-search-source="pointer"]))
 
 .t-dropdown[data-origin="top-right"] {
   transform-origin: calc(100% - 17px) -10px;
-  transform: translateY(-6px) scale(0.92);
+  transform: translateY(-6px) scale(0.96, 0.86);
+  transition:
+    transform 140ms var(--ease-exit),
+    opacity 120ms var(--ease-exit),
+    visibility 0s 140ms;
 }
 
 .t-dropdown.is-open {
   visibility: visible;
   transition-delay: 0s;
-  transform: translateY(0) scale(1);
+  transform: translateY(0) scale(1, 1);
   opacity: 1;
   pointer-events: auto;
 }
 
 .t-dropdown[data-origin="top-right"].is-open {
   transition:
-    transform 240ms var(--ease-drawer),
-    opacity 240ms var(--ease-drawer),
+    transform 360ms var(--ease-elastic-menu),
+    opacity 170ms ease-out,
     visibility 0s 0s;
 }
 
@@ -695,8 +801,8 @@ body:has([data-command-palette]:not([data-search-source="pointer"]))
   transform: translateY(-4px);
   scale: 1;
   transition:
-    opacity var(--duration-quick) var(--ease-smooth-out) 0ms,
-    transform 120ms var(--ease-smooth-out) 0ms,
+    opacity 120ms var(--ease-exit) 0ms,
+    transform 120ms var(--ease-exit) 0ms,
     scale 120ms var(--ease-smooth-out) 0ms,
     background-color var(--duration-quick) var(--ease-smooth-out) 0ms,
     color var(--duration-quick) var(--ease-smooth-out) 0ms;
@@ -706,10 +812,10 @@ body:has([data-command-palette]:not([data-search-source="pointer"]))
   opacity: 1;
   transform: translateY(0);
   transition:
-    opacity var(--duration-quick) var(--ease-smooth-out)
-      calc(var(--item-index, 0) * var(--duration-stagger-tight)),
-    transform var(--duration-quick) var(--ease-smooth-out)
-      calc(var(--item-index, 0) * var(--duration-stagger-tight)),
+    opacity 170ms var(--ease-smooth-out)
+      calc(20ms + var(--item-index, 0) * var(--duration-stagger-tight)),
+    transform 170ms var(--ease-smooth-out)
+      calc(20ms + var(--item-index, 0) * var(--duration-stagger-tight)),
     scale 120ms var(--ease-smooth-out) 0ms,
     background-color var(--duration-quick) var(--ease-smooth-out) 0ms,
     color var(--duration-quick) var(--ease-smooth-out) 0ms;
@@ -982,6 +1088,13 @@ html[data-darkroom-transition]::view-transition-new(root) {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  [data-site-shell],
+  [data-site-shell][data-shell-recede] {
+    transform: none;
+    filter: none;
+    transition: none;
   }
 
   .sliding-pill {
