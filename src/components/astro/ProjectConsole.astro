@@ -170,11 +170,12 @@ const showingTemplate =
                   ))}
                 </div>
                 <details class="project-details mt-3">
-                  <summary class="inline-flex cursor-pointer list-none items-center gap-1 font-mono text-[10.5px] text-ink-400 transition-colors hover:text-ink-700 focus-visible:rounded-[4px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40">
-                    <span class="project-details-closed">{t.details} ▾</span>
-                    <span class="project-details-open">{t.collapseDetails} ▴</span>
+                  <summary class="inline-flex cursor-pointer list-none items-center gap-1.5 font-mono text-[10.5px] text-ink-400 transition-colors hover:text-ink-700 focus-visible:rounded-[4px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40">
+                    <span class="project-details-closed">{t.details}</span>
+                    <span class="project-details-open">{t.collapseDetails}</span>
+                    <span aria-hidden="true" class="project-details-chevron"></span>
                   </summary>
-                  <p class="mt-2 border-t border-dashed border-line pt-2 text-[12px] leading-5 text-ink-500">
+                  <p data-project-details-body class="mt-2 border-t border-dashed border-line pt-2 text-[12px] leading-5 text-ink-500">
                     {view.description}
                   </p>
                 </details>

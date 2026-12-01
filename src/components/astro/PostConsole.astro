@@ -218,7 +218,7 @@ const consoleDataJson = JSON.stringify(consolePayload).replaceAll("<", "\\u003c"
     border-right: 1.5px solid currentColor;
     border-bottom: 1.5px solid currentColor;
     transform: rotate(-45deg);
-    transition: transform var(--duration-quick);
+    transition: transform 240ms var(--ease-smooth-out);
   }
 
   [data-post-console] .pc-m[open] > .pc-sum::before {

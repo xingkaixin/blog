@@ -628,7 +628,7 @@ const t = postsMessages[locale].toc;
           const easing =
             getComputedStyle(document.documentElement).getPropertyValue("--ease-smooth-out").trim() ||
             "cubic-bezier(0.22, 1, 0.36, 1)";
-          const duration = 160;
+          const duration = targetOpen ? 240 : 180;
 
           if (targetOpen) {
             details.style.height = "";
@@ -643,6 +643,19 @@ const t = postsMessages[locale].toc;
               [{ height: `${startHeight}px` }, { height: `${endHeight}px` }],
               { duration, easing },
             );
+            for (const section of details.querySelectorAll<HTMLElement>(
+              "[data-toc-highlights]:not([hidden]), [data-toc-mobile-list]:not([hidden])",
+            )) {
+              if (typeof section.animate === "function") {
+                section.animate(
+                  [
+                    { opacity: 0, transform: "translate3d(0, -6px, 0)" },
+                    { opacity: 1, transform: "translate3d(0, 0, 0)" },
+                  ],
+                  { duration: 200, delay: 35, easing, fill: "backwards" },
+                );
+              }
+            }
             tocDetailsAnimations.set(details, { anim, closing: false });
             void anim.finished
               .catch(() => {})
