@@ -397,6 +397,17 @@
         "bc921b92dd8d9dce97a2b5429b14cbeb933c135e19a385169f7e547bc2a912ae"
       ]
     },
+    "agent-workflow-duplicate-steps.png": {
+      "fingerprint": "b87821a5e7db727b2f5cc4b7758a47fd15fd009ef1244af465f81fb7aae6ddfb",
+      "outputFingerprints": [
+        "4ad26308520938c0b633ecde22ddb85f418a345b30344e82216ac99a74cd89c6",
+        "1e5a9c54c785cab2ebcba03b39aa701c609aa145a929e9812a25a1587a5fdcc6",
+        "43a839c280c8f7890223d3866ca9c90468abb850d8b29807c2340ce2c1035b36",
+        "b639cdfbfcdaa8dd702114fb7cc174dda044a78a035eafa8b774d2640fc1cf8b",
+        "330e733c2759e53f221be3c0d9b420ec376495fc148d012202efcb6971b784af",
+        "70f23b047450b0ef80066237efaba6532e807c08b01ebb403d90288ed14f3282"
+      ]
+    },
     "agentic-workflow-waiting-revalued.png": {
       "fingerprint": "799e31cd43fc6e4c4693bbd2f1b09ba9c5cbe7a54a272e307d59fa1febf8fb1f",
       "outputFingerprints": [
