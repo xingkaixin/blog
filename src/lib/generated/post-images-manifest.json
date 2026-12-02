@@ -771,6 +771,17 @@
         "c93d2dc0c69e5befe18f0e80e7572291175f19fe357da3590b865c26492c3992"
       ]
     },
+    "/posts/images/agent-workflow-duplicate-steps/agent-workflow-duplicate-steps-01.png": {
+      "fingerprint": "a6691177404cdc0a8b3821b606568b87af04cb3dfdd492cfb4ba42629628e7ed",
+      "outputFingerprints": [
+        "bb2d90e954bf4a9bcfb67b07468f6719776455e93d83889d640b75d1fb5040dc",
+        "e60c98f126fa7d00d9ba9007e29f97d018174b177dc16b31d9b9689f831a0d62",
+        "fde18375fda28b772e45827645d6128733859f07799006f9df2d6e6b30055353",
+        "d370f3979e72b1eeb579adc309950461f8f854786f51c3cb999d794daf8371b4",
+        "075ac47f0ae05cd0cf4bb241127b4a5ec250c6cd5bf7c533b7f89dfd79ea0b58",
+        "1042d2eb680e0bc764becc91db79ccee887836fcfd1b3f72d966960b3a419f40"
+      ]
+    },
     "/posts/images/agentic-workflow-waiting-revalued/agentic-workflow-waiting-revalued-01.png": {
       "fingerprint": "34599240cfacae0146bf811a4bb7c290b428510c65c5d6660278ed70a0dfdd1a",
       "outputFingerprints": [

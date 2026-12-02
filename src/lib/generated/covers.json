@@ -359,6 +359,16 @@
     "width": 1880,
     "height": 800
   },
+  "agent-workflow-duplicate-steps.png": {
+    "mobile": "/cover/agent-workflow-duplicate-steps-400.93f921c3.webp",
+    "desktop": "/cover/agent-workflow-duplicate-steps-800.93f921c3.webp",
+    "full": "/cover/agent-workflow-duplicate-steps.93f921c3.webp",
+    "mobileAvif": "/cover/agent-workflow-duplicate-steps-400.05eaa68b.avif",
+    "desktopAvif": "/cover/agent-workflow-duplicate-steps-800.05eaa68b.avif",
+    "fullAvif": "/cover/agent-workflow-duplicate-steps.05eaa68b.avif",
+    "width": 1880,
+    "height": 800
+  },
   "agentic-workflow-waiting-revalued.png": {
     "mobile": "/cover/agentic-workflow-waiting-revalued-400.80d02f6b.webp",
     "desktop": "/cover/agentic-workflow-waiting-revalued-800.80d02f6b.webp",
