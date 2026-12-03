@@ -1,6 +1,7 @@
 ---
 import jetBrainsMono400CoreUrl from "@/assets/fonts/jetbrains-mono-400-core.woff2?url";
 import outfit400CoreUrl from "@/assets/fonts/outfit-400-core.woff2?url";
+import smileySans400CoreUrl from "@/assets/fonts/smiley-sans-oblique-400-core.woff2?url";
 import smileyFontUrl from "@/assets/fonts/smiley-sans.css?url";
 import { ClientRouter } from "astro:transitions";
 import MobileFootBar, { type FootBarConfig } from "@/components/astro/MobileFootBar.astro";
@@ -54,6 +55,7 @@ type Props = {
   noindex?: boolean;
   smartHeader?: boolean;
   footerStage?: boolean;
+  preloadDisplayFont?: boolean;
   compactHeader?: CompactHeaderProps;
   footBar?: FootBarConfig;
 };
@@ -63,6 +65,7 @@ const {
   noindex = false,
   smartHeader = meta.type === "article",
   footerStage = true,
+  preloadDisplayFont = meta.type === "article",
   compactHeader,
   footBar = { kind: "tabs" },
 } = Astro.props;
@@ -81,8 +84,12 @@ const switchPath = translatedPath(Astro.url.pathname, switchLocale);
 const image = pageImage(meta, locale);
 const title = pageTitle(meta, locale);
 const themeToggleEvent = THEME_TOGGLE_EVENT;
-// 只预加载每页首屏都会用到的核心字体
-const preloadFontUrls = [outfit400CoreUrl, jetBrainsMono400CoreUrl];
+// 只预加载每页首屏都会用到的核心字体；带首屏得意黑大标题的页面一并预加载核心子集
+const preloadFontUrls = [
+  outfit400CoreUrl,
+  jetBrainsMono400CoreUrl,
+  ...(preloadDisplayFont ? [smileySans400CoreUrl] : []),
+];
 const navItems = desktopNavigation(locale);
 const pageTransition = {
   forwards: {

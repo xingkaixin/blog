@@ -120,7 +120,14 @@ export function rehypeBlogContent() {
         node.properties = {
           ...node.properties,
           loading: "lazy",
-          className: ["block", "w-full", "rounded-2xl"],
+          className: [
+            "block",
+            "aspect-video",
+            "w-full",
+            "rounded-2xl",
+            "bg-ink-50",
+            "object-cover",
+          ],
         };
         return;
       }
@@ -180,7 +187,7 @@ export function rehypeBlogContent() {
             height: responsive.height,
             loading: "lazy",
             decoding: "async",
-            className: ["block", "w-full", "rounded-2xl"],
+            className: ["block", "w-full", "rounded-2xl", "bg-ink-50"],
           },
           children: [],
         },

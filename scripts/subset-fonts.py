@@ -78,6 +78,25 @@ def holiday_logo_title_text() -> str:
     return f"{names}方印本尊"
 
 
+@dataclass(frozen=True)
+class FallbackSpec:
+    family: str
+    locals: tuple[str, ...]
+    reference_width: float
+    measure: str = "latin"
+    sheet: str | None = None
+
+
+LATIN_WEIGHTS = {
+    "a": 0.08167, "b": 0.01492, "c": 0.02782, "d": 0.04253, "e": 0.12702,
+    "f": 0.02228, "g": 0.02015, "h": 0.06094, "i": 0.06966, "j": 0.00153,
+    "k": 0.00772, "l": 0.04025, "m": 0.02406, "n": 0.06749, "o": 0.07507,
+    "p": 0.01929, "q": 0.00095, "r": 0.05987, "s": 0.06327, "t": 0.09056,
+    "u": 0.02758, "v": 0.00978, "w": 0.02360, "x": 0.00150, "y": 0.01974,
+    "z": 0.00074, " ": 0.18000,
+}
+
+
 @dataclass
 class Face:
     family: str
@@ -92,6 +111,7 @@ class Face:
     core_ascii: bool = True
     # 静态页读不到的文字，只有点进页面才渲染或来自线上数据。
     static_text: Callable[[], str] | None = None
+    fallback: FallbackSpec | None = None
     chars: set[int] = field(default_factory=set)
     features: set[str] = field(default_factory=set)
     hyphenates: bool = False
@@ -99,13 +119,26 @@ class Face:
 
 
 FACES = [
-    Face("Outfit", 400, "outfit-400", [NODE_MODULES / "@fontsource/outfit/files/outfit-latin-400-normal.woff2"]),
-    Face("Outfit", 500, "outfit-500", [NODE_MODULES / "@fontsource/outfit/files/outfit-latin-500-normal.woff2"]),
+    Face(
+        "Outfit",
+        400,
+        "outfit-400",
+        [NODE_MODULES / "@fontsource/outfit/files/outfit-latin-400-normal.woff2"],
+        fallback=FallbackSpec("Outfit Fallback", ("Arial", "Helvetica Neue"), 0.448),
+    ),
+    Face(
+        "Outfit",
+        500,
+        "outfit-500",
+        [NODE_MODULES / "@fontsource/outfit/files/outfit-latin-500-normal.woff2"],
+        fallback=FallbackSpec("Outfit Fallback", ("Arial", "Helvetica Neue"), 0.448),
+    ),
     Face(
         "JetBrains Mono",
         400,
         "jetbrains-mono-400",
         [NODE_MODULES / "@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2"],
+        fallback=FallbackSpec("JetBrains Mono Fallback", ("Menlo", "Consolas", "Courier New"), 0.6),
     ),
     Face(
         "Dancing Script",
@@ -124,6 +157,13 @@ FACES = [
         rename="XKX Display",
         local="Smiley Sans Oblique",
         static_text=holiday_logo_title_text,
+        fallback=FallbackSpec(
+            "Smiley Sans Fallback",
+            ("PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Arial"),
+            1.0,
+            measure="cjk",
+            sheet="fonts.css",
+        ),
     ),
     *(
         Face(
@@ -133,6 +173,12 @@ FACES = [
             sorted(NOTO_SERIF_FILES.glob(f"noto-serif-sc-*-{weight}-normal.woff2")),
             sheet="noto-serif.css",
             static_text=photo_title_text,
+            fallback=FallbackSpec(
+                "Noto Serif Fallback",
+                ("Songti SC", "STSong", "SimSun", "Georgia"),
+                1.0,
+                measure="cjk",
+            ),
         )
         for weight in (600, 900)
     ),
@@ -355,6 +401,47 @@ def font_face(face: Face, file_name: str, codepoints: set[int]) -> str:
     )
 
 
+def fallback_font_face(face: Face, font: TTFont) -> str:
+    spec = face.fallback
+    assert spec is not None
+    upm = font["head"].unitsPerEm
+    hhea = font["hhea"]
+    cmap = font.getBestCmap()
+    hmtx = font["hmtx"]
+    if spec.measure == "cjk":
+        widths = [
+            hmtx.metrics[glyph][0] / upm
+            for cp, glyph in cmap.items()
+            if 0x4E00 <= cp <= 0x9FFF and glyph in hmtx.metrics
+        ]
+        avg_width = sum(widths) / len(widths) if widths else spec.reference_width
+    else:
+        num = den = 0.0
+        for char, weight in LATIN_WEIGHTS.items():
+            glyph = cmap.get(ord(char))
+            if glyph and glyph in hmtx.metrics:
+                num += hmtx.metrics[glyph][0] * weight
+                den += weight
+        avg_width = (num / den) / upm if den else spec.reference_width
+    size_adjust = avg_width / spec.reference_width
+    ascent = (hhea.ascent / upm) / size_adjust
+    descent = (abs(hhea.descent) / upm) / size_adjust
+    line_gap = (hhea.lineGap / upm) / size_adjust
+    sources = ", ".join(f'local("{name}")' for name in spec.locals)
+    return (
+        "@font-face {\n"
+        f'  font-family: "{spec.family}";\n'
+        "  font-style: normal;\n"
+        f"  font-weight: {face.weight};\n"
+        f"  src: {sources};\n"
+        f"  size-adjust: {size_adjust * 100:.2f}%;\n"
+        f"  ascent-override: {ascent * 100:.2f}%;\n"
+        f"  descent-override: {descent * 100:.2f}%;\n"
+        f"  line-gap-override: {line_gap * 100:.2f}%;\n"
+        "}\n"
+    )
+
+
 def main() -> None:
     if not DIST.exists():
         raise SystemExit("缺少 dist/，请先运行 bun run build")
@@ -395,6 +482,9 @@ def main() -> None:
             (OUT / file_name).write_bytes(data)
             sheets[face.sheet].append(font_face(face, file_name, contained))
             print(f"  {file_name}: {len(contained)} 字符，{len(data)} B")
+        if face.fallback:
+            target_sheet = face.fallback.sheet or face.sheet
+            sheets[target_sheet].append(fallback_font_face(face, fonts[face.slug]))
 
     header = "/* 由 scripts/subset-fonts.py 生成，不要手动编辑。 */\n"
     for sheet, rules in sheets.items():
