@@ -139,7 +139,21 @@ export function initializePostConsole(root: HTMLElement): void {
     }
     const shown = visibleMonths();
     const expanded = shown.length > 0 && shown.every((month) => isMonthTargetOpen(month));
-    monthsToggle.textContent = expanded ? t.collapseAll : t.expandAll;
+    const labels = monthsToggle.querySelectorAll<HTMLElement>("[data-months-label]");
+    if (labels.length > 0) {
+      const target = expanded ? "collapse" : "expand";
+      for (const label of labels) {
+        const active = label.dataset.monthsLabel === target;
+        label.toggleAttribute("data-inactive", !active);
+        if (active) {
+          label.removeAttribute("aria-hidden");
+        } else {
+          label.setAttribute("aria-hidden", "true");
+        }
+      }
+    } else {
+      monthsToggle.textContent = expanded ? t.collapseAll : t.expandAll;
+    }
     monthsToggle.setAttribute("aria-expanded", String(expanded));
   };
 

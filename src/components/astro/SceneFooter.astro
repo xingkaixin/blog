@@ -38,7 +38,7 @@ const content = t.footer[scene];
   }
   <div class="footer-bottom">
     <button type="button" class="stamps-entry" data-open-stamps>
-      {t.stamps.title} <span data-stamp-count>0</span>/{stamps.length}
+      {t.stamps.title} <span class="inline-block min-w-[2ch] text-right" data-stamp-count>0</span>/{stamps.length}
     </button>
     <span class="shortcuts">{siteShortcuts.search.hint} {t.commandPalette} · {siteShortcuts.theme.hint} {t.flipWorld}</span>
   </div>
@@ -54,7 +54,7 @@ const content = t.footer[scene];
   .footer-art { display: block; width: 100%; height: clamp(248px, 27.78vw, 460px); }
   .footer-bottom { display: flex; max-width: 1280px; margin: auto; padding: 12px 32px; font-family: var(--font-mono); font-size: 10px; color: var(--ink-500); }
   .shortcuts { margin-left: auto; }
-  .stamps-entry { position: relative; border-radius: 3px; font: inherit; color: inherit; cursor: pointer; transition: color var(--duration-quick) var(--ease-smooth-out); }
+  .stamps-entry { position: relative; border-radius: 3px; font: inherit; font-variant-numeric: tabular-nums; color: inherit; cursor: pointer; transition: color var(--duration-quick) var(--ease-smooth-out); }
   .stamps-entry::before { content: ""; position: absolute; inset: -14px -8px; }
   .stamps-entry:active { color: var(--accent); }
   @media (hover: hover) {

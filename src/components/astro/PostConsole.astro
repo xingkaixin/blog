@@ -118,7 +118,10 @@ const consoleDataJson = JSON.stringify(consolePayload).replaceAll("<", "\\u003c"
           aria-expanded="false"
           class="rounded-[6px] px-2 py-1 font-mono text-[11px] text-ink-500 transition-colors hover:bg-ink-50 hover:text-ink-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
         >
-          {t.expandAll}
+          <span class="stable-label">
+            <span data-months-label="expand">{t.expandAll}</span>
+            <span data-months-label="collapse" data-inactive aria-hidden="true">{t.collapseAll}</span>
+          </span>
         </button>
       </div>
 

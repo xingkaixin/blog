@@ -49,7 +49,10 @@ const shellHref = postSlug ? `/lab/shell/?slug=${encodeURIComponent(postSlug)}` 
           <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
             <rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
           </svg>
-          <span data-agent-copy-label>{t.copyMarkdown}</span>
+          <span class="stable-label" data-agent-copy-label>
+            <span data-state="idle">{t.copyMarkdown}</span>
+            <span data-state="done" data-inactive aria-hidden="true">{t.copied}</span>
+          </span>
         </button>
       </div>
     </div>
@@ -411,15 +414,31 @@ const shellHref = postSlug ? `/lab/shell/?slug=${encodeURIComponent(postSlug)}` 
         },
         { signal },
       );
+      let copyResetTimer = 0;
+      const setCopyState = (state: "idle" | "done") => {
+        for (const part of copyLabel.querySelectorAll<HTMLElement>("[data-state]")) {
+          const active = part.dataset.state === state;
+          part.toggleAttribute("data-inactive", !active);
+          if (active) {
+            part.removeAttribute("aria-hidden");
+          } else {
+            part.setAttribute("aria-hidden", "true");
+          }
+        }
+      };
+
+      signal.addEventListener("abort", () => clearTimeout(copyResetTimer), { once: true });
+
       copy.addEventListener(
         "click",
         () => {
           void this.markdown
             ?.then((markdown) => navigator.clipboard.writeText(markdown))
             .then(() => {
-              copyLabel.textContent = t.copied;
-              setTimeout(() => {
-                copyLabel.textContent = t.copyMarkdown;
+              clearTimeout(copyResetTimer);
+              setCopyState("done");
+              copyResetTimer = window.setTimeout(() => {
+                setCopyState("idle");
               }, 1500);
             });
         },
