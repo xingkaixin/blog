@@ -193,10 +193,13 @@
 }
 
 @theme inline {
-  --font-sans: "Outfit", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-  --font-display: "Smiley Sans Oblique", "Outfit", "PingFang SC", sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
-  --font-serif: "Source Han Serif SC", "Songti SC", "STSong", "Noto Serif SC", serif;
+  --font-sans:
+    "Outfit", "Outfit Fallback", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-display:
+    "Smiley Sans Oblique", "Smiley Sans Fallback", "Outfit", "PingFang SC", sans-serif;
+  --font-mono: "JetBrains Mono", "JetBrains Mono Fallback", ui-monospace, monospace;
+  --font-serif:
+    "Source Han Serif SC", "Songti SC", "STSong", "Noto Serif SC", "Noto Serif Fallback", serif;
   --color-ink-50: var(--ink-50);
   --color-ink-100: var(--ink-100);
   --color-ink-200: var(--ink-200);
@@ -248,6 +251,7 @@ samp {
 
 html {
   scroll-behavior: smooth;
+  scrollbar-gutter: stable;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -630,6 +634,22 @@ body {
 .sliding-pill {
   pointer-events: none;
   will-change: transform;
+}
+
+.stable-label {
+  display: inline-grid;
+  align-items: center;
+  justify-items: center;
+}
+
+.stable-label > * {
+  grid-area: 1 / 1;
+  transition: opacity var(--duration-quick) var(--ease-smooth-out);
+}
+
+.stable-label > [data-inactive] {
+  opacity: 0;
+  visibility: hidden;
 }
 
 /* 退出（150ms）比进入（250ms）快：等待时要柔和，收起时要利落 */
@@ -1100,6 +1120,10 @@ html[data-darkroom-transition]::view-transition-new(root) {
   .sliding-pill {
     will-change: auto;
     transition: opacity var(--duration-quick) var(--ease-smooth-out);
+  }
+
+  .stable-label > * {
+    transition: none;
   }
 
   .t-dropdown,

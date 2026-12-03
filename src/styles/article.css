@@ -24,7 +24,13 @@
 }
 
 .article-prose :where(h2, h3) {
+  position: relative;
+  padding-right: 2.25rem;
   scroll-margin-top: 7rem;
+}
+
+.article-prose :where(pre) {
+  padding-top: 2.6rem;
 }
 
 .article-prose img[data-zoomable] {
@@ -38,9 +44,11 @@
 }
 
 .article-prose .heading-anchor {
+  position: absolute;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  margin-top: 0.18em;
   margin-left: 0.45rem;
   padding: 0.25rem;
   border: 0;
@@ -294,6 +302,7 @@
     background: none;
   }
 
+  .article-prose :where(pre),
   .article-prose .code-block-shell > pre {
     padding-top: 1rem;
   }
