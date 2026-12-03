@@ -376,7 +376,32 @@ const t = postsMessages[locale].enhancements;
         copyBtn.type = "button";
         copyBtn.className = "code-block-copy";
         copyBtn.setAttribute("aria-label", t.copyCodeAria);
-        copyBtn.innerHTML = `${COPY_ICON}<span>${t.copy}</span>`;
+        copyBtn.innerHTML =
+          `<span class="stable-label" aria-hidden="true">` +
+          `<span data-copy-icon="idle">${COPY_ICON}</span>` +
+          `<span data-copy-icon="done" data-inactive>${CHECK_ICON}</span>` +
+          `</span>` +
+          `<span class="stable-label">` +
+          `<span data-copy-label="idle">${t.copy}</span>` +
+          `<span data-copy-label="done" data-inactive aria-hidden="true">${t.copied}</span>` +
+          `<span data-copy-label="error" data-inactive aria-hidden="true">${t.copyFailed}</span>` +
+          `</span>`;
+
+        const setCopyState = (state: "idle" | "done" | "error") => {
+          const iconState = state === "done" ? "done" : "idle";
+          for (const el of copyBtn.querySelectorAll<HTMLElement>("[data-copy-icon]")) {
+            el.toggleAttribute("data-inactive", el.dataset.copyIcon !== iconState);
+          }
+          for (const el of copyBtn.querySelectorAll<HTMLElement>("[data-copy-label]")) {
+            const active = el.dataset.copyLabel === state;
+            el.toggleAttribute("data-inactive", !active);
+            if (active) {
+              el.removeAttribute("aria-hidden");
+            } else {
+              el.setAttribute("aria-hidden", "true");
+            }
+          }
+        };
 
         let resetTimer = 0;
         copyBtn.addEventListener(
@@ -387,13 +412,14 @@ const t = postsMessages[locale].enhancements;
             try {
               await navigator.clipboard.writeText(code);
               copyBtn.dataset.copied = "";
-              copyBtn.innerHTML = `${CHECK_ICON}<span>${t.copied}</span>`;
+              setCopyState("done");
             } catch {
-              copyBtn.innerHTML = `${COPY_ICON}<span>${t.copyFailed}</span>`;
+              delete copyBtn.dataset.copied;
+              setCopyState("error");
             }
             resetTimer = window.setTimeout(() => {
               delete copyBtn.dataset.copied;
-              copyBtn.innerHTML = `${COPY_ICON}<span>${t.copy}</span>`;
+              setCopyState("idle");
             }, FEEDBACK_MS);
           },
           { signal },
