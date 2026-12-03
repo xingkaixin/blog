@@ -112,17 +112,21 @@ const deferredSprites = await Promise.all(
         <p class="intro-extra">{t.room.extra}</p>
         <button type="button" class="motto" data-motto-toggle aria-pressed="false" aria-description={t.room.mottoFlipLabel}>
           <span data-motto-a>{siteCopy[locale].motto}</span>
-          <span data-motto-b hidden>{t.room.mottoBSide}</span>
+          <span data-motto-b data-inactive aria-hidden="true">{t.room.mottoBSide}</span>
         </button>
         <div class="record">
           <RecordPlayer />
           <div class="record-copy">
-            <span class="record-title" data-idle>{t.room.recordIdle}</span>
-            <span class="record-title" data-active>{t.room.recordActive}</span>
-            <span class="record-title" data-bside>{t.room.recordBSide}</span>
-            <span class="record-hint" data-idle>{t.room.recordHint}</span>
-            <span class="record-hint" data-active>{t.room.recordJam}</span>
-            <span class="record-hint" data-bside>{t.room.recordBSideHint}</span>
+            <span class="record-slot">
+              <span class="record-title" data-idle>{t.room.recordIdle}</span>
+              <span class="record-title" data-active>{t.room.recordActive}</span>
+              <span class="record-title" data-bside>{t.room.recordBSide}</span>
+            </span>
+            <span class="record-slot">
+              <span class="record-hint" data-idle>{t.room.recordHint}</span>
+              <span class="record-hint" data-active>{t.room.recordJam}</span>
+              <span class="record-hint" data-bside>{t.room.recordBSideHint}</span>
+            </span>
             <div class="record-keys" role="group" aria-label={t.room.pianoLabel}>
               {whiteKeys.map((midi, index) => (
                 <button
@@ -324,27 +328,29 @@ const deferredSprites = await Promise.all(
   .status-pill { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border: 1px solid var(--line); border-radius: 9999px; background: var(--surface); color: var(--ink-500); font-size: 11px; font-weight: 500; }
   .status-pill > span { width: 6px; height: 6px; border-radius: 9999px; background: var(--accent); }
   .intro-extra { margin: 0; font-size: 15px; line-height: 27px; color: var(--ink-500); }
-  .motto { position: relative; align-self: flex-start; max-width: 420px; margin: 2px 0 0; padding: 16px 20px 16px 40px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); box-shadow: var(--shadow-card); rotate: -1.2deg; text-align: left; font: inherit; cursor: pointer; transition: rotate 220ms var(--ease-smooth-out), border-color 180ms; }
+  .motto { position: relative; display: inline-grid; align-items: center; align-self: flex-start; max-width: 420px; margin: 2px 0 0; padding: 16px 20px 16px 40px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); box-shadow: var(--shadow-card); rotate: -1.2deg; text-align: left; font: inherit; cursor: pointer; transition: rotate 220ms var(--ease-smooth-out), border-color 180ms; }
   .motto:active { transform: scale(0.985); }
   @media (hover: hover) { .motto:hover { border-color: var(--ink-300); } }
   .motto:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .motto[data-flipped="true"] { rotate: 1.4deg; border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
   .motto::before { content: ""; position: absolute; top: 12px; bottom: 12px; left: 22px; border-left: 1px dashed var(--ink-200); }
   .motto::after { content: ""; position: absolute; top: -9px; left: calc(50% - 32px); width: 64px; height: 18px; background: color-mix(in srgb, var(--accent) 20%, transparent); rotate: 2deg; }
-  .motto span { font-size: 14px; line-height: 24px; color: var(--ink-700); }
-  .motto span:not([hidden]) { display: block; }
+  .motto span { grid-area: 1 / 1; font-size: 14px; line-height: 24px; color: var(--ink-700); transition: opacity var(--duration-quick) var(--ease-smooth-out); }
+  .motto span[data-inactive] { opacity: 0; visibility: hidden; }
   .record { position: relative; display: flex; align-items: flex-end; gap: 14px; }
   .record :global(.float-note) { position: absolute; top: 0; left: 0; color: var(--ink-400); opacity: 0; pointer-events: none; }
   .record :global(.float-note svg) { display: block; width: 100%; height: 100%; }
   .record-copy { display: flex; flex-direction: column; gap: 2px; margin: 0; padding-bottom: 6px; }
+  .record-slot { display: grid; align-items: start; }
+  .record-slot > * { grid-area: 1 / 1; transition: opacity var(--duration-quick) var(--ease-smooth-out); }
   .record-title { font-size: 13px; line-height: 18px; font-weight: 500; color: var(--ink-800); }
   .record-hint { font-size: 12px; line-height: 17px; color: var(--ink-500); }
   .record [data-active],
   .record [data-bside],
   .record:has(record-player[data-playing]) [data-idle],
-  .record:has(record-player[data-playing][data-b-side]) [data-active] { display: none; }
+  .record:has(record-player[data-playing][data-b-side]) [data-active] { opacity: 0; visibility: hidden; }
   .record:has(record-player[data-playing]:not([data-b-side])) [data-active],
-  .record:has(record-player[data-playing][data-b-side]) [data-bside] { display: inline; }
+  .record:has(record-player[data-playing][data-b-side]) [data-bside] { opacity: 1; visibility: visible; }
   .record-keys { position: relative; display: flex; width: min(240px, 100%); height: 28px; margin-top: 6px; user-select: none; }
   .key-white { flex: 1; padding: 0; border: 1px solid var(--ink-300); border-left-width: 0; background: var(--surface); cursor: pointer; transition: background-color 120ms ease-out; }
   .key-white:first-child { border-left-width: 1px; border-radius: 3px 0 0 3px; }
@@ -426,7 +432,7 @@ const deferredSprites = await Promise.all(
 
   @media (prefers-reduced-motion: reduce) {
     .cue svg { animation: none; }
-    .motto, .rail-label, .rail-dot, .key-white, .key-black { transition: none; }
+    .motto, .motto span, .record-slot > *, .rail-label, .rail-dot, .key-white, .key-black { transition: none; }
     .season-chip:not([hidden]) { display: none; }
   }
 </style>
@@ -837,8 +843,15 @@ const deferredSprites = await Promise.all(
         const flipped = isMottoFlipped();
         mottoToggle.setAttribute("aria-pressed", String(flipped));
         mottoToggle.setAttribute("data-flipped", String(flipped));
-        mottoA.hidden = flipped;
-        mottoB.hidden = !flipped;
+        mottoA.toggleAttribute("data-inactive", flipped);
+        mottoB.toggleAttribute("data-inactive", !flipped);
+        if (flipped) {
+          mottoA.setAttribute("aria-hidden", "true");
+          mottoB.removeAttribute("aria-hidden");
+        } else {
+          mottoA.removeAttribute("aria-hidden");
+          mottoB.setAttribute("aria-hidden", "true");
+        }
       };
       syncMotto();
       const themeObserver = new MutationObserver(() => {

@@ -42,7 +42,8 @@ const meta = {
 };
 ---
 
-<SiteLayout meta={meta}>
+<SiteLayout meta={meta} preloadDisplayFont>
+  <noscript slot="head"><style>[data-rss-copy] { display: none !important; }</style></noscript>
   {
     channelItems.slice(1).map((channel) => (
       <link
@@ -129,12 +130,17 @@ const meta = {
         <label for="rss-address">{t.address}</label>
         <div class="address-row">
           <input id="rss-address" type="url" value={initial.url} readonly spellcheck="false" />
-          <button type="button" data-rss-copy hidden>
+          <button type="button" data-rss-copy disabled>
             <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <g class="copy-icon"><rect x="7" y="7" width="10" height="10" rx="2" /><path d="M12 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h2" /></g>
               <path class="check-icon" d="m4 10 4 4 8-8" />
             </svg>
-            <span>{t.copy}</span>
+            <span class="stable-label" data-rss-copy-label>
+              <span data-state="idle">{t.copy}</span>
+              <span data-state="copying" data-inactive aria-hidden="true">{t.copying}</span>
+              <span data-state="copied" data-inactive aria-hidden="true">{t.copied}</span>
+              <span data-state="retry" data-inactive aria-hidden="true">{t.retryCopy}</span>
+            </span>
           </button>
         </div>
         <p class="copy-status" role="status" aria-live="polite"></p>
@@ -180,6 +186,9 @@ const meta = {
     font-variant-numeric: tabular-nums;
   }
   .freq-value {
+    display: inline-block;
+    min-width: 5ch;
+    text-align: right;
     font-size: 30px;
     font-weight: 600;
     line-height: 1;
@@ -296,6 +305,7 @@ const meta = {
 
   .channel-desc {
     margin: 14px 0 0;
+    min-height: calc(1.75em * 2);
     font-size: 13px;
     line-height: 1.75;
     color: var(--ink-600);
@@ -359,8 +369,7 @@ const meta = {
   label { display: block; margin-bottom: 10px; font-size: 13px; color: var(--ink-600); }
   .address-row { display: flex; gap: 10px; }
   input { min-width: 0; flex: 1; width: 100%; border: 1px solid var(--line); border-radius: 6px; padding: 13px 14px; background: var(--surface); color: var(--ink-700); font: 13px var(--font-mono); text-overflow: ellipsis; }
-  [data-rss-copy] { flex-shrink: 0; min-width: 128px; border-radius: 6px; padding: 12px 16px; background: var(--ink-800); color: var(--bg); font-size: 13px; cursor: pointer; transition: transform 150ms var(--ease-smooth-out), background-color var(--duration-quick); }
-  [data-rss-copy]:not([hidden]) { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+  [data-rss-copy] { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; gap: 8px; min-width: 128px; border-radius: 6px; padding: 12px 16px; background: var(--ink-800); color: var(--bg); font-size: 13px; cursor: pointer; transition: transform 150ms var(--ease-smooth-out), background-color var(--duration-quick); }
   [data-rss-copy]:active:not(:focus-visible) { transform: scale(.97); }
   [data-rss-copy]:disabled { cursor: wait; }
   [data-rss-copy][data-copied] { background: var(--accent-soft); color: var(--accent); }
@@ -419,12 +428,28 @@ const meta = {
     connectedCallback() {
       const copyButton = this.querySelector<HTMLButtonElement>("[data-rss-copy]");
       if (copyButton) {
-        copyButton.hidden = false;
+        copyButton.disabled = false;
       }
       try {
         this.channels = JSON.parse(this.dataset.channels ?? "[]") as ChannelPayload[];
       } catch {
         this.channels = [];
+      }
+    }
+
+    private setCopyState(state: "idle" | "copying" | "copied" | "retry") {
+      const label = this.querySelector<HTMLElement>("[data-rss-copy-label]");
+      if (!label) {
+        return;
+      }
+      for (const part of label.querySelectorAll<HTMLElement>("[data-state]")) {
+        const active = part.dataset.state === state;
+        part.toggleAttribute("data-inactive", !active);
+        if (active) {
+          part.removeAttribute("aria-hidden");
+        } else {
+          part.setAttribute("aria-hidden", "true");
+        }
       }
     }
 
@@ -449,9 +474,7 @@ const meta = {
       const input = this.querySelector<HTMLInputElement>("input");
       const rawLink = this.querySelector<HTMLAnchorElement>("[data-rss-raw]");
       const copyButton = this.querySelector<HTMLButtonElement>("[data-rss-copy]");
-      const copyLabel = copyButton?.querySelector("span");
       const status = this.querySelector<HTMLElement>('[role="status"]');
-      const t = rssMessages[localeFromLang(document.documentElement.lang)];
 
       if (freq) {
         freq.textContent = channel.frequency;
@@ -505,9 +528,7 @@ const meta = {
 
       clearTimeout(this.resetTimer);
       copyButton?.removeAttribute("data-copied");
-      if (copyLabel) {
-        copyLabel.textContent = t.copy;
-      }
+      this.setCopyState("idle");
       if (status) {
         status.textContent = "";
         status.removeAttribute("data-quiet");
@@ -570,13 +591,12 @@ const meta = {
           return;
         }
         const input = this.querySelector<HTMLInputElement>("input")!;
-        const label = copyButton.querySelector("span")!;
         const status = this.querySelector<HTMLElement>('[role="status"]')!;
         const t = rssMessages[localeFromLang(document.documentElement.lang)];
         clearTimeout(this.resetTimer);
         copyButton.removeAttribute("data-copied");
         copyButton.disabled = true;
-        label.textContent = t.copying;
+        this.setCopyState("copying");
         status.textContent = "";
         status.removeAttribute("data-quiet");
         const url = input.value;
@@ -586,18 +606,18 @@ const meta = {
             return;
           }
           copyButton.setAttribute("data-copied", "");
-          label.textContent = t.copied;
+          this.setCopyState("copied");
           status.textContent = t.copiedStatus;
           status.setAttribute("data-quiet", "");
           this.resetTimer = setTimeout(() => {
             copyButton.removeAttribute("data-copied");
-            label.textContent = t.copy;
+            this.setCopyState("idle");
           }, 2500);
         } catch {
           if (input.value !== url) {
             return;
           }
-          label.textContent = t.retryCopy;
+          this.setCopyState("retry");
           input.focus();
           input.select();
           status.textContent = t.copyFailed;

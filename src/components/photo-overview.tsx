@@ -7,7 +7,6 @@ import {
   PHOTO_THUMBNAIL_WIDTH,
   photoHasAvifWidth,
   photoVariantUrl,
-  type PhotoPeriod,
   type PhotoRecord,
 } from "@/lib/photo-catalog";
 import type { AlbumOverviewItem, PhotoYearActivity } from "@/lib/photo-wall-model";
@@ -20,10 +19,8 @@ type PhotoOverviewProps = {
   photoCount: number;
   items: AlbumOverviewItem[];
   yearActivity: PhotoYearActivity[];
-  failedPeriods: PhotoPeriod[];
   previousView?: "overview" | "timeline" | null;
   pillAnimationsEnabled?: boolean;
-  onRetryMonth: (period: PhotoPeriod) => void;
   onOpenAlbum: (albumId: string | null) => void;
   onOpenMonth: (month: string) => void;
   onRandomPhoto: (trigger?: HTMLElement | null) => void;
@@ -41,10 +38,8 @@ export function PhotoOverview({
   photoCount,
   items,
   yearActivity,
-  failedPeriods,
   previousView = null,
   pillAnimationsEnabled = true,
-  onRetryMonth,
   onOpenAlbum,
   onOpenMonth,
   onRandomPhoto,
@@ -56,28 +51,6 @@ export function PhotoOverview({
 
   return (
     <div className={PAGE_CLASS_NAME}>
-      {failedPeriods.length > 0 && (
-        <div
-          role="alert"
-          className="mb-8 flex items-center justify-between gap-4 rounded-[8px] border border-line bg-surface px-4 py-3"
-        >
-          <div>
-            <p className="text-sm font-medium text-ink-800">{t.previewFailed}</p>
-            <p className="mt-1 text-xs text-ink-500">{t.checkNetwork}</p>
-          </div>
-          <button
-            type="button"
-            onClick={() => failedPeriods.forEach(onRetryMonth)}
-            className={cn(
-              "shrink-0 rounded-full border border-line bg-paper px-3.5 py-1.5 text-xs font-medium text-ink-700",
-              FOCUS_RING_CLASS_NAME,
-            )}
-          >
-            {t.retryPreview}
-          </button>
-        </div>
-      )}
-
       <section className="grid items-end gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
         <div className="flex flex-col gap-7">
           <h1 className="font-serif text-[88px] font-black leading-[0.95] tracking-tight text-ink-800 sm:text-[136px]">
@@ -187,9 +160,18 @@ export function PhotoOverview({
 }
 
 export function PhotoWallPending() {
+  const t = usePhotoMessages();
   return (
     <div className={PAGE_CLASS_NAME}>
-      <PhotoArchiveHeader />
+      <section className="grid min-h-[420px] items-end gap-12 sm:min-h-[500px] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+        <div className="flex flex-col gap-7">
+          <h1 className="font-serif text-[88px] font-black leading-[0.95] tracking-tight text-ink-800 sm:text-[136px]">
+            {t.title}
+          </h1>
+          <div aria-hidden="true" className="h-[60px]" />
+          <div aria-hidden="true" className="h-12" />
+        </div>
+      </section>
     </div>
   );
 }
@@ -197,31 +179,73 @@ export function PhotoWallPending() {
 export function PhotoWallLoading() {
   const t = usePhotoMessages();
   return (
-    <div className={PAGE_CLASS_NAME}>
-      <PhotoArchiveHeader />
-      <div role="status" aria-label={t.loadingAlbums}>
-        <span
-          aria-hidden="true"
-          data-photo-skeleton
-          className="mt-12 block h-[260px] rounded-[6px] sm:h-[360px]"
-        />
-        <div className="mt-16 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-          {Array.from({ length: 6 }, (_, index) => (
-            <div key={index}>
-              <span
-                aria-hidden="true"
-                data-photo-skeleton
-                className="block h-[200px] rounded-[6px]"
-              />
-              <span
-                aria-hidden="true"
-                data-photo-skeleton
-                className="mt-3.5 block h-6 w-24 rounded-[4px]"
-              />
+    <div className={PAGE_CLASS_NAME} role="status" aria-label={t.loadingAlbums}>
+      <section className="grid items-end gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+        <div className="flex flex-col gap-7">
+          <h1 className="font-serif text-[88px] font-black leading-[0.95] tracking-tight text-ink-800 sm:text-[136px]">
+            {t.title}
+          </h1>
+          <div aria-hidden="true" className="max-w-110 space-y-2.5 py-1">
+            <span data-photo-skeleton className="block h-5 w-full rounded-[4px]" />
+            <span data-photo-skeleton className="block h-5 w-3/4 rounded-[4px]" />
+          </div>
+          <div aria-hidden="true" className="flex flex-wrap gap-3">
+            <span data-photo-skeleton className="block h-12 w-36 rounded-full" />
+            <span data-photo-skeleton className="block h-12 w-32 rounded-full" />
+          </div>
+        </div>
+        <div aria-hidden="true" className="flex w-full flex-col gap-5">
+          <span data-photo-skeleton className="block h-4 w-24 rounded-[4px]" />
+          <FilmStrip className="gap-2.5 p-3 sm:px-3.5">
+            <span className="flex h-[220px] gap-2 sm:h-[320px]">
+              {Array.from({ length: 4 }, (_, index) => (
+                <span
+                  key={index}
+                  className={cn(
+                    "relative flex min-w-0 flex-1 flex-col gap-2",
+                    index === 3 && "max-sm:hidden",
+                  )}
+                >
+                  <span data-photo-skeleton className="block h-3.5 w-8 rounded-[2px]" />
+                  <span data-photo-skeleton className="block min-h-0 flex-1 rounded-[2px]" />
+                </span>
+              ))}
+            </span>
+          </FilmStrip>
+          <div className="flex items-end justify-between gap-4">
+            <span data-photo-skeleton className="block h-12 w-40 rounded-[4px] sm:h-16 sm:w-52" />
+            <span data-photo-skeleton className="block h-4 w-32 rounded-[4px]" />
+          </div>
+        </div>
+      </section>
+
+      <div
+        aria-hidden="true"
+        className="sticky top-[calc(60px+env(safe-area-inset-top,0px))] z-10 -mx-4 mt-16 border-y border-line bg-paper/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-10 lg:mt-24 lg:px-10"
+      >
+        <span data-photo-skeleton className="block h-12 w-48 rounded-full" />
+      </div>
+
+      <section aria-hidden="true" className="mt-12">
+        <span data-photo-skeleton className="block h-9 w-36 rounded-[4px]" />
+        <div className="mt-7 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: ROLL_CARD_COUNT }, (_, index) => (
+            <div key={index} className="flex flex-col gap-3.5">
+              <FilmStrip className="gap-2 p-2.5">
+                <span className="flex h-[168px] gap-1.5">
+                  {Array.from({ length: 3 }, (_, frameIndex) => (
+                    <span key={frameIndex} data-photo-skeleton className="min-w-0 flex-1" />
+                  ))}
+                </span>
+              </FilmStrip>
+              <div className="flex items-baseline justify-between gap-3">
+                <span data-photo-skeleton className="block h-7 w-28 rounded-[4px]" />
+                <span data-photo-skeleton className="block h-4 w-24 rounded-[4px]" />
+              </div>
             </div>
           ))}
         </div>
-      </div>
+      </section>
     </div>
   );
 }
@@ -409,8 +433,10 @@ function FeaturedRoll({
           {frames.map((photo, index) => (
             <span
               key={photo?.id ?? index}
-              className={cn("relative flex min-w-0 flex-col gap-2", index === 3 && "max-sm:hidden")}
-              style={frameFlex(photo)}
+              className={cn(
+                "relative flex min-w-0 flex-1 flex-col gap-2",
+                index === 3 && "max-sm:hidden",
+              )}
             >
               <span aria-hidden="true" className="font-mono text-[10px] tracking-[0.1em] text-film">
                 {index === 0 && "▸ "}
@@ -563,10 +589,6 @@ function FilmFrame({
       />
     </picture>
   );
-}
-
-function frameFlex(photo: PhotoRecord | undefined): CSSProperties {
-  return { flex: `${photo ? photo.width / photo.height : 0.75} 1 0` };
 }
 
 function YearActivity({

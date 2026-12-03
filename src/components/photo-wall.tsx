@@ -51,7 +51,6 @@ type OverviewSnapshot = {
   allPhotoCount: number;
   items: AlbumOverviewItem[];
   yearActivity: PhotoYearActivity[];
-  failedPeriods: PhotoPeriod[];
 };
 
 type TimelineSnapshot = {
@@ -198,7 +197,6 @@ export function PhotoWall({ baseUrl, locale }: PhotoWallProps) {
         allPhotoCount: catalogModel.allPhotoCount,
         items: overviewItems,
         yearActivity: catalogModel.yearActivity,
-        failedPeriods: failedOverviewPeriods,
       };
     }
     return {
@@ -211,7 +209,6 @@ export function PhotoWall({ baseUrl, locale }: PhotoWallProps) {
   }, [
     activeMonth,
     catalogModel,
-    failedOverviewPeriods,
     isContentReady,
     monthCatalogs,
     monthErrors,
@@ -380,9 +377,7 @@ export function PhotoWall({ baseUrl, locale }: PhotoWallProps) {
                   photoCount={catalogModel.allPhotoCount}
                   items={overviewItems}
                   yearActivity={catalogModel.yearActivity}
-                  failedPeriods={failedOverviewPeriods}
                   previousView={enterFrom}
-                  onRetryMonth={retryMonth}
                   onOpenAlbum={browsing.openTimeline}
                   onOpenMonth={openMonth}
                   onRandomPhoto={handleRandomPhoto}
@@ -424,9 +419,7 @@ export function PhotoWall({ baseUrl, locale }: PhotoWallProps) {
                       photoCount={crossTransition.leaving.allPhotoCount}
                       items={crossTransition.leaving.items}
                       yearActivity={crossTransition.leaving.yearActivity}
-                      failedPeriods={crossTransition.leaving.failedPeriods}
                       pillAnimationsEnabled={false}
-                      onRetryMonth={NOOP_PERIOD}
                       onOpenAlbum={NOOP_ALBUM}
                       onOpenMonth={NOOP_MONTH}
                       onRandomPhoto={NOOP}
@@ -453,6 +446,28 @@ export function PhotoWall({ baseUrl, locale }: PhotoWallProps) {
               </div>
             </div>
           )}
+
+          {isContentReady &&
+            photoView.mode === "overview" &&
+            failedOverviewPeriods.length > 0 &&
+            photoSelection.status !== "error" && (
+              <div
+                role="alert"
+                className="fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom,0px))] left-1/2 z-20 flex w-[min(420px,calc(100vw-1.5rem))] -translate-x-1/2 items-center justify-between gap-4 rounded-[8px] border border-line bg-surface px-4 py-3 shadow-lg lg:bottom-11"
+              >
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-ink-800">{t.previewFailed}</p>
+                  <p className="mt-1 truncate text-xs text-ink-500">{t.checkNetwork}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => failedOverviewPeriods.forEach(retryMonth)}
+                  className="shrink-0 rounded-full border border-line bg-paper px-3.5 py-1.5 text-xs font-medium text-ink-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
+                >
+                  {t.retryPreview}
+                </button>
+              </div>
+            )}
 
           {photoSelection.status === "error" && (
             <div
