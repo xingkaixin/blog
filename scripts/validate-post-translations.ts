@@ -4,112 +4,217 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { parseFrontmatter as parseAstroFrontmatter } from "@astrojs/internal-helpers/frontmatter";
+import { fromMarkdown } from "mdast-util-from-markdown";
+import { gfmFromMarkdown } from "mdast-util-gfm";
+import { gfm } from "micromark-extension-gfm";
+import { translatedPath } from "../src/lib/i18n";
 import { POST_FILE_PATTERN } from "../src/lib/post-schema";
 import { parseTranslationFrontmatter } from "../src/lib/post-translation-schema";
 import { parsePostSlug } from "../src/lib/published-post";
+import { siteConfig } from "../src/lib/site";
 import { readPublishedPostDocuments } from "./lib/post-catalog";
 
 const ROOT = process.cwd();
 const POSTS_DIR = path.join(ROOT, "content", "posts");
 const TRANSLATIONS_DIR = path.join(ROOT, "content", "posts-en");
+const SITE_ORIGIN = new URL(siteConfig.url).origin;
+
+type MdastNode = {
+  type: string;
+  depth?: number;
+  lang?: string | null;
+  url?: string;
+  identifier?: string;
+  value?: string;
+  children?: MdastNode[];
+};
+
+export type MarkdownStructure = {
+  hasH1: boolean;
+  headingLevels: number[];
+  imageUrls: string[];
+  codeBlockLanguages: string[];
+  externalLinkCounts: Map<string, number>;
+  unlocalizedBilingualLinks: string[];
+};
+
+function walkMdast(node: MdastNode, visitor: (node: MdastNode) => void): void {
+  visitor(node);
+  for (const child of node.children ?? []) {
+    walkMdast(child, visitor);
+  }
+}
+
+function normalizeAutolinkUrl(node: MdastNode, url: string): string {
+  const isBareAutolink =
+    node.children?.length === 1 &&
+    node.children[0].type === "text" &&
+    node.children[0].value === url;
+  // GFM autolinks exclude ASCII punctuation like ")" but include fullwidth CJK punctuation like "）".
+  return isBareAutolink ? url.replace(/[）。，；：！？》】」』]+$/u, "") : url;
+}
+
+function classifyLinkUrl(
+  url: string,
+  externalLinkCounts: Map<string, number>,
+  unlocalizedBilingualLinks: string[],
+): void {
+  const trimmed = url.trim();
+  if (!trimmed) {
+    return;
+  }
+
+  if (/^https?:\/\//i.test(trimmed)) {
+    try {
+      const parsed = new URL(trimmed);
+      if (parsed.origin !== SITE_ORIGIN) {
+        externalLinkCounts.set(trimmed, (externalLinkCounts.get(trimmed) ?? 0) + 1);
+      }
+    } catch {
+      externalLinkCounts.set(trimmed, (externalLinkCounts.get(trimmed) ?? 0) + 1);
+    }
+    return;
+  }
+
+  if (trimmed.startsWith("/") && !trimmed.startsWith("//")) {
+    try {
+      const parsed = new URL(trimmed, "https://example.invalid");
+      const localized = translatedPath(parsed.pathname, "en");
+      if (localized && parsed.pathname !== localized) {
+        unlocalizedBilingualLinks.push(trimmed);
+      } else if (localized && parsed.hash.length > 1) {
+        let decodedHash = parsed.hash.slice(1);
+        try {
+          decodedHash = decodeURIComponent(decodedHash);
+        } catch {
+          // keep raw hash if percent-decoding fails
+        }
+        if (/\p{Script=Han}/u.test(decodedHash)) {
+          unlocalizedBilingualLinks.push(`${trimmed} (Chinese anchor on English route)`);
+        }
+      }
+    } catch {
+      // ignore malformed relative links
+    }
+  }
+}
+
+export function analyzeMarkdownStructure(markdown: string): MarkdownStructure {
+  const tree = fromMarkdown(markdown, {
+    extensions: [gfm()],
+    mdastExtensions: [gfmFromMarkdown()],
+  }) as unknown as MdastNode;
+
+  const definitions = new Map<string, string>();
+  walkMdast(tree, (node) => {
+    if (node.type === "definition" && node.identifier && node.url) {
+      definitions.set(node.identifier.toLowerCase(), node.url);
+    }
+  });
+
+  let hasH1 = false;
+  const headingLevels: number[] = [];
+  const imageUrls: string[] = [];
+  const codeBlockLanguages: string[] = [];
+  const externalLinkCounts = new Map<string, number>();
+  const unlocalizedBilingualLinks: string[] = [];
+
+  walkMdast(tree, (node) => {
+    if (node.type === "heading" && typeof node.depth === "number") {
+      if (node.depth === 1) {
+        hasH1 = true;
+      } else {
+        headingLevels.push(node.depth);
+      }
+      return;
+    }
+
+    if (node.type === "code") {
+      codeBlockLanguages.push((node.lang ?? "").trim().toLowerCase());
+      return;
+    }
+
+    if (node.type === "image" && node.url) {
+      imageUrls.push(node.url);
+      return;
+    }
+
+    if (node.type === "imageReference" && node.identifier) {
+      const resolved = definitions.get(node.identifier.toLowerCase());
+      if (resolved) {
+        imageUrls.push(resolved);
+      }
+      return;
+    }
+
+    if (node.type === "link" && node.url) {
+      classifyLinkUrl(
+        normalizeAutolinkUrl(node, node.url),
+        externalLinkCounts,
+        unlocalizedBilingualLinks,
+      );
+      return;
+    }
+
+    if (node.type === "linkReference" && node.identifier) {
+      const resolved = definitions.get(node.identifier.toLowerCase());
+      if (resolved) {
+        classifyLinkUrl(resolved, externalLinkCounts, unlocalizedBilingualLinks);
+      }
+      return;
+    }
+
+    if (node.type === "html" && node.value) {
+      for (const match of node.value.matchAll(/<img\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)) {
+        if (match[1]) {
+          imageUrls.push(match[1]);
+        }
+      }
+      for (const match of node.value.matchAll(/<a\b[^>]*\bhref=["']([^"']+)["'][^>]*>/gi)) {
+        if (match[1]) {
+          classifyLinkUrl(match[1], externalLinkCounts, unlocalizedBilingualLinks);
+        }
+      }
+    }
+  });
+
+  return {
+    hasH1,
+    headingLevels,
+    imageUrls,
+    codeBlockLanguages,
+    externalLinkCounts,
+    unlocalizedBilingualLinks,
+  };
+}
+
+function diffLinkMultisets(source: Map<string, number>, translated: Map<string, number>): string[] {
+  const diffs: string[] = [];
+  const allUrls = new Set([...source.keys(), ...translated.keys()]);
+  for (const url of allUrls) {
+    const sourceCount = source.get(url) ?? 0;
+    const translatedCount = translated.get(url) ?? 0;
+    if (sourceCount !== translatedCount) {
+      diffs.push(`${url} (source: ${sourceCount}, translated: ${translatedCount})`);
+    }
+  }
+  return diffs;
+}
 
 export function computePostSourceHash(source: string): string {
   return crypto.createHash("sha256").update(source, "utf8").digest("hex").slice(0, 16);
 }
 
 export function extractMarkdownImageUrls(markdown: string): string[] {
-  const urls: string[] = [];
-  let fenceMarker: string | null = null;
-  let fenceLength = 0;
-
-  for (const line of markdown.split(/\r?\n/)) {
-    const trimmed = line.trim();
-    const fence = /^(`{3,}|~{3,})/.exec(trimmed);
-    if (fence) {
-      if (fenceMarker === null) {
-        fenceMarker = fence[1][0];
-        fenceLength = fence[1].length;
-      } else if (trimmed.startsWith(fenceMarker.repeat(fenceLength))) {
-        fenceMarker = null;
-        fenceLength = 0;
-      }
-      continue;
-    }
-    if (fenceMarker !== null) {
-      continue;
-    }
-
-    for (const match of line.matchAll(/!\[[^\]]*]\(([^)\s]+)(?:\s+["'][^"']*["'])?\)/g)) {
-      if (match[1]) {
-        urls.push(match[1]);
-      }
-    }
-    for (const match of line.matchAll(/<img\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)) {
-      if (match[1]) {
-        urls.push(match[1]);
-      }
-    }
-  }
-
-  return urls;
+  return analyzeMarkdownStructure(markdown).imageUrls;
 }
 
 export function countFencedCodeBlocks(markdown: string): number {
-  let count = 0;
-  let fenceMarker: string | null = null;
-  let fenceLength = 0;
-
-  for (const line of markdown.split(/\r?\n/)) {
-    const trimmed = line.trim();
-    const fence = /^(`{3,}|~{3,})/.exec(trimmed);
-    if (!fence) {
-      continue;
-    }
-    if (fenceMarker === null) {
-      fenceMarker = fence[1][0];
-      fenceLength = fence[1].length;
-      count += 1;
-    } else if (
-      trimmed.startsWith(fenceMarker.repeat(fenceLength)) &&
-      trimmed.replace(new RegExp(`^${fenceMarker}+`), "").trim() === ""
-    ) {
-      fenceMarker = null;
-      fenceLength = 0;
-    }
-  }
-
-  return count;
+  return analyzeMarkdownStructure(markdown).codeBlockLanguages.length;
 }
 
 export function hasBodyH1(markdown: string): boolean {
-  let fenceMarker: string | null = null;
-  let fenceLength = 0;
-
-  for (const line of markdown.split(/\r?\n/)) {
-    const trimmed = line.trim();
-    const fence = /^(`{3,}|~{3,})/.exec(trimmed);
-    if (fence) {
-      if (fenceMarker === null) {
-        fenceMarker = fence[1][0];
-        fenceLength = fence[1].length;
-      } else if (
-        trimmed.startsWith(fenceMarker.repeat(fenceLength)) &&
-        trimmed.replace(new RegExp(`^${fenceMarker}+`), "").trim() === ""
-      ) {
-        fenceMarker = null;
-        fenceLength = 0;
-      }
-      continue;
-    }
-    if (fenceMarker !== null) {
-      continue;
-    }
-    if (/^#\s+/.test(trimmed)) {
-      return true;
-    }
-  }
-
-  return false;
+  return analyzeMarkdownStructure(markdown).hasH1;
 }
 
 function stripFencedCodeBlocks(markdown: string): string {
@@ -213,25 +318,55 @@ export function validateSingleTranslation(
     return issues;
   }
 
-  if (hasBodyH1(body)) {
+  const sourceStructure = analyzeMarkdownStructure(sourceParsed.content);
+  const translatedStructure = analyzeMarkdownStructure(body);
+
+  if (translatedStructure.hasH1) {
     issues.push({ slug, message: "translated body must not contain an H1 heading (# )" });
   }
 
-  const sourceImages = extractMarkdownImageUrls(sourceParsed.content);
-  const translatedImages = extractMarkdownImageUrls(body);
-  if (JSON.stringify(sourceImages) !== JSON.stringify(translatedImages)) {
+  if (
+    JSON.stringify(sourceStructure.headingLevels) !==
+    JSON.stringify(translatedStructure.headingLevels)
+  ) {
     issues.push({
       slug,
-      message: `image URLs mismatch (source: ${sourceImages.length}, translated: ${translatedImages.length})`,
+      message: `heading hierarchy mismatch (source: [${sourceStructure.headingLevels.join(", ")}], translated: [${translatedStructure.headingLevels.join(", ")}])`,
     });
   }
 
-  const sourceCodeBlocks = countFencedCodeBlocks(sourceParsed.content);
-  const translatedCodeBlocks = countFencedCodeBlocks(body);
-  if (sourceCodeBlocks !== translatedCodeBlocks) {
+  if (JSON.stringify(sourceStructure.imageUrls) !== JSON.stringify(translatedStructure.imageUrls)) {
     issues.push({
       slug,
-      message: `fenced code block count mismatch (source: ${sourceCodeBlocks}, translated: ${translatedCodeBlocks})`,
+      message: `image URLs mismatch (source: ${sourceStructure.imageUrls.length}, translated: ${translatedStructure.imageUrls.length})`,
+    });
+  }
+
+  if (
+    JSON.stringify(sourceStructure.codeBlockLanguages) !==
+    JSON.stringify(translatedStructure.codeBlockLanguages)
+  ) {
+    issues.push({
+      slug,
+      message: `code block structure/languages mismatch (source: [${sourceStructure.codeBlockLanguages.join(", ")}], translated: [${translatedStructure.codeBlockLanguages.join(", ")}])`,
+    });
+  }
+
+  const externalLinkDiffs = diffLinkMultisets(
+    sourceStructure.externalLinkCounts,
+    translatedStructure.externalLinkCounts,
+  );
+  if (externalLinkDiffs.length > 0) {
+    issues.push({
+      slug,
+      message: `external link URLs mismatch: ${externalLinkDiffs.join("; ")}`,
+    });
+  }
+
+  if (translatedStructure.unlocalizedBilingualLinks.length > 0) {
+    issues.push({
+      slug,
+      message: `unlocalized bilingual internal links: ${translatedStructure.unlocalizedBilingualLinks.join(", ")}`,
     });
   }
 
