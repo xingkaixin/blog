@@ -1,6 +1,10 @@
+import fs from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { experiments } from "./experiments";
 import { holidayCalendar, holidayDateAt, holidayEvents, holidayOn } from "./holiday-logo-calendar";
 import { holidayCalendarSchema } from "./holiday-logo-config";
+import { holidayLogos, holidayLogoUrl } from "./holiday-logos";
 
 describe("holiday logo calendar", () => {
   it("uses the Shanghai calendar date at the day boundary", () => {
@@ -47,5 +51,26 @@ describe("holiday logo calendar", () => {
         annualDates: { 2027: { spring: "02-29" } },
       }).success,
     ).toBe(false);
+  });
+
+  it("has light and dark SVG assets for every registered holiday logo", () => {
+    const publicDir = path.resolve(import.meta.dirname, "../../public");
+    for (const { id } of holidayLogos) {
+      for (const dark of [false, true]) {
+        const assetPath = path.join(publicDir, holidayLogoUrl(id, dark).replace(/^\//, ""));
+        expect(fs.existsSync(assetPath), `Missing holiday logo asset: ${assetPath}`).toBe(true);
+      }
+    }
+  });
+
+  it("maps every registered experiment to an Astro page", () => {
+    const pagesDir = path.resolve(import.meta.dirname, "../pages");
+    for (const { href } of experiments) {
+      const clean = href.replace(/^\/|\/$/g, "");
+      const hasPage =
+        fs.existsSync(path.join(pagesDir, `${clean}.astro`)) ||
+        fs.existsSync(path.join(pagesDir, clean, "index.astro"));
+      expect(hasPage, `Missing page for experiment ${href}`).toBe(true);
+    }
   });
 });

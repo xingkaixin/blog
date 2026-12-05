@@ -85,7 +85,7 @@ uv run scripts/subset-fonts.py  # 按 dist/ 实际用字重新裁剪网页字体
 [照片墙文档](docs/photo-wall.md)。
 
 文章插图母版放在 `src/assets/post-images/<文章 slug>/`，Markdown 仍使用
-`/posts/images/<文章 slug>/<文件名>`。构建只会把响应式 WebP 写入
+`/posts/images/<文章 slug>/<文件名>`。构建只会把响应式 AVIF 与 WebP 写入
 `public/posts/images/`，不会公开母版。
 
 ## 部署

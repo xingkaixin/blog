@@ -64,6 +64,79 @@ const x = 1;
       expect(validateSingleTranslation("demo", postsDir, enDir)).toEqual([
         expect.objectContaining({ slug: "demo", message: expect.stringContaining("image URLs") }),
       ]);
+
+      fs.writeFileSync(
+        path.join(enDir, "demo.md"),
+        validEnglish.replace("## Section Heading", "### Section Heading"),
+      );
+      expect(validateSingleTranslation("demo", postsDir, enDir)).toEqual([
+        expect.objectContaining({
+          slug: "demo",
+          message: expect.stringContaining("heading hierarchy"),
+        }),
+      ]);
+
+      fs.writeFileSync(path.join(enDir, "demo.md"), validEnglish.replace("```ts", "```js"));
+      expect(validateSingleTranslation("demo", postsDir, enDir)).toEqual([
+        expect.objectContaining({
+          slug: "demo",
+          message: expect.stringContaining("code block"),
+        }),
+      ]);
+
+      const sourceWithLinks = `${sampleChinesePost}\nSee [ext](https://example.com/a?x=1), [post](/posts/other-post/#sec), and [tag](/tags/ai/).\n`;
+      fs.writeFileSync(path.join(postsDir, "demo.md"), sourceWithLinks);
+      const linkHash = computePostSourceHash(sourceWithLinks);
+
+      const badLinksEnglish = `---
+title: "Sample Post"
+summary: "Sample summary."
+coverAlt: "Sample cover"
+sourceHash: "${linkHash}"
+---
+
+First paragraph.
+
+![Sample diagram](/posts/images/demo/a.png)
+
+## Section Heading
+
+\`\`\`ts
+const x = 1;
+\`\`\`
+
+See [ext](https://example.com/a?x=2), [post](/posts/other-post/), and [tag](/tags/ai/).
+`;
+      fs.writeFileSync(path.join(enDir, "demo.md"), badLinksEnglish);
+      expect(validateSingleTranslation("demo", postsDir, enDir)).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            slug: "demo",
+            message: expect.stringContaining("external link URLs"),
+          }),
+          expect.objectContaining({
+            slug: "demo",
+            message: expect.stringContaining("unlocalized bilingual internal links"),
+          }),
+        ]),
+      );
+
+      const goodLinksEnglish = badLinksEnglish
+        .replace("https://example.com/a?x=2", "https://example.com/a?x=1")
+        .replace("(/posts/other-post/)", "(/en/posts/other-post/?ref=1#section)");
+      fs.writeFileSync(path.join(enDir, "demo.md"), goodLinksEnglish);
+      expect(validateSingleTranslation("demo", postsDir, enDir)).toEqual([]);
+
+      fs.writeFileSync(
+        path.join(enDir, "demo.md"),
+        goodLinksEnglish.replace("#section)", "#中文锚点)"),
+      );
+      expect(validateSingleTranslation("demo", postsDir, enDir)).toEqual([
+        expect.objectContaining({
+          slug: "demo",
+          message: expect.stringContaining("Chinese anchor"),
+        }),
+      ]);
     } finally {
       fs.rmSync(root, { recursive: true, force: true });
     }
