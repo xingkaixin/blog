@@ -45,4 +45,28 @@ describe("deployment config", () => {
       fs.rmSync(root, { recursive: true });
     }
   });
+
+  it("rejects an audio origin missing from CSP media-src even during local photo preview", () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "deployment-audio-csp-"));
+    fs.mkdirSync(path.join(root, "public"), { recursive: true });
+    fs.mkdirSync(path.join(root, "config"), { recursive: true });
+    fs.mkdirSync(path.join(root, "src", "components", "astro"), { recursive: true });
+    fs.writeFileSync(
+      path.join(root, "public", "_headers"),
+      "  Content-Security-Policy: default-src 'self'; media-src 'self'",
+    );
+    fs.copyFileSync("config/photo-r2-cors.json", path.join(root, "config", "photo-r2-cors.json"));
+    fs.writeFileSync(
+      path.join(root, "src", "components", "astro", "RecordPlayer.astro"),
+      '<audio preload="none" src="https://audio.example.com/track.mp3"></audio>',
+    );
+
+    try {
+      expect(() => validateDeploymentConfig(root, "/__photos")).toThrow(
+        "Content-Security-Policy media-src must allow https://audio.example.com",
+      );
+    } finally {
+      fs.rmSync(root, { recursive: true });
+    }
+  });
 });

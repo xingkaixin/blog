@@ -24,6 +24,34 @@ function assertPublicAssetsSkipWorker(publicDirectory: string): void {
   }
 }
 
+function extractAudioOrigins(rootDirectory: string): string[] {
+  const recordPlayerPath = path.join(
+    rootDirectory,
+    "src",
+    "components",
+    "astro",
+    "RecordPlayer.astro",
+  );
+  if (!fs.existsSync(recordPlayerPath)) {
+    return [];
+  }
+  const source = fs.readFileSync(recordPlayerPath, "utf8");
+  const origins = new Set<string>();
+  for (const match of source.matchAll(/<audio\b[^>]*\bsrc=["'](https?:\/\/[^"']+)["'][^>]*>/gi)) {
+    if (match[1]) {
+      origins.add(new URL(match[1]).origin);
+    }
+  }
+  return [...origins];
+}
+
+function assertCspAllowsOrigin(csp: string, directive: string, origin: string): void {
+  const value = csp.split(`${directive} `)[1]?.split(";")[0] ?? "";
+  if (!value.split(/\s+/).includes(origin)) {
+    throw new Error(`Content-Security-Policy ${directive} must allow ${origin}`);
+  }
+}
+
 export function validateDeploymentConfig(
   rootDirectory = process.cwd(),
   photoBaseUrl = process.env.PUBLIC_PHOTO_BASE_URL?.trim() || siteConfig.photoUrl,
@@ -40,16 +68,17 @@ export function validateDeploymentConfig(
     throw new Error(`R2 CORS must allow ${siteOrigin}`);
   }
 
+  const csp = headers.split("\n").find((line) => line.includes("Content-Security-Policy:")) ?? "";
+  for (const audioOrigin of extractAudioOrigins(rootDirectory)) {
+    assertCspAllowsOrigin(csp, "media-src", audioOrigin);
+  }
+
   if (photoBaseUrl.startsWith("/")) {
     return;
   }
   const photoOrigin = new URL(photoBaseUrl).origin;
-  const csp = headers.split("\n").find((line) => line.includes("Content-Security-Policy:")) ?? "";
   for (const directive of ["connect-src", "img-src"]) {
-    const value = csp.split(`${directive} `)[1]?.split(";")[0] ?? "";
-    if (!value.split(/\s+/).includes(photoOrigin)) {
-      throw new Error(`Content-Security-Policy ${directive} must allow ${photoOrigin}`);
-    }
+    assertCspAllowsOrigin(csp, directive, photoOrigin);
   }
 }
 

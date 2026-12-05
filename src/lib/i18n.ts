@@ -8,7 +8,7 @@ export const ogLocale: Record<Locale, string> = { zh: "zh_CN", en: "en_US" };
 export const LOCALE_COOKIE = "lang";
 export const ORIGINAL_CONTENT_PARAM = "original";
 
-const bilingualPaths = new Set(["/", "/posts/", "/projects/", "/photos/", "/rss/"]);
+export const bilingualPaths = new Set(["/", "/posts/", "/projects/", "/photos/", "/rss/"]);
 const postDetailPathPattern = /^\/posts\/[A-Za-z0-9_-]+\/$/;
 
 function withTrailingSlash(pathname: string) {
