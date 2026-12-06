@@ -1,8 +1,8 @@
 ---
-title: "Coding Through an API Proxy: The Fable 5 You Paid For Might Be Swapped Behind Your Back"
-summary: "An LLM API proxy labeled Fable 5 might actually be charging you a 1.09x markup for a 9B model. Security research found nearly half of tested proxy endpoints failed model-fingerprint checks, with accuracy plunging from 83% to 37%. When your code stops working, don't mistake a middleman's hidden compute downgrade for the tuition you owe to learn AI."
+title: "LLM API Proxy Model Swaps: The Fable 5 You Paid For Might Be a 9B Model"
+summary: "A CISPA empirical audit of 24 LLM API proxy endpoints found 45.8% failed model-fingerprint checks (including GPT-5 endpoints matching GLM-4-9B), while another swapped models and charged 1.09 times the official rate; even when fingerprints matched, MedQA accuracy across 3 proxies fell from 83.82% to ~37%."
 coverAlt: "API proxy gateway potentially swapping models"
-sourceHash: "3eda4ef591d84daa"
+sourceHash: "24d9f275402b47f8"
 ---
 
 When you call an LLM to write code and it keeps missing edge cases or misspelling variable names, the first instinct for most developers is to blame their own prompt.

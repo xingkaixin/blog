@@ -15,8 +15,15 @@ import TravelWindow from "./TravelWindow.astro";
 import { localeFromPath, localizedHref } from "@/lib/i18n";
 import { homeMessages } from "@/lib/messages/home";
 import { featuredHomeProjects, primaryProjectUrl, projects } from "@/lib/projects";
+import { postHref, type PublishedPost } from "@/lib/published-post";
 import { siteContacts, siteCopy } from "@/lib/site";
 
+type Props = {
+  recentPosts: readonly Pick<PublishedPost, "slug" | "title" | "date">[];
+  totalPosts: number;
+};
+
+const { recentPosts, totalPosts } = Astro.props as Props;
 const locale = localeFromPath(Astro.url.pathname);
 const t = homeMessages[locale];
 const contacts = Object.values(siteContacts);
@@ -165,6 +172,20 @@ const deferredSprites = await Promise.all(
       <div class="contacts">
         {contacts.map((contact) => <ContactCard contact={contact} />)}
       </div>
+      {recentPosts.length > 0 && (
+        <section class="contacts home-posts" aria-labelledby="home-posts-heading">
+          <div class="home-tools-head">
+            <h3 id="home-posts-heading">{t.hello.postsHeading}</h3>
+            <a href={localizedHref("/posts/", locale)}>{t.hello.allPosts(totalPosts)}</a>
+          </div>
+          {recentPosts.map((post) => (
+            <a class="home-tool-row home-post-row" href={postHref(post.slug, locale)}>
+              <span class="home-post-title">{post.title}</span>
+              <time class="home-tool-meta" datetime={post.date}>{post.date}</time>
+            </a>
+          ))}
+        </section>
+      )}
       <section class="contacts home-tools" aria-labelledby="home-tools-heading">
         <div class="home-tools-head">
           <h3 id="home-tools-heading">{t.hello.toolsHeading}</h3>
@@ -380,15 +401,16 @@ const deferredSprites = await Promise.all(
   .home-tools-head a { color: var(--accent); font-weight: 500; text-decoration: none; }
   .home-tools-head a:focus-visible, .home-tool-row:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
   .home-tool-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--ink-100); text-decoration: none; color: inherit; }
-  .home-tool-row:active .home-tool-name { color: var(--accent); }
+  .home-tool-row:active .home-tool-name, .home-post-row:active .home-post-title { color: var(--accent); }
   .home-tool-row img { width: 20px; height: 20px; border-radius: 5px; object-fit: contain; flex-shrink: 0; }
   .home-tool-copy { min-width: 0; flex: 1; display: flex; align-items: baseline; gap: 8px; }
   .home-tool-name { font-size: 12px; font-weight: 500; color: var(--ink-700); white-space: nowrap; transition: color 150ms ease-out; }
+  .home-post-title { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 500; color: var(--ink-700); transition: color 150ms ease-out; }
   .home-tool-summary { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; color: var(--ink-400); }
   .home-tool-meta { flex-shrink: 0; font-family: var(--font-mono); font-size: 10px; color: var(--ink-300); transition: color 150ms ease-out; }
   @media (hover: hover) {
     .home-tools-head a:hover { text-decoration: underline; text-underline-offset: 3px; }
-    .home-tool-row:hover .home-tool-name, .home-tool-row:hover .home-tool-meta { color: var(--accent); }
+    .home-tool-row:hover .home-tool-name, .home-post-row:hover .home-post-title, .home-tool-row:hover .home-tool-meta { color: var(--accent); }
   }
 
   .credits-copy { display: flex; flex-direction: column; gap: 12px; width: 40%; }
