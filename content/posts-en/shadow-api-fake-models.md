@@ -1,8 +1,8 @@
 ---
 title: "LLM API Proxy Model Swaps: The Fable 5 You Paid For Might Be a 9B Model"
-summary: "A CISPA empirical audit of 24 LLM API proxy endpoints found 45.8% failed model-fingerprint checks, with one proxy charging a 1.09x markup for a 9B model and coding accuracy plunging from 83% to 37%."
+summary: "A CISPA empirical audit of 24 LLM API proxy endpoints found 45.8% failed model-fingerprint checks (including GPT-5 endpoints matching GLM-4-9B), while another swapped models at a 1.09x markup; even when fingerprints matched, MedQA accuracy across 3 proxies fell from 83.82% to ~37%."
 coverAlt: "API proxy gateway potentially swapping models"
-sourceHash: "675a4e039924480b"
+sourceHash: "24d9f275402b47f8"
 ---
 
 When you call an LLM to write code and it keeps missing edge cases or misspelling variable names, the first instinct for most developers is to blame their own prompt.

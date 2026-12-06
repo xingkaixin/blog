@@ -19,11 +19,11 @@ import { postHref, type PublishedPost } from "@/lib/published-post";
 import { siteContacts, siteCopy } from "@/lib/site";
 
 type Props = {
-  recentPosts?: readonly Pick<PublishedPost, "slug" | "title" | "date">[];
-  totalPosts?: number;
+  recentPosts: readonly Pick<PublishedPost, "slug" | "title" | "date">[];
+  totalPosts: number;
 };
 
-const { recentPosts = [], totalPosts = recentPosts.length } = Astro.props as Props;
+const { recentPosts, totalPosts } = Astro.props as Props;
 const locale = localeFromPath(Astro.url.pathname);
 const t = homeMessages[locale];
 const contacts = Object.values(siteContacts);

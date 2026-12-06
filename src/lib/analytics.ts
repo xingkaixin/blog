@@ -8,12 +8,22 @@ export function installAnalytics() {
     return;
   }
 
-  const pendingEvents: Array<[string, Record<string, string>?]> = [];
+  const pendingEvents: Array<{
+    name: string;
+    data?: Record<string, string>;
+    url: string;
+    title: string;
+  }> = [];
   function track(eventName: string, data?: Record<string, string>) {
     if (window.umami) {
       void window.umami.track(eventName, data);
     } else if (pendingEvents.length < 20) {
-      pendingEvents.push([eventName, data]);
+      pendingEvents.push({
+        name: eventName,
+        data,
+        url: `${location.origin}${location.pathname}${location.search}`,
+        title: document.title,
+      });
     }
   }
 
@@ -33,8 +43,14 @@ export function installAnalytics() {
     if (!window.umami) {
       return;
     }
-    for (const [eventName, data] of pendingEvents.splice(0)) {
-      void window.umami.track(eventName, data);
+    for (const { name, data, url, title } of pendingEvents.splice(0)) {
+      void window.umami.track((props) => ({
+        ...props,
+        url,
+        title,
+        name,
+        ...(data ? { data } : {}),
+      }));
     }
   }
 
