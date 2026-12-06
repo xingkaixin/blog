@@ -206,7 +206,7 @@ function buildGraph(meta: PageMeta, locale: Locale) {
     publisher: { "@id": `${siteConfig.url}/#person` },
     image: {
       "@type": "ImageObject",
-      url: pageImage(meta),
+      url: pageImage(meta, locale),
       width: OG_WIDTH,
       height: OG_HEIGHT,
     },

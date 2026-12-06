@@ -1,8 +1,8 @@
 ---
-title: "Testing TypeSafe Jev: Don't Make an LLM Spit Out 800 Tokens Just for a Boolean"
-summary: "Using a general-purpose LLM with Structured Outputs for classification routing often takes nearly two seconds just to return a single boolean. After testing TypeSafe Jev—which drops autoregressive generation in favor of outputting only choices and calibrated probabilities—this post breaks down its 80ms latency, probability calibration, and the real boundaries behind the claimed 193x speedup."
+title: "TypeSafe Jev Benchmark: Replacing 2-Second Structured Outputs Classification Routing with 80ms Latency"
+summary: "General-purpose LLMs with Structured Outputs often take nearly two seconds to return a single boolean. Testing TypeSafe Jev's non-autoregressive classification and calibrated probabilities reveals where 80ms latency and the claimed 193x speedup actually hold."
 coverAlt: "Testing TypeSafe Jev: Don't Make an LLM Spit Out 800 Tokens Just for a Boolean"
-sourceHash: "e8cd0128a0d2f08a"
+sourceHash: "c213494d84c36c3d"
 ---
 
 If you have ever profiled LLM API latency in an APM trace, you have probably seen a call stack that makes your blood pressure spike.

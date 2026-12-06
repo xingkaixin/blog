@@ -102,7 +102,7 @@ const meta = {
   title: postMeta.title,
   description: postMeta.summary,
   url: canonicalPostUrl,
-  image: `${siteConfig.url}/og/${postMeta.slug}.png`,
+  image: `${siteConfig.url}/og/${locale === "en" ? "en/" : ""}${postMeta.slug}.png`,
   type: "article" as const,
   publishedTime: postMeta.date,
   ...(postMeta.updated ? { modifiedTime: postMeta.updated } : {}),

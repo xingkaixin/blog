@@ -92,9 +92,20 @@ describe("Worker language redirect", () => {
     expect(response.headers.get("Vary")).toBe("Accept, Accept-Language, Cookie");
   });
 
-  it("sends English browsers to the English post page and keeps the query", async () => {
+  it("keeps English browsers on the Chinese post URL when clicked directly", async () => {
     const request = new Request("https://xingkaixin.me/posts/demo-post/?ref=x", {
       headers: { "Accept-Language": "en-US,en;q=0.9" },
+    });
+    const response = await worker.fetch(request, env);
+
+    expect(response.status).toBe(200);
+    expect(await response.text()).toBe("<h1>博客</h1>");
+    expect(response.headers.get("Vary")).toBe("Accept-Encoding, Accept, Cookie");
+  });
+
+  it("redirects Chinese post URLs to English only when lang=en cookie is explicitly set", async () => {
+    const request = new Request("https://xingkaixin.me/posts/demo-post/?ref=x", {
+      headers: { Cookie: "lang=en" },
     });
     const response = await worker.fetch(request, env);
 
@@ -102,7 +113,7 @@ describe("Worker language redirect", () => {
     expect(response.headers.get("Location")).toBe(
       "https://xingkaixin.me/en/posts/demo-post/?ref=x",
     );
-    expect(response.headers.get("Vary")).toBe("Accept, Accept-Language, Cookie");
+    expect(response.headers.get("Vary")).toBe("Accept, Cookie");
   });
 
   it.each([["a manual Chinese choice", { "Accept-Language": "en", Cookie: "lang=zh" }]])(

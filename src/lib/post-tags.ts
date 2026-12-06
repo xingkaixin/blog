@@ -74,9 +74,14 @@ export function buildPostTaxonomy<T extends TaggedPost>(posts: T[]): PostTaxonom
 export function relatedPosts<T extends TaggedPost>(posts: T[], post: T, limit = 2): T[] {
   const postTags = new Set(post.tags);
   return posts
-    .filter(
-      (candidate) =>
-        candidate.slug !== post.slug && candidate.tags.some((tag) => postTags.has(tag)),
-    )
-    .slice(0, limit);
+    .flatMap((candidate) => {
+      if (candidate.slug === post.slug) {
+        return [];
+      }
+      const shared = candidate.tags.reduce((count, tag) => count + (postTags.has(tag) ? 1 : 0), 0);
+      return shared > 0 ? [{ candidate, shared }] : [];
+    })
+    .toSorted((left, right) => right.shared - left.shared)
+    .slice(0, limit)
+    .map(({ candidate }) => candidate);
 }

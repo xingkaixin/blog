@@ -1,8 +1,8 @@
 ---
-title: "Revenue Data from 10,000 Indie Products: AI Products Make Money at Almost the Same Rate as Non-AI"
-summary: "Indie hacking and AI product revenue: across 10,150 products on TrustMRR, 49.3% of AI products have revenue vs. 49.0% of non-AI products, and only 2.41% make $100K a year. AI lowered the cost of building, not the odds that someone will pay."
+title: "10,150 Indie Products on TrustMRR: AI Products Earn Revenue at the Same Rate (49.3%) as Non-AI (49.0%)"
+summary: "Payment-verified data from 10,150 TrustMRR products shows 49.3% of AI products had 30-day revenue vs. 49.0% for non-AI, with only 2.41% reaching $100K ARR. AI lowered the cost of building, not the odds someone will pay."
 coverAlt: "Revenue data from 10,000 indie products: AI products make money at almost the same rate as non-AI"
-sourceHash: "6cd3f56e36a75f83"
+sourceHash: "25f4421028e9af6b"
 ---
 
 Across 10,150 products on the indie product revenue leaderboard TrustMRR, 49.3% of AI products generated revenue in the past 30 days, compared to 49.0% of non-AI products. A 0.3 percentage point difference—too small to bother explaining.

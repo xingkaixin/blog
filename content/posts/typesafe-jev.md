@@ -1,8 +1,8 @@
 ---
-title: 'TypeSafe Jev 实测：拿一个布尔值，别让大模型吐八百个 Token'
+title: 'TypeSafe Jev 实测：用 80ms 替代 Structured Outputs 分类路由，不再为一个布尔值吐 800 Token'
 date: '2026-09-18'
 updated: '2026-11-22'
-summary: 用通用大模型跑 Structured Outputs 分类路由，为了一个布尔值常耗时近两秒。实测 TypeSafe Jev 放弃自回归生成、只输出选择与校准概率的方案，拆解 80ms 延迟、概率校准和官方 193 倍提速背后的真实边界。
+summary: 用通用大模型 Structured Outputs 做分类路由，拿一个布尔值常耗时近 2 秒。实测 TypeSafe Jev 放弃自回归解码、直接输出选项与校准概率，拆解 80ms 延迟与官方 193 倍提速的真实边界。
 tags:
   - AI
   - 大模型

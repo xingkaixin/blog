@@ -1,8 +1,8 @@
 ---
-title: "Code Mode: Why Coding Agents Are Letting Models Write Code to Call Tools"
-summary: "Code Mode lets coding agents put tool dependencies, error handling, and filtering into scripts, avoiding intermediate JSON overhead. Comparing Codex, Pi, OpenCode, and Claude Code, this post examines host boundaries with Bash, API stability, and the cost of non-rollback writes."
+title: "Code Mode in Codex, Claude Code, Pi, and OpenCode: Why Coding Agents Write Code to Call Tools"
+summary: "Comparing Code Mode across Codex, Claude Code, Pi, and OpenCode: scripting MCP tool dependencies, retries, and filtering cuts intermediate JSON overhead, while introducing host boundaries, API drift, and non-rollback write risks."
 coverAlt: "Code Mode: Why Coding Agents Are Letting Models Write Code to Call Tools"
-sourceHash: "3ca38a24817664e4"
+sourceHash: "7eddbcb7b3eea21d"
 ---
 
 [Armin Ronacher's October 6 post](https://lucumr.pocoo.org/2026/10/6/codemode/) includes a real Pi session snippet where the task is to find Sentry organizations first and then list the projects under each one. With standard tool calling, the entire organization list comes back into the conversation context first; the model reads each organization's `slug` and `regionUrl`, then issues the next round of requests.
