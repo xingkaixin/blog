@@ -15,10 +15,11 @@ import {
   withArtifactDirectoryLock,
   type ArtifactPlan,
 } from "./lib/artifact-reconciler";
-import { readPublishedPosts } from "./lib/post-catalog";
+import { readEnglishPublishedPostDocuments, readPublishedPosts } from "./lib/post-catalog";
 
 const ROOT = process.cwd();
 const POSTS_DIR = path.join(ROOT, "content", "posts");
+const POSTS_EN_DIR = path.join(ROOT, "content", "posts-en");
 const COVER_DIR = path.join(ROOT, "src", "assets", "cover");
 const OUTPUT_DIR = path.join(ROOT, "public", "og");
 const LOGO_PATH = path.join(ROOT, "public", "logo.svg");
@@ -71,14 +72,16 @@ function postFingerprintParts(
   post: Post,
   rendererFingerprint: string,
   coverSource: Buffer,
+  locale: Locale,
 ): Array<string | Buffer> {
   const renderInput = {
+    locale,
     title: post.title,
     date: post.date,
     summary: post.summary,
     tags: post.tags,
     cover: post.cover,
-    siteTitle: siteConfig.title,
+    siteTitle: siteCopy[locale].title,
   };
   return [rendererFingerprint, JSON.stringify(renderInput), coverSource];
 }
@@ -151,7 +154,30 @@ function logo(src: string) {
   });
 }
 
-function postLayout(post: Post, coverSrc: string, logoSrc: string) {
+function formatOgDate(date: string, locale: Locale): string {
+  if (locale === "zh") {
+    return formatCalendarDate(date);
+  }
+  const [year, month, day] = date.split("-").map(Number);
+  return new Intl.DateTimeFormat("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(Date.UTC(year, month - 1, day)));
+}
+
+function postLayout(post: Post, coverSrc: string, logoSrc: string, locale: Locale) {
+  const titleFontSize =
+    locale === "en"
+      ? post.title.length > 72
+        ? 34
+        : post.title.length > 52
+          ? 38
+          : 44
+      : post.title.length > 52
+        ? 42
+        : 48;
   return background(
     el(
       "div",
@@ -166,7 +192,7 @@ function postLayout(post: Post, coverSrc: string, logoSrc: string) {
         },
       },
       logo(logoSrc),
-      text(siteConfig.title, { fontSize: 23, color: colors.inkMuted }),
+      text(siteCopy[locale].title, { fontSize: 23, color: colors.inkMuted }),
     ),
     el(
       "div",
@@ -183,8 +209,8 @@ function postLayout(post: Post, coverSrc: string, logoSrc: string) {
         },
       },
       text(post.title, {
-        fontSize: post.title.length > 52 ? 42 : 48,
-        lineHeight: 1.35,
+        fontSize: titleFontSize,
+        lineHeight: 1.32,
         fontWeight: 700,
         color: colors.ink,
       }),
@@ -217,7 +243,7 @@ function postLayout(post: Post, coverSrc: string, logoSrc: string) {
           fontSize: 20,
         },
       },
-      text(formatCalendarDate(post.date), {}),
+      text(formatOgDate(post.date, locale), {}),
       text(new URL(siteConfig.url).host, { color: colors.accent }),
     ),
   );
@@ -279,6 +305,7 @@ function siteLayout(artSrc: string, locale: Locale) {
 }
 
 async function renderToFile(layout: VNode, output: string) {
+  fs.mkdirSync(path.dirname(output), { recursive: true });
   const svg = await satori(layout as unknown as Parameters<typeof satori>[0], {
     width: WIDTH,
     height: HEIGHT,
@@ -289,9 +316,9 @@ async function renderToFile(layout: VNode, output: string) {
     .toFile(output);
 }
 
-async function renderPost(post: Post, output: string) {
+async function renderPost(post: Post, output: string, locale: Locale) {
   const [cover, logoSrc] = await Promise.all([coverDataUri(post.cover), logoDataUri()]);
-  await renderToFile(postLayout(post, cover, logoSrc), output);
+  await renderToFile(postLayout(post, cover, logoSrc, locale), output);
 }
 
 async function renderSite(output: string, locale: Locale) {
@@ -321,30 +348,42 @@ async function generateOgImages() {
       generate: () => renderSite(output, locale),
     };
   });
-  const plans: ArtifactPlan[] = [
-    ...sitePlans,
-    ...readPublishedPosts(POSTS_DIR).map((post): ArtifactPlan => {
-      const output = path.join(OUTPUT_DIR, `${post.slug}.png`);
+  const localizedPostPlans = (posts: Post[], locale: Locale): ArtifactPlan[] =>
+    posts.map((post): ArtifactPlan => {
+      const output =
+        locale === "en"
+          ? path.join(OUTPUT_DIR, "en", `${post.slug}.png`)
+          : path.join(OUTPUT_DIR, `${post.slug}.png`);
       return {
-        key: `post:${post.slug}`,
+        key: `post:${locale}:${post.slug}`,
         fingerprint: () =>
           fingerprint(
             postFingerprintParts(
               post,
               rendererFingerprint,
               fs.readFileSync(path.join(COVER_DIR, path.basename(post.cover))),
+              locale,
             ),
           ),
         outputs: [output],
-        generate: () => renderPost(post, output),
+        generate: () => renderPost(post, output, locale),
       };
-    }),
+    });
+
+  const englishPosts = readEnglishPublishedPostDocuments(POSTS_DIR, POSTS_EN_DIR).map(
+    ({ post }) => post,
+  );
+  const plans: ArtifactPlan[] = [
+    ...sitePlans,
+    ...localizedPostPlans(readPublishedPosts(POSTS_DIR), "zh"),
+    ...localizedPostPlans(englishPosts, "en"),
   ];
   return reconcileArtifacts({
     outputDirectory: OUTPUT_DIR,
     manifestFile: CACHE_FILE,
     artifactExtension: ".png",
     plans,
+    recursive: true,
     concurrency: RENDER_CONCURRENCY,
   });
 }

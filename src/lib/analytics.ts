@@ -8,20 +8,38 @@ export function installAnalytics() {
     return;
   }
 
+  const pendingEvents: Array<[string, Record<string, string>?]> = [];
+  function track(eventName: string, data?: Record<string, string>) {
+    if (window.umami) {
+      void window.umami.track(eventName, data);
+    } else if (pendingEvents.length < 20) {
+      pendingEvents.push([eventName, data]);
+    }
+  }
+
   let cleanup: (() => void) | undefined;
   function setupReading() {
     cleanup?.();
     cleanup = undefined;
     const body = document.querySelector<HTMLElement>(".article-prose");
-    if (body && window.umami) {
+    if (body) {
       cleanup = observeArticleEngagement(body, () => {
-        void window.umami?.track("article-read");
+        track("article-read");
       });
     }
   }
 
+  function flushPendingEvents() {
+    if (!window.umami) {
+      return;
+    }
+    for (const [eventName, data] of pendingEvents.splice(0)) {
+      void window.umami.track(eventName, data);
+    }
+  }
+
   document.addEventListener("click", (event) => {
-    if (!(event.target instanceof Element) || !window.umami) {
+    if (!(event.target instanceof Element)) {
       return;
     }
     const anchor = event.target.closest<HTMLAnchorElement>("a[href]");
@@ -30,7 +48,7 @@ export function installAnalytics() {
     }
     const taggedProject = anchor.dataset.productLink;
     if (taggedProject) {
-      void window.umami.track("project-visit", {
+      track("project-visit", {
         project: taggedProject,
         source: anchor.dataset.productSource ?? "site",
       });
@@ -39,7 +57,7 @@ export function installAnalytics() {
     if (anchor.closest(".article-prose")) {
       const project = projectIdForUrl(anchor.href);
       if (project) {
-        void window.umami.track("project-visit", { project, source: "post" });
+        track("project-visit", { project, source: "post" });
       }
     }
   });
@@ -49,22 +67,15 @@ export function installAnalytics() {
     cleanup?.();
     cleanup = undefined;
   });
+  setupReading();
 
-  const load = () => {
-    const script = document.createElement("script");
-    script.src = "https://umami.xingkaixin.me/script.js";
-    script.defer = true;
-    script.dataset.websiteId = "da85e002-bf3e-4fcd-bbd9-9000cfb31fa4";
-    script.dataset.domains = hostname;
-    script.dataset.excludeHash = "true";
-    script.dataset.performance = "true";
-    script.addEventListener("load", setupReading, { once: true });
-    document.head.append(script);
-  };
-
-  if ("requestIdleCallback" in window) {
-    window.requestIdleCallback(load);
-  } else {
-    setTimeout(load, 0);
-  }
+  const script = document.createElement("script");
+  script.src = "https://umami.xingkaixin.me/script.js";
+  script.defer = true;
+  script.dataset.websiteId = "da85e002-bf3e-4fcd-bbd9-9000cfb31fa4";
+  script.dataset.domains = hostname;
+  script.dataset.excludeHash = "true";
+  script.dataset.performance = "true";
+  script.addEventListener("load", flushPendingEvents, { once: true });
+  document.head.append(script);
 }

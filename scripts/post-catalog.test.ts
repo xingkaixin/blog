@@ -46,7 +46,7 @@ describe("post catalog", () => {
       { slug: "oldest-post", date: "2026-07-09", tags: ["archive-only"] },
     ];
     const sitemap = buildSitemap(posts);
-    for (const pathname of ["/", "/tags/", "/tags/archive-only/", "/photos/"]) {
+    for (const pathname of ["/", "/en/", "/posts/", "/en/posts/", "/photos/"]) {
       expect(sitemapEntry(sitemap, pathname)).not.toContain("<lastmod>");
     }
     expect(sitemapEntry(sitemap, "/posts/new-post/")).toContain("<lastmod>2026-07-11</lastmod>");
@@ -55,7 +55,8 @@ describe("post catalog", () => {
     expect(sitemapEntry(sitemap, "/en/posts/older-post/")).toContain(
       "<lastmod>2026-07-15</lastmod>",
     );
-    expect(sitemap).not.toContain("/tags/single/");
+    expect(sitemap).not.toContain("/tags/");
+    expect(sitemap).not.toContain("/lab/");
     expect(buildRedirects(posts)).toContain("/new-post /posts/new-post/ 301");
   });
 });

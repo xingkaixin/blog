@@ -38,4 +38,24 @@ describe("SEO metadata", () => {
     expect(itemList?.itemListElement[0]?.item["@type"]).toBe("SoftwareApplication");
     expect(itemList?.itemListElement[0]?.item.description).toBe(projects[0]?.description);
   });
+
+  it("uses localized fallback OG image in BlogPosting JSON-LD", () => {
+    const jsonLd = buildJsonLd(
+      {
+        title: "Demo",
+        description: "Summary",
+        url: "https://xingkaixin.me/en/posts/demo/",
+        type: "article",
+        publishedTime: "2026-12-01",
+        tags: ["AI"],
+      },
+      "en",
+    );
+    const graph = jsonLd["@graph"] as Array<Record<string, unknown>>;
+    const posting = graph.find((node) => node["@type"] === "BlogPosting") as
+      | { image: { url: string } }
+      | undefined;
+
+    expect(posting?.image.url).toBe("https://xingkaixin.me/og/site-en.png");
+  });
 });
