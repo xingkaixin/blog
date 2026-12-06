@@ -1,4 +1,5 @@
 import {
+  bilingualPaths,
   cookieLocale,
   localeFromPath,
   ORIGINAL_CONTENT_PARAM,
@@ -44,8 +45,10 @@ function addVary(headers: Headers, ...fields: string[]) {
 
 function addVaryAccept(headers: Headers, pathname: string) {
   addVary(headers, "Accept");
-  if (isChineseBilingualPage(pathname)) {
+  if (isAutoLocaleRedirectPage(pathname)) {
     addVary(headers, "Accept-Language", "Cookie");
+  } else if (isChineseBilingualPage(pathname)) {
+    addVary(headers, "Cookie");
   }
 }
 
@@ -53,7 +56,12 @@ function isChineseBilingualPage(pathname: string) {
   return localeFromPath(pathname) === "zh" && translatedPath(pathname, "en") !== null;
 }
 
-/** 中文双语页按访客的语言选择跳到英文版；手动选择记在 cookie 里，优先于浏览器语言。 */
+/** 仅站点枢纽页跟随浏览器 Accept-Language 自动跳英文；文章深链尊重点击的具体语言 URL，只认手动 cookie。 */
+function isAutoLocaleRedirectPage(pathname: string) {
+  const normalized = pathname.endsWith("/") ? pathname : `${pathname}/`;
+  return isChineseBilingualPage(pathname) && bilingualPaths.has(normalized);
+}
+
 function englishRedirect(request: Request, url: URL) {
   if (url.searchParams.get(ORIGINAL_CONTENT_PARAM) === "1") {
     return null;
@@ -62,9 +70,10 @@ function englishRedirect(request: Request, url: URL) {
   if (!isChineseBilingualPage(url.pathname) || !englishPath) {
     return null;
   }
+  const autoLocale = isAutoLocaleRedirectPage(url.pathname);
   const locale =
     cookieLocale(request.headers.get("Cookie")) ??
-    preferredLocale(request.headers.get("Accept-Language"));
+    (autoLocale ? preferredLocale(request.headers.get("Accept-Language")) : null);
   if (locale !== "en") {
     return null;
   }
@@ -72,7 +81,7 @@ function englishRedirect(request: Request, url: URL) {
     status: 302,
     headers: {
       Location: new URL(`${englishPath}${url.search}`, siteConfig.url).href,
-      Vary: "Accept, Accept-Language, Cookie",
+      Vary: autoLocale ? "Accept, Accept-Language, Cookie" : "Accept, Cookie",
     },
   });
 }
