@@ -55,6 +55,8 @@ const zh = {
   hello: {
     title: "Hey，来打个招呼？",
     text: "聊 AI、工具、摄影，或者只是来打个招呼。",
+    postsHeading: "最近在写",
+    allPosts: (count: number) => `全部 ${count} 篇 →`,
     toolsHeading: "顺手在做的工具",
     allTools: (count: number) => `全部 ${count} 个 →`,
   },
@@ -132,7 +134,7 @@ const en: HomeMessages = {
     about: "About",
     contact: "Contact",
     sections: "Sections",
-    posts: "Posts (Chinese)",
+    posts: "Posts",
     projects: "Projects",
     photos: "Photo wall",
   },
@@ -185,6 +187,8 @@ const en: HomeMessages = {
   hello: {
     title: "Hey, want to say hi?",
     text: "Talk about AI, tools, photography, or just drop by to say hello.",
+    postsHeading: "Recent writing",
+    allPosts: (count: number) => `All ${count} →`,
     toolsHeading: "Tools I'm building",
     allTools: (count: number) => `All ${count} →`,
   },
