@@ -2,7 +2,7 @@
 name: migrate-mp-wexin
 description: 将 mp-wexin/2026 中标记为 published 的公众号文章迁移到博客。支持单篇迁移或按发布日期批量迁移。当用户说"迁移文章"、"migrate"、"导入"，或提到某篇文章的目录/slug 时触发。
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
 ---
 
 # migrate-mp-wexin
@@ -27,6 +27,14 @@ metadata:
      --tags "Tag1,Tag2" \
      [--summary "<摘要>"]
    ```
-5. **处理非重复 H1**：若正文仍残留非标题重复的 H1（脚本刻意保留），人工判断降级为 `##` / `###`，除此外不改写源文内容。
-6. **同步生成英文译文**：按 `docs/post-translation.md` 创建 `content/posts-en/<slug>.md`（`sourceHash` 通过 `bun scripts/validate-post-translations.ts hash <slug>` 获取），并运行 `bun scripts/validate-post-translations.ts check <slug>`。
-7. **构建验证**：全部迁移完成后运行 `bun run build`（或 `bun run isok`），确认封面、插图、双语搜索索引与两语页面产物正常，再汇总成功/跳过/失败列表。
+5. **处理非重复 H1**：若正文仍残留非标题重复的 H1（脚本刻意保留），人工判断降级为 `##` / `###`。
+6. **评估博客专属可读性增强（可选，克制使用）**：
+   公众号排版受限无法嵌入构建期矢量图与代码高亮增强，迁移后在**不改动原文观点、段落与事实**的前提下评估以下三项，没有明确收益就跳过：
+   - **升级纯文本/ASCII 框图**：原文用 `text` 代码块手绘的流程图、校验链路或分层结构，优先替换为构建期图块：
+     - 流程/校验/状态/时序图：使用 ` ```mermaid caption="..." `（需要重点区分节点时用站点 CSS token 定义 `classDef`，如 `var(--diag-teal-soft)`、`var(--diag-accent-soft)`、`var(--accent)`）。
+     - 分层架构/上下文堆叠图：使用 ` ```chart `（`type: stack`，配置 `groups` 与 `layers`）。
+   - **按需补充数据对比或趋势图**：仅当原文包含**多组明确可对比的实测数值或成本拐点**、且现有配图未覆盖、且图形明显比纯文本/表格更直观时，补充 ` ```chart `（支持 `type: stacked-bar`、`bar`、`line`）。
+   - **代码块语言与重点行**：为漏写语言标识的真实代码补全语言名；如需强调某关键行或改法对照，可使用围栏行高亮（如 ` ```ts {3} `）或行尾 `// [!code ++]` / `// [!code --]`。文件名无需强求，不虚构文件名。
+   - **红线**：严禁编造原文没有的数字；不重复已有配图已经讲清的信息；不为凑图硬画。
+7. **同步生成英文译文**：按 `docs/post-translation.md` 创建 `content/posts-en/<slug>.md`（`sourceHash` 必须在第 5–6 步定稿后通过 `bun scripts/validate-post-translations.ts hash <slug>` 获取），并同步翻译 `mermaid` / `chart` 内的标签与图注，最后运行 `bun scripts/validate-post-translations.ts check <slug>`。
+8. **构建验证**：全部迁移完成后运行 `bun run build`（或 `bun run isok`），确认封面、插图、图表 SVG、双语搜索索引与两语页面产物正常，再汇总成功/跳过/失败列表。

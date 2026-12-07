@@ -26,3 +26,4 @@
 - 影视、书籍、地名用标准英文名（《最后生还者》→ _The Last of Us_，《足球教练》→ _Ted Lasso_，《新闻编辑室》→ _The Newsroom_，清迈 → Chiang Mai，契迪龙寺 → Wat Chedi Luang，塔佩门 → Tha Phae Gate，宁曼路 → Nimman Road，松德寺 → Wat Suan Dok，静心湖 → Ang Kaew Lake，上海话 → Shanghainese）。
 - 中文口语、俗语按语义自然意译；原文专门讨论某个中文词/方言/中文 Prompt 示例时，在英文解释旁用括号保留原中文词。
 - 代码块内命令、代码逻辑、配置键名和终端输出原样保留，仅可翻译面向读者的长中文解释性注释；行内代码原样保留。
+- `mermaid` 与 `chart` 图块属于面向读者的可视化内容：保留图块类型、结构、数值、CSS token 样式类与节点 ID，将节点文案、标题、轴标签、状态词与 `caption` 自然译为简洁英文。
