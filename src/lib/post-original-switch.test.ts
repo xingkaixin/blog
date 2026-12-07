@@ -90,6 +90,24 @@ describe("post-original-switch", () => {
     expect(stripped).toContain('<h2 id="en-section-1">Higher effort</h2>');
   });
 
+  it("keeps static build-time code shells while removing client-injected copy buttons", () => {
+    const container = document.createElement("div");
+    container.innerHTML = `
+      <div class="code-block-shell" data-code-shell="static">
+        <div class="code-block-bar print:hidden">
+          <div class="code-block-meta"><span class="code-block-lang">ts</span></div>
+          <button class="code-block-copy">Copy</button>
+        </div>
+        <pre data-language="ts"><code>const x = 1;</code></pre>
+      </div>
+    `;
+    const stripped = stripEnhancedProse(container);
+
+    expect(stripped).toContain('data-code-shell="static"');
+    expect(stripped).toContain("code-block-lang");
+    expect(stripped).not.toContain("code-block-copy");
+  });
+
   it("parses original Chinese post HTML and formats metrics in English UI style", () => {
     const snapshot = parseOriginalPostHtml(ORIGINAL_POST_HTML, "/posts/ai-thinking-effort/", "en");
 

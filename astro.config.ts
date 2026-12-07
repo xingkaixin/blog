@@ -6,6 +6,8 @@ import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
 import { photoPreviewPlugin } from "./scripts/lib/photo-preview";
 import { rehypeBlogContent } from "./src/lib/rehype-blog-content";
+import { remarkBlogDiagrams } from "./src/lib/remark-blog-diagrams";
+import { shikiCodeEnhancements } from "./src/lib/shiki-code-enhancements";
 import { siteConfig } from "./src/lib/site";
 
 const configuredPhotoUrl = process.env.PUBLIC_PHOTO_BASE_URL?.trim() || siteConfig.photoUrl;
@@ -33,8 +35,14 @@ export default defineConfig({
     }),
   ],
   markdown: {
-    shikiConfig: { theme: "css-variables" },
-    processor: unified({ rehypePlugins: [rehypeBlogContent] }),
+    shikiConfig: {
+      theme: "css-variables",
+      transformers: [shikiCodeEnhancements()],
+    },
+    processor: unified({
+      remarkPlugins: [remarkBlogDiagrams],
+      rehypePlugins: [rehypeBlogContent],
+    }),
   },
   vite: {
     plugins: [

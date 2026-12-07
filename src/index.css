@@ -34,18 +34,37 @@
   --season-winter: #809bb9;
   --shadow-card: 0 1px 2px rgba(20, 21, 26, 0.04), 0 12px 32px -16px rgba(20, 21, 26, 0.12);
 
-  /* shiki 语法高亮跟随站点主题（见 markdown.shikiConfig.theme: "css-variables"） */
-  --astro-code-background: var(--ink-50);
-  --astro-code-foreground: var(--ink-700);
-  --astro-code-token-comment: var(--ink-400);
-  --astro-code-token-keyword: var(--accent);
-  --astro-code-token-constant: var(--accent);
-  --astro-code-token-string: var(--ink-600);
-  --astro-code-token-string-expression: var(--ink-600);
-  --astro-code-token-parameter: var(--ink-700);
-  --astro-code-token-function: var(--ink-800);
-  --astro-code-token-punctuation: var(--ink-500);
+  /* shiki 语法高亮跟随站点主题：Forest 四季低饱和墨色 */
+  --astro-code-background: #f5f7f6;
+  --astro-code-header-bg: #eef2f0;
+  --astro-code-foreground: #262b29;
+  --astro-code-token-comment: #7b8480;
+  --astro-code-token-keyword: #b53827;
+  --astro-code-token-constant: #9c6118;
+  --astro-code-token-string: #2c6e78;
+  --astro-code-token-string-expression: #2c6e78;
+  --astro-code-token-parameter: #3a4f49;
+  --astro-code-token-function: #1f5470;
+  --astro-code-token-punctuation: #6b7470;
   --astro-code-token-link: var(--accent);
+  --code-hl-bg: rgba(194, 64, 47, 0.075);
+  --code-add-bg: rgba(51, 119, 131, 0.11);
+  --code-add-fg: #25646f;
+  --code-del-bg: rgba(194, 64, 47, 0.095);
+  --code-del-fg: #b53827;
+
+  /* 文章图表语义 token */
+  --diag-teal: #337783;
+  --diag-teal-on-fill: #ffffff;
+  --diag-teal-soft: #ebf4f5;
+  --diag-teal-border: #b7d4d9;
+  --diag-amber: #a86d20;
+  --diag-amber-soft: #fbf3e6;
+  --diag-amber-border: #e5cca3;
+  --diag-accent-soft: #fcf0ed;
+  --diag-accent-border: #e8b8ae;
+  --diag-node-bg: #ffffff;
+  --diag-panel-bg: #f5f7f6;
 
   /* motion tokens */
   --duration-stagger-tight: 25ms;
@@ -167,6 +186,33 @@
   --ink-800: #ecefed;
   --accent: #e5644e;
   --accent-soft: #37201c;
+  --astro-code-background: #161b19;
+  --astro-code-header-bg: #1d2321;
+  --astro-code-foreground: #d6dcd9;
+  --astro-code-token-comment: #76807b;
+  --astro-code-token-keyword: #ee7864;
+  --astro-code-token-constant: #e0ad5f;
+  --astro-code-token-string: #72bcc8;
+  --astro-code-token-string-expression: #72bcc8;
+  --astro-code-token-parameter: #b7c6c0;
+  --astro-code-token-function: #8cb7d6;
+  --astro-code-token-punctuation: #848e89;
+  --code-hl-bg: rgba(229, 100, 78, 0.13);
+  --code-add-bg: rgba(110, 184, 196, 0.13);
+  --code-add-fg: #72bcc8;
+  --code-del-bg: rgba(229, 100, 78, 0.14);
+  --code-del-fg: #ee7864;
+  --diag-teal: #6eb8c4;
+  --diag-teal-on-fill: #0f1a1c;
+  --diag-teal-soft: #182729;
+  --diag-teal-border: #2a474c;
+  --diag-amber: #dfb063;
+  --diag-amber-soft: #272116;
+  --diag-amber-border: #4a3c22;
+  --diag-accent-soft: #2a1a17;
+  --diag-accent-border: #5a2e26;
+  --diag-node-bg: #1c2220;
+  --diag-panel-bg: #161b19;
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 32px -16px rgba(0, 0, 0, 0.5);
   color: var(--ink-800);
   color-scheme: dark;
