@@ -512,8 +512,13 @@
     min-width: 0;
   }
 
+  .article-prose .code-block-shell > pre > code:has(> .line) {
+    white-space: normal;
+  }
+
   .article-prose .code-block-shell > pre .line {
     display: block;
+    min-height: 1.72em;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }

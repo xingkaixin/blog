@@ -135,6 +135,8 @@ describe("remark blog diagrams & code enhancements", () => {
         " const limit = 3;",
         "-const runId = crypto.randomUUID();",
         "+const runId = await api.memo('ci.run', crypto.randomUUID(), ctx);",
+        "---i;",
+        "+++i;",
         "```",
       ].join("\n"),
     );
@@ -146,5 +148,7 @@ describe("remark blog diagrams & code enhancements", () => {
     expect(lines[2]).not.toContain("is-del");
     expect(lines[3]).toContain("is-del");
     expect(lines[4]).toContain("is-add");
+    expect(lines[5]).toContain("is-del");
+    expect(lines[6]).toContain("is-add");
   });
 });
