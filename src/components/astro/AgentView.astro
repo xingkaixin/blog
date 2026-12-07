@@ -39,6 +39,15 @@ const shellHref = postSlug ? `/lab/shell/?slug=${encodeURIComponent(postSlug)}` 
           <path d="M6 6l12 12M18 6L6 18" />
         </svg>
       </button>
+      <svg
+        class="agent-progress"
+        data-agent-progress
+        viewBox="0 0 520 24"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <path data-agent-progress-path d="M 0 12 L 0 12" />
+      </svg>
     </div>
     <pre class="agent-body" data-agent-body tabindex="0">{t.loading}</pre>
     <div class="agent-foot">
@@ -109,9 +118,39 @@ const shellHref = postSlug ? `/lab/shell/?slug=${encodeURIComponent(postSlug)}` 
   }
 
   .agent-head {
+    position: relative;
     min-height: 48px;
     border-bottom: 1px solid var(--line);
     font-size: 12px;
+  }
+
+  .agent-progress {
+    position: absolute;
+    inset: auto 0 -12px;
+    z-index: 1;
+    width: 100%;
+    height: 24px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--duration-fast) var(--ease-smooth-out);
+  }
+
+  .agent-progress[data-active] {
+    opacity: 1;
+  }
+
+  .agent-progress path {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .agent-progress {
+      transition: none;
+    }
   }
 
   .agent-command {
@@ -257,6 +296,176 @@ const shellHref = postSlug ? `/lab/shell/?slug=${encodeURIComponent(postSlug)}` 
   import { estimateMarkdownTokens } from "@/lib/markdown-negotiation";
   import { postsMessages } from "@/lib/messages/posts";
   import { AGENT_VIEW_TOGGLE_EVENT } from "@/lib/site-events";
+  import { prefersReducedMotion, stepDampedSpring } from "@/lib/spring-motion";
+
+  function createProgressWire(svg: SVGSVGElement | null, path: SVGPathElement | null) {
+    if (!svg || !path) {
+      return {
+        start: () => {},
+        pause: () => {},
+        complete: () => {},
+        fail: () => {},
+        destroy: () => {},
+      };
+    }
+
+    const VIEW_W = 520;
+    const MID_Y = 12;
+    const progress = { x: 0, v: 0 };
+    const fold = { x: 0, v: 0 };
+    let mode: "idle" | "loading" | "paused" | "completing" | "failed" = "idle";
+    let elapsedLoading = 0;
+    let rafId = 0;
+    let lastTime = 0;
+    let hideTimer = 0;
+
+    const render = () => {
+      const endX = Math.max(0, Math.min(VIEW_W, progress.x * VIEW_W));
+      const amp = prefersReducedMotion() ? 0 : fold.x;
+      if (endX < 4 || Math.abs(amp) < 0.25) {
+        path.setAttribute("d", `M 0 ${MID_Y} L ${endX.toFixed(1)} ${MID_Y}`);
+        return;
+      }
+
+      const span = Math.min(endX * 0.7, 68);
+      const knotEnd = Math.max(span + 4, endX - 6);
+      const knotStart = Math.max(0, knotEnd - span);
+      const seg = span / 4;
+      const x0 = knotStart;
+      const x1 = x0 + seg;
+      const x2 = x0 + seg * 2;
+      const x3 = x0 + seg * 3;
+      const x4 = knotEnd;
+      const c = seg * 0.48;
+      path.setAttribute(
+        "d",
+        [
+          `M 0 ${MID_Y}`,
+          `L ${x0.toFixed(1)} ${MID_Y}`,
+          `C ${(x0 + c).toFixed(1)} ${MID_Y}, ${(x1 - c).toFixed(1)} ${(MID_Y - amp).toFixed(1)}, ${x1.toFixed(1)} ${(MID_Y - amp).toFixed(1)}`,
+          `C ${(x1 + c).toFixed(1)} ${(MID_Y - amp).toFixed(1)}, ${(x2 - c).toFixed(1)} ${(MID_Y + amp * 0.9).toFixed(1)}, ${x2.toFixed(1)} ${(MID_Y + amp * 0.9).toFixed(1)}`,
+          `C ${(x2 + c).toFixed(1)} ${(MID_Y + amp * 0.9).toFixed(1)}, ${(x3 - c).toFixed(1)} ${(MID_Y - amp * 0.5).toFixed(1)}, ${x3.toFixed(1)} ${(MID_Y - amp * 0.5).toFixed(1)}`,
+          `C ${(x3 + c).toFixed(1)} ${(MID_Y - amp * 0.5).toFixed(1)}, ${(x4 - c).toFixed(1)} ${MID_Y}, ${x4.toFixed(1)} ${MID_Y}`,
+          `L ${endX.toFixed(1)} ${MID_Y}`,
+        ].join(" "),
+      );
+    };
+
+    const tick = (now: number) => {
+      rafId = 0;
+      const dt = lastTime ? Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000)) : 1 / 60;
+      lastTime = now;
+
+      let progressDone = true;
+      let foldDone = true;
+
+      if (mode === "loading") {
+        elapsedLoading += dt;
+        const target = Math.min(0.86, 0.24 + 0.62 * (1 - Math.exp(-elapsedLoading * 2.2)));
+        progressDone = stepDampedSpring(progress, target, 14, 0.92, dt, 0.002);
+        const foldTarget = elapsedLoading > 0.3 ? 5.5 : 0;
+        foldDone = stepDampedSpring(fold, foldTarget, 16, 0.55, dt, 0.05);
+      } else if (mode === "paused" || mode === "failed") {
+        foldDone = stepDampedSpring(fold, 7.5, 18, 0.52, dt, 0.05);
+      } else if (mode === "completing") {
+        progressDone = stepDampedSpring(progress, 1, 22, 0.88, dt, 0.003);
+        foldDone = stepDampedSpring(fold, 0, 22, 0.62, dt, 0.05);
+      }
+
+      render();
+
+      if (mode === "loading" || !progressDone || !foldDone) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        lastTime = 0;
+        if (mode === "completing") {
+          mode = "idle";
+          hideTimer = window.setTimeout(() => {
+            svg.removeAttribute("data-active");
+          }, 180);
+        }
+      }
+    };
+
+    const wake = () => {
+      if (!rafId && typeof requestAnimationFrame === "function") {
+        lastTime = 0;
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    return {
+      start: () => {
+        clearTimeout(hideTimer);
+        if (mode !== "paused") {
+          progress.x = 0.08;
+          progress.v = 0;
+          fold.x = 0;
+          fold.v = 0;
+          elapsedLoading = 0;
+        }
+        mode = "loading";
+        svg.setAttribute("data-active", "");
+        if (prefersReducedMotion()) {
+          progress.x = 0.65;
+          fold.x = 0;
+          render();
+          return;
+        }
+        wake();
+      },
+      pause: () => {
+        if (mode !== "loading") {
+          return;
+        }
+        mode = "paused";
+        if (!prefersReducedMotion()) {
+          wake();
+        }
+      },
+      complete: () => {
+        if (mode === "idle") {
+          return;
+        }
+        clearTimeout(hideTimer);
+        mode = "completing";
+        if (prefersReducedMotion()) {
+          progress.x = 1;
+          fold.x = 0;
+          render();
+          mode = "idle";
+          hideTimer = window.setTimeout(() => svg.removeAttribute("data-active"), 140);
+          return;
+        }
+        wake();
+      },
+      fail: () => {
+        if (mode === "idle") {
+          return;
+        }
+        clearTimeout(hideTimer);
+        mode = "failed";
+        if (prefersReducedMotion()) {
+          svg.removeAttribute("data-active");
+          mode = "idle";
+          return;
+        }
+        wake();
+        hideTimer = window.setTimeout(() => {
+          svg.removeAttribute("data-active");
+          mode = "idle";
+        }, 420);
+      },
+      destroy: () => {
+        clearTimeout(hideTimer);
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+        svg.removeAttribute("data-active");
+      },
+    };
+  }
 
   function renderMarkdown(target: HTMLElement, markdown: string) {
     const lines = markdown.split("\n");
@@ -290,6 +499,8 @@ const shellHref = postSlug ? `/lab/shell/?slug=${encodeURIComponent(postSlug)}` 
       const meta = this.querySelector<HTMLElement>("[data-agent-meta]");
       const copy = this.querySelector<HTMLButtonElement>("[data-agent-copy]");
       const copyLabel = this.querySelector<HTMLElement>("[data-agent-copy-label]");
+      const progressSvg = this.querySelector<SVGSVGElement>("[data-agent-progress]");
+      const progressPath = this.querySelector<SVGPathElement>("[data-agent-progress-path]");
       const source = this.dataset.source;
       if (!toggle || !pane || !body || !meta || !copy || !copyLabel || !source) {
         return;
@@ -300,16 +511,26 @@ const shellHref = postSlug ? `/lab/shell/?slug=${encodeURIComponent(postSlug)}` 
       const root = document.documentElement;
       const locale = localeFromLang(root.lang);
       const t = postsMessages[locale].agentView;
+      const progressWire = createProgressWire(progressSvg, progressPath);
+      let loaded = false;
 
       const load = () => {
-        this.markdown ??= fetch(source, { signal }).then((response) => {
+        if (!loaded) {
+          progressWire.start();
+        }
+        const request = (this.markdown ??= fetch(source, { signal }).then((response) => {
           if (!response.ok) {
             throw new Error(`${source} responded with ${response.status}`);
           }
           return response.text();
-        });
-        this.markdown.then(
+        }));
+        request.then(
           (markdown) => {
+            if (signal.aborted) {
+              return;
+            }
+            loaded = true;
+            progressWire.complete();
             renderMarkdown(body, markdown);
             const bytes = new TextEncoder().encode(markdown).byteLength;
             meta.textContent = `text/markdown · ${(bytes / 1024).toFixed(1)} KB · ≈ ${estimateMarkdownTokens(bytes).toLocaleString(locale === "en" ? "en-US" : "zh-CN")} tokens`;
@@ -318,6 +539,7 @@ const shellHref = postSlug ? `/lab/shell/?slug=${encodeURIComponent(postSlug)}` 
           () => {
             if (!signal.aborted) {
               this.markdown = null;
+              progressWire.fail();
               body.textContent = t.loadFailed;
             }
           },
@@ -351,6 +573,7 @@ const shellHref = postSlug ? `/lab/shell/?slug=${encodeURIComponent(postSlug)}` 
         }
 
         delete root.dataset.agentView;
+        progressWire.pause();
         if (pane.hidden) {
           clearPendingClose();
           return;
@@ -389,7 +612,10 @@ const shellHref = postSlug ? `/lab/shell/?slug=${encodeURIComponent(postSlug)}` 
         closeTimer = window.setTimeout(finishClose, 200);
       };
 
-      signal.addEventListener("abort", clearPendingClose, { once: true });
+      signal.addEventListener("abort", () => {
+        clearPendingClose();
+        progressWire.destroy();
+      }, { once: true });
 
       toggle.addEventListener("click", () => setOpen(!open), { signal });
       this.querySelector("[data-agent-close]")?.addEventListener(

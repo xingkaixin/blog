@@ -42,12 +42,23 @@ const LIGHTBOX_IMAGE_SIZES = "100vw";
 const LIGHTBOX_BUTTON_CLASS_NAME =
   "inline-flex h-11 w-11 items-center justify-center rounded-full border border-line bg-surface/85 text-ink-800 transition-[transform,border-color] hover:border-ink-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent active:scale-[0.96]";
 
-const DRAG_DISMISS_DISTANCE = 110;
+const DRAG_DISMISS_ENTER_DISTANCE = 118;
+const DRAG_DISMISS_EXIT_DISTANCE = 86;
 const DRAG_DISMISS_VELOCITY = 0.45;
 const DRAG_MIN_SCALE = 0.82;
 const DRAG_MAX_RADIUS = 14;
 const DRAG_PROGRESS_SPAN = 280;
 const CHROME_FADE_DELAY_MS = 60;
+
+function nextDismissArmed(armed: boolean, dy: number): boolean {
+  if (!armed && dy >= DRAG_DISMISS_ENTER_DISTANCE) {
+    return true;
+  }
+  if (armed && dy <= DRAG_DISMISS_EXIT_DISTANCE) {
+    return false;
+  }
+  return armed;
+}
 
 type PhotoLightboxProps = {
   baseUrl: string;
@@ -88,6 +99,7 @@ type GestureState = {
   dx: number;
   dy: number;
   axis: "pending" | "horizontal" | "vertical";
+  dismissArmed: boolean;
   snapshot: DragSnapshot;
 };
 
@@ -202,7 +214,7 @@ function LightboxImage({
   return (
     <div
       ref={frameRef}
-      className="relative overflow-hidden will-change-transform"
+      className="relative overflow-hidden will-change-transform data-[dismiss-armed]:ring-1 data-[dismiss-armed]:ring-accent/70"
       style={{
         backgroundColor: photo.placeholderColor,
         aspectRatio: `${photo.width} / ${photo.height}`,
@@ -324,6 +336,7 @@ export function PhotoLightbox({
       frame.style.removeProperty("border-radius");
       frame.style.removeProperty("clip-path");
       frame.style.removeProperty("opacity");
+      frame.removeAttribute("data-dismiss-armed");
     }
     const backdrop = getBackdrop();
     if (backdrop) {
@@ -789,6 +802,7 @@ export function PhotoLightbox({
       dx: 0,
       dy: 0,
       axis: "pending",
+      dismissArmed: false,
       snapshot: computeDragSnapshot(0, 0),
     };
   };
@@ -833,6 +847,13 @@ export function PhotoLightbox({
     gesture.lastY = event.clientY;
     gesture.lastTime = event.timeStamp;
 
+    const wasArmed = gesture.dismissArmed;
+    gesture.dismissArmed = nextDismissArmed(wasArmed, dy);
+    if ((wasArmed && !gesture.dismissArmed) || instantVy < 0) {
+      gesture.vy = Math.min(0, instantVy);
+    }
+    imageFrameRef.current?.toggleAttribute("data-dismiss-armed", gesture.dismissArmed);
+
     const snapshot = computeDragSnapshot(dx, dy);
     gesture.snapshot = snapshot;
     applyDragSnapshot(snapshot);
@@ -853,14 +874,18 @@ export function PhotoLightbox({
     const dy = event.clientY - gesture.startY;
 
     if (gesture.axis === "vertical") {
+      const dismissArmed = nextDismissArmed(gesture.dismissArmed, dy);
+      const disarmedOnRelease = gesture.dismissArmed && !dismissArmed;
+      const movedUpOnRelease = event.clientY < gesture.lastY;
       const staleVelocity = event.timeStamp - gesture.lastTime > 80;
-      const finalVy = staleVelocity ? 0 : gesture.vy;
-      if (dy > DRAG_DISMISS_DISTANCE || finalVy > DRAG_DISMISS_VELOCITY) {
-        pendingDragCloseRef.current = gesture.snapshot;
+      const finalVy = staleVelocity || disarmedOnRelease || movedUpOnRelease ? 0 : gesture.vy;
+      const releaseSnapshot = computeDragSnapshot(dx, dy);
+      if (dismissArmed || (dy > 0 && finalVy > DRAG_DISMISS_VELOCITY)) {
+        pendingDragCloseRef.current = releaseSnapshot;
         close();
         return;
       }
-      snapBackFromDrag(gesture.snapshot);
+      snapBackFromDrag(releaseSnapshot);
       return;
     }
 
@@ -960,6 +985,7 @@ export function PhotoLightbox({
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
           onPointerCancel={handlePointerCancel}
+          onLostPointerCapture={handlePointerCancel}
         >
           <LightboxImage key={photo.id} baseUrl={baseUrl} photo={photo} frameRef={imageFrameRef} />
 
