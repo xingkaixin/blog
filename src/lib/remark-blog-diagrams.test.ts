@@ -1,7 +1,7 @@
 import { createMarkdownProcessor } from "@astrojs/markdown-remark";
 import { describe, expect, it } from "vitest";
 import { rehypeBlogContent } from "./rehype-blog-content";
-import { remarkBlogDiagrams } from "./remark-blog-diagrams";
+import { remarkBlogDiagrams, remarkFeedDiagrams } from "./remark-blog-diagrams";
 import { shikiCodeEnhancements } from "./shiki-code-enhancements";
 
 async function renderMarkdown(markdown: string) {
@@ -150,5 +150,59 @@ describe("remark blog diagrams & code enhancements", () => {
     expect(lines[4]).toContain("is-add");
     expect(lines[5]).toContain("is-del");
     expect(lines[6]).toContain("is-add");
+  });
+
+  it("renders compare fences into interactive before/after figures and degrades cleanly in feeds", async () => {
+    const markdown = [
+      "```compare",
+      "before: https://example.com/before.webp",
+      "after: https://example.com/after.webp",
+      "beforeLabel: 原片直出",
+      "afterLabel: 胶片调色",
+      "caption: 京都调色前后对比",
+      "initial: 40",
+      "feel: magnetic",
+      "```",
+    ].join("\n");
+
+    const { code } = await renderMarkdown(markdown);
+    expect(code).toContain('class="article-figure" data-figure-kind="compare"');
+    expect(code).toContain('data-compare-initial="40" data-compare-feel="magnetic"');
+    expect(code).toContain("原片直出");
+    expect(code).toContain("胶片调色");
+    expect(code).toContain("FIG. 01");
+    expect(code).toContain("京都调色前后对比");
+
+    const feedProcessor = await createMarkdownProcessor({
+      remarkPlugins: [[remarkFeedDiagrams, "https://xingkaixin.me/posts/demo/"]],
+    });
+    const feed = await feedProcessor.render(markdown);
+    expect(feed.code).toContain("对比图：京都调色前后对比");
+    expect(feed.code).toContain("https://xingkaixin.me/posts/demo/");
+  });
+
+  it("fails fast on invalid compare fences", async () => {
+    await expect(
+      renderMarkdown(
+        [
+          "```compare",
+          "before: /posts/images/missing.png",
+          "after: https://example.com/a.png",
+          "```",
+        ].join("\n"),
+      ),
+    ).rejects.toThrow("文章对比图没有对应的生成数据");
+
+    await expect(
+      renderMarkdown(
+        [
+          "```compare",
+          "before: https://example.com/a.png",
+          "after: https://example.com/b.png",
+          "feel: rubber",
+          "```",
+        ].join("\n"),
+      ),
+    ).rejects.toThrow('Unsupported compare feel "rubber"');
   });
 });
