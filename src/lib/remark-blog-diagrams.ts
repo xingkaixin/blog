@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import { renderMermaidSVG } from "beautiful-mermaid";
 import { extractDeclarativeChartLabel, renderDeclarativeChart } from "./chart-svg";
+import { extractCompareLabel, renderCompareBlock } from "./compare-figure";
 import { escapeXml } from "./xml-escaping";
 
 type MdastNode = {
@@ -75,9 +76,9 @@ function sanitizeMermaidSvg(
 }
 
 function wrapFigureHtml(options: {
-  svg: string;
+  content: string;
   figureNumber: number;
-  kind: "mermaid" | "chart";
+  kind: "mermaid" | "chart" | "compare";
   kindLabel: string;
   caption?: string;
 }): string {
@@ -86,7 +87,7 @@ function wrapFigureHtml(options: {
     ? `<figcaption class="article-figure-footer"><span class="article-figure-caption"><span class="article-figure-num">${num}</span><span>${escapeXml(options.caption)}</span></span><span class="article-figure-kind">${escapeXml(options.kindLabel)}</span></figcaption>`
     : "";
 
-  return `<figure class="article-figure" data-figure-kind="${options.kind}"><div class="article-figure-stage">${options.svg}</div>${footer}</figure>`;
+  return `<figure class="article-figure" data-figure-kind="${options.kind}"><div class="article-figure-stage">${options.content}</div>${footer}</figure>`;
 }
 
 function transformChildren(parent: MdastNode, state: { count: number }): void {
@@ -108,7 +109,7 @@ function transformChildren(parent: MdastNode, state: { count: number }): void {
         children[i] = {
           type: "html",
           value: wrapFigureHtml({
-            svg,
+            content: svg,
             figureNumber: state.count,
             kind: "mermaid",
             kindLabel: "mermaid",
@@ -126,10 +127,28 @@ function transformChildren(parent: MdastNode, state: { count: number }): void {
         children[i] = {
           type: "html",
           value: wrapFigureHtml({
-            svg: rendered.svg,
+            content: rendered.svg,
             figureNumber: state.count,
             kind: "chart",
             kindLabel: rendered.kindLabel,
+            caption,
+          }),
+        };
+        continue;
+      }
+
+      if (lang === "compare") {
+        const source = (node.value ?? "").trim();
+        const rendered = renderCompareBlock(source);
+        const caption = rendered.caption ?? parseCaptionMeta(node.meta);
+        state.count += 1;
+        children[i] = {
+          type: "html",
+          value: wrapFigureHtml({
+            content: rendered.html,
+            figureNumber: state.count,
+            kind: "compare",
+            kindLabel: "compare",
             caption,
           }),
         };
@@ -157,11 +176,15 @@ function replaceFeedDiagramNodes(parent: MdastNode, postUrl?: string): void {
     const node = children[i];
     if (node.type === "code") {
       const lang = (node.lang ?? "").trim().toLowerCase();
-      if (lang === "mermaid" || lang === "chart") {
+      if (lang === "mermaid" || lang === "chart" || lang === "compare") {
         const label =
-          (lang === "chart" ? extractDeclarativeChartLabel(node.value ?? "") : undefined) ??
-          parseCaptionMeta(node.meta);
-        const desc = label ? `图表：${escapeXml(label)}` : "图表";
+          (lang === "chart"
+            ? extractDeclarativeChartLabel(node.value ?? "")
+            : lang === "compare"
+              ? extractCompareLabel(node.value ?? "")
+              : undefined) ?? parseCaptionMeta(node.meta);
+        const noun = lang === "compare" ? "对比图" : "图表";
+        const desc = label ? `${noun}：${escapeXml(label)}` : noun;
         const link = postUrl
           ? `（<a href="${escapeXml(postUrl)}">前往原文查看</a>）`
           : "（请前往原文查看）";

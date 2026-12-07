@@ -295,13 +295,26 @@ const t = postsMessages[locale].enhancements;
       const { signal } = this.contentController;
       this.enhanceCodeBlocks(prose, signal);
       this.enhanceHeadingAnchors(prose, signal);
+      this.enhanceCompareSliders(prose, signal);
       this.markZoomableImages(prose);
+    }
+
+    private enhanceCompareSliders(prose: HTMLElement, signal: AbortSignal) {
+      const stages = [...prose.querySelectorAll<HTMLElement>("[data-compare-stage]")];
+      if (stages.length === 0) {
+        return;
+      }
+      void import("@/lib/compare-slider").then(({ mountCompareSliders }) => {
+        if (!signal.aborted) {
+          mountCompareSliders(stages, signal);
+        }
+      });
     }
 
     private markZoomableImages(prose: HTMLElement) {
       const t = postsMessages[localeFromLang(document.documentElement.lang)].enhancements;
       for (const img of prose.querySelectorAll<HTMLImageElement>("img")) {
-        if (img.closest("a")) {
+        if (img.closest("a, [data-compare-stage]")) {
           continue;
         }
         img.dataset.zoomable = "";
