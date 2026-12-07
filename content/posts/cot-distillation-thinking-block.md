@@ -45,18 +45,15 @@ coverAlt: 把加密思考块喂给小模型，拿到了最值钱的思维链
 
 整套提取操作简单到让人觉得荒谬：
 
-```text
-旧版 API 漏洞：
-Opus 4.8
-  │ 生成隐藏思考
-  ▼
-[ Thinking Block ] ── 原样塞进新请求 ──▶ Haiku 4.5
-                                         │ 服务端验签通过，自动恢复思考到上下文
-                                         ▼
-                                    prefill 诱导输出
-                                         │
-                                         ▼
-                                    明文逐字吐出
+```mermaid caption="旧版 API 漏洞：网关只验签名真伪，未绑定模型与上下文"
+flowchart LR
+  A["Opus 4.8<br/>生成加密思考块"] --> B["Thinking Block<br/>原样塞进新请求"]
+  B --> C["Haiku 4.5 + prefill<br/>验签通过 · 自动解密"]
+  C --> D["明文逐字吐出<br/>约 $720 / 万条 CoT"]
+  classDef risk fill:var(--diag-accent-soft),stroke:var(--diag-accent-border),color:var(--accent)
+  classDef warn fill:var(--diag-amber-soft),stroke:var(--diag-amber-border),color:var(--ink-800)
+  class B warn
+  class D risk
 ```
 
 先拿 Opus 4.8 去跑最难的算法题或者数学竞赛题。Opus 在背后疯狂思考了几千 token，给你返回一个简短答案和一个加密思考块。
@@ -85,20 +82,17 @@ Anthropic 显然意识到了后院起火。在最新的 Fable 5.1 中，他们�
 
 他们没有把精力浪费在“用提示词教育 Haiku 闭嘴”上——在工程实践里，指望小模型靠意志力守住秘密向来是不靠谱的。他们选择直接在网关层给思考块焊上硬锁：
 
-```text
-Fable 5.1 的网关校验：
-Opus / Fable
-  │
-  ▼
-[ Thinking Block ]
-  │
-  ├── 1. 前缀完全一致？ (system / tools / 历史记录一个字节没改)
-  ├── 2. 模型版本匹配？ (仅限同模型或官方指定的后继版本)
-  └── 3. 链路拓扑连续？ (没有中间抽取、重组或跳步)
-           │
-           ├─ 全部满足 ──▶ 服务端恢复并放行
-           │
-           └─ 任何一项不符 ──▶ 直接报错 400 或丢弃思考块重算
+```mermaid caption="Fable 5.1 网关硬锁：前缀、模型版本与链路连续三重校验"
+flowchart LR
+  T["Thinking Block<br/>客户端回传"] --> C1["1. 前缀字节级一致<br/>system / tools / 历史零改动"]
+  T --> C2["2. 模型版本强绑定<br/>仅同版本或官方兼容后继"]
+  T --> C3["3. 链路拓扑连续<br/>禁止抽取、重组或跳步"]
+  C1 & C2 & C3 -->|全部满足| OK["服务端恢复并放行"]
+  C1 & C2 & C3 -.->|任一不符| ERR["报错 400 或丢弃重算"]
+  classDef pass fill:var(--diag-teal-soft),stroke:var(--diag-teal-border),color:var(--diag-teal)
+  classDef reject fill:var(--diag-accent-soft),stroke:var(--diag-accent-border),color:var(--accent)
+  class OK pass
+  class ERR reject
 ```
 
 网关不再只查防伪码，而是查人岗匹配：
