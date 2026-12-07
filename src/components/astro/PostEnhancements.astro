@@ -240,6 +240,7 @@ const t = postsMessages[locale].enhancements;
 </style>
 
 <script>
+  import { formatCodeLanguage } from "@/lib/code-language";
   import { localeFromLang } from "@/lib/i18n";
   import { postsMessages } from "@/lib/messages/posts";
   import { acquireShellRecede, releaseShellRecede } from "@/lib/shell-recede";
@@ -253,46 +254,6 @@ const t = postsMessages[locale].enhancements;
     '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><path d="M5 12.5 9.5 17 19 7.5"/></svg>';
   const ANCHOR_ICON =
     '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>';
-
-  const LANGUAGE_LABELS: Record<string, string> = {
-    bash: "bash",
-    sh: "sh",
-    shell: "shell",
-    zsh: "zsh",
-    ts: "ts",
-    tsx: "tsx",
-    typescript: "ts",
-    js: "js",
-    jsx: "jsx",
-    javascript: "js",
-    py: "python",
-    python: "python",
-    rs: "rust",
-    rust: "rust",
-    go: "go",
-    json: "json",
-    yaml: "yaml",
-    yml: "yaml",
-    toml: "toml",
-    md: "markdown",
-    markdown: "markdown",
-    html: "html",
-    css: "css",
-    sql: "sql",
-    swift: "swift",
-    diff: "diff",
-  };
-
-  function formatLanguage(raw: string | null): string {
-    if (!raw) {
-      return "";
-    }
-    const normalized = raw.trim().toLowerCase();
-    if (!normalized || normalized === "plaintext" || normalized === "text" || normalized === "txt") {
-      return "";
-    }
-    return LANGUAGE_LABELS[normalized] ?? normalized;
-  }
 
   class PostEnhancements extends HTMLElement {
     private controller: AbortController | null = null;
@@ -354,22 +315,40 @@ const t = postsMessages[locale].enhancements;
     private enhanceCodeBlocks(prose: HTMLElement, signal: AbortSignal) {
       const t = postsMessages[localeFromLang(document.documentElement.lang)].enhancements;
       for (const pre of prose.querySelectorAll<HTMLPreElement>("pre")) {
-        if (pre.parentElement?.classList.contains("code-block-shell")) {
+        const existingShell = pre.parentElement?.classList.contains("code-block-shell")
+          ? pre.parentElement
+          : null;
+        let bar = existingShell?.querySelector<HTMLElement>(".code-block-bar") ?? null;
+
+        if (bar?.querySelector(".code-block-copy")) {
           continue;
         }
-        const shell = document.createElement("div");
-        shell.className = "code-block-shell";
-        pre.parentNode?.insertBefore(shell, pre);
 
-        const bar = document.createElement("div");
-        bar.className = "code-block-bar print:hidden";
+        if (!existingShell) {
+          const shell = document.createElement("div");
+          shell.className = "code-block-shell";
+          pre.parentNode?.insertBefore(shell, pre);
 
-        const lang = formatLanguage(pre.getAttribute("data-language"));
-        if (lang) {
-          const badge = document.createElement("span");
-          badge.className = "code-block-lang";
-          badge.textContent = lang;
-          bar.append(badge);
+          bar = document.createElement("div");
+          bar.className = "code-block-bar print:hidden";
+          const meta = document.createElement("div");
+          meta.className = "code-block-meta";
+
+          const lang = formatCodeLanguage(pre.getAttribute("data-language"));
+          if (lang) {
+            const badge = document.createElement("span");
+            badge.className = "code-block-lang";
+            badge.textContent = lang;
+            meta.append(badge);
+          }
+
+          bar.append(meta);
+          shell.append(bar, pre);
+        } else if (!bar) {
+          bar = document.createElement("div");
+          bar.className = "code-block-bar print:hidden";
+          bar.append(document.createElement("div"));
+          existingShell.insertBefore(bar, pre);
         }
 
         const copyBtn = document.createElement("button");
@@ -426,7 +405,6 @@ const t = postsMessages[locale].enhancements;
         );
 
         bar.append(copyBtn);
-        shell.append(bar, pre);
       }
     }
 

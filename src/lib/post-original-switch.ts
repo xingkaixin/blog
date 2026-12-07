@@ -34,6 +34,12 @@ export function stripEnhancedProse(prose: HTMLElement): string {
   const clone = prose.cloneNode(true) as HTMLElement;
 
   for (const shell of clone.querySelectorAll<HTMLElement>(".code-block-shell")) {
+    if (shell.dataset.codeShell === "static") {
+      for (const btn of shell.querySelectorAll(".code-block-copy")) {
+        btn.remove();
+      }
+      continue;
+    }
     const pre = shell.querySelector("pre");
     if (pre) {
       shell.replaceWith(pre);

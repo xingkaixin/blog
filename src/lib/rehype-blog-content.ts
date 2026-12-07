@@ -1,3 +1,4 @@
+import { formatCodeLanguage } from "./code-language";
 import { resolvePostImage } from "./post-images";
 import { createHeadingIdAllocator } from "./post-toc";
 import { isOwnedProductUrl } from "./projects";
@@ -22,12 +23,63 @@ type HastNode = {
   children?: HastNode[];
 };
 
-function walk(node: HastNode, visitor: (node: HastNode) => void) {
+function walkWithParent(
+  node: HastNode,
+  visitor: (node: HastNode, parent: HastNode | null, index: number) => void,
+  parent: HastNode | null = null,
+  index = -1,
+) {
   const children = node.children ?? [];
-  visitor(node);
-  for (const child of children) {
-    walk(child, visitor);
+  visitor(node, parent, index);
+  for (let i = 0; i < children.length; i += 1) {
+    walkWithParent(children[i], visitor, node, i);
   }
+}
+
+function readStringProp(
+  properties: Record<string, unknown> | undefined,
+  ...keys: string[]
+): string {
+  if (!properties) {
+    return "";
+  }
+  for (const key of keys) {
+    const value = properties[key];
+    if (typeof value === "string" && value.trim()) {
+      return value.trim();
+    }
+  }
+  return "";
+}
+
+function wrapCodeBlock(pre: HastNode): HastNode {
+  const lang = formatCodeLanguage(readStringProp(pre.properties, "dataLanguage", "data-language"));
+  const title = readStringProp(pre.properties, "dataCodeTitle", "data-code-title");
+  const metaChildren: HastNode[] = [];
+
+  if (title) {
+    metaChildren.push(element("span", "code-block-title", [{ type: "text", value: title }]));
+    if (lang) {
+      metaChildren.push(element("span", "code-block-sep", [{ type: "text", value: "/" }]));
+    }
+  }
+  if (lang) {
+    metaChildren.push(element("span", "code-block-lang", [{ type: "text", value: lang }]));
+  }
+
+  const bar: HastNode = {
+    type: "element",
+    tagName: "div",
+    properties: { className: ["code-block-bar", "print:hidden"] },
+    children: [element("div", "code-block-meta", metaChildren)],
+  };
+
+  return {
+    type: "element",
+    tagName: "div",
+    properties: { className: ["code-block-shell"], dataCodeShell: "static" },
+    children: [bar, pre],
+  };
 }
 
 function textContent(node: HastNode): string {
@@ -70,8 +122,18 @@ export function rehypeBlogContent() {
     const allocateHeadingId = createHeadingIdAllocator();
     const references = new Map<string, { index: number; text: string }>();
 
-    walk(tree, (node) => {
+    walkWithParent(tree, (node, parent, index) => {
       if (node.type !== "element") {
+        return;
+      }
+
+      if (node.tagName === "pre" && parent?.children && index >= 0) {
+        const parentClasses = Array.isArray(parent.properties?.className)
+          ? parent.properties.className
+          : [];
+        if (!parentClasses.includes("code-block-shell")) {
+          parent.children[index] = wrapCodeBlock(node);
+        }
         return;
       }
 

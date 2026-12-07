@@ -1,0 +1,128 @@
+import { createMarkdownProcessor } from "@astrojs/markdown-remark";
+import { describe, expect, it } from "vitest";
+import { rehypeBlogContent } from "./rehype-blog-content";
+import { remarkBlogDiagrams } from "./remark-blog-diagrams";
+import { shikiCodeEnhancements } from "./shiki-code-enhancements";
+
+async function renderMarkdown(markdown: string) {
+  const processor = await createMarkdownProcessor({
+    syntaxHighlight: "shiki",
+    shikiConfig: {
+      theme: "css-variables",
+      transformers: [shikiCodeEnhancements()],
+    },
+    remarkPlugins: [remarkBlogDiagrams],
+    rehypePlugins: [rehypeBlogContent],
+  });
+  return processor.render(markdown);
+}
+
+describe("remark blog diagrams & code enhancements", () => {
+  it("renders mermaid fences as inline SVG figures without external font imports", async () => {
+    const { code } = await renderMarkdown(
+      [
+        '```mermaid caption="网关校验流程"',
+        "flowchart LR",
+        '  A["Opus 4.8"] --> B["Haiku 4.5"]',
+        "```",
+      ].join("\n"),
+    );
+
+    expect(code).toContain('class="article-figure" data-figure-kind="mermaid"');
+    expect(code).toContain("<svg");
+    expect(code).toContain("FIG. 01");
+    expect(code).toContain("网关校验流程");
+    expect(code).not.toContain("fonts.googleapis.com");
+    expect(code).not.toContain("code-block-shell");
+  });
+
+  it("scopes marker IDs across multiple mermaid blocks to avoid collisions", async () => {
+    const { code } = await renderMarkdown(
+      [
+        "```mermaid",
+        "flowchart LR",
+        "  A --> B",
+        "```",
+        "",
+        "```mermaid",
+        "flowchart TD",
+        "  C --> D",
+        "```",
+      ].join("\n"),
+    );
+
+    const markerIds = [...code.matchAll(/<marker id="([^"]+)"/g)].map((m) => m[1]);
+    expect(markerIds.length).toBeGreaterThanOrEqual(2);
+    expect(new Set(markerIds).size).toBe(markerIds.length);
+  });
+
+  it("renders declarative stacked-bar, line, and stack charts to static SVG", async () => {
+    const { code } = await renderMarkdown(
+      [
+        "```chart",
+        "type: stacked-bar",
+        "title: Token 对比",
+        "caption: 实测对照",
+        "series: [未命中, 命中]",
+        "rows:",
+        '  - { label: 方案 A, values: [6818, 13568], note: "-28.3%", highlight: true }',
+        "```",
+        "",
+        "```chart",
+        "type: line",
+        "title: 写入成本",
+        "caption: 写入费拐点",
+        'x: ["1 次", "2 次", "3 次"]',
+        'yUnit: "×"',
+        'breakeven: { x: "2 次", y: 2.5, label: "平衡点 · 2 次" }',
+        "series:",
+        "  - { name: 30m, values: [1.25, 2.5, 3.75] }",
+        "  - { name: 12h, values: [2.5, 2.5, 2.5], style: dashed }",
+        "```",
+        "",
+        "```chart",
+        "type: stack",
+        "caption: 五层架构",
+        "groups:",
+        "  - { from: 0, to: 0, title: 静态区, tone: teal }",
+        "layers:",
+        "  - { code: L1, title: 绝对静态, description: System Prompt, tone: teal, status: 复用 }",
+        "```",
+      ].join("\n"),
+    );
+
+    expect(code).toContain('data-figure-kind="chart"');
+    expect(code).toContain("FIG. 01");
+    expect(code).toContain("FIG. 02");
+    expect(code).toContain("FIG. 03");
+    expect(code).toContain("平衡点 · 2 次");
+    expect(code).toContain("System Prompt");
+  });
+
+  it("fails fast on unsupported chart types", async () => {
+    await expect(renderMarkdown(["```chart", "type: pie", "```"].join("\n"))).rejects.toThrow(
+      'Unsupported chart type "pie"',
+    );
+  });
+
+  it("wraps code blocks at build time and supports line highlights and diff annotations", async () => {
+    const { code } = await renderMarkdown(
+      [
+        "```ts {2}",
+        "const a = 1;",
+        "const b = 2;",
+        "const oldVal = 3; // [!code --]",
+        "const newVal = 4; // [!code ++]",
+        "```",
+      ].join("\n"),
+    );
+
+    expect(code).toContain('class="code-block-shell" data-code-shell="static"');
+    expect(code).toContain('class="code-block-lang">ts</span>');
+    expect(code).toContain("data-line-numbers");
+    expect(code).toContain("is-highlight");
+    expect(code).toContain("is-del");
+    expect(code).toContain("is-add");
+    expect(code).not.toContain("[!code");
+  });
+});
