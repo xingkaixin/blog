@@ -11,6 +11,7 @@ type CodeMeta = {
 
 type ParsedCodeState = {
   annotations: Map<number, LineAnnotation>;
+  rawLines: string[];
   lineCount: number;
   meta: CodeMeta;
 };
@@ -105,6 +106,7 @@ function parseLineAnnotations(code: string, meta: CodeMeta): ParsedCodeState {
 
   return {
     annotations,
+    rawLines: cleanedLines,
     lineCount: effectiveLineCount,
     meta,
   };
@@ -160,22 +162,10 @@ export function shikiCodeEnhancements(): ShikiTransformer {
       }
 
       if (this.options.lang === "diff") {
-        const firstText = node.children
-          .map((child) => {
-            if (child.type === "text") {
-              return child.value;
-            }
-            if (child.type === "element") {
-              return child.children
-                .map((grand) => (grand.type === "text" ? grand.value : ""))
-                .join("");
-            }
-            return "";
-          })
-          .join("");
-        if (firstText.startsWith("+") && !firstText.startsWith("+++")) {
+        const rawLine = currentState?.rawLines[lineNumber - 1] ?? "";
+        if (rawLine.startsWith("+") && !rawLine.startsWith("+++")) {
           addHastClass(node.properties, "is-add");
-        } else if (firstText.startsWith("-") && !firstText.startsWith("---")) {
+        } else if (rawLine.startsWith("-") && !rawLine.startsWith("---")) {
           addHastClass(node.properties, "is-del");
         }
       }

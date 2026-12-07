@@ -2,7 +2,7 @@
 title: "How One Dynamic Timestamp Breaks All Your Agent Caches"
 summary: "Prefix caching is a hard physical constraint when building an Agent harness. Adding a single timestamp line at the top of your system prompt invalidates the entire session's KV cache. Here are 4 hidden cache killers, a layered context-freezing architecture, and benchmark data showing why optimizations don't simply stack."
 coverAlt: "How One Dynamic Timestamp Breaks All Your Agent Caches"
-sourceHash: "c2abb9bfd6c19c40"
+sourceHash: "b1e3a0f1957ea10c"
 ---
 
 Last month, I helped a team building an internal Coding Agent debug a performance issue.
@@ -118,9 +118,9 @@ groups:
   - { from: 3, to: 3, title: Append-only, subtitle: Incremental hit, tone: neutral }
   - { from: 4, to: 4, title: Volatile tail, subtitle: Zero invalidation, tone: accent }
 layers:
-  - { code: L1, title: Static Prompt, description: "Global immutable System Prompt (no dynamic variables)", tone: teal, status: "● 100% hit" }
-  - { code: L2, title: Stable Tools, description: "Tool Schemas sorted alphabetically by name", tone: teal, status: "● 100% hit" }
-  - { code: L3, title: Base Knowledge, description: "Repo rules and stable context loaded once as snapshot", tone: teal, status: "● 100% hit" }
+  - { code: L1, title: Static Prompt, description: "Global immutable System Prompt (no dynamic variables)", tone: teal, status: "● Static prefix" }
+  - { code: L2, title: Stable Tools, description: "Tool Schemas sorted alphabetically by name", tone: teal, status: "● Static prefix" }
+  - { code: L3, title: Base Knowledge, description: "Repo rules and stable context loaded once as snapshot", tone: teal, status: "● Static prefix" }
   - { code: L4, title: Raw History, description: "Message sequence (strictly append-only, never mutated)", tone: neutral, status: "◐ Partial hit" }
   - { code: L5, title: Dynamic Tail, description: "Current time and transient env vars (latest user addon)", tone: accent, status: "○ Recomputed", dividerAbove: true }
 ```
