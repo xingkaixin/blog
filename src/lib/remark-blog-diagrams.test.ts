@@ -36,7 +36,7 @@ describe("remark blog diagrams & code enhancements", () => {
     expect(code).not.toContain("code-block-shell");
   });
 
-  it("scopes marker IDs across multiple mermaid blocks to avoid collisions", async () => {
+  it("scopes marker IDs across repeated identical mermaid blocks to avoid collisions", async () => {
     const { code } = await renderMarkdown(
       [
         "```mermaid",
@@ -45,8 +45,8 @@ describe("remark blog diagrams & code enhancements", () => {
         "```",
         "",
         "```mermaid",
-        "flowchart TD",
-        "  C --> D",
+        "flowchart LR",
+        "  A --> B",
         "```",
       ].join("\n"),
     );
@@ -124,5 +124,27 @@ describe("remark blog diagrams & code enhancements", () => {
     expect(code).toContain("is-del");
     expect(code).toContain("is-add");
     expect(code).not.toContain("[!code");
+  });
+
+  it("marks added and removed lines in unified diff fences without flagging file headers", async () => {
+    const { code } = await renderMarkdown(
+      [
+        "```diff",
+        "--- a/tool.ts",
+        "+++ b/tool.ts",
+        " const limit = 3;",
+        "-const runId = crypto.randomUUID();",
+        "+const runId = await api.memo('ci.run', crypto.randomUUID(), ctx);",
+        "```",
+      ].join("\n"),
+    );
+
+    const lines = [...code.matchAll(/<span class="([^"]*line[^"]*)">/g)].map((m) => m[1]);
+    expect(lines[0]).not.toContain("is-del");
+    expect(lines[1]).not.toContain("is-add");
+    expect(lines[2]).not.toContain("is-add");
+    expect(lines[2]).not.toContain("is-del");
+    expect(lines[3]).toContain("is-del");
+    expect(lines[4]).toContain("is-add");
   });
 });

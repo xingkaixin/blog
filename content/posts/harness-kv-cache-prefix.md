@@ -123,9 +123,9 @@ groups:
   - { from: 3, to: 3, title: 增量追加区, subtitle: Append-Only, tone: neutral }
   - { from: 4, to: 4, title: 唯一变动区, subtitle: 零回溯污染, tone: accent }
 layers:
-  - { code: L1, title: 绝对静态区, description: "全局不可变 System Prompt（严禁动态变量）", tone: teal, status: "● 100% 复用" }
-  - { code: L2, title: 稳定工具区, description: "按名称严格字母序排列的 Tool Schemas", tone: teal, status: "● 100% 复用" }
-  - { code: L3, title: 基础知识区, description: "仓库全局规范与稳定上下文（快照一次性加载）", tone: teal, status: "● 100% 复用" }
+  - { code: L1, title: 绝对静态区, description: "全局不可变 System Prompt（严禁动态变量）", tone: teal, status: "● 静态前缀" }
+  - { code: L2, title: 稳定工具区, description: "按名称严格字母序排列的 Tool Schemas", tone: teal, status: "● 静态前缀" }
+  - { code: L3, title: 基础知识区, description: "仓库全局规范与稳定上下文（快照一次性加载）", tone: teal, status: "● 静态前缀" }
   - { code: L4, title: 纯追加历史, description: "历史消息序列（严格 Append-Only，绝不中途篡改）", tone: neutral, status: "◐ 历史复用" }
   - { code: L5, title: 动态临时区, description: "当前时间、瞬态环境变量（最新 User 消息末尾 Addon）", tone: accent, status: "○ 每轮重算", dividerAbove: true }
 ```

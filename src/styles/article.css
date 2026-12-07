@@ -271,17 +271,29 @@
 .article-prose .article-figure-stage {
   padding: 1.35rem 1.35rem 1.05rem;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .article-prose .article-figure-stage svg {
   display: block;
-  max-width: 100%;
   height: auto;
   margin-inline: auto;
 }
 
 .article-prose .article-figure[data-figure-kind="chart"] .article-figure-stage svg {
   width: 100%;
+  min-width: 600px;
+}
+
+.article-prose .article-figure[data-figure-kind="mermaid"] .article-figure-stage svg {
+  max-width: 100%;
+}
+
+@media (max-width: 640px) {
+  .article-prose .article-figure[data-figure-kind="mermaid"] .article-figure-stage svg {
+    width: var(--diagram-min-w, 600px);
+    max-width: none;
+  }
 }
 
 .article-prose .article-figure[data-figure-kind="mermaid"] .article-figure-stage svg text {
@@ -496,9 +508,30 @@
     background: none;
   }
 
+  .article-prose .code-block-shell > pre > code {
+    min-width: 0;
+  }
+
+  .article-prose .code-block-shell > pre .line {
+    display: block;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
   .article-prose .article-figure {
     break-inside: avoid;
     border-radius: 0;
+  }
+
+  .article-prose .article-figure-stage {
+    overflow: visible;
+  }
+
+  .article-prose .article-figure[data-figure-kind="chart"] .article-figure-stage svg,
+  .article-prose .article-figure[data-figure-kind="mermaid"] .article-figure-stage svg {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
   }
 
   .article-prose a {

@@ -1,14 +1,6 @@
 import { parseFrontmatter } from "@astrojs/internal-helpers/frontmatter";
 import { escapeXml } from "./xml-escaping";
 
-type BarRow = {
-  label: string;
-  value: number;
-  valueLabel?: string;
-  note?: string;
-  highlight?: boolean;
-};
-
 type StackedBarRow = {
   label: string;
   values: [number, number];
@@ -266,7 +258,7 @@ function renderStackedBarChart(config: Record<string, unknown>): RenderedChart {
     const x = Number((plotLeft + scaleX(tick)).toFixed(1));
     const isZero = tick === 0;
     svg.push(
-      `<line x1="${x}" y1="${headerHeight}" x2="${x}" y2="${headerHeight + plotHeight}" stroke="${isZero ? "var(--line-strong)" : "var(--line)"}" stroke-width="1"${isZero ? "" : ' stroke-dasharray="3 3"'} />`,
+      `<line x1="${x}" y1="${headerHeight}" x2="${x}" y2="${headerHeight + plotHeight}" stroke="${isZero ? "var(--ink-200)" : "var(--line)"}" stroke-width="1"${isZero ? "" : ' stroke-dasharray="3 3"'} />`,
       `<text x="${x}" y="${headerHeight + plotHeight + 18}" text-anchor="middle" class="svg-mono" font-size="10.5" fill="var(--ink-400)">${escapeXml(formatAxisTick(tick, ""))}</text>`,
     );
   }
@@ -323,107 +315,6 @@ function renderStackedBarChart(config: Record<string, unknown>): RenderedChart {
   }
 
   const ariaLabel = escapeXml(caption ?? title ?? "Stacked bar chart");
-  return {
-    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${CANVAS_WIDTH} ${totalHeight}" role="img" aria-label="${ariaLabel}">\n${svg.join("\n")}\n</svg>`,
-    caption,
-    kindLabel: "chart · bar",
-  };
-}
-
-function renderBarChart(config: Record<string, unknown>): RenderedChart {
-  const title = asOptionalString(config.title);
-  const caption = asOptionalString(config.caption);
-  const unit = asOptionalString(config.unit) ?? "";
-  const noteHeader = asOptionalString(config.noteHeader);
-  const rowsRaw = config.rows;
-  if (!Array.isArray(rowsRaw) || rowsRaw.length === 0) {
-    throw new Error('Invalid bar chart: "rows" must be a non-empty array');
-  }
-
-  const rows: BarRow[] = rowsRaw.map((item, index) => {
-    const row = asRecord(item, `rows[${index}]`);
-    return {
-      label: asString(row.label, `rows[${index}].label`),
-      value: asNumber(row.value, `rows[${index}].value`),
-      valueLabel: asOptionalString(row.valueLabel),
-      note: asOptionalString(row.note),
-      highlight: row.highlight === true,
-    };
-  });
-
-  const callout = parseCallout(config.callout);
-  const hasNotes = rows.some((row) => Boolean(row.note)) || Boolean(noteHeader);
-  const labelColWidth = Math.min(
-    220,
-    Math.max(120, Math.ceil(Math.max(...rows.map((r) => estimateTextWidth(r.label, 12.5))) + 18)),
-  );
-  const noteColWidth = hasNotes ? 96 : 0;
-  const valueLabelPad = 68;
-  const plotLeft = labelColWidth;
-  const plotWidth = Math.max(240, CANVAS_WIDTH - plotLeft - noteColWidth - valueLabelPad);
-
-  const maxValue = Math.max(...rows.map((row) => row.value));
-  const ticks = niceTicks(maxValue, 4);
-  const domainMax = Math.max(ticks.at(-1) ?? maxValue, maxValue * 1.04);
-  const scaleX = (value: number) => (value / domainMax) * plotWidth;
-
-  const rowStep = 44;
-  const barHeight = 24;
-  const headerHeight = title ? 36 : 16;
-  const plotHeight = rows.length * rowStep + 4;
-  const axisBottom = headerHeight + plotHeight + 22;
-  const calloutY = axisBottom + 12;
-  const totalHeight = callout ? calloutY + 34 : axisBottom + 6;
-
-  const svg: string[] = [];
-
-  if (title) {
-    svg.push(
-      `<text x="0" y="16" class="svg-sans" font-size="13" font-weight="600" fill="var(--ink-800)">${escapeXml(title)}</text>`,
-    );
-  }
-  if (noteHeader) {
-    svg.push(
-      `<text x="${CANVAS_WIDTH - 4}" y="16" text-anchor="end" class="svg-mono" font-size="11" fill="var(--ink-400)">${escapeXml(noteHeader)}</text>`,
-    );
-  }
-
-  for (const tick of ticks) {
-    if (tick > domainMax) {
-      continue;
-    }
-    const x = Number((plotLeft + scaleX(tick)).toFixed(1));
-    const isZero = tick === 0;
-    svg.push(
-      `<line x1="${x}" y1="${headerHeight}" x2="${x}" y2="${headerHeight + plotHeight}" stroke="${isZero ? "var(--line-strong)" : "var(--line)"}" stroke-width="1"${isZero ? "" : ' stroke-dasharray="3 3"'} />`,
-      `<text x="${x}" y="${headerHeight + plotHeight + 18}" text-anchor="middle" class="svg-mono" font-size="10.5" fill="var(--ink-400)">${escapeXml(formatAxisTick(tick, unit))}</text>`,
-    );
-  }
-
-  rows.forEach((row, index) => {
-    const y = headerHeight + 10 + index * rowStep;
-    const textY = y + 16;
-    const width = scaleX(row.value);
-    const valueText = row.valueLabel ?? `${formatNumber(row.value)}${unit}`;
-
-    svg.push(
-      `<text x="${plotLeft - 12}" y="${textY}" text-anchor="end" class="svg-sans" font-size="12.5"${row.highlight ? ' font-weight="600" fill="var(--ink-800)"' : ' fill="var(--ink-700)"'}>${escapeXml(row.label)}</text>`,
-      `<rect x="${plotLeft}" y="${y}" width="${width.toFixed(1)}" height="${barHeight}" rx="4" fill="${row.highlight ? "var(--accent)" : "var(--diag-teal)"}" />`,
-      `<text x="${(plotLeft + width + 8).toFixed(1)}" y="${textY}" class="svg-mono" font-size="11" fill="var(--ink-500)">${escapeXml(valueText)}</text>`,
-    );
-
-    if (row.note) {
-      svg.push(
-        `<text x="${CANVAS_WIDTH - 4}" y="${textY}" text-anchor="end" class="svg-mono" font-size="12"${row.highlight ? ' font-weight="600" fill="var(--accent)"' : ' fill="var(--ink-600)"'}>${escapeXml(row.note)}</text>`,
-      );
-    }
-  });
-
-  if (callout) {
-    svg.push(renderCallout(callout, calloutY));
-  }
-
-  const ariaLabel = escapeXml(caption ?? title ?? "Bar chart");
   return {
     svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${CANVAS_WIDTH} ${totalHeight}" role="img" aria-label="${ariaLabel}">\n${svg.join("\n")}\n</svg>`,
     caption,
@@ -549,7 +440,7 @@ function renderLineChart(config: Record<string, unknown>): RenderedChart {
     const y = Number(yAt(tick).toFixed(1));
     const isZero = tick === 0;
     svg.push(
-      `<line x1="${plotLeft}" y1="${y}" x2="${plotRight}" y2="${y}" stroke="${isZero ? "var(--line-strong)" : "var(--line)"}" stroke-width="1"${isZero ? "" : ' stroke-dasharray="3 3"'} />`,
+      `<line x1="${plotLeft}" y1="${y}" x2="${plotRight}" y2="${y}" stroke="${isZero ? "var(--ink-200)" : "var(--line)"}" stroke-width="1"${isZero ? "" : ' stroke-dasharray="3 3"'} />`,
       `<text x="${plotLeft - 12}" y="${(y + 4).toFixed(1)}" text-anchor="end" class="svg-mono" font-size="11" fill="var(--ink-400)">${escapeXml(formatAxisTick(tick, yUnit))}</text>`,
     );
   }
@@ -679,7 +570,7 @@ function stackToneColors(tone: StackTone): {
   }
   return {
     fill: "var(--diag-panel-bg)",
-    stroke: "var(--line-strong)",
+    stroke: "var(--ink-200)",
     code: "var(--ink-500)",
     title: "var(--ink-800)",
     status: "var(--ink-500)",
@@ -856,13 +747,21 @@ export function renderDeclarativeChart(yamlSource: string): RenderedChart {
   switch (type) {
     case "stacked-bar":
       return renderStackedBarChart(config);
-    case "bar":
-      return renderBarChart(config);
     case "line":
       return renderLineChart(config);
     case "stack":
       return renderStackDiagram(config);
     default:
-      throw new Error(`Unsupported chart type "${type}". Expected: stacked-bar, bar, line, stack`);
+      throw new Error(`Unsupported chart type "${type}". Expected: stacked-bar, line, stack`);
+  }
+}
+
+export function extractDeclarativeChartLabel(yamlSource: string): string | undefined {
+  try {
+    const { frontmatter } = parseFrontmatter(`---\n${yamlSource.trim()}\n---\n`);
+    const config = asRecord(frontmatter, "root");
+    return asOptionalString(config.caption) ?? asOptionalString(config.title);
+  } catch {
+    return undefined;
   }
 }

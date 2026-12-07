@@ -4,6 +4,7 @@ import { resolvePostImage } from "@/lib/post-images";
 import { postHref, type PublishedPost } from "@/lib/published-post";
 import { siteConfig } from "@/lib/site";
 import { escapeXml } from "@/lib/xml-escaping";
+import { remarkFeedDiagrams } from "./remark-blog-diagrams";
 
 export type FeedPost = PublishedPost & {
   contentHtml?: string;
@@ -157,13 +158,6 @@ export function buildFeed(posts: FeedPost[], channelId: FeedChannelId = "all") {
   ].join("\n");
 }
 
-let markdownProcessorPromise: ReturnType<typeof createMarkdownProcessor> | null = null;
-
-function getFeedMarkdownProcessor() {
-  markdownProcessorPromise ??= createMarkdownProcessor({ syntaxHighlight: false });
-  return markdownProcessorPromise;
-}
-
 export async function renderFeedXml(
   posts: Array<{ post: PublishedPost; body: string }>,
   channelId: FeedChannelId = "all",
@@ -172,9 +166,13 @@ export async function renderFeedXml(
     posts.map((entry) => ({ ...entry.post, body: entry.body })),
     channelId,
   ).slice(0, FEED_ITEM_LIMIT);
-  const processor = await getFeedMarkdownProcessor();
   const rendered: FeedPost[] = await Promise.all(
     selected.map(async ({ body, ...post }) => {
+      const postUrl = `${siteConfig.url}${postHref(post.slug)}`;
+      const processor = await createMarkdownProcessor({
+        syntaxHighlight: false,
+        remarkPlugins: [[remarkFeedDiagrams, postUrl]],
+      });
       const { code } = await processor.render(body);
       return {
         ...post,

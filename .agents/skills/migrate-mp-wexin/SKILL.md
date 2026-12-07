@@ -33,7 +33,7 @@ metadata:
    - **升级纯文本/ASCII 框图**：原文用 `text` 代码块手绘的流程图、校验链路或分层结构，优先替换为构建期图块：
      - 流程/校验/状态/时序图：使用 ` ```mermaid caption="..." `（需要重点区分节点时用站点 CSS token 定义 `classDef`，如 `var(--diag-teal-soft)`、`var(--diag-accent-soft)`、`var(--accent)`）。
      - 分层架构/上下文堆叠图：使用 ` ```chart `（`type: stack`，配置 `groups` 与 `layers`）。
-   - **按需补充数据对比或趋势图**：仅当原文包含**多组明确可对比的实测数值或成本拐点**、且现有配图未覆盖、且图形明显比纯文本/表格更直观时，补充 ` ```chart `（支持 `type: stacked-bar`、`bar`、`line`）。
+   - **按需补充数据对比或趋势图**：仅当原文包含**多组明确可对比的实测数值或成本拐点**、且现有配图未覆盖、且图形明显比纯文本/表格更直观时，补充 ` ```chart `（支持 `type: stacked-bar`、`line`、`stack`）。
    - **代码块语言与重点行**：为漏写语言标识的真实代码补全语言名；如需强调某关键行或改法对照，可使用围栏行高亮（如 ` ```ts {3} `）或行尾 `// [!code ++]` / `// [!code --]`。文件名无需强求，不虚构文件名。
    - **红线**：严禁编造原文没有的数字；不重复已有配图已经讲清的信息；不为凑图硬画。
 7. **同步生成英文译文**：按 `docs/post-translation.md` 创建 `content/posts-en/<slug>.md`（`sourceHash` 必须在第 5–6 步定稿后通过 `bun scripts/validate-post-translations.ts hash <slug>` 获取），并同步翻译 `mermaid` / `chart` 内的标签与图注，最后运行 `bun scripts/validate-post-translations.ts check <slug>`。
