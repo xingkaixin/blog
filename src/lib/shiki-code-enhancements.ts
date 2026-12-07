@@ -163,9 +163,10 @@ export function shikiCodeEnhancements(): ShikiTransformer {
 
       if (this.options.lang === "diff") {
         const rawLine = currentState?.rawLines[lineNumber - 1] ?? "";
-        if (rawLine.startsWith("+") && !rawLine.startsWith("+++")) {
+        const isFileHeader = /^(?:---|\+\+\+)(?:\s|$)/.test(rawLine);
+        if (!isFileHeader && rawLine.startsWith("+")) {
           addHastClass(node.properties, "is-add");
-        } else if (rawLine.startsWith("-") && !rawLine.startsWith("---")) {
+        } else if (!isFileHeader && rawLine.startsWith("-")) {
           addHastClass(node.properties, "is-del");
         }
       }
