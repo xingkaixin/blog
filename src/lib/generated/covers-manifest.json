@@ -507,6 +507,17 @@
         "79782b894ccd099acc2f00c41d18a62daefb6f23c3a713d56cdf09e7407dcdfc"
       ]
     },
+    "ai-excel-missed-tab.png": {
+      "fingerprint": "1a4a8c5e327fbb69bc6485985bc2bec150e29504c0cafc4bfcac147452b40a66",
+      "outputFingerprints": [
+        "75ae93e5d5c03b86e9cc0e5d66b5f3f97ec116cf11372a026f7cc4ebcd6789e4",
+        "bfb02585d43e580801226ab2bcd66e7dc23d15cbcc83b097f6de4d26bd9b06c4",
+        "e5f1d280b54074a888328c994bea92fa33355298f5872870dc9ce69ee820c4e0",
+        "3cd76a94d5223f4bcea11b87e4571bcdfb25af691e596d342d841d76888310d4",
+        "247ffe670785b3d9929f57c1fccf588ca41f4feb7d659ac41bd9cdf5e9d9baa5",
+        "cd357ea97de6f8171ef2157cfa42c07925061c3e298639314015040d7d8c7a77"
+      ]
+    },
     "ai-formal-verification.png": {
       "fingerprint": "ec040982926653c29f0e307f80a507fea4cab38094606f151b76c16f4e047c21",
       "outputFingerprints": [
