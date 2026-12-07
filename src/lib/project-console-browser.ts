@@ -1,4 +1,5 @@
 import { normalizeSearchText, searchTerms } from "./search-text";
+import { createDualEdgePill, measurePillBox } from "./spring-motion";
 
 type ProjectSearchEntry = {
   id: string;
@@ -8,8 +9,6 @@ type ProjectSearchEntry = {
   description: string;
   tags: string[];
 };
-
-type PillBox = { x: number; y: number; width: number; height: number };
 
 type DetailsAnimationEntry = {
   anim: Animation;
@@ -65,24 +64,6 @@ function rankEntries(entries: ProjectSearchEntry[], query: string): ProjectSearc
     .map((result) => result.entry);
 }
 
-function measureBox(element: HTMLElement, track: HTMLElement): PillBox | null {
-  const rect = element.getBoundingClientRect();
-  if (rect.width === 0 || rect.height === 0) {
-    return null;
-  }
-  const trackRect = track.getBoundingClientRect();
-  return {
-    x: rect.left - trackRect.left + track.scrollLeft,
-    y: rect.top - trackRect.top + track.scrollTop,
-    width: rect.width,
-    height: rect.height,
-  };
-}
-
-function lerp(start: number, end: number, t: number): number {
-  return start + (end - start) * t;
-}
-
 function mountFilterPill(track: HTMLElement): {
   sync: (animate: boolean) => void;
   destroy: () => void;
@@ -92,99 +73,26 @@ function mountFilterPill(track: HTMLElement): {
     return { sync: () => {}, destroy: () => {} };
   }
   track.setAttribute("data-pill-ready", "");
-  let currentAnim: Animation | null = null;
-  let currentBox: PillBox | null = null;
-
-  const applyBox = (box: PillBox | null) => {
-    currentBox = box;
-    if (!box) {
-      pill.style.opacity = "0";
-      return;
-    }
-    pill.style.width = `${box.width}px`;
-    pill.style.height = `${box.height}px`;
-    pill.style.transform = `translate3d(${box.x}px, ${box.y}px, 0)`;
-    pill.style.opacity = "1";
-  };
+  const controller = createDualEdgePill(pill);
 
   const sync = (animate: boolean) => {
     const pressed = track.querySelector<HTMLElement>('[data-project-filter][aria-pressed="true"]');
-    const nextBox = pressed ? measureBox(pressed, track) : null;
-    let startBox = currentBox;
-    if (currentAnim) {
-      const liveBox = measureBox(pill, track);
-      if (liveBox) {
-        startBox = liveBox;
-      }
-      currentAnim.cancel();
-      currentAnim = null;
-    }
-    applyBox(nextBox);
-    if (
-      !animate ||
-      !nextBox ||
-      !startBox ||
-      typeof pill.animate !== "function" ||
-      prefersReducedMotion()
-    ) {
-      return;
-    }
-    if (
-      Math.abs(startBox.x - nextBox.x) < 0.5 &&
-      Math.abs(startBox.y - nextBox.y) < 0.5 &&
-      Math.abs(startBox.width - nextBox.width) < 0.5
-    ) {
-      return;
-    }
-    const duration = isDesktopViewport() ? 170 : 250;
-    const easing = getCssEasing("--ease-in-out", "cubic-bezier(0.77, 0, 0.175, 1)");
-    const movingRight = nextBox.x >= startBox.x;
-    const midLeft = movingRight
-      ? lerp(startBox.x, nextBox.x, 0.22)
-      : lerp(startBox.x, nextBox.x, 0.82);
-    const midRight = movingRight
-      ? lerp(startBox.x + startBox.width, nextBox.x + nextBox.width, 0.82)
-      : lerp(startBox.x + startBox.width, nextBox.x + nextBox.width, 0.22);
-    const anim = pill.animate(
-      [
-        {
-          width: `${startBox.width}px`,
-          height: `${startBox.height}px`,
-          transform: `translate3d(${startBox.x}px, ${startBox.y}px, 0) scaleY(1)`,
-        },
-        {
-          offset: 0.42,
-          width: `${Math.max(8, midRight - midLeft)}px`,
-          height: `${lerp(startBox.height, nextBox.height, 0.5)}px`,
-          transform: `translate3d(${midLeft}px, ${lerp(startBox.y, nextBox.y, 0.5)}px, 0) scaleY(0.85)`,
-        },
-        {
-          width: `${nextBox.width}px`,
-          height: `${nextBox.height}px`,
-          transform: `translate3d(${nextBox.x}px, ${nextBox.y}px, 0) scaleY(1)`,
-        },
-      ],
-      { duration, easing },
-    );
-    currentAnim = anim;
-    void anim.finished
-      .catch(() => {})
-      .finally(() => {
-        if (currentAnim === anim) {
-          currentAnim = null;
-        }
-      });
+    const nextBox = pressed ? measurePillBox(pressed, track) : null;
+    controller.sync(nextBox, animate);
   };
 
   const resizeObserver =
     typeof ResizeObserver === "function" ? new ResizeObserver(() => sync(false)) : null;
   resizeObserver?.observe(track);
+  for (const button of track.querySelectorAll<HTMLElement>("[data-project-filter]")) {
+    resizeObserver?.observe(button);
+  }
   sync(false);
 
   return {
     sync,
     destroy: () => {
-      currentAnim?.cancel();
+      controller.destroy();
       resizeObserver?.disconnect();
     },
   };
