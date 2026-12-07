@@ -87,11 +87,18 @@ coverAlt: "为什么 Agent 聊到第 30 轮，会把刚刚否决的方案重新�
 
 在实际执行中，Harness 会在当前对话末尾划定保留区（通常是最近 5 到 15 轮对话，约 2 万 Token 预算）。
 
-```text
-[系统提示词 + 工具定义]
-[Compaction 生成的结构化交接简报]
-[保留下来的最近 10 轮完整交互原始记录]
-[用户刚刚发出的新指令]
+```chart
+type: stack
+caption: Compaction 后的上下文分层重组：全局交接简报 + 局部原始缓冲
+groups:
+  - { from: 0, to: 0, title: 静态前提, subtitle: 跨轮不变, tone: teal }
+  - { from: 1, to: 2, title: 换班记忆, subtitle: 宏观 + 微观, tone: neutral }
+  - { from: 3, to: 3, title: 当前轮次, subtitle: 增量输入, tone: accent }
+layers:
+  - { code: "01", title: 系统与工具, description: "固定 System Prompt + 稳定工具定义", tone: teal, status: "● 常驻静态" }
+  - { code: "02", title: 交接简报, description: "Compaction 提取的目标、否决项与架构约束", tone: neutral, status: "◐ 压缩替换" }
+  - { code: "03", title: 最近 10 轮, description: "保留未经压缩的完整原始交互记录（约 2 万 Token）", tone: neutral, status: "◐ 原样保留" }
+  - { code: "04", title: 新用户指令, description: "本轮刚发出的具体任务与变更要求", tone: accent, status: "○ 当轮追加", dividerAbove: true }
 ```
 
 ![稳定设定、交接简报、最近十轮与新指令组成可继续工作的上下文](/posts/images/agent-context-compaction/agent-context-compaction-02.png)

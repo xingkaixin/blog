@@ -2,7 +2,7 @@
 title: "Feeding Encrypted Thinking Blocks to a Small Model to Extract the Most Valuable CoT"
 summary: "CoT distillation provides denser supervision signals to help small models learn task decomposition, but commercial APIs often wrap and hide the reasoning process. Older Claude thinking blocks lacked context binding and could be extracted cheaply; in Fable 5.1, Anthropic introduced Preserved Thinking to close cross-model and prefix-tampering distillation channels at the protocol layer."
 coverAlt: "Feeding encrypted thinking blocks to a small model to extract the most valuable CoT"
-sourceHash: "7c1fb1158a357700"
+sourceHash: "07d3d014b166595d"
 ---
 
 A while back, I was tinkering with fine-tuning local open-source models, and what I lacked most was high-quality intermediate reasoning chains (CoT).
@@ -39,18 +39,15 @@ The security badge was real, but the system walked the badge holder straight int
 
 The entire extraction procedure is ridiculously simple:
 
-```text
-Legacy API Flaw:
-Opus 4.8
-  │ Generates hidden thinking
-  ▼
-[ Thinking Block ] ── Stuffed as-is into new request ──▶ Haiku 4.5
-                                                         │ Server verifies signature, restores thinking to context
-                                                         ▼
-                                                    prefill nudges output
-                                                         │
-                                                         ▼
-                                                    Plaintext streamed word for word
+```mermaid caption="Legacy API flaw: gateway verifies only the signature, not model or context binding"
+flowchart LR
+  A["Opus 4.8<br/>Generates thinking block"] --> B["Thinking Block<br/>Stuffed into new request"]
+  B --> C["Haiku 4.5 + prefill<br/>Verified & decrypted"]
+  C --> D["Plaintext streamed<br/>~$720 / 10k CoT"]
+  classDef risk fill:var(--diag-accent-soft),stroke:var(--diag-accent-border),color:var(--accent)
+  classDef warn fill:var(--diag-amber-soft),stroke:var(--diag-amber-border),color:var(--ink-800)
+  class B warn
+  class D risk
 ```
 
 First, run Opus 4.8 on the hardest algorithm problems or math competition questions. Opus churns through thousands of tokens of hidden thinking and returns a brief answer along with an encrypted thinking block.
@@ -79,20 +76,17 @@ Anthropic clearly realized their backyard was on fire. In the latest Fable 5.1 r
 
 They didn't waste energy trying to "prompt-educate Haiku into keeping quiet"—in engineering practice, relying on a small model's willpower to guard secrets never works. Instead, they welded a hard lock onto thinking blocks at the gateway layer:
 
-```text
-Fable 5.1 Gateway Verification:
-Opus / Fable
-  │
-  ▼
-[ Thinking Block ]
-  │
-  ├── 1. Exact prefix match? (system / tools / history unchanged down to the byte)
-  ├── 2. Model version match? (same model or officially designated successor only)
-  └── 3. Continuous chain topology? (no extraction, recombination, or skipped steps)
-           │
-           ├─ All satisfied ──▶ Server restores and allows through
-           │
-           └─ Any mismatch ──▶ Reject with 400 or drop thinking block and recompute
+```mermaid caption="Fable 5.1 gateway lock: prefix, model version, and chain continuity checks"
+flowchart LR
+  T["Thinking Block<br/>Client return"] --> C1["1. Exact prefix match<br/>system / tools / history byte-identical"]
+  T --> C2["2. Model version bound<br/>Same model or official successor"]
+  T --> C3["3. Continuous chain<br/>No cherry-picking or splicing"]
+  C1 & C2 & C3 -->|All pass| OK["Restore & allow through"]
+  C1 & C2 & C3 -.->|Any mismatch| ERR["400 error or drop & recompute"]
+  classDef pass fill:var(--diag-teal-soft),stroke:var(--diag-teal-border),color:var(--diag-teal)
+  classDef reject fill:var(--diag-accent-soft),stroke:var(--diag-accent-border),color:var(--accent)
+  class OK pass
+  class ERR reject
 ```
 
 The gateway no longer just checks the anti-counterfeit stamp; it checks whether the person matches the job:

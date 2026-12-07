@@ -2,7 +2,7 @@
 title: "Why Can KV Cache Last for Days and Cost 98% Less?"
 summary: "At 32K tokens, a 70B model's KV cache takes roughly 10 GB; DeepSeek shrinks it with MLA so it fits on disk, while OpenAI charges a 2.5x write fee for its 12-hour tier that only saves money past two rewrites—provided the prefix stays stable."
 coverAlt: "Why Can KV Cache Last for Days and Cost 98% Less?"
-sourceHash: "0f620b0916699dc5"
+sourceHash: "d21042b704f1be06"
 ---
 
 Checking the [DeepSeek pricing page](https://api-docs.deepseek.com/quick_start/pricing/) on November 12, 2026, Flash off-peak cache-hit pricing is $0.003 per million tokens versus $0.15 for a miss—hits cost just 2% of misses, a 98% discount. Storage is free, and unused cache entries typically stick around for hours to days.
@@ -60,6 +60,24 @@ Comparing just the write cost of a single fixed prefix over 12 hours—assuming 
 | 1 time | 1.25x | 2.5x |
 | 2 times | 2.5x | 2.5x |
 | 3 times | 3.75x | 2.5x |
+
+```chart
+type: line
+title: Cumulative Write Fee Over 12 Hours (Input Price Multiplier)
+caption: Write-fee breakeven between OpenAI 30-minute and 12-hour cache tiers
+x: ["1 write", "2 writes", "3 writes", "4 writes"]
+yUnit: "x"
+yTicks: [0, 1.25, 2.5, 3.75, 5]
+xLabel: Total 30-minute tier writes within 12 hours
+breakeven:
+  x: "2 writes"
+  y: 2.5
+  label: "Breakeven · 2 writes (2.5x)"
+  shadeAfterLabel: "Past 2 writes · 12h tier wins →"
+series:
+  - { name: "30m tier (1.25x/write)", values: [1.25, 2.5, 3.75, 5] }
+  - { name: "12h tier (2.5x)", values: [2.5, 2.5, 2.5, 2.5], style: dashed }
+```
 
 Thirty minutes is only the minimum retention window; entries may stay cached longer after half an hour, and reads, outputs, and new tokens are billed separately. Paying double the write fee for the 12-hour tier only saves money when the short tier would be rewritten more than twice within 12 hours; if a prefix is only used once or twice, the default 30-minute tier comes out cheaper.
 

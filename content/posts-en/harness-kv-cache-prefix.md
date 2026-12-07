@@ -2,7 +2,7 @@
 title: "How One Dynamic Timestamp Breaks All Your Agent Caches"
 summary: "Prefix caching is a hard physical constraint when building an Agent harness. Adding a single timestamp line at the top of your system prompt invalidates the entire session's KV cache. Here are 4 hidden cache killers, a layered context-freezing architecture, and benchmark data showing why optimizations don't simply stack."
 coverAlt: "How One Dynamic Timestamp Breaks All Your Agent Caches"
-sourceHash: "c6b63a3dc20677b9"
+sourceHash: "c2abb9bfd6c19c40"
 ---
 
 Last month, I helped a team building an internal Coding Agent debug a performance issue.
@@ -13,7 +13,7 @@ I asked them to export the raw request logs sent to the LLM.
 
 The system prompt was clean and the tool definitions were standard. Yet right at the very top of the prompt sat this line of code:
 
-```typescript
+```typescript {3}
 const systemPrompt = `你是一个资深编程助手...
 当前工作目录: ${cwd}
 当前系统时间: ${new Date().toLocaleString()}`;
@@ -84,6 +84,22 @@ Benchmarks show the opposite. In a controlled 8-turn task experiment toggling "S
 | History compaction only | 16,177 | 0 | 17.5% |
 | Stable prefix + compaction | 16,035 | 6,144 | **30.0%** |
 
+```chart
+type: stacked-bar
+title: 8-Turn Benchmark · Input Token Breakdown
+caption: "Prefix stability vs. history compaction: compaction shrinks the cacheable prefix"
+noteHeader: Savings
+series: [Uncached tokens, Cached tokens]
+rows:
+  - { label: No cache / compaction, values: [20700, 0], note: Baseline }
+  - { label: Stable prefix only, values: [6818, 13568], segmentLabel: "13,568 hit", note: "-28.3%" }
+  - { label: Compaction only, values: [16177, 0], note: "-17.5%" }
+  - { label: Prefix + compaction, values: [9891, 6144], segmentLabel: "6,144 hit", note: "-30.0%", highlight: true }
+callout:
+  label: "Gains don't stack: "
+  text: "28.3% + 17.5% = 45.8%, but compaction cuts cached prefix from 13,568 to 6,144—netting 30.0%."
+```
+
 Simple addition says 28.3% + 17.5% = 45.8%. Combined in practice, the total savings was only 30.0%.
 
 **Because compacting history also shortens the prefix available to hit the cache.**
@@ -94,12 +110,19 @@ The two optimizations compete for the same pool of savings. When designing a con
 
 A production-grade harness must treat caching as a first-class constraint and enforce a layered context-freezing discipline:
 
-```text
-[Layer 1: Strictly Static Zone]    -> Global immutable System Prompt (no dynamic variables)
-[Layer 2: Stable Tools Zone]       -> Tool Schemas sorted strictly alphabetically by name
-[Layer 3: Base Knowledge Zone]     -> Repo-wide rules and stable context (loaded once as a snapshot)
-[Layer 4: Append-Only History]     -> Message sequence (strictly Append-Only, never mutated mid-session)
-[Layer 5: Dynamic Transient Zone]  -> Current time, transient env vars (appended as an Addon to the latest User message)
+```chart
+type: stack
+caption: "Layered context-freezing architecture: isolate changes in L5 so L1–L4 keep hitting KV cache"
+groups:
+  - { from: 0, to: 2, title: Cross-session static, subtitle: High cache hit, tone: teal }
+  - { from: 3, to: 3, title: Append-only, subtitle: Incremental hit, tone: neutral }
+  - { from: 4, to: 4, title: Volatile tail, subtitle: Zero invalidation, tone: accent }
+layers:
+  - { code: L1, title: Static Prompt, description: "Global immutable System Prompt (no dynamic variables)", tone: teal, status: "● 100% hit" }
+  - { code: L2, title: Stable Tools, description: "Tool Schemas sorted alphabetically by name", tone: teal, status: "● 100% hit" }
+  - { code: L3, title: Base Knowledge, description: "Repo rules and stable context loaded once as snapshot", tone: teal, status: "● 100% hit" }
+  - { code: L4, title: Raw History, description: "Message sequence (strictly append-only, never mutated)", tone: neutral, status: "◐ Partial hit" }
+  - { code: L5, title: Dynamic Tail, description: "Current time and transient env vars (latest user addon)", tone: accent, status: "○ Recomputed", dividerAbove: true }
 ```
 
 ![System settings, tools, knowledge, history, and dynamic zones ordered by stability](/posts/images/harness-kv-cache-prefix/harness-kv-cache-prefix-02.png)

@@ -18,7 +18,7 @@ coverAlt: "一个动态时间戳，是怎样打崩你所有 Agent 缓存的？"
 
 System Prompt 写得很规整，工具定义也很标准。但在提示词最开头，赫然贴着一行代码：
 
-```typescript
+```typescript {3}
 const systemPrompt = `你是一个资深编程助手...
 当前工作目录: ${cwd}
 当前系统时间: ${new Date().toLocaleString()}`;
@@ -89,6 +89,22 @@ const systemPrompt = `你是一个资深编程助手...
 | 仅压缩历史 | 16,177 | 0 | 17.5% |
 | 稳定前缀 + 压缩 | 16,035 | 6,144 | **30.0%** |
 
+```chart
+type: stacked-bar
+title: 8 轮任务对照实测 · 输入 Token 构成
+caption: 前缀稳定与历史压缩的收益冲突：压缩缩短了可命中前缀
+noteHeader: 较基线节省
+series: [未命中重算 Token, 缓存命中 Token]
+rows:
+  - { label: 无缓存、无压缩, values: [20700, 0], note: 基线 }
+  - { label: 仅稳定前缀, values: [6818, 13568], segmentLabel: "13,568 命中", note: "-28.3%" }
+  - { label: 仅压缩历史, values: [16177, 0], note: "-17.5%" }
+  - { label: 稳定前缀 + 压缩, values: [9891, 6144], segmentLabel: "6,144 命中", note: "-30.0%", highlight: true }
+callout:
+  label: "不可简单相加："
+  text: "28.3% + 17.5% = 45.8%，但压缩将命中前缀从 13,568 降到 6,144，实测净省 30.0%。"
+```
+
 算术相加：28.3% + 17.5% = 45.8%。但双管齐下实测只有 30.0%。
 
 **因为压缩历史的同时，也缩短了可以命中缓存的前缀长度。**
@@ -99,12 +115,19 @@ const systemPrompt = `你是一个资深编程助手...
 
 生产级 Harness 必须把缓存作为前置约束，遵循上下文分层冻结纪律：
 
-```text
-[第 1 层：绝对静态区]  -> 全局不可变 System Prompt（严禁动态变量）
-[第 2 层：稳定工具区]  -> 按名称严格字母序排列的 Tool Schemas
-[第 3 层：基础知识区]  -> 仓库全局规范与稳定上下文（快照一次性加载）
-[第 4 层：纯追加历史]  -> 历史消息序列（严格 Append-Only，绝不中途篡改）
-[第 5 层：动态临时区]  -> 当前时间、瞬态环境变量（作为最新 User 消息末尾 Addon）
+```chart
+type: stack
+caption: 上下文分层冻结规范：变动隔离在 L5 末尾，前四层持续命中 KV Cache
+groups:
+  - { from: 0, to: 2, title: 跨会话绝对静态, subtitle: 高命中缓存前缀, tone: teal }
+  - { from: 3, to: 3, title: 增量追加区, subtitle: Append-Only, tone: neutral }
+  - { from: 4, to: 4, title: 唯一变动区, subtitle: 零回溯污染, tone: accent }
+layers:
+  - { code: L1, title: 绝对静态区, description: "全局不可变 System Prompt（严禁动态变量）", tone: teal, status: "● 100% 复用" }
+  - { code: L2, title: 稳定工具区, description: "按名称严格字母序排列的 Tool Schemas", tone: teal, status: "● 100% 复用" }
+  - { code: L3, title: 基础知识区, description: "仓库全局规范与稳定上下文（快照一次性加载）", tone: teal, status: "● 100% 复用" }
+  - { code: L4, title: 纯追加历史, description: "历史消息序列（严格 Append-Only，绝不中途篡改）", tone: neutral, status: "◐ 历史复用" }
+  - { code: L5, title: 动态临时区, description: "当前时间、瞬态环境变量（最新 User 消息末尾 Addon）", tone: accent, status: "○ 每轮重算", dividerAbove: true }
 ```
 
 ![系统设定、工具、知识、历史和动态区按稳定程度排列](/posts/images/harness-kv-cache-prefix/harness-kv-cache-prefix-02.png)
