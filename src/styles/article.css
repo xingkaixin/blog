@@ -188,12 +188,17 @@
 }
 
 .article-prose .code-block-title {
+  min-width: 0;
   font-family: var(--font-mono);
   font-size: 12px;
   color: var(--ink-700);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.article-prose .code-block-title.mid-ellipsis {
+  text-overflow: clip;
 }
 
 .article-prose .code-block-sep {

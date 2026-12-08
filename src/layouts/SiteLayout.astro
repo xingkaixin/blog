@@ -32,6 +32,7 @@ import {
   type Locale,
 } from "@/lib/i18n";
 import { chromeMessages } from "@/lib/messages/chrome";
+import { splitMiddleText } from "@/lib/middle-truncate";
 import { feedChannels } from "@/lib/feed";
 import { siteConfig, siteCopy } from "@/lib/site";
 import {
@@ -70,6 +71,8 @@ const {
   footBar = { kind: "tabs" },
 } = Astro.props;
 const currentPath = normalizeSitePath(Astro.url.pathname);
+const decodedPath = decodeURI(currentPath);
+const currentPathSplit = splitMiddleText(decodedPath, "path");
 const locale = localeFromPath(Astro.url.pathname);
 const darkroom = isSiteRouteActive(currentPath, normalizeSitePath(localizedHref("/photos/", locale)));
 const copy = siteCopy[locale];
@@ -322,9 +325,24 @@ const pageTransition = {
             <SiteBrand locale={locale} />
 
           {currentPath !== "/" && currentPath !== "/en" && (
-            <span class="hidden max-w-52 shrink-0 truncate font-mono text-xs text-ink-400 xl:inline">
-              {decodeURI(currentPath)}
-            </span>
+            currentPathSplit ? (
+              <span
+                data-mid-ellipsis
+                data-overflow-tooltip="mono"
+                data-overflow-tooltip-text={decodedPath}
+                class="mid-ellipsis hidden max-w-52 shrink-0 font-mono text-xs text-ink-400 xl:inline-flex"
+              >
+                <span data-mid-head class="mid-ellipsis-head">{currentPathSplit.head}</span>
+                <span data-mid-tail class="mid-ellipsis-tail">{currentPathSplit.tail}</span>
+              </span>
+            ) : (
+              <span
+                data-overflow-tooltip="mono"
+                class="hidden max-w-52 shrink-0 truncate font-mono text-xs text-ink-400 xl:inline"
+              >
+                {decodedPath}
+              </span>
+            )
           )}
 
           <SearchLauncher />
@@ -387,6 +405,7 @@ const pageTransition = {
                 </a>
                 <span
                   data-compact-title
+                  data-overflow-tooltip
                   class="min-w-0 flex-1 truncate text-center font-sans text-sm font-medium text-ink-800"
                 >
                   {compactHeader.title}

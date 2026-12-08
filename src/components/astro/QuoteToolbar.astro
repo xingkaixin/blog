@@ -27,31 +27,52 @@ const dialogButton =
     hidden
     class="fixed left-0 top-0 z-30 flex items-center gap-0.5 rounded-[10px] bg-ink-800 p-1 shadow-[0_12px_32px_-12px_rgba(20,21,26,0.4)]"
   >
-    <button type="button" data-quote-action="copy" class:list={[toolButton, "text-ink-200 hover:bg-ink-700 hover:text-paper"]}>
-      <svg aria-hidden="true" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <button
+      type="button"
+      data-quote-action="copy"
+      data-quote-secondary
+      data-overflow-tooltip
+      aria-label={t.copy}
+      class:list={[toolButton, "text-ink-200 hover:bg-ink-700 hover:text-paper"]}
+    >
+      <svg aria-hidden="true" class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
         <rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
       </svg>
-      <span class="stable-label" data-label>
+      <span class="stable-label" data-label data-collapsed-label>
         <span data-state="idle">{t.copy}</span>
         <span data-state="done" data-inactive aria-hidden="true">{t.copied}</span>
         <span data-state="error" data-inactive aria-hidden="true">{t.copyFailed}</span>
       </span>
     </button>
-    <button type="button" data-quote-action="link" class:list={[toolButton, "text-ink-200 hover:bg-ink-700 hover:text-paper"]}>
-      <svg aria-hidden="true" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <button
+      type="button"
+      data-quote-action="link"
+      data-quote-secondary
+      data-overflow-tooltip
+      aria-label={t.link}
+      class:list={[toolButton, "text-ink-200 hover:bg-ink-700 hover:text-paper"]}
+    >
+      <svg aria-hidden="true" class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
         <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />
       </svg>
-      <span class="stable-label" data-label>
+      <span class="stable-label" data-label data-collapsed-label>
         <span data-state="idle">{t.link}</span>
         <span data-state="done" data-inactive aria-hidden="true">{t.copiedLink}</span>
         <span data-state="error" data-inactive aria-hidden="true">{t.copyFailed}</span>
       </span>
     </button>
-    <button type="button" data-quote-action="highlight" class:list={[toolButton, "text-ink-200 hover:bg-ink-700 hover:text-paper"]}>
-      <svg aria-hidden="true" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <button
+      type="button"
+      data-quote-action="highlight"
+      data-quote-secondary
+      data-overflow-tooltip
+      aria-label={t.highlight}
+      class:list={[toolButton, "text-ink-200 hover:bg-ink-700 hover:text-paper"]}
+    >
+      <svg aria-hidden="true" class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
         <path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
       </svg>
-      <span class="stable-label" data-label>
+      <span class="stable-label" data-label data-collapsed-label>
         <span data-state="idle">{t.highlight}</span>
         <span data-state="active" data-inactive aria-hidden="true">{t.unhighlight}</span>
       </span>
@@ -68,6 +89,7 @@ const dialogButton =
     </button>
   </div>
 
+  <span role="status" aria-live="polite" class="sr-only" data-quote-live></span>
   <dialog
     data-quote-dialog
     aria-label={t.dialogAria}
@@ -90,6 +112,7 @@ const dialogButton =
 
 <style>
   [data-quote-toolbar] {
+    max-width: calc(100vw - 16px);
     opacity: 1;
     scale: 1 1;
     translate: 0 0;
@@ -210,6 +233,40 @@ const dialogButton =
     }
   }
 
+  @media (max-width: 440px) {
+    [data-quote-toolbar] [data-quote-secondary]:not([data-feedback]) {
+      padding-inline: 0.625rem;
+    }
+
+    [data-quote-toolbar] [data-quote-secondary]:not([data-feedback]) [data-collapsed-label] {
+      display: none;
+    }
+
+    [data-quote-toolbar] [data-quote-secondary][data-feedback] {
+      min-width: 0;
+      height: auto;
+      min-height: 2.25rem;
+      padding: 0.25rem 0.5rem;
+    }
+
+    [data-quote-toolbar] [data-quote-secondary][data-feedback] [data-collapsed-label] {
+      display: inline;
+      min-width: 0;
+      line-height: 1.25;
+      text-align: left;
+      white-space: normal;
+    }
+
+    [data-quote-toolbar] [data-quote-secondary][data-feedback] [data-collapsed-label] > [data-inactive] {
+      display: none;
+    }
+
+    [data-quote-toolbar] [data-quote-action="card"] {
+      flex-shrink: 0;
+      padding-inline: 0.625rem;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     [data-quote-toolbar],
     [data-quote-toolbar] > *,
@@ -278,26 +335,44 @@ const dialogButton =
 
   const flashTimers = new WeakMap<HTMLButtonElement, number>();
 
-  function setLabelState(container: HTMLElement, activeState: string) {
+  function setLabelState(container: HTMLElement, activeState: string): string {
+    let activeText = "";
     for (const part of container.querySelectorAll<HTMLElement>("[data-state]")) {
       const active = part.dataset.state === activeState;
       part.toggleAttribute("data-inactive", !active);
       if (active) {
         part.removeAttribute("aria-hidden");
+        activeText = part.textContent?.trim() ?? "";
       } else {
         part.setAttribute("aria-hidden", "true");
       }
     }
+    const button = container.closest<HTMLButtonElement>("[data-quote-secondary]");
+    if (button && activeText) {
+      button.setAttribute("aria-label", activeText);
+    }
+    return activeText;
   }
 
-  function flash(button: HTMLButtonElement, state: "done" | "error") {
+  function flash(
+    button: HTMLButtonElement,
+    state: "done" | "error",
+    options?: { live?: HTMLElement | null; onLayoutChange?: () => void },
+  ) {
     const label = button.querySelector<HTMLElement>("[data-label]")!;
     clearTimeout(flashTimers.get(button));
-    setLabelState(label, state);
+    button.dataset.feedback = state;
+    const message = setLabelState(label, state);
+    if (options?.live && message) {
+      options.live.textContent = message;
+    }
+    options?.onLayoutChange?.();
     flashTimers.set(
       button,
       window.setTimeout(() => {
+        delete button.dataset.feedback;
         setLabelState(label, "idle");
+        options?.onLayoutChange?.();
       }, FEEDBACK_MS),
     );
   }
@@ -311,7 +386,9 @@ const dialogButton =
         return;
       }
       const toolbar = this.querySelector<HTMLElement>("[data-quote-toolbar]")!;
-      const highlightLabel = toolbar.querySelector<HTMLElement>('[data-quote-action="highlight"] [data-label]');
+      const highlightButton = toolbar.querySelector<HTMLButtonElement>('[data-quote-action="highlight"]');
+      const highlightLabel = highlightButton?.querySelector<HTMLElement>("[data-label]") ?? null;
+      const liveRegion = this.querySelector<HTMLElement>("[data-quote-live]");
       const dialog = this.querySelector<HTMLDialogElement>("[data-quote-dialog]")!;
       const preview = this.querySelector<HTMLImageElement>("[data-quote-preview]")!;
       const copyImage = this.querySelector<HTMLButtonElement>("[data-quote-copy-image]")!;
@@ -402,7 +479,10 @@ const dialogButton =
         // 触屏的系统选区菜单在上方，工具条让到选区下面
         const below = matchMedia("(pointer: coarse)").matches || rect.top - height - 10 < 8;
         const top = below ? rect.bottom + 10 : rect.top - height - 10;
-        const left = Math.min(Math.max(rect.left + rect.width / 2 - width / 2, 8), innerWidth - width - 8);
+        const left = Math.max(
+          8,
+          Math.min(rect.left + rect.width / 2 - width / 2, innerWidth - width - 8),
+        );
         toolbar.dataset.side = below ? "bottom" : "top";
         toolbar.style.transform = `translate(${left}px, ${top}px)`;
       };
@@ -422,7 +502,9 @@ const dialogButton =
         quote = text;
         range = current;
         if (highlightLabel) {
-          setLabelState(highlightLabel, findHighlightIdsInRange(scope, current).length > 0 ? "active" : "idle");
+          const hasHighlight = findHighlightIdsInRange(scope, current).length > 0;
+          setLabelState(highlightLabel, hasHighlight ? "active" : "idle");
+          highlightButton?.setAttribute("aria-label", hasHighlight ? t.unhighlight : t.highlight);
         }
         const wasHidden = toolbar.hidden;
         toolbar.hidden = false;
@@ -516,9 +598,9 @@ const dialogButton =
       const copyText = async (button: HTMLButtonElement, text: string) => {
         try {
           await navigator.clipboard.writeText(text);
-          flash(button, "done");
+          flash(button, "done", { live: liveRegion, onLayoutChange: place });
         } catch {
-          flash(button, "error");
+          flash(button, "error", { live: liveRegion, onLayoutChange: place });
         }
       };
 

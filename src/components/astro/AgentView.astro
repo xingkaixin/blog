@@ -6,6 +6,7 @@
 import { localeFromPath, type Locale } from "@/lib/i18n";
 import { markdownPathForPage } from "@/lib/markdown-negotiation";
 import { postsMessages } from "@/lib/messages/posts";
+import { splitMiddleText } from "@/lib/middle-truncate";
 import { parsePostDetailSlug } from "@/lib/site-navigation";
 import { siteConfig } from "@/lib/site";
 import { siteShortcuts } from "@/lib/site-shortcuts";
@@ -17,6 +18,8 @@ const t = postsMessages[locale].agentView;
 const host = new URL(siteConfig.url).host;
 const postSlug = parsePostDetailSlug(path);
 const shellHref = postSlug ? `/lab/shell/?slug=${encodeURIComponent(postSlug)}` : "/lab/shell/";
+const curlCommand = `curl -H "Accept: text/markdown" ${host}${path}`;
+const curlSplit = splitMiddleText(curlCommand, "curl");
 ---
 
 <agent-view data-source={markdownPathForPage(path)} data-agent-markdown="exclude" class="contents print:hidden">
@@ -33,7 +36,28 @@ const shellHref = postSlug ? `/lab/shell/?slug=${encodeURIComponent(postSlug)}` 
 
   <section id="agent-pane" data-agent-pane data-theme="dark" aria-label={t.paneAria} hidden class="agent-pane">
     <div class="agent-head">
-      <p class="agent-command"><span aria-hidden="true">$</span> curl -H "Accept: text/markdown" {host}{path}</p>
+      <p class="agent-command">
+        <span class="agent-command-prompt" aria-hidden="true">$</span>
+        {curlSplit ? (
+          <span
+            class="mid-ellipsis"
+            data-mid-ellipsis
+            data-overflow-tooltip="mono"
+            data-overflow-tooltip-text={`$ ${curlCommand}`}
+          >
+            <span data-mid-head class="mid-ellipsis-head">{curlSplit.head}</span>
+            <span data-mid-tail class="mid-ellipsis-tail">{curlSplit.tail}</span>
+          </span>
+        ) : (
+          <span
+            class="min-w-0 truncate"
+            data-overflow-tooltip="mono"
+            data-overflow-tooltip-text={`$ ${curlCommand}`}
+          >
+            {curlCommand}
+          </span>
+        )}
+      </p>
       <button type="button" data-agent-close aria-label={t.closeAria} class="agent-close">
         <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
           <path d="M6 6l12 12M18 6L6 18" />
@@ -154,13 +178,17 @@ const shellHref = postSlug ? `/lab/shell/?slug=${encodeURIComponent(postSlug)}` 
   }
 
   .agent-command {
+    display: flex;
+    align-items: baseline;
+    gap: 0.45em;
+    min-width: 0;
     margin: 0;
     overflow: hidden;
-    text-overflow: ellipsis;
     white-space: nowrap;
   }
 
-  .agent-command span {
+  .agent-command-prompt {
+    flex-shrink: 0;
     color: var(--accent);
   }
 
