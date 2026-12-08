@@ -24,6 +24,13 @@ export function formatPhotoCapturedAt(capturedAt: string, locale: Locale = "zh")
     : `${year}年${Number(month)}月${Number(day)}日 ${time}`;
 }
 
+export function formatPhotoCapturedAtCompact(capturedAt: string): string {
+  const [date, timeWithOffset] = capturedAt.split("T");
+  const [year, month, day] = date.split("-");
+  const time = timeWithOffset.slice(0, 5);
+  return `${year}/${month}/${day} ${time}`;
+}
+
 /** 把 YYYY-MM 格式的拍摄月份写成「2026年8月」或「Aug 2026」。 */
 export function formatCaptureMonth(month: string, locale: Locale = "zh"): string {
   const [year, monthNumber] = month.split("-");

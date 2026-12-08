@@ -126,6 +126,14 @@
     gap: 6px;
     width: var(--photo-width);
     margin: 0;
+    container-type: inline-size;
+    container-name: photo-frame;
+  }
+
+  @container photo-frame (max-width: 112px) {
+    [data-photo-frame-clock] {
+      display: none;
+    }
   }
 
   .photo-tile {

@@ -53,8 +53,12 @@ function formatMonth(month: string): string {
   return month.replace("-", ".");
 }
 
-function formatFrameTime(capturedAt: string): string {
-  return `${capturedAt.slice(5, 10).replace("-", ".")} ${capturedAt.slice(11, 16)}`;
+function formatFrameDate(capturedAt: string): string {
+  return capturedAt.slice(5, 10).replace("-", ".");
+}
+
+function formatFrameClock(capturedAt: string): string {
+  return capturedAt.slice(11, 16);
 }
 
 export const PhotoPeriodSection = memo(function PhotoPeriodSection({
@@ -283,8 +287,11 @@ function PhotoTile({
         aria-hidden="true"
         className="hidden gap-2 overflow-hidden whitespace-nowrap font-mono text-[10px] tracking-[0.06em] md:flex"
       >
-        <span className="text-film">{String(frameNumber).padStart(2, "0")}</span>
-        <span className="text-ink-500">{formatFrameTime(photo.capturedAt)}</span>
+        <span className="shrink-0 text-film">{String(frameNumber).padStart(2, "0")}</span>
+        <span className="shrink-0 text-ink-500">{formatFrameDate(photo.capturedAt)}</span>
+        <span data-photo-frame-clock className="shrink-0 text-ink-500">
+          {formatFrameClock(photo.capturedAt)}
+        </span>
       </figcaption>
     </figure>
   );

@@ -1,4 +1,6 @@
-import { useLayoutEffect, useState, type RefObject } from "react";
+import { CaretLeftIcon } from "@phosphor-icons/react/dist/csr/CaretLeft";
+import { CaretRightIcon } from "@phosphor-icons/react/dist/csr/CaretRight";
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { PhotoArchiveHeader } from "@/components/photo-overview";
 import { PhotoPeriodSection } from "@/components/photo-period";
 import { PhotoTimeRail } from "@/components/photo-time-rail";
@@ -6,6 +8,7 @@ import { usePhotoMessages } from "@/hooks/use-photo-messages";
 import { photoBackgroundStyle } from "@/lib/photo-background";
 import type { PhotoMonthCatalog, PhotoPeriod, PhotoRecord } from "@/lib/photo-catalog";
 import type { PhotoTimelineModel } from "@/lib/photo-wall-model";
+import { attachScrollFade, keepItemClearOfFade } from "@/lib/scroll-fade";
 import { useSlidingPill } from "@/lib/sliding-pill";
 import { cn } from "@/lib/utils";
 
@@ -61,6 +64,7 @@ export function PhotoTimeline({
   } = model;
   const albumTitles = new Map(albums.map((album) => [album.id, album.title]));
   const selectedRoll = albums.findIndex((album) => album.id === selectedAlbumId) + 1;
+  const albumShellRef = useRef<HTMLDivElement | null>(null);
   const {
     trackRef: albumTrackRef,
     pillRef: albumPillRef,
@@ -69,6 +73,23 @@ export function PhotoTimeline({
   } = useSlidingPill<string>(selectedAlbumId ?? ALL_ALBUMS_KEY, {
     enabled: !isLeaving,
   });
+
+  useEffect(() => {
+    const track = albumTrackRef.current;
+    if (!track) {
+      return undefined;
+    }
+    const handle = attachScrollFade(track, { axis: "x", shell: albumShellRef.current });
+    return () => handle.destroy();
+  }, [albumTrackRef, albums.length]);
+
+  useEffect(() => {
+    const track = albumTrackRef.current;
+    const pressed = track?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (track && pressed) {
+      keepItemClearOfFade(track, pressed);
+    }
+  }, [albumTrackRef, selectedAlbumId]);
 
   useLayoutEffect(() => {
     const wall = wallRef.current;
@@ -155,66 +176,90 @@ export function PhotoTimeline({
         {albums.length > 0 && (
           <div className="sticky top-[calc(60px+env(safe-area-inset-top,0px))] z-10 -mx-4 mt-8 flex items-center gap-4 border-y border-line bg-paper/95 py-3 pl-4 backdrop-blur sm:-mx-6 sm:pl-6 lg:-mx-10 lg:pl-10">
             <div
-              ref={albumTrackRef}
-              role="group"
-              aria-label={t.filterCitiesLabel}
-              className="relative isolate flex min-w-0 gap-2 overflow-x-auto pr-4 [scrollbar-width:none] sm:pr-6 lg:pr-10 [&::-webkit-scrollbar]:hidden"
+              ref={albumShellRef}
+              data-scroll-fade-shell
+              className="scroll-fade-shell min-w-0 flex-1 pr-4 sm:pr-6 lg:pr-10"
             >
-              <span
-                ref={albumPillRef}
-                aria-hidden="true"
-                className="sliding-pill absolute left-0 top-0 z-10 origin-center rounded-full bg-ink-800 opacity-0"
-              />
               <button
-                ref={registerAlbumChip(ALL_ALBUMS_KEY)}
                 type="button"
-                aria-pressed={selectedAlbumId === null}
-                onClick={() => onSelectAlbum(null)}
-                className={cn(
-                  ALBUM_CHIP_CLASS_NAME,
-                  albumPillReady
-                    ? "aria-pressed:border-transparent aria-pressed:bg-transparent"
-                    : "aria-pressed:border-ink-800 aria-pressed:bg-ink-800",
-                )}
+                data-scroll-fade-prev
+                aria-label={t.scrollLeft}
+                className="scroll-fade-arrow scroll-fade-arrow-prev"
               >
-                <span className="relative z-20">{t.all}</span>
+                <CaretLeftIcon aria-hidden="true" className="h-3.5 w-3.5" />
+              </button>
+              <div
+                ref={albumTrackRef}
+                role="group"
+                aria-label={t.filterCitiesLabel}
+                data-scroll-fade-x
+                data-scroll-fade-managed
+                className="relative isolate flex min-w-0 flex-1 gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              >
                 <span
+                  ref={albumPillRef}
+                  aria-hidden="true"
+                  className="sliding-pill absolute left-0 top-0 z-10 origin-center rounded-full bg-ink-800 opacity-0"
+                />
+                <button
+                  ref={registerAlbumChip(ALL_ALBUMS_KEY)}
+                  type="button"
+                  aria-pressed={selectedAlbumId === null}
+                  onClick={() => onSelectAlbum(null)}
                   className={cn(
-                    "relative z-20 font-mono text-[11px] transition-colors",
-                    selectedAlbumId === null ? "text-ink-300" : "text-ink-500",
+                    ALBUM_CHIP_CLASS_NAME,
+                    albumPillReady
+                      ? "aria-pressed:border-transparent aria-pressed:bg-transparent"
+                      : "aria-pressed:border-ink-800 aria-pressed:bg-ink-800",
                   )}
                 >
-                  {allPhotoCount}
-                </span>
-              </button>
-              {albums.map((album) => {
-                const pressed = selectedAlbumId === album.id;
-                return (
-                  <button
-                    key={album.id}
-                    ref={registerAlbumChip(album.id)}
-                    type="button"
-                    aria-pressed={pressed}
-                    onClick={() => onSelectAlbum(album.id)}
+                  <span className="relative z-20">{t.all}</span>
+                  <span
                     className={cn(
-                      ALBUM_CHIP_CLASS_NAME,
-                      albumPillReady
-                        ? "aria-pressed:border-transparent aria-pressed:bg-transparent"
-                        : "aria-pressed:border-ink-800 aria-pressed:bg-ink-800",
+                      "relative z-20 font-mono text-[11px] transition-colors",
+                      selectedAlbumId === null ? "text-ink-300" : "text-ink-500",
                     )}
                   >
-                    <span className="relative z-20">{album.title}</span>
-                    <span
+                    {allPhotoCount}
+                  </span>
+                </button>
+                {albums.map((album) => {
+                  const pressed = selectedAlbumId === album.id;
+                  return (
+                    <button
+                      key={album.id}
+                      ref={registerAlbumChip(album.id)}
+                      type="button"
+                      aria-pressed={pressed}
+                      onClick={() => onSelectAlbum(album.id)}
                       className={cn(
-                        "relative z-20 font-mono text-[11px] transition-colors",
-                        pressed ? "text-ink-300" : "text-ink-500",
+                        ALBUM_CHIP_CLASS_NAME,
+                        albumPillReady
+                          ? "aria-pressed:border-transparent aria-pressed:bg-transparent"
+                          : "aria-pressed:border-ink-800 aria-pressed:bg-ink-800",
                       )}
                     >
-                      {album.count}
-                    </span>
-                  </button>
-                );
-              })}
+                      <span className="relative z-20">{album.title}</span>
+                      <span
+                        className={cn(
+                          "relative z-20 font-mono text-[11px] transition-colors",
+                          pressed ? "text-ink-300" : "text-ink-500",
+                        )}
+                      >
+                        {album.count}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+              <button
+                type="button"
+                data-scroll-fade-next
+                aria-label={t.scrollRight}
+                className="scroll-fade-arrow scroll-fade-arrow-next right-4 sm:right-6 lg:right-10"
+              >
+                <CaretRightIcon aria-hidden="true" className="h-3.5 w-3.5" />
+              </button>
             </div>
           </div>
         )}

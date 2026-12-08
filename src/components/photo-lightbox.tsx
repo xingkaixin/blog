@@ -21,7 +21,7 @@ import {
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import type { PhotoBrowsingNavigation } from "@/hooks/use-photo-browsing-session";
 import { usePhotoLocale, usePhotoMessages } from "@/hooks/use-photo-messages";
-import { formatPhotoCapturedAt } from "@/lib/photo-captured-at";
+import { formatPhotoCapturedAt, formatPhotoCapturedAtCompact } from "@/lib/photo-captured-at";
 import {
   PHOTO_DISPLAY_WIDTH,
   PHOTO_FULL_WIDTH,
@@ -958,12 +958,25 @@ export function PhotoLightbox({
         >
           <div className="min-w-0">
             {albumTitles.length > 0 && (
-              <p className="mb-1.5 truncate font-serif text-xl font-black leading-none text-ink-800">
+              <p
+                data-overflow-tooltip
+                className="mb-1.5 truncate font-serif text-xl font-black leading-none text-ink-800"
+              >
                 {albumTitles.join("、")}
               </p>
             )}
-            <p className="truncate font-mono text-xs text-ink-500">
-              {formatPhotoCapturedAt(photo.capturedAt, locale)}
+            <p className="font-mono text-xs tabular-nums text-ink-500">
+              <span className="hidden sm:inline">
+                {formatPhotoCapturedAt(photo.capturedAt, locale)}
+              </span>
+              <span
+                className="sm:hidden"
+                data-overflow-tooltip="mono"
+                data-overflow-tooltip-force
+                data-overflow-tooltip-text={formatPhotoCapturedAt(photo.capturedAt, locale)}
+              >
+                {formatPhotoCapturedAtCompact(photo.capturedAt)}
+              </span>
             </p>
           </div>
           <button

@@ -1,5 +1,7 @@
+import { CaretLeftIcon } from "@phosphor-icons/react/dist/csr/CaretLeft";
+import { CaretRightIcon } from "@phosphor-icons/react/dist/csr/CaretRight";
 import { ShuffleIcon } from "@phosphor-icons/react/dist/csr/Shuffle";
-import type { CSSProperties, ReactNode } from "react";
+import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { useRegisterPhotoThumbnail } from "@/components/photo-thumbnail-registry";
 import { usePhotoLocale, usePhotoMessages } from "@/hooks/use-photo-messages";
 import { formatCaptureMonth } from "@/lib/photo-captured-at";
@@ -10,6 +12,7 @@ import {
   type PhotoRecord,
 } from "@/lib/photo-catalog";
 import type { AlbumOverviewItem, PhotoYearActivity } from "@/lib/photo-wall-model";
+import { attachScrollFade } from "@/lib/scroll-fade";
 import { useSlidingPill } from "@/lib/sliding-pill";
 import { cn } from "@/lib/utils";
 
@@ -600,58 +603,97 @@ function YearActivity({
 }) {
   const t = usePhotoMessages();
   const locale = usePhotoLocale();
+  const shellRef = useRef<HTMLDivElement | null>(null);
+  const scrollRef = useRef<HTMLDivElement | null>(null);
   const months = years.flatMap((year) => year.months);
   const peak = months.reduce((best, month) => (month.count > best.count ? month : best), months[0]);
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) {
+      return undefined;
+    }
+    const handle = attachScrollFade(el, { axis: "x", shell: shellRef.current });
+    return () => handle.destroy();
+  }, [years.length]);
 
   return (
     <section aria-labelledby="photo-activity-title" className="mt-22">
       <h2 id="photo-activity-title" className="font-serif text-[22px] font-semibold text-ink-800">
         {t.developLog}
       </h2>
-      <div className="mt-7 overflow-x-auto pb-2">
-        <div
-          className="grid min-w-max grid-cols-[repeat(var(--years),minmax(96px,1fr))] gap-3 pointer-coarse:grid-cols-[repeat(var(--years),minmax(168px,1fr))]"
-          style={{ "--years": years.length } as CSSProperties}
+      <div ref={shellRef} data-scroll-fade-shell className="scroll-fade-shell mt-7">
+        <button
+          type="button"
+          data-scroll-fade-prev
+          aria-label={t.scrollLeft}
+          className="scroll-fade-arrow scroll-fade-arrow-prev"
         >
-          {years.map((year) => (
-            <div key={year.year} className="flex flex-col gap-2.5">
-              <div className="flex h-24 items-end gap-[3px] border-b border-ink-300">
-                {year.months.map((month) =>
-                  month.count > 0 ? (
-                    <button
-                      key={month.month}
-                      type="button"
-                      onClick={() => onOpenMonth(month.month)}
-                      aria-label={t.monthCell(formatCaptureMonth(month.month, locale), month.count)}
-                      title={`${formatMonth(month.month)} · ${t.photos(month.count)}`}
-                      className="group flex h-full flex-1 items-end focus-visible:outline-none"
-                    >
-                      <span
-                        className={cn(
-                          "w-full rounded-t-[1px] transition-colors group-hover:bg-accent group-focus-visible:bg-accent",
-                          month.count * 2 >= peak.count ? "bg-accent" : "bg-ink-400",
+          <CaretLeftIcon aria-hidden="true" className="h-3.5 w-3.5" />
+        </button>
+        <div
+          ref={scrollRef}
+          data-scroll-fade-x
+          data-scroll-fade-managed
+          className="min-w-0 flex-1 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
+          <div
+            className="grid min-w-max grid-cols-[repeat(var(--years),minmax(96px,1fr))] gap-3 pointer-coarse:grid-cols-[repeat(var(--years),minmax(168px,1fr))]"
+            style={{ "--years": years.length } as CSSProperties}
+          >
+            {years.map((year) => (
+              <div key={year.year} className="flex flex-col gap-2.5">
+                <div className="flex h-24 items-end gap-[3px] border-b border-ink-300">
+                  {year.months.map((month) =>
+                    month.count > 0 ? (
+                      <button
+                        key={month.month}
+                        type="button"
+                        onClick={() => onOpenMonth(month.month)}
+                        aria-label={t.monthCell(
+                          formatCaptureMonth(month.month, locale),
+                          month.count,
                         )}
-                        style={{
-                          height: `${Math.min(MAX_BAR_HEIGHT, Math.round(Math.sqrt(month.count) * 10))}px`,
-                        }}
+                        title={`${formatMonth(month.month)} · ${t.photos(month.count)}`}
+                        className="group flex h-full flex-1 items-end focus-visible:outline-none"
+                      >
+                        <span
+                          className={cn(
+                            "w-full rounded-t-[1px] transition-colors group-hover:bg-accent group-focus-visible:bg-accent",
+                            month.count * 2 >= peak.count ? "bg-accent" : "bg-ink-400",
+                          )}
+                          style={{
+                            height: `${Math.min(MAX_BAR_HEIGHT, Math.round(Math.sqrt(month.count) * 10))}px`,
+                          }}
+                        />
+                      </button>
+                    ) : (
+                      <span
+                        key={month.month}
+                        aria-hidden="true"
+                        className="h-0.5 flex-1 bg-ink-200"
                       />
-                    </button>
-                  ) : (
-                    <span
-                      key={month.month}
-                      aria-hidden="true"
-                      className="h-0.5 flex-1 bg-ink-200"
-                    />
-                  ),
-                )}
+                    ),
+                  )}
+                </div>
+                <div className="flex justify-between font-mono text-xs">
+                  <span className="text-ink-800">{year.year}</span>
+                  <span className="text-ink-500">
+                    {year.total > 0 ? t.photos(year.total) : "—"}
+                  </span>
+                </div>
               </div>
-              <div className="flex justify-between font-mono text-xs">
-                <span className="text-ink-800">{year.year}</span>
-                <span className="text-ink-500">{year.total > 0 ? t.photos(year.total) : "—"}</span>
-              </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
+        <button
+          type="button"
+          data-scroll-fade-next
+          aria-label={t.scrollRight}
+          className="scroll-fade-arrow scroll-fade-arrow-next"
+        >
+          <CaretRightIcon aria-hidden="true" className="h-3.5 w-3.5" />
+        </button>
       </div>
     </section>
   );
