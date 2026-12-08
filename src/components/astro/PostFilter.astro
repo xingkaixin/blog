@@ -1,4 +1,5 @@
 ---
+import { localeFromPath } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 type FilterOption = {
@@ -31,21 +32,39 @@ const {
   showCounts = false,
 } = Astro.props;
 const buttons = [{ value: "", label: allLabel, count: totalCount }, ...options];
+const locale = localeFromPath(Astro.url.pathname);
+const scrollPrevLabel = locale === "en" ? "Scroll left" : "向左滚动";
+const scrollNextLabel = locale === "en" ? "Scroll right" : "向右滚动";
 ---
 
-<div>
+<div
+  data-scroll-fade-shell={layout === "mobile" ? "" : undefined}
+  class:list={[layout === "mobile" && "scroll-fade-shell", layout === "mobile" && showCounts && "mb-2"]}
+>
+  {layout === "mobile" && (
+    <button
+      type="button"
+      data-scroll-fade-prev
+      aria-label={scrollPrevLabel}
+      class="scroll-fade-arrow scroll-fade-arrow-prev"
+    >
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="h-3.5 w-3.5">
+        <path d="m15 18-6-6 6-6" />
+      </svg>
+    </button>
+  )}
   <div
     role="group"
     aria-label={ariaLabel ?? `按${label}筛选文章`}
     data-pill-track={kind === "tag" ? "" : undefined}
+    data-scroll-fade-x={layout === "mobile" ? "" : undefined}
     class:list={[
       kind === "tag" && "relative isolate",
       layout === "mobile"
-        ? "flex gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        ? "flex min-w-0 flex-1 gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         : showCounts
           ? "space-y-0.5"
           : "flex flex-wrap gap-1.5",
-      layout === "mobile" && showCounts && "mb-2",
     ]}
   >
     {
@@ -87,6 +106,18 @@ const buttons = [{ value: "", label: allLabel, count: totalCount }, ...options];
       ))
     }
   </div>
+  {layout === "mobile" && (
+    <button
+      type="button"
+      data-scroll-fade-next
+      aria-label={scrollNextLabel}
+      class="scroll-fade-arrow scroll-fade-arrow-next"
+    >
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="h-3.5 w-3.5">
+        <path d="m9 18 6-6-6-6" />
+      </svg>
+    </button>
+  )}
 </div>
 
 <style>
@@ -97,6 +128,7 @@ const buttons = [{ value: "", label: allLabel, count: totalCount }, ...options];
 </style>
 
 <script>
+  import { keepItemClearOfFade } from "@/lib/scroll-fade";
   import { createDualEdgePill, measurePillBox } from "@/lib/spring-motion";
 
   const activePillCleanups = new Set<() => void>();
@@ -118,6 +150,9 @@ const buttons = [{ value: "", label: allLabel, count: totalCount }, ...options];
       const pressed = track.querySelector<HTMLElement>('[data-post-filter][aria-pressed="true"]');
       const nextBox = pressed ? measurePillBox(pressed, track) : null;
       controller.sync(nextBox, animate);
+      if (animate && pressed && track.hasAttribute("data-scroll-fade-x")) {
+        keepItemClearOfFade(track, pressed);
+      }
     };
 
     const observer = new MutationObserver(() => {
@@ -158,6 +193,22 @@ const buttons = [{ value: "", label: allLabel, count: totalCount }, ...options];
 
     for (const track of document.querySelectorAll<HTMLElement>("[data-pill-track]")) {
       activePillCleanups.add(mountPillTrack(track));
+    }
+
+    for (const track of document.querySelectorAll<HTMLElement>(
+      "[data-scroll-fade-x]:not([data-pill-track])",
+    )) {
+      const onClick = (event: Event) => {
+        const button =
+          event.target instanceof Element
+            ? event.target.closest<HTMLElement>("[data-post-filter]")
+            : null;
+        if (button) {
+          keepItemClearOfFade(track, button);
+        }
+      };
+      track.addEventListener("click", onClick);
+      activePillCleanups.add(() => track.removeEventListener("click", onClick));
     }
   }
 

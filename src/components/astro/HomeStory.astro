@@ -180,7 +180,7 @@ const deferredSprites = await Promise.all(
           </div>
           {recentPosts.map((post) => (
             <a class="home-tool-row home-post-row" href={postHref(post.slug, locale)}>
-              <span class="home-post-title">{post.title}</span>
+              <span class="home-post-title" data-overflow-tooltip>{post.title}</span>
               <time class="home-tool-meta" datetime={post.date}>{post.date}</time>
             </a>
           ))}
@@ -203,9 +203,12 @@ const deferredSprites = await Promise.all(
             <img src={project.logo} alt="" width="20" height="20" loading="lazy" decoding="async" />
             <span class="home-tool-copy">
               <span class="home-tool-name">{project.name}</span>
-              <span class="home-tool-summary">{project.summary}</span>
+              <span class="home-tool-summary" data-overflow-tooltip>{project.summary}</span>
             </span>
-            <span class="home-tool-meta" aria-hidden="true">{project.kind} ↗</span>
+            <span class="home-tool-meta" aria-label={project.kind}>
+              <span class="home-tool-kind" aria-hidden="true">{project.kind}</span>
+              <span aria-hidden="true">↗</span>
+            </span>
           </a>
         ))}
       </section>
@@ -400,14 +403,25 @@ const deferredSprites = await Promise.all(
   .home-tools-head h3 { margin: 0; font-weight: 500; letter-spacing: .06em; color: var(--ink-400); }
   .home-tools-head a { color: var(--accent); font-weight: 500; text-decoration: none; }
   .home-tools-head a:focus-visible, .home-tool-row:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+  .home-tools { container-type: inline-size; container-name: home-tools; }
   .home-tool-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--ink-100); text-decoration: none; color: inherit; }
   .home-tool-row:active .home-tool-name, .home-post-row:active .home-post-title { color: var(--accent); }
   .home-tool-row img { width: 20px; height: 20px; border-radius: 5px; object-fit: contain; flex-shrink: 0; }
   .home-tool-copy { min-width: 0; flex: 1; display: flex; align-items: baseline; gap: 8px; }
-  .home-tool-name { font-size: 12px; font-weight: 500; color: var(--ink-700); white-space: nowrap; transition: color 150ms ease-out; }
+  .home-tool-name { font-size: 12px; font-weight: 500; color: var(--ink-700); white-space: nowrap; flex-shrink: 0; transition: color 150ms ease-out; }
   .home-post-title { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 500; color: var(--ink-700); transition: color 150ms ease-out; }
   .home-tool-summary { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; color: var(--ink-400); }
-  .home-tool-meta { flex-shrink: 0; font-family: var(--font-mono); font-size: 10px; color: var(--ink-300); transition: color 150ms ease-out; }
+  .home-tool-meta { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; font-family: var(--font-mono); font-size: 10px; color: var(--ink-300); transition: color 150ms ease-out; }
+  /* 退让顺序：先隐去次要类型词，再把简介折到第二行，最后才截断 */
+  @container home-tools (max-width: 420px) {
+    .home-tool-kind { display: none; }
+  }
+  @container home-tools (max-width: 340px) {
+    .home-tool-row:not(.home-post-row) { align-items: flex-start; }
+    .home-tool-copy { flex-direction: column; gap: 2px; }
+    .home-tool-summary { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+    .home-tool-row:not(.home-post-row) .home-tool-meta { padding-top: 2px; }
+  }
   @media (hover: hover) {
     .home-tools-head a:hover { text-decoration: underline; text-underline-offset: 3px; }
     .home-tool-row:hover .home-tool-name, .home-post-row:hover .home-post-title, .home-tool-row:hover .home-tool-meta { color: var(--accent); }
