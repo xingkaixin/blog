@@ -11,7 +11,9 @@ import { holidayDateAt } from "@/lib/holiday-logo-lookup";
 import { LOCALE_COOKIE } from "@/lib/i18n";
 import type { PondHandle } from "@/lib/koi-pond/pond";
 import { attachMobileFootBar } from "@/lib/mobile-foot-bar";
+import { installOverflowTooltip } from "@/lib/overflow-tooltip";
 import { installPostTransitions } from "@/lib/post-transition";
+import { mountScrollFades } from "@/lib/scroll-fade";
 import { openSearch } from "@/lib/search-launcher";
 import { acquireShellRecede, releaseShellRecede } from "@/lib/shell-recede";
 import { THEME_TOGGLE_EVENT } from "@/lib/site-events";
@@ -746,15 +748,19 @@ export function installSiteShell(): void {
   installSceneFooter();
   installScreensaver();
   installAnalytics();
+  installOverflowTooltip();
 
   let headerController: SmartHeaderController | null = null;
   let footBarCleanup: (() => void) | null = null;
+  let scrollFadeCleanup: (() => void) | null = null;
 
   function setupSmartHeader() {
     headerController?.destroy();
     headerController = null;
     footBarCleanup?.();
     footBarCleanup = null;
+    scrollFadeCleanup?.();
+    scrollFadeCleanup = mountScrollFades(document);
 
     const footBar = document.querySelector<HTMLElement>("[data-mobile-foot-bar]");
     if (footBar) {
@@ -782,5 +788,7 @@ export function installSiteShell(): void {
     headerController = null;
     footBarCleanup?.();
     footBarCleanup = null;
+    scrollFadeCleanup?.();
+    scrollFadeCleanup = null;
   });
 }
