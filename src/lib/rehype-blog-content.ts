@@ -1,4 +1,5 @@
 import { formatCodeLanguage } from "./code-language";
+import { splitMiddleText } from "./middle-truncate";
 import { resolvePostImage } from "./post-images";
 import { createHeadingIdAllocator } from "./post-toc";
 import { isOwnedProductUrl } from "./projects";
@@ -58,7 +59,42 @@ function wrapCodeBlock(pre: HastNode): HastNode {
   const metaChildren: HastNode[] = [];
 
   if (title) {
-    metaChildren.push(element("span", "code-block-title", [{ type: "text", value: title }]));
+    const titleSplit = splitMiddleText(title, "file");
+    const titleNode: HastNode = titleSplit
+      ? {
+          type: "element",
+          tagName: "span",
+          properties: {
+            className: ["code-block-title", "mid-ellipsis"],
+            dataMidEllipsis: "",
+            dataOverflowTooltip: "mono",
+            dataOverflowTooltipText: title,
+          },
+          children: [
+            {
+              type: "element",
+              tagName: "span",
+              properties: { className: ["mid-ellipsis-head"], dataMidHead: "" },
+              children: [{ type: "text", value: titleSplit.head }],
+            },
+            {
+              type: "element",
+              tagName: "span",
+              properties: { className: ["mid-ellipsis-tail"], dataMidTail: "" },
+              children: [{ type: "text", value: titleSplit.tail }],
+            },
+          ],
+        }
+      : {
+          type: "element",
+          tagName: "span",
+          properties: {
+            className: ["code-block-title"],
+            dataOverflowTooltip: "mono",
+          },
+          children: [{ type: "text", value: title }],
+        };
+    metaChildren.push(titleNode);
     if (lang) {
       metaChildren.push(element("span", "code-block-sep", [{ type: "text", value: "/" }]));
     }

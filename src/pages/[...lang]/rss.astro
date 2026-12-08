@@ -118,7 +118,7 @@ const meta = {
                   <li>
                     <a href={post.href}>
                       <time datetime={post.date}>{post.date}</time>
-                      <span>{post.title}</span>
+                      <span data-overflow-tooltip>{post.title}</span>
                     </a>
                   </li>
                 ))
@@ -509,6 +509,7 @@ const meta = {
             time.textContent = post.date;
             const title = document.createElement("span");
             title.textContent = post.title;
+            title.setAttribute("data-overflow-tooltip", "");
             link.append(time, title);
             li.append(link);
             return li;

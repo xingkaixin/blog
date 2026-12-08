@@ -17,21 +17,22 @@ const { items, ariaLabel = "面包屑" } = Astro.props;
   data-breadcrumb
   class="print:hidden font-mono text-[10px] tracking-[0.06em] text-ink-400"
 >
-  <ol class="flex flex-wrap items-center gap-2">
+  <ol class="flex min-w-0 items-center gap-2 whitespace-nowrap">
     {
       items.map((item, index) => {
         const isLast = index === items.length - 1;
         return (
-          <li class="flex items-center gap-2">
+          <li class:list={["flex items-center gap-2", isLast ? "min-w-0 flex-1" : "shrink-0"]}>
             {item.url && !isLast ? (
               <a href={item.url} class="transition-colors hover:text-accent">
                 {item.name}
               </a>
             ) : (
               <span
-                class={isLast ? "text-ink-500" : ""}
+                class={isLast ? "block min-w-0 truncate text-ink-500" : ""}
                 aria-current={isLast ? "page" : undefined}
                 data-breadcrumb-current={isLast ? "" : undefined}
+                data-overflow-tooltip={isLast ? "" : undefined}
               >
                 {item.name}
               </span>

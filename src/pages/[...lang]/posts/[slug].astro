@@ -18,6 +18,7 @@ import { formatCalendarDate } from "@/lib/calendar-date";
 import { buildCoverSrcSet, POST_COVER_SIZES, resolveCover } from "@/lib/covers";
 import { htmlLang, locales, localizedHref, type Locale } from "@/lib/i18n";
 import { postsMessages } from "@/lib/messages/posts";
+import { splitMiddleText } from "@/lib/middle-truncate";
 import { buildPostTaxonomy, relatedPosts } from "@/lib/post-tags";
 import { postHref, type PublishedPost } from "@/lib/published-post";
 import { estimateReadingMetrics } from "@/lib/reading-metrics";
@@ -350,14 +351,32 @@ const meta = {
                 <div class="grid grid-cols-[72px_minmax(0,1fr)] gap-3">
                   <dt class="font-mono text-[11px] text-ink-500">{t.copyrightLink}</dt>
                   <dd class="min-w-0">
-                    <a
-                      href={canonicalPostUrl}
-                      class="block truncate text-ink-800 underline decoration-line underline-offset-3 hover:text-accent"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {canonicalPostUrl}
-                    </a>
+                    {(() => {
+                      const permalinkSplit = splitMiddleText(canonicalPostUrl, "url");
+                      return (
+                        <a
+                          href={canonicalPostUrl}
+                          data-mid-ellipsis={permalinkSplit ? "" : undefined}
+                          data-overflow-tooltip="mono"
+                          data-overflow-tooltip-text={canonicalPostUrl}
+                          class:list={[
+                            "text-ink-800 underline decoration-line underline-offset-3 hover:text-accent",
+                            permalinkSplit ? "mid-ellipsis" : "block truncate",
+                          ]}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {permalinkSplit ? (
+                            <>
+                              <span data-mid-head class="mid-ellipsis-head">{permalinkSplit.head}</span>
+                              <span data-mid-tail class="mid-ellipsis-tail">{permalinkSplit.tail}</span>
+                            </>
+                          ) : (
+                            canonicalPostUrl
+                          )}
+                        </a>
+                      );
+                    })()}
                   </dd>
                 </div>
               </dl>
