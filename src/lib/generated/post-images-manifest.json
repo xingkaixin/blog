@@ -2674,6 +2674,28 @@
         "37760f5a817b66e38131af8b7b5b4272915b7e341f5e12e4805098c6c2676ddf"
       ]
     },
+    "/posts/images/super-agent-async-architecture/super-agent-async-architecture-01.png": {
+      "fingerprint": "d8744d6bfa8f8c74d50b6762265951ef68aef77dc976b25c2e5f1d2a614eee31",
+      "outputFingerprints": [
+        "6794b4bcd6ea7ae9f46af425f2efd0bafc7fade38daf9fc9e6d98c7651aa9d84",
+        "d555843afceaab8c2910910c997c2cdfb148ccd21ce79183b60f07e32785b9c7",
+        "229c2e2b43be5ca378f35520b4589bc19459f76b567e2101eb5216565c98b57f",
+        "81a03bb782ba7a3fee5ec039207f6d21cd3a79d4b902c07adf81c2d96e7f2aff",
+        "307aeeacb16af78e108cec9e7cfb26782c43fa69388a2e23789cec82bde8e49b",
+        "575526bc51056002a0ec99dc86048e02a8c5eda7702064678168e8e002fff6e8"
+      ]
+    },
+    "/posts/images/super-agent-async-architecture/super-agent-async-architecture-02.png": {
+      "fingerprint": "41bd65b0dbb67e123e8039ed8040dd4b3a35c59c817807c5b0a7928c9fe020fb",
+      "outputFingerprints": [
+        "61d30bec2f11cc523353beeb7706e845ca71449a321e4824f3f0949b9a53d04b",
+        "642b41e1e680386d9937e742ba1bdd07ffe96dc76923c2242f11256f19151436",
+        "ff8bce8c67d787eb1dfd587b21ed65cc5d186877064edb9762f74d099a0a4638",
+        "769bf859bb0e05b0979fdf634b3b16be3987e00c4d39432c5e8d1643bd100cb1",
+        "198a64defb90868907ecc58eb91d4cb76763895053462d0d4afb13b0956779fe",
+        "9c4bf10a8855c0c44bec53b27bdcae7af518d4992a4f7a6f04a301bfdf8a0e92"
+      ]
+    },
     "/posts/images/taste-is-a-muscle-predict-before-output/taste-is-a-muscle-predict-before-output-01.png": {
       "fingerprint": "d27499e6d052fbecb44f84c799de6bcce83a379bb2e79345d09a8588b10dc0f0",
       "outputFingerprints": [

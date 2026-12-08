@@ -1255,6 +1255,17 @@
         "a0e9fa901dc1df17e98455cefe2c390a54343fda4aceade55079e083428fae5c"
       ]
     },
+    "super-agent-async-architecture.png": {
+      "fingerprint": "d62f702ab2c7d312c350129f792c359bc44d3f94a2106daed801b98887497a4b",
+      "outputFingerprints": [
+        "7bcfe4d558fd02c0176b80eab74e40008200c809a3a993e57eb4d3e96ddff869",
+        "942dd653a14c40a04f8f8383ff8e30b2b4cc2c46861cd39aabbe969d5566d746",
+        "b1d39ffdcd814f4b84318f3c0501675293b20342c912feaef9de30b5cd5a6746",
+        "a1159f0c5102217495aab1b67015f2eb1a972eac157c6ce347166e8768d28eac",
+        "ca21ab3409278b1038484a43e6bbffea90ba1ae8a50de05871ac91ea6e850c18",
+        "89e97dd634d23c668fd1c77eea0f5b6ca3bb21ed262582c5af28a5dc19b85b85"
+      ]
+    },
     "taste-is-a-muscle-predict-before-output.png": {
       "fingerprint": "7286b0d4bdbdb6319a203f7ed40b33bed3319c91948f0468ac791c0f251dc9f9",
       "outputFingerprints": [
