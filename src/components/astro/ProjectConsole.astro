@@ -93,12 +93,24 @@ const showingTemplate =
           </svg>
         </button>
       </label>
-      <div
-        data-project-filter-track
-        role="group"
-        aria-label={t.filterLabel}
-        class="relative isolate flex max-w-full gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-      >
+      <div data-scroll-fade-shell class="scroll-fade-shell max-w-full">
+        <button
+          type="button"
+          data-scroll-fade-prev
+          aria-label={locale === "en" ? "Scroll left" : "向左滚动"}
+          class="scroll-fade-arrow scroll-fade-arrow-prev"
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="h-3.5 w-3.5">
+            <path d="m15 18-6-6 6-6" />
+          </svg>
+        </button>
+        <div
+          data-project-filter-track
+          data-scroll-fade-x
+          role="group"
+          aria-label={t.filterLabel}
+          class="relative isolate flex min-w-0 max-w-full flex-1 gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
         <span
           data-project-filter-pill
           aria-hidden="true"
@@ -116,6 +128,17 @@ const showingTemplate =
             </button>
           ))
         }
+        </div>
+        <button
+          type="button"
+          data-scroll-fade-next
+          aria-label={locale === "en" ? "Scroll right" : "向右滚动"}
+          class="scroll-fade-arrow scroll-fade-arrow-next"
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="h-3.5 w-3.5">
+            <path d="m9 18 6-6-6-6" />
+          </svg>
+        </button>
       </div>
     </div>
   </header>

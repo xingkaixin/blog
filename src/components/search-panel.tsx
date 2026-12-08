@@ -15,6 +15,7 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { useKeyboardInset } from "@/hooks/use-keyboard-inset";
 import { localeFromLang } from "@/lib/i18n";
 import { chromeMessages } from "@/lib/messages/chrome";
+import { attachScrollFade } from "@/lib/scroll-fade";
 import { highlightSearchText, loadSearchIndex, type SearchIndexItem } from "@/lib/search";
 import { buildSearchPalette, type SearchPaletteItem } from "@/lib/search-palette";
 import { THEME_TOGGLE_EVENT } from "@/lib/site-events";
@@ -185,12 +186,35 @@ export function SearchPanel({
   );
 
   const items = useMemo(() => groups.flatMap((group) => group.items), [groups]);
+  const resultsRef = useRef<HTMLDivElement | null>(null);
+  const shouldScrollActiveRef = useRef(false);
   const itemIndexById = useMemo(
     () => new Map(items.map((item, index) => [item.id, index])),
     [items],
   );
   const currentIndex = activeIndex < items.length ? activeIndex : 0;
   const activeItem = items[currentIndex];
+
+  useEffect(() => {
+    const list = resultsRef.current;
+    if (!open || !list) {
+      return undefined;
+    }
+    const handle = attachScrollFade(list, { axis: "y" });
+    const syncOverflowingRows = () => {
+      for (const el of list.querySelectorAll<HTMLElement>(".row-fade-text")) {
+        el.toggleAttribute("data-overflowing", el.scrollWidth > el.clientWidth + 1);
+      }
+      handle.sync();
+    };
+    const frameId = window.requestAnimationFrame(syncOverflowingRows);
+    window.addEventListener("resize", syncOverflowingRows, { passive: true });
+    return () => {
+      window.cancelAnimationFrame(frameId);
+      window.removeEventListener("resize", syncOverflowingRows);
+      handle.destroy();
+    };
+  }, [items, open]);
 
   useLayoutEffect(() => {
     const beforeTopById = pendingFlipTopsRef.current;
@@ -235,13 +259,15 @@ export function SearchPanel({
   }, [cancelItemAnimations, groups, open]);
 
   useEffect(() => {
-    if (open && activeItem) {
-      itemRefs.current.get(activeItem.id)?.scrollIntoView({
-        behavior: "instant",
-        block: "nearest",
-        inline: "nearest",
-      });
+    if (!open || !activeItem || !shouldScrollActiveRef.current) {
+      return;
     }
+    shouldScrollActiveRef.current = false;
+    itemRefs.current.get(activeItem.id)?.scrollIntoView({
+      behavior: "instant",
+      block: "nearest",
+      inline: "nearest",
+    });
   }, [activeItem, open]);
 
   const switchToKeyboardSource = () => {
@@ -307,9 +333,11 @@ export function SearchPanel({
     }
     if (event.key === "ArrowDown") {
       event.preventDefault();
+      shouldScrollActiveRef.current = true;
       setActiveIndex((currentIndex + 1) % items.length);
     } else if (event.key === "ArrowUp") {
       event.preventDefault();
+      shouldScrollActiveRef.current = true;
       setActiveIndex((currentIndex - 1 + items.length) % items.length);
     } else if (event.key === "Enter") {
       event.preventDefault();
@@ -360,7 +388,13 @@ export function SearchPanel({
               enterKeyHint="search"
               value={query}
               onChange={(event) => {
-                captureItemTops();
+                const list = resultsRef.current;
+                if (list && list.scrollTop > 0) {
+                  pendingFlipTopsRef.current = null;
+                  list.scrollTop = 0;
+                } else {
+                  captureItemTops();
+                }
                 setQuery(event.target.value);
                 setActiveIndex(0);
               }}
@@ -386,10 +420,13 @@ export function SearchPanel({
           </div>
 
           <div
+            ref={resultsRef}
             id="command-palette-results"
             role="listbox"
             aria-label={t.search.resultsLabel}
-            className="min-h-0 overflow-y-auto sm:max-h-[430px]"
+            data-scroll-fade-y
+            data-scroll-fade-managed
+            className="min-h-0 scroll-py-9 overflow-y-auto [scrollbar-width:none] sm:max-h-[430px] [&::-webkit-scrollbar]:hidden"
           >
             {groups.length > 0 ? (
               <div className="min-h-64 py-1.5">
@@ -403,6 +440,7 @@ export function SearchPanel({
                       const selected = itemIndex === currentIndex;
                       const selectOnPointerMove = (event: PointerEvent<HTMLElement>) => {
                         if (event.pointerType === "mouse") {
+                          shouldScrollActiveRef.current = false;
                           setActiveIndex(itemIndex);
                         }
                       };
@@ -426,11 +464,19 @@ export function SearchPanel({
                             {item.glyph}
                           </span>
                           <span className="min-w-0 flex-1">
-                            <span className="block truncate text-sm">
+                            <span
+                              data-overflow-tooltip
+                              data-overflow-tooltip-text={item.title}
+                              className="row-fade-text text-sm"
+                            >
                               <HighlightedText text={item.title} query={query} />
                             </span>
                             {snippet && (
-                              <span className="mt-0.5 block truncate text-xs text-ink-400">
+                              <span
+                                data-overflow-tooltip
+                                data-overflow-tooltip-text={snippet}
+                                className="row-fade-text mt-0.5 text-xs text-ink-400"
+                              >
                                 <HighlightedText text={snippet} query={query} />
                               </span>
                             )}

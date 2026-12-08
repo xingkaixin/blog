@@ -1,3 +1,4 @@
+import { keepItemClearOfFade } from "./scroll-fade";
 import { normalizeSearchText, searchTerms } from "./search-text";
 import { createDualEdgePill, measurePillBox } from "./spring-motion";
 
@@ -458,6 +459,9 @@ export function initializeProjectConsole(root: HTMLElement): () => void {
           );
         }
         pill?.sync(true);
+        if (filterTrack) {
+          keepItemClearOfFade(filterTrack, button);
+        }
         applyView();
       },
       { signal },
