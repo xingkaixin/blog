@@ -1314,3 +1314,274 @@ html[data-darkroom-transition]::view-transition-new(root) {
     }
   }
 }
+
+/* ============================================================
+   文字溢出共享原语：中间省略、动态滚动渐隐、按需截断 Tooltip
+   放在 components 层，保证 hidden / xl:inline-flex / max-w-* / right-* 等工具类正常覆盖
+   ============================================================ */
+
+@layer components {
+  .mid-ellipsis {
+    display: inline-flex;
+    align-items: baseline;
+    max-width: 100%;
+    min-width: 0;
+    white-space: nowrap;
+  }
+
+  .mid-ellipsis-head {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mid-ellipsis-tail {
+    flex: 0 0 auto;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .scroll-fade-shell {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
+
+  [data-scroll-fade-x] {
+    scroll-padding-inline: 48px;
+  }
+
+  [data-scroll-fade-x][data-more-right]:not([data-more-left]) {
+    -webkit-mask-image: linear-gradient(
+      to right,
+      #000 0,
+      #000 calc(100% - 48px),
+      transparent calc(100% - 16px),
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to right,
+      #000 0,
+      #000 calc(100% - 48px),
+      transparent calc(100% - 16px),
+      transparent 100%
+    );
+  }
+
+  [data-scroll-fade-x][data-more-left]:not([data-more-right]) {
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent 0,
+      transparent 16px,
+      #000 48px,
+      #000 100%
+    );
+    mask-image: linear-gradient(to right, transparent 0, transparent 16px, #000 48px, #000 100%);
+  }
+
+  [data-scroll-fade-x][data-more-left][data-more-right] {
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent 0,
+      transparent 16px,
+      #000 48px,
+      #000 calc(100% - 48px),
+      transparent calc(100% - 16px),
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent 0,
+      transparent 16px,
+      #000 48px,
+      #000 calc(100% - 48px),
+      transparent calc(100% - 16px),
+      transparent 100%
+    );
+  }
+
+  @media (pointer: coarse) {
+    [data-scroll-fade-x][data-more-right]:not([data-more-left]) {
+      -webkit-mask-image: linear-gradient(
+        to right,
+        #000 0,
+        #000 calc(100% - 32px),
+        transparent 100%
+      );
+      mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 32px), transparent 100%);
+    }
+
+    [data-scroll-fade-x][data-more-left]:not([data-more-right]) {
+      -webkit-mask-image: linear-gradient(to right, transparent 0, #000 32px, #000 100%);
+      mask-image: linear-gradient(to right, transparent 0, #000 32px, #000 100%);
+    }
+
+    [data-scroll-fade-x][data-more-left][data-more-right] {
+      -webkit-mask-image: linear-gradient(
+        to right,
+        transparent 0,
+        #000 32px,
+        #000 calc(100% - 32px),
+        transparent 100%
+      );
+      mask-image: linear-gradient(
+        to right,
+        transparent 0,
+        #000 32px,
+        #000 calc(100% - 32px),
+        transparent 100%
+      );
+    }
+  }
+
+  [data-scroll-fade-y][data-more-above]:not([data-more-below]) {
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 28px, #000);
+    mask-image: linear-gradient(to bottom, transparent, #000 28px, #000);
+  }
+
+  [data-scroll-fade-y][data-more-below]:not([data-more-above]) {
+    -webkit-mask-image: linear-gradient(to bottom, #000, #000 calc(100% - 34px), transparent);
+    mask-image: linear-gradient(to bottom, #000, #000 calc(100% - 34px), transparent);
+  }
+
+  [data-scroll-fade-y][data-more-above][data-more-below] {
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      transparent,
+      #000 28px,
+      #000 calc(100% - 34px),
+      transparent
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      transparent,
+      #000 28px,
+      #000 calc(100% - 34px),
+      transparent
+    );
+  }
+
+  .scroll-fade-arrow {
+    position: absolute;
+    top: 50%;
+    z-index: 3;
+    display: none;
+    width: 24px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--ink-600);
+    cursor: pointer;
+    transform: translateY(-50%);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      opacity var(--duration-quick) var(--ease-smooth-out),
+      color var(--duration-quick) var(--ease-smooth-out);
+  }
+
+  .scroll-fade-arrow-prev {
+    left: 0;
+  }
+
+  .scroll-fade-arrow-next {
+    right: 0;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .scroll-fade-arrow {
+      display: grid;
+      place-items: center;
+    }
+
+    [data-scroll-fade-shell][data-more-left] > .scroll-fade-arrow-prev,
+    [data-scroll-fade-shell][data-more-right] > .scroll-fade-arrow-next {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .scroll-fade-arrow:hover {
+      color: var(--accent);
+    }
+  }
+
+  .scroll-fade-arrow:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+    border-radius: 4px;
+  }
+
+  .row-fade-text {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .row-fade-text[data-overflowing] {
+    -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 28px), transparent 100%);
+    mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 28px), transparent 100%);
+  }
+
+  .overflow-tooltip {
+    position: fixed;
+    z-index: 80;
+    max-width: min(440px, calc(100vw - 24px));
+    padding: 6px 10px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: var(--ink-800);
+    color: var(--bg);
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1.45;
+    box-shadow: var(--shadow-card);
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(3px);
+    transition:
+      opacity 110ms var(--ease-smooth-out),
+      transform 110ms var(--ease-smooth-out);
+  }
+
+  .overflow-tooltip-mono {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 400;
+    overflow-wrap: anywhere;
+  }
+
+  .overflow-tooltip.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .overflow-tooltip::after {
+    content: "";
+    position: absolute;
+    left: var(--arrow-x, 16px);
+    bottom: -4px;
+    width: 7px;
+    height: 7px;
+    background: var(--ink-800);
+    transform: rotate(45deg);
+  }
+
+  .overflow-tooltip.is-below::after {
+    bottom: auto;
+    top: -4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .scroll-fade-arrow,
+    .overflow-tooltip {
+      transition: none;
+    }
+  }
+}
