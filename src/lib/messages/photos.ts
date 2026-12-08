@@ -54,6 +54,8 @@ const zh = {
   loadingMonth: "正在加载这个月份的照片",
   timeline: "照片时间线",
   jumpToMonth: "按月份跳转",
+  scrollLeft: "向左滚动",
+  scrollRight: "向右滚动",
 };
 
 export type PhotoMessages = typeof zh;
@@ -107,6 +109,8 @@ const en: PhotoMessages = {
   loadingMonth: "Loading photos from this month",
   timeline: "Photo timeline",
   jumpToMonth: "Jump to a month",
+  scrollLeft: "Scroll left",
+  scrollRight: "Scroll right",
 };
 
 export const photoMessages: Record<Locale, PhotoMessages> = { zh, en };
