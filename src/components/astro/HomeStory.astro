@@ -1,9 +1,25 @@
 ---
+import type { ImageMetadata } from "astro";
 import { getImage, Image } from "astro:assets";
 import hello from "@/assets/footer/hello.png";
 import building from "@/assets/footer/building.png";
 import photography from "@/assets/footer/photography.png";
 import feifei from "@/assets/about/feifei-angel.png";
+import s1SceneRaw from "@/assets/home-stage/s1-scene.webp";
+import s1NearRaw from "@/assets/home-stage/s1-near-canopy.webp";
+import wipeDoorwayRaw from "@/assets/home-stage/wipe-doorway.webp";
+import s2SceneRaw from "@/assets/home-stage/s2-scene.webp";
+import s2NearRaw from "@/assets/home-stage/s2-near-maple.webp";
+import s3SceneRaw from "@/assets/home-stage/s3-scene.webp";
+import s4SceneRaw from "@/assets/home-stage/s4-scene.webp";
+import s4NearLeftRaw from "@/assets/home-stage/s4-near-reeds-left.webp";
+import s4NearRightRaw from "@/assets/home-stage/s4-near-reeds-right.webp";
+import travelBangkok from "@/assets/travel-window/scenes/bangkok.webp";
+import travelChongqing from "@/assets/travel-window/scenes/chongqing.webp";
+import travelHarbin from "@/assets/travel-window/scenes/harbin.webp";
+import travelHongKong from "@/assets/travel-window/scenes/hong-kong.webp";
+import travelKyoto from "@/assets/travel-window/scenes/kyoto.webp";
+import travelSuzhou from "@/assets/travel-window/scenes/suzhou.webp";
 import AboutCharacter from "./AboutCharacter.astro";
 import AboutIntro from "./AboutIntro.astro";
 import ContactCard from "./ContactCard.astro";
@@ -11,7 +27,8 @@ import PondEnding from "./PondEnding.astro";
 import RecordPlayer from "./RecordPlayer.astro";
 import SignatureAnimation from "./SignatureAnimation.astro";
 import SiteCredits from "./SiteCredits.astro";
-import TravelWindow from "./TravelWindow.astro";
+import TravelWindow, { type TravelWindowScene } from "./TravelWindow.astro";
+import { TRAVEL_STOPS, travelAlbumHref } from "@/lib/home-playground";
 import { localeFromPath, localizedHref } from "@/lib/i18n";
 import { homeMessages } from "@/lib/messages/home";
 import { featuredHomeProjects, primaryProjectUrl, projects } from "@/lib/projects";
@@ -42,6 +59,75 @@ const seasonLabels = [
   { id: "autumn", label: t.seasons["autumn"], glyph: "M7 12.5V8.2M7 8.2C4.2 8.2 1.8 6 1.6 3.4 4 2.8 5.6 3 6.4 2.6L7 4.6 7.6 2.6C8.4 3 10 2.8 12.4 3.4 12.2 6 9.8 8.2 7 8.2Z" },
   { id: "winter", label: t.seasons["winter"], glyph: "M7 1.5v11M2.2 4.2l9.6 5.6M2.2 9.8l9.6-5.6" },
 ];
+
+const stageSizes = "110vw";
+const buildPictureAsset = async (
+  src: ImageMetadata,
+  widths: number[],
+  avifQuality: number,
+  webpQuality: number,
+) => {
+  const [avif, webp] = await Promise.all([
+    getImage({ src, widths, format: "avif", quality: avifQuality }),
+    getImage({ src, widths, format: "webp", quality: webpQuality }),
+  ]);
+  return {
+    avifSrc: avif.src,
+    avifSrcSet: avif.srcSet.attribute,
+    webpSrc: webp.src,
+    webpSrcSet: webp.srcSet.attribute,
+    width: webp.attributes.width,
+    height: webp.attributes.height,
+  };
+};
+
+const [
+  s1SceneImg,
+  s1NearImg,
+  wipeDoorwayImg,
+  s2SceneImg,
+  s2NearImg,
+  s3SceneImg,
+  s4SceneImg,
+  s4NearLeftImg,
+  s4NearRightImg,
+] = await Promise.all([
+  buildPictureAsset(s1SceneRaw, [960, 1440, 1920], 58, 76),
+  buildPictureAsset(s1NearRaw, [960, 1440], 60, 76),
+  buildPictureAsset(wipeDoorwayRaw, [960, 1440], 60, 76),
+  buildPictureAsset(s2SceneRaw, [960, 1440, 1920], 56, 74),
+  buildPictureAsset(s2NearRaw, [960, 1440], 60, 76),
+  buildPictureAsset(s3SceneRaw, [960, 1440, 1920], 56, 74),
+  buildPictureAsset(s4SceneRaw, [960, 1440, 1920], 56, 74),
+  buildPictureAsset(s4NearLeftRaw, [960, 1440], 56, 74),
+  buildPictureAsset(s4NearRightRaw, [960, 1440], 56, 74),
+]);
+
+const travelSceneAssets = {
+  kyoto: travelKyoto,
+  "hong-kong": travelHongKong,
+  bangkok: travelBangkok,
+  chongqing: travelChongqing,
+  suzhou: travelSuzhou,
+  harbin: travelHarbin,
+} as const;
+const travelScenes: TravelWindowScene[] = await Promise.all(
+  TRAVEL_STOPS.map(async ({ id, km }) => {
+    const asset = await buildPictureAsset(travelSceneAssets[id], [480, 760], 54, 72);
+    return {
+      id,
+      name: t.places[id],
+      km,
+      albumHref: travelAlbumHref(id, locale),
+      avifSrc: asset.avifSrc,
+      avifSrcSet: asset.avifSrcSet,
+      webpSrc: asset.webpSrc,
+      webpSrcSet: asset.webpSrcSet,
+    };
+  }),
+);
+const [firstTravelScene] = travelScenes;
+
 // 首屏看不到这三位，滚动开始后才由脚本填入地址
 const deferredSprites = await Promise.all(
   [
@@ -58,35 +144,193 @@ const deferredSprites = await Promise.all(
 
 <home-story>
   <div class="backdrop" aria-hidden="true">
-    <canvas class="sky" data-story-sky></canvas>
-    <canvas class="sky-life" data-story-sky-life></canvas>
-    <div class="floor"></div>
+    <div class="stage-16-9">
+      <div class="stage-plane is-active" data-plane="s1-scene">
+        <div class="window-aperture" data-travel-scenery-slot>
+          <div class="window-aperture-inner" data-travel-far>
+            <picture class="stage-picture">
+              <source data-travel-view-avif type="image/avif" srcset={firstTravelScene.avifSrcSet} sizes="44vw" />
+              <img
+                class="view"
+                src={firstTravelScene.webpSrc}
+                srcset={firstTravelScene.webpSrcSet}
+                sizes="44vw"
+                alt=""
+                loading="eager"
+              />
+            </picture>
+            <canvas class="scenery" aria-hidden="true"></canvas>
+          </div>
+          <div class="window-glass-sheen" aria-hidden="true"></div>
+          <span class="window-stamp" data-travel-stamp data-stamped>
+            <svg viewBox="0 0 120 120" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="60" cy="60" r="56" stroke-width="3" /><circle cx="60" cy="60" r="48" stroke-width="1.2" stroke-dasharray="3 3" /></svg>
+            <!-- 地名全部写进页面，字体裁剪脚本才收集得到这些字 -->
+            {travelScenes.map((scene, index) => <span class="stamp-name" hidden={index > 0}>{scene.name}</span>)}
+          </span>
+        </div>
+        <picture class="stage-picture stage-aperture-plate">
+          <source type="image/avif" srcset={s1SceneImg.avifSrcSet} sizes={stageSizes} />
+          <img
+            class="stage-plate stage-day-plate"
+            src={s1SceneImg.webpSrc}
+            srcset={s1SceneImg.webpSrcSet}
+            sizes={stageSizes}
+            width={s1SceneImg.width}
+            height={s1SceneImg.height}
+            alt=""
+            loading="eager"
+            fetchpriority="high"
+          />
+        </picture>
+      </div>
+      <div class="stage-plane" data-plane="s2-scene">
+        <picture class="stage-picture">
+          <source type="image/avif" data-srcset={s2SceneImg.avifSrcSet} sizes={stageSizes} />
+          <img
+            class="stage-plate stage-dusk-plate"
+            data-src={s2SceneImg.webpSrc}
+            data-srcset={s2SceneImg.webpSrcSet}
+            sizes={stageSizes}
+            width={s2SceneImg.width}
+            height={s2SceneImg.height}
+            alt=""
+          />
+        </picture>
+      </div>
+      <div class="stage-plane" data-plane="s3-scene">
+        <picture class="stage-picture">
+          <source type="image/avif" data-srcset={s3SceneImg.avifSrcSet} sizes={stageSizes} />
+          <img
+            class="stage-plate"
+            data-src={s3SceneImg.webpSrc}
+            data-srcset={s3SceneImg.webpSrcSet}
+            sizes={stageSizes}
+            width={s3SceneImg.width}
+            height={s3SceneImg.height}
+            alt=""
+          />
+        </picture>
+      </div>
+      <div class="stage-plane" data-plane="s4-scene">
+        <picture class="stage-picture">
+          <source type="image/avif" data-srcset={s4SceneImg.avifSrcSet} sizes={stageSizes} />
+          <img
+            class="stage-plate"
+            data-src={s4SceneImg.webpSrc}
+            data-srcset={s4SceneImg.webpSrcSet}
+            sizes={stageSizes}
+            width={s4SceneImg.width}
+            height={s4SceneImg.height}
+            alt=""
+          />
+        </picture>
+      </div>
+    </div>
+    <div class="mobile-scrim"></div>
     <div class="masthead" data-story-masthead>
       <SignatureAnimation eager className="mt-0 justify-start text-ink-800" fontSize="inherit" />
     </div>
-    <div class="night" data-story-night></div>
     <canvas class="season" data-story-season></canvas>
   </div>
 
   <div class="cast">
-    <TravelWindow />
-    <div class="sprite" data-sprite="sofa"><AboutCharacter /></div>
-    {deferredSprites.map(({ name, sizes, image }) => (
-      <img
-        class="sprite"
-        data-sprite={name}
-        alt=""
-        data-src={image.src}
-        data-srcset={image.srcSet.attribute}
-        sizes={sizes}
-        width={image.attributes.width}
-        height={image.attributes.height}
-        decoding="async"
-      />
-    ))}
-    <button type="button" class="sprite sprite-feifei" data-sprite="feifei" aria-label={t.feifeiAction}>
-      <Image src={feifei} alt="" class="feifei-img" widths={[240, 480]} width={480} sizes="(max-width: 47.999rem) 8vh, 22vh" format="avif" quality={52} loading="eager" fetchpriority="high" />
-    </button>
+    <div class="cast-actors" data-cast-actors>
+      <TravelWindow scenes={travelScenes} />
+      <div class="sprite" data-sprite="sofa"><AboutCharacter /></div>
+      {deferredSprites.map(({ name, sizes, image }) => (
+        <img
+          class="sprite"
+          data-sprite={name}
+          alt=""
+          data-src={image.src}
+          data-srcset={image.srcSet.attribute}
+          sizes={sizes}
+          width={image.attributes.width}
+          height={image.attributes.height}
+          decoding="async"
+        />
+      ))}
+      <button type="button" class="sprite sprite-feifei" data-sprite="feifei" aria-label={t.feifeiAction}>
+        <Image src={feifei} alt="" class="feifei-img" widths={[240, 480]} width={480} sizes="(max-width: 47.999rem) 8vh, 22vh" format="avif" quality={52} loading="eager" fetchpriority="high" />
+      </button>
+    </div>
+  </div>
+
+  <div class="stage-foreground">
+    <div class="stage-16-9 stage-fg-plates" aria-hidden="true">
+      <div class="stage-plane is-active" data-plane="s1-near">
+        <picture class="stage-picture">
+          <source type="image/avif" srcset={s1NearImg.avifSrcSet} sizes={stageSizes} />
+          <img
+            class="stage-plate stage-day-near"
+            src={s1NearImg.webpSrc}
+            srcset={s1NearImg.webpSrcSet}
+            sizes={stageSizes}
+            width={s1NearImg.width}
+            height={s1NearImg.height}
+            alt=""
+            loading="eager"
+          />
+        </picture>
+      </div>
+      <div class="stage-plane" data-plane="s2-near">
+        <picture class="stage-picture">
+          <source type="image/avif" data-srcset={s2NearImg.avifSrcSet} sizes={stageSizes} />
+          <img
+            class="stage-plate stage-dusk-near"
+            data-src={s2NearImg.webpSrc}
+            data-srcset={s2NearImg.webpSrcSet}
+            sizes={stageSizes}
+            width={s2NearImg.width}
+            height={s2NearImg.height}
+            alt=""
+          />
+        </picture>
+      </div>
+      <div class="stage-plane" data-plane="s4-near-left">
+        <picture class="stage-picture">
+          <source type="image/avif" data-srcset={s4NearLeftImg.avifSrcSet} sizes={stageSizes} />
+          <img
+            class="stage-plate"
+            data-src={s4NearLeftImg.webpSrc}
+            data-srcset={s4NearLeftImg.webpSrcSet}
+            sizes={stageSizes}
+            width={s4NearLeftImg.width}
+            height={s4NearLeftImg.height}
+            alt=""
+          />
+        </picture>
+      </div>
+      <div class="stage-plane" data-plane="s4-near-right">
+        <picture class="stage-picture">
+          <source type="image/avif" data-srcset={s4NearRightImg.avifSrcSet} sizes={stageSizes} />
+          <img
+            class="stage-plate"
+            data-src={s4NearRightImg.webpSrc}
+            data-srcset={s4NearRightImg.webpSrcSet}
+            sizes={stageSizes}
+            width={s4NearRightImg.width}
+            height={s4NearRightImg.height}
+            alt=""
+          />
+        </picture>
+      </div>
+      <div class="stage-plane stage-wipe-door" data-plane="wipe-doorway">
+        <picture class="stage-picture">
+          <source type="image/avif" data-srcset={wipeDoorwayImg.avifSrcSet} sizes={stageSizes} />
+          <img
+            class="stage-plate stage-wipe-plate"
+            data-src={wipeDoorwayImg.webpSrc}
+            data-srcset={wipeDoorwayImg.webpSrcSet}
+            sizes={stageSizes}
+            width={wipeDoorwayImg.width}
+            height={wipeDoorwayImg.height}
+            alt=""
+          />
+        </picture>
+      </div>
+    </div>
+
     <nav class="rail story-rail" aria-label={t.railLabel}>
       {scenes.map((scene, index) => (
         <a href={`#${scene.id}`} data-story-rail aria-current={index === 0 ? "step" : undefined}>
@@ -237,16 +481,17 @@ const deferredSprites = await Promise.all(
     /* 舞台按工具栏收起时的视口定高，工具栏伸缩时不重排；贴底的角色再抬高工具栏的高度 */
     --stage-h: calc(100lvh - var(--stage-top));
     --toolbar-h: calc(100lvh - 100svh);
-    --masthead-top: calc(var(--stage-h) * .13);
-    --masthead-size: clamp(56px, min(13.2vw, 24svh), 190px);
-    --gutter: clamp(20px, 4vw, 56px);
+    --masthead-top: calc(var(--stage-h) * .065);
+    --masthead-size: clamp(50px, min(10.4vw, 18.5svh), 152px);
+    --gutter: clamp(24px, 4.4vw, 64px);
     position: relative;
     display: block;
     isolation: isolate;
+    overflow-x: clip;
   }
 
-  /* 背景与角色两层都吸附在页眉下方；负外边距让后面的场景从同一起点开始排布 */
-  .backdrop, .cast {
+  /* 背景、角色与前景三层都吸附在页眉下方；负外边距让后面的场景从同一起点开始排布 */
+  .backdrop, .cast, .stage-foreground {
     position: sticky;
     top: var(--stage-top);
     height: var(--stage-h);
@@ -258,48 +503,203 @@ const deferredSprites = await Promise.all(
     z-index: 0;
     pointer-events: none;
     background-color: var(--bg);
-    background-image: radial-gradient(color-mix(in srgb, var(--ink-800) 8%, transparent) 1px, transparent 1.4px);
-    background-size: 20px 20px;
   }
-  .sky, .sky-life { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .sky { image-rendering: pixelated; image-rendering: crisp-edges; }
-  .floor {
+  .stage-16-9 {
     position: absolute;
-    inset: auto 0 0;
-    height: 15cqh;
-    border-top: 1px solid color-mix(in srgb, var(--line) 85%, transparent);
-    background: color-mix(in srgb, var(--ink-50) 68%, transparent);
-    backdrop-filter: blur(2px);
-    opacity: calc(1 - var(--night-amount, 0));
+    top: 50%;
+    left: 50%;
+    width: max(110cqw, calc(110cqh * 16 / 9));
+    height: max(110cqh, calc(110cqw * 9 / 16));
+    translate: -50% -50%;
+    pointer-events: none;
   }
-  :global([data-theme="dark"]) .floor { background: color-mix(in srgb, #0e1412 72%, transparent); }
+  .stage-plane {
+    position: absolute;
+    inset: 0;
+    visibility: hidden;
+    transform-origin: center center;
+  }
+  .stage-plane.is-active {
+    visibility: visible;
+  }
+  .stage-wipe-door {
+    z-index: 4;
+  }
+  .stage-picture {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .stage-plate {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+  .stage-aperture-plate {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* 客厅真木窗后的窗外世界：裁剪区锁死在 s1-scene 透明玻璃范围内，内层承接远景视差与 WebGL 行车过渡 */
+  .window-aperture {
+    position: absolute;
+    left: 51.6%;
+    top: 12.8%;
+    width: 39.2%;
+    height: 54.0%;
+    z-index: 0;
+    overflow: hidden;
+    background: #dde8e4;
+  }
+  .window-aperture-inner {
+    position: absolute;
+    inset: -8%;
+    will-change: transform;
+  }
+  .window-aperture .view,
+  .window-aperture .scenery {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 42%;
+    filter: saturate(0.94) brightness(1.03);
+  }
+  .window-aperture .scenery {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .window-aperture[data-scenery-ready] .scenery {
+    opacity: 1;
+  }
+  .window-aperture[data-scenery-ready] .view {
+    visibility: hidden;
+  }
+  .window-glass-sheen {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(125deg, rgba(255, 255, 255, 0.14) 0%, transparent 42%, rgba(248, 250, 249, 0.08) 100%);
+    pointer-events: none;
+  }
+  .window-stamp {
+    position: absolute;
+    right: 9%;
+    bottom: 6%;
+    display: grid;
+    place-items: center;
+    width: clamp(54px, 4.8vw, 76px);
+    aspect-ratio: 1;
+    container-type: inline-size;
+    color: var(--accent);
+    opacity: 0;
+    scale: 1.35;
+    rotate: -12deg;
+    mix-blend-mode: multiply;
+    pointer-events: none;
+    transition: opacity 200ms ease-out, scale 200ms ease-out;
+  }
+  .window-stamp svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .window-stamp .stamp-name {
+    font-family: var(--font-display);
+    font-size: 20cqi;
+    line-height: 1;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+  .window-stamp[data-stamped] {
+    opacity: 0.86;
+    scale: 1;
+    transition: opacity 140ms ease-out, scale 320ms var(--ease-smooth-out);
+  }
+  :global([data-theme="dark"]) .window-aperture {
+    background: #101715;
+  }
+  :global([data-theme="dark"]) .window-aperture .view,
+  :global([data-theme="dark"]) .window-aperture .scenery {
+    filter: brightness(0.28) contrast(1.08) saturate(0.72) hue-rotate(-10deg);
+  }
+  :global([data-theme="dark"]) .window-stamp {
+    mix-blend-mode: screen;
+  }
+  :global([data-theme="dark"]) .window-stamp[data-stamped] {
+    opacity: 0.72;
+  }
+
+  /* 暗色主题下对日间客厅与暮色露台底图做深林夜色压暗，片尾与池塘本身即夜景 */
+  :global([data-theme="dark"]) .stage-day-plate {
+    filter: brightness(0.24) contrast(1.08) saturate(0.75) hue-rotate(-6deg);
+  }
+  :global([data-theme="dark"]) .stage-day-near {
+    filter: brightness(0.64) contrast(1.06) saturate(0.86);
+  }
+  :global([data-theme="dark"]) .stage-dusk-plate {
+    filter: brightness(0.24) contrast(1.08) saturate(0.82) hue-rotate(-10deg);
+  }
+  :global([data-theme="dark"]) .stage-dusk-near {
+    filter: brightness(0.68) contrast(1.08) saturate(0.92);
+  }
+  :global([data-theme="dark"]) .stage-wipe-plate {
+    filter: brightness(0.45) contrast(1.08);
+  }
+
+  .mobile-scrim {
+    display: none;
+    position: absolute;
+    inset: 0;
+    background: color-mix(in srgb, var(--bg) 62%, transparent);
+    pointer-events: none;
+  }
+  home-story[data-night] .mobile-scrim {
+    background: rgba(10, 14, 12, 0.48);
+  }
+
   .masthead {
     position: absolute;
     top: var(--masthead-top);
     left: var(--gutter);
+    z-index: 2;
     margin: 0;
     font-size: var(--masthead-size);
-    line-height: 1.2;
+    line-height: 1.15;
     white-space: nowrap;
     color: var(--ink-800);
   }
-  .night {
+  .season {
     position: absolute;
     inset: 0;
-    opacity: 0;
-    background-color: #0a0d0c;
-    background-image: radial-gradient(rgb(255 255 255 / .5) 1px, transparent 1.6px), radial-gradient(rgb(255 255 255 / .28) 1px, transparent 1.6px);
-    background-size: 173px 131px, 251px 197px;
-    background-position: 13px 29px, 97px 61px;
+    z-index: 3;
+    width: 100%;
+    height: 100%;
   }
-  home-story[data-sky-ready] .night { display: none; }
-  .season { position: absolute; inset: 0; width: 100%; height: 100%; }
 
-  .cast { z-index: 2; pointer-events: none; }
+  .cast {
+    z-index: 2;
+    pointer-events: none;
+  }
+  .cast-actors {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .stage-foreground {
+    z-index: 3;
+    pointer-events: none;
+  }
+
   .sprite {
     position: absolute;
     left: var(--xw);
     bottom: calc(var(--bw) + var(--toolbar-h));
+    z-index: 2;
     height: var(--hw);
     width: auto;
     translate: -50% var(--sprite-drop, 0px);
@@ -307,27 +707,28 @@ const deferredSprites = await Promise.all(
     will-change: transform, opacity;
   }
   [data-sprite="sofa"] { --xw: 68%; --xn: 56%; --hw: 64cqh; --hn: 22cqh; --bw: 3cqh; --bn: 2cqh; aspect-ratio: 1160 / 970; }
-  [data-sprite="walker"] { --hw: 66cqh; --hn: 30cqh; --bw: 2cqh; --bn: 1cqh; opacity: 0; }
-  [data-sprite="building"] { --hw: 56cqh; --hn: 22cqh; --bw: 4cqh; --bn: 2cqh; opacity: 0; }
-  [data-sprite="photographer"] { --hw: 60cqh; --hn: 30cqh; --bw: -1cqh; --bn: 0px; opacity: 0; }
-  [data-sprite="feifei"] { --xw: calc(68% + 28cqh); --xn: calc(56% + 9.6cqh); --hw: 27cqh; --hn: 9.5cqh; --bw: 4cqh; --bn: 2cqh; }
+  [data-sprite="walker"] { --hw: 64cqh; --hn: 30cqh; --bw: 3cqh; --bn: 1cqh; opacity: 0; }
+  [data-sprite="building"] { --hw: 56cqh; --hn: 22cqh; --bw: 4cqh; --bn: 2cqh; opacity: 0; filter: drop-shadow(0 16px 26px rgba(0, 0, 0, 0.45)); }
+  [data-sprite="photographer"] { --hw: 58cqh; --hn: 30cqh; --bw: 2cqh; --bn: 0px; opacity: 0; filter: brightness(0.86) contrast(1.04); }
+  [data-sprite="feifei"] { --xw: calc(68% + 28cqh); --xn: calc(56% + 9.6cqh); --hw: 25cqh; --hn: 9.5cqh; --bw: 4cqh; --bn: 2cqh; }
+  home-story[data-night] [data-sprite="feifei"] { filter: brightness(0.8) saturate(0.88); }
   .sprite-feifei { padding: 0; border: 0; background: none; pointer-events: auto; cursor: pointer; }
   .sprite-feifei:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 9999px; }
   .feifei-img { display: block; height: 100%; width: auto; pointer-events: none; }
   .cast :global(.float-paw) { position: absolute; top: 0; left: 0; color: var(--accent); opacity: 0; pointer-events: none; }
   .cast :global(.float-paw svg) { display: block; width: 100%; height: 100%; }
 
-  .rail { position: absolute; right: 20px; top: 50%; translate: 0 -50%; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; pointer-events: auto; }
-  .rail a { display: flex; align-items: center; gap: 10px; height: 30px; color: var(--ink-400); font-size: 11px; font-weight: 500; }
+  .rail { position: absolute; right: 20px; top: 50%; translate: 0 -50%; z-index: 6; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; pointer-events: auto; }
+  .rail a { display: flex; align-items: center; gap: 10px; height: 30px; color: var(--ink-500); font-size: 11px; font-weight: 500; }
   .rail a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
   .rail-label { opacity: 0; translate: 4px 0; white-space: nowrap; transition: opacity 150ms ease-out, translate 150ms ease-out; }
-  .rail-dot { width: 8px; height: 8px; border-radius: 9999px; background: var(--ink-200); transition: height 200ms var(--ease-smooth-out), background-color 200ms; }
+  .rail-dot { width: 8px; height: 8px; border-radius: 9999px; background: color-mix(in srgb, var(--ink-500) 45%, transparent); transition: height 200ms var(--ease-smooth-out), background-color 200ms; }
   .rail a[aria-current] { color: var(--ink-800); }
   .rail a[aria-current] .rail-dot { height: 22px; background: var(--accent); }
   .rail a[aria-current] .rail-label, .rail a:focus-visible .rail-label { opacity: 1; translate: 0; }
   @media (hover: hover) { .rail a:hover .rail-label { opacity: 1; translate: 0; } }
 
-  .season-chip { position: absolute; top: 20px; right: 20px; align-items: center; gap: 7px; height: 32px; padding: 0 4px 0 11px; border: 1px solid var(--line); border-radius: 9999px; background: var(--surface); color: var(--ink-500); font-size: 11px; font-weight: 500; pointer-events: auto; }
+  .season-chip { position: absolute; top: 20px; right: 20px; z-index: 6; align-items: center; gap: 7px; height: 32px; padding: 0 4px 0 11px; border: 1px solid var(--line); border-radius: 9999px; background: color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter: blur(8px); color: var(--ink-500); font-size: 11px; font-weight: 500; pointer-events: auto; }
   .season-chip:not([hidden]) { display: flex; }
   .season-label { display: none; align-items: center; gap: 7px; }
   .season-label svg { width: 14px; height: 14px; color: var(--accent); }
@@ -347,12 +748,12 @@ const deferredSprites = await Promise.all(
   .scene { position: relative; z-index: 1; box-sizing: border-box; min-height: var(--stage-h); padding: 96px var(--gutter) 64px; scroll-margin-top: var(--stage-top); }
   h2 { margin: 0; font-family: var(--font-display); font-size: 30px; line-height: 36px; font-weight: 400; color: var(--ink-800); }
 
-  .room-copy { display: flex; flex-direction: column; gap: 20px; max-width: 520px; }
+  .room-copy { display: flex; flex-direction: column; gap: clamp(12px, 1.8svh, 18px); max-width: 500px; }
   .status-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-  .status-pill { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border: 1px solid var(--line); border-radius: 9999px; background: var(--surface); color: var(--ink-500); font-size: 11px; font-weight: 500; }
+  .status-pill { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border: 1px solid var(--line); border-radius: 9999px; background: color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter: blur(8px); color: var(--ink-600); font-size: 11px; font-weight: 500; }
   .status-pill > span { width: 6px; height: 6px; border-radius: 9999px; background: var(--accent); }
-  .intro-extra { margin: 0; font-size: 15px; line-height: 27px; color: var(--ink-500); }
-  .motto { position: relative; display: inline-grid; align-items: center; align-self: flex-start; max-width: 420px; margin: 2px 0 0; padding: 16px 20px 16px 40px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); box-shadow: var(--shadow-card); rotate: -1.2deg; text-align: left; font: inherit; cursor: pointer; transition: rotate 220ms var(--ease-smooth-out), border-color 180ms; }
+  .intro-extra { margin: 0; font-size: 15px; line-height: 27px; color: var(--ink-600); }
+  .motto { position: relative; display: inline-grid; align-items: center; align-self: flex-start; max-width: 420px; margin: 2px 0 0; padding: 16px 20px 16px 40px; border: 1px solid var(--line); border-radius: 4px; background: color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter: blur(8px); box-shadow: var(--shadow-card); rotate: -1.2deg; text-align: left; font: inherit; cursor: pointer; transition: rotate 220ms var(--ease-smooth-out), border-color 180ms; }
   .motto:active { transform: scale(0.985); }
   @media (hover: hover) { .motto:hover { border-color: var(--ink-300); } }
   .motto:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -368,7 +769,7 @@ const deferredSprites = await Promise.all(
   .record-slot { display: grid; align-items: start; }
   .record-slot > * { grid-area: 1 / 1; transition: opacity var(--duration-quick) var(--ease-smooth-out); }
   .record-title { font-size: 13px; line-height: 18px; font-weight: 500; color: var(--ink-800); }
-  .record-hint { font-size: 12px; line-height: 17px; color: var(--ink-500); }
+  .record-hint { font-size: 12px; line-height: 17px; color: var(--ink-600); }
   .record [data-active],
   .record [data-bside],
   .record:has(record-player[data-playing]) [data-idle],
@@ -388,16 +789,16 @@ const deferredSprites = await Promise.all(
   }
   .key-white:focus-visible, .key-black:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; z-index: 2; }
   .record-keys [data-lit] { background: var(--accent); }
-  .cue { position: absolute; left: var(--gutter); bottom: 28px; display: inline-flex; align-items: center; gap: 8px; color: var(--ink-500); font-size: 12px; font-weight: 500; }
+  .cue { position: absolute; left: var(--gutter); bottom: 28px; display: inline-flex; align-items: center; gap: 8px; color: var(--ink-600); font-size: 12px; font-weight: 500; }
   .cue svg { width: 14px; height: 14px; animation: nudge 1.8s ease-in-out infinite; }
   @keyframes nudge { 50% { translate: 0 4px; } }
 
   .hello, .credits { display: flex; align-items: center; }
   .hello-copy { display: flex; flex-direction: column; gap: 14px; width: min(480px, 46%); margin-left: 46%; }
-  .bubble { position: relative; align-self: flex-start; padding: 18px 22px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); box-shadow: var(--shadow-card); }
-  .bubble::before { content: ""; position: absolute; left: -8px; top: 26px; width: 14px; height: 14px; border-left: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--surface); rotate: 45deg; }
+  .bubble { position: relative; align-self: flex-start; padding: 18px 22px; border: 1px solid var(--line); border-radius: 16px; background: color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter: blur(10px); box-shadow: var(--shadow-card); }
+  .bubble::before { content: ""; position: absolute; left: -8px; top: 26px; width: 14px; height: 14px; border-left: 1px solid var(--line); border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 92%, transparent); rotate: 45deg; }
   .bubble p { margin: 6px 0 0; font-size: 14px; line-height: 23px; color: var(--ink-500); }
-  .contacts { padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: var(--shadow-card); }
+  .contacts { padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; background: color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter: blur(10px); box-shadow: var(--shadow-card); }
   .contacts > :global(:last-child) { border-bottom: 0; }
   .home-tools-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0 8px; border-bottom: 1px solid var(--ink-100); font-family: var(--font-mono); font-size: 10px; }
   .home-tools-head h3 { margin: 0; font-weight: 500; letter-spacing: .06em; color: var(--ink-400); }
@@ -411,7 +812,7 @@ const deferredSprites = await Promise.all(
   .home-tool-name { font-size: 12px; font-weight: 500; color: var(--ink-700); white-space: nowrap; flex-shrink: 0; transition: color 150ms ease-out; }
   .home-post-title { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 500; color: var(--ink-700); transition: color 150ms ease-out; }
   .home-tool-summary { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; color: var(--ink-400); }
-  .home-tool-meta { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; font-family: var(--font-mono); font-size: 10px; color: var(--ink-300); transition: color 150ms ease-out; }
+  .home-tool-meta { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; font-family: var(--font-mono); font-size: 10px; color: var(--ink-400); transition: color 150ms ease-out; }
   /* 退让顺序：先隐去次要类型词，再把简介折到第二行，最后才截断 */
   @container home-tools (max-width: 420px) {
     .home-tool-kind { display: none; }
@@ -441,15 +842,17 @@ const deferredSprites = await Promise.all(
     flex-direction: column;
     gap: 10px;
     min-height: calc(var(--stage-h) - var(--pond-height));
-    padding: 96px var(--gutter) 32px;
+    padding: 88px var(--gutter) 32px;
   }
-  .pond-copy p { margin: 0; font-size: 14px; line-height: 23px; color: var(--ink-500); }
+  .pond-copy p { margin: 0; font-size: 14px; line-height: 23px; color: var(--ink-600); }
 
-  /* 脚本未运行时没有夜幕，夜景场景自己铺底色以保证文字可读 */
+  /* 脚本未运行时没有夜景底图切换，夜景场景自己铺底色以保证文字可读 */
   home-story:not([data-ready]) .story-night { background: #0a0d0c; }
 
   @media (max-width: 47.999rem) {
     home-story { --masthead-top: 52px; }
+    .stage-fg-plates { display: none; }
+    .mobile-scrim { display: block; }
     .sprite { left: var(--xn); bottom: calc(var(--bn) + var(--toolbar-h)); height: var(--hn); }
     .scene { padding: 48px 20px 34svh; }
     .hello-copy, .credits-copy { width: 100%; margin-left: 0; }
@@ -459,24 +862,21 @@ const deferredSprites = await Promise.all(
     .pond-copy { padding: 48px 20px 32px; }
   }
 
-  /* 手机横屏时页面两侧的留白取根背景色，地板同色才没有接缝 */
-  @media (orientation: landscape) and (pointer: coarse) and (max-height: 500px) {
-    .floor, :global([data-theme="dark"]) .floor { background: var(--bg); }
-  }
-
-  .room { padding-top: calc(var(--masthead-top) + var(--masthead-size) * 1.2 + 16px); }
+  .room { padding-top: calc(var(--masthead-top) + var(--masthead-size) * 1.15 + 16px); }
 
   @media (prefers-reduced-motion: reduce) {
     .cue svg { animation: none; }
     .motto, .motto span, .record-slot > *, .rail-label, .rail-dot, .key-white, .key-black { transition: none; }
     .season-chip:not([hidden]) { display: none; }
+    .window-aperture[data-scenery-ready] .scenery { opacity: 0; }
+    .window-aperture[data-scenery-ready] .view { visibility: visible; }
   }
 </style>
 
 <script>
-  import { bindPondEnding } from "@/lib/pond-ending";
-  import type { ForestSkyBackdrop } from "@/lib/forest-sky-backdrop";
+  import { computeHomeParallax, type PlanePose } from "@/lib/home-parallax";
   import type { RecordNote } from "@/lib/home-score";
+  import { bindPondEnding } from "@/lib/pond-ending";
   import { isSeason, seasonAt } from "@/lib/season";
   import type { SeasonBackdrop } from "@/lib/season-backdrop";
 
@@ -490,7 +890,7 @@ const deferredSprites = await Promise.all(
       keys: [
         [0, 68, -9.9, 56, -3.4, 0], [0.28, 68, -9.9, 56, -3.4, 0], [0.4, 66, -9.9, 55, -3.4, 1],
         [0.9, 20, 0, 72, 0, 1], [1.25, 20, 0, 72, 0, 1], [1.8, 72, 0, 62, 0, 1], [1.88, 72, 0, 62, 0, 0],
-        [2.14, 72, 0, 62, 0, 0], [2.24, 70, 0, 60, 0, 1], [2.82, 14, 0, 22, 0, 1], [2.9, 14, 0, 22, 0, 0], [3, 14, 0, 22, 0, 0],
+        [2.14, 72, 0, 62, 0, 0], [2.24, 70, 0, 60, 0, 1], [2.82, 16, 0, 22, 0, 1], [2.9, 16, 0, 22, 0, 0], [3, 16, 0, 22, 0, 0],
       ],
       steps: 7,
       lift: 9,
@@ -498,11 +898,11 @@ const deferredSprites = await Promise.all(
     building: {
       keys: [[0, 72, 0, 62, 0, 0], [1.8, 72, 0, 62, 0, 0], [1.9, 72, 0, 62, 0, 1], [2.12, 72, 0, 62, 0, 1], [2.22, 72, 0, 62, 0, 0], [3, 72, 0, 62, 0, 0]],
     },
-    photographer: { keys: [[0, 14, 0, 22, 0, 0], [2.82, 14, 0, 22, 0, 0], [2.92, 14, 0, 22, 0, 1], [3, 14, 0, 22, 0, 1]] },
+    photographer: { keys: [[0, 16, 0, 22, 0, 0], [2.82, 16, 0, 22, 0, 0], [2.92, 16, 0, 22, 0, 1], [3, 16, 0, 22, 0, 1]] },
     feifei: {
       keys: [
         [0, 68, 28, 56, 9.6, 1], [0.45, 68, 28, 56, 9.6, 1], [1, 20, -21, 72, -12, 1], [1.35, 20, -21, 72, -12, 1],
-        [1.95, 72, -34, 62, -13, 1], [2.28, 72, -34, 62, -13, 1], [2.95, 14, 22, 22, 11, 1], [3, 14, 22, 22, 11, 1],
+        [1.95, 72, -34, 62, -13, 1], [2.28, 72, -34, 62, -13, 1], [2.95, 16, 22, 22, 11, 1], [3, 16, 22, 22, 11, 1],
       ],
       steps: 5,
       lift: 14,
@@ -529,6 +929,30 @@ const deferredSprites = await Promise.all(
       moving: raw > 0 && raw < 1 && (from[1] !== to[1] || from[2] !== to[2]),
       direction: Math.sign(to[1] - from[1]),
     };
+  }
+
+  function applyPlane(el: HTMLElement | null, pose: PlanePose, clipLeftPct: number | null = null) {
+    if (!el) {
+      return;
+    }
+    el.classList.toggle("is-active", pose.active);
+    if (!pose.active) {
+      if (el.style.filter) {
+        el.style.filter = "none";
+      }
+      if (el.style.clipPath) {
+        el.style.clipPath = "none";
+      }
+      return;
+    }
+    el.style.transform = `translate3d(${pose.tx.toFixed(3)}%, ${pose.ty.toFixed(3)}%, 0) scale(${pose.scale.toFixed(4)})`;
+    el.style.opacity = pose.opacity.toFixed(3);
+    el.style.clipPath = clipLeftPct === null ? "none" : `inset(0 0 0 ${clipLeftPct.toFixed(2)}%)`;
+    if (pose.blur > 0.15) {
+      el.style.filter = `blur(${pose.blur.toFixed(2)}px)`;
+    } else if (el.style.filter) {
+      el.style.filter = "none";
+    }
   }
 
   const noteGlyphs = [
@@ -573,6 +997,8 @@ const deferredSprites = await Promise.all(
       const copies = scenes.map((scene) => scene.querySelector<HTMLElement>("[data-story-copy]")!);
       const links = [...this.querySelectorAll<HTMLAnchorElement>("[data-story-rail]")];
       const castLayer = this.querySelector<HTMLElement>(".cast")!;
+      const castActors = this.querySelector<HTMLElement>("[data-cast-actors]")!;
+      const fgPlates = this.querySelector<HTMLElement>(".stage-fg-plates")!;
       const renderPondEnding = bindPondEnding(this.querySelector<HTMLElement>("[data-pond-ending]")!);
       const cast = [...this.querySelectorAll<HTMLElement>("[data-sprite]")].map((element) => ({
         element,
@@ -582,17 +1008,27 @@ const deferredSprites = await Promise.all(
       const feifeiButton = cast.find(({ element }) => element.dataset.sprite === "feifei")?.element;
       const masthead = this.querySelector<HTMLElement>("[data-story-masthead]")!;
       const art = this.querySelector<HTMLElement>("[data-story-art]")!;
-      const backdropLayer = this.querySelector<HTMLElement>(".backdrop")!;
-      const skyCanvas = this.querySelector<HTMLCanvasElement>("[data-story-sky]")!;
-      const skyLifeCanvas = this.querySelector<HTMLCanvasElement>("[data-story-sky-life]")!;
-      const night = this.querySelector<HTMLElement>("[data-story-night]")!;
+      const travelFar = this.querySelector<HTMLElement>("[data-travel-far]");
       const seasonCanvas = this.querySelector<HTMLCanvasElement>("[data-story-season]")!;
       const seasonChip = this.querySelector<HTMLElement>("[data-season-chip]")!;
       const seasonToggle = seasonChip.querySelector("button")!;
       const header = document.querySelector<HTMLElement>("[data-site-header]");
+      const planes = {
+        s1Scene: this.querySelector<HTMLElement>('[data-plane="s1-scene"]'),
+        s1Near: this.querySelector<HTMLElement>('[data-plane="s1-near"]'),
+        s2Scene: this.querySelector<HTMLElement>('[data-plane="s2-scene"]'),
+        s2Near: this.querySelector<HTMLElement>('[data-plane="s2-near"]'),
+        wipeDoorway: this.querySelector<HTMLElement>('[data-plane="wipe-doorway"]'),
+        s3Scene: this.querySelector<HTMLElement>('[data-plane="s3-scene"]'),
+        s4Scene: this.querySelector<HTMLElement>('[data-plane="s4-scene"]'),
+        s4NearLeft: this.querySelector<HTMLElement>('[data-plane="s4-near-left"]'),
+        s4NearRight: this.querySelector<HTMLElement>('[data-plane="s4-near-right"]'),
+      };
       let deferred = [...this.querySelectorAll<HTMLImageElement>("img[data-srcset]")];
+      let deferredSources = [...this.querySelectorAll<HTMLSourceElement>("source[data-srcset]")];
       const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
       const narrowScreen = matchMedia("(max-width: 47.999rem)");
+      const finePointer = matchMedia("(hover: hover) and (pointer: fine)");
       const events = new AbortController();
       // 开发时用 ?season=winter 预览其他季节
       const previewSeason = import.meta.env.DEV ? new URLSearchParams(location.search).get("season") : null;
@@ -609,8 +1045,6 @@ const deferredSprites = await Promise.all(
       );
       const keyTimers = new Map<HTMLElement, number>();
       let backdrop: SeasonBackdrop | null = null;
-      let sky: ForestSkyBackdrop | null = null;
-      let currentProgress = 0;
       let tap: { x: number; y: number } | null = null;
       let floatingNotes = 0;
       let floatingPaws = 0;
@@ -623,6 +1057,26 @@ const deferredSprites = await Promise.all(
       let sofaDrop = 0;
       let active = -1;
       let frame = 0;
+      let pointerX = 0;
+      let pointerY = 0;
+      let targetPointerX = 0;
+      let targetPointerY = 0;
+
+      const warmDeferredImages = () => {
+        if (!deferred.length && !deferredSources.length) {
+          return;
+        }
+        for (const source of deferredSources) {
+          source.srcset = source.dataset.srcset!;
+        }
+        deferredSources = [];
+        for (const image of deferred) {
+          image.srcset = image.dataset.srcset!;
+          image.src = image.dataset.src!;
+          void image.decode().catch(() => undefined);
+        }
+        deferred = [];
+      };
 
       const measure = () => {
         stageTop = header?.offsetHeight ?? 0;
@@ -647,18 +1101,50 @@ const deferredSprites = await Promise.all(
         frame = 0;
         const p = progress();
         const still = reducedMotion.matches;
+        const usePointer = finePointer.matches && !narrowScreen.matches && !still;
+        if (usePointer) {
+          pointerX += (targetPointerX - pointerX) * 0.1;
+          pointerY += (targetPointerY - pointerY) * 0.1;
+          if (Math.abs(targetPointerX - pointerX) < 0.002) {
+            pointerX = targetPointerX;
+          }
+          if (Math.abs(targetPointerY - pointerY) < 0.002) {
+            pointerY = targetPointerY;
+          }
+        } else {
+          pointerX = 0;
+          pointerY = 0;
+        }
+
         const pastShore = Math.max(0, scrollY - tops[tops.length - 1]);
         const shoreVisibility = 1 - smooth(0, window.innerHeight * 0.24, pastShore);
         castLayer.style.opacity = String(shoreVisibility);
         castLayer.inert = shoreVisibility === 0;
+        fgPlates.style.opacity = String(shoreVisibility);
         renderPondEnding(still, pastShore);
-        if (p > 0 && deferred.length) {
-          for (const image of deferred) {
-            image.srcset = image.dataset.srcset!;
-            image.src = image.dataset.src!;
-          }
-          deferred = [];
+        if (p > 0) {
+          warmDeferredImages();
         }
+
+        const parallax = computeHomeParallax(p, pointerX, pointerY, still || narrowScreen.matches);
+        applyPlane(planes.s1Scene, parallax.s1Scene);
+        applyPlane(planes.s1Near, parallax.s1Near);
+        applyPlane(planes.s2Scene, parallax.s2Scene, parallax.s2Scene.clipLeftPct);
+        applyPlane(planes.s2Near, parallax.s2Near);
+        applyPlane(planes.wipeDoorway, parallax.wipeDoorway);
+        applyPlane(planes.s3Scene, parallax.s3Scene);
+        applyPlane(planes.s4Scene, parallax.s4Scene);
+        applyPlane(planes.s4NearLeft, parallax.s4NearLeft);
+        applyPlane(planes.s4NearRight, parallax.s4NearRight);
+        if (travelFar) {
+          travelFar.style.transform = usePointer
+            ? `translate3d(${parallax.s1FarOffset.x.toFixed(3)}%, ${parallax.s1FarOffset.y.toFixed(3)}%, 0)`
+            : "";
+        }
+        castActors.style.transform = usePointer
+          ? `translate3d(${parallax.castOffset.x.toFixed(2)}px, ${parallax.castOffset.y.toFixed(2)}px, 0)`
+          : "";
+
         for (const { element, sprite } of cast) {
           const { value, raw, moving, direction } = track(sprite.keys, p);
           const bob = moving ? -Math.abs(Math.sin(raw * Math.PI * (sprite.steps ?? 0))) * (sprite.lift ?? 0) : 0;
@@ -671,22 +1157,23 @@ const deferredSprites = await Promise.all(
           element.style.transform = still ? "" : `translateY(${bob}px) rotate(${moving ? direction * 2 : 0}deg)`;
         }
         this.style.setProperty("--sprite-drop", `${Math.max(0, sofaDrop - scrollY)}px`);
-        masthead.style.opacity = String(1 - smooth(0.12, 0.55, p));
+        masthead.style.opacity = String(1 - smooth(0.18, 0.56, p));
         // 手机上文案比舞台高，页名要跟文案同速离开，否则会被滚上来的文案压住
         if (narrowScreen.matches) {
           masthead.style.transform = `translateY(${-Math.max(0, scrollY)}px)`;
         } else {
-          masthead.style.transform = still ? "" : `translateY(${-Math.min(p, 1) * 40}cqh)`;
+          const titlePx = usePointer ? -pointerX * 4 : 0;
+          const titlePy = usePointer ? -pointerY * 3 : 0;
+          masthead.style.transform = still
+            ? ""
+            : `translate3d(${titlePx.toFixed(2)}px, calc(${(-Math.min(p, 1) * 32).toFixed(2)}cqh + ${titlePy.toFixed(2)}px), 0)`;
         }
-        const artFade = 1 - smooth(0.2, 0.7, p);
+        const artFade = 1 - smooth(0.2, 0.62, p);
         art.style.setProperty("--art-fade", String(artFade));
         art.inert = artFade < 0.05;
-        nightAmount = smooth(1.3, 1.75, p);
-        currentProgress = p;
+        nightAmount = smooth(1.38, 1.76, p);
         this.style.setProperty("--night-amount", String(nightAmount));
-        night.style.opacity = String(nightAmount);
         backdrop?.setNight(nightAmount);
-        sky?.setProgress(p);
 
         const reveal = (copy: HTMLElement, from: number, to: number, leaveFrom?: number, leaveTo?: number) => {
           const enter = smooth(from, to, p);
@@ -694,9 +1181,9 @@ const deferredSprites = await Promise.all(
           copy.style.opacity = String(enter * (1 - leave));
           copy.style.transform = still ? "" : `translateY(${(1 - enter) * 40}px)`;
         };
-        copies[0].style.opacity = String(1 - smooth(0.35, 0.75, p));
-        reveal(copies[1], 0.55, 0.92, 1.3, 1.62);
-        reveal(copies[2], 1.55, 1.92, 2.3, 2.6);
+        copies[0].style.opacity = String(1 - smooth(0.35, 0.68, p));
+        reveal(copies[1], 0.62, 0.94, 1.32, 1.62);
+        reveal(copies[2], 1.56, 1.92, 2.32, 2.62);
         reveal(copies[3], 2.6, 2.92);
 
         this.toggleAttribute("data-night", p > 1.55);
@@ -712,6 +1199,10 @@ const deferredSprites = await Promise.all(
             }
           });
         }
+
+        if (usePointer && (pointerX !== targetPointerX || pointerY !== targetPointerY)) {
+          frame = requestAnimationFrame(render);
+        }
       };
 
       const schedule = () => {
@@ -726,30 +1217,26 @@ const deferredSprites = await Promise.all(
         seasonToggle.setAttribute("aria-pressed", String(seasonPaused));
         const frozen = seasonPaused || reducedMotion.matches;
         backdrop?.setPaused(frozen);
-        sky?.setPaused(frozen);
       };
 
-      const lensQuietSelector =
-        "a, button, input, .room-copy, .bubble, .contacts, .credits-copy, .pond-copy, [data-pond-ending], travel-window, .season-chip, .rail";
       this.addEventListener(
         "pointermove",
         (event) => {
-          if (event.pointerType !== "mouse" || !sky) {
+          if (event.pointerType !== "mouse" || !finePointer.matches || narrowScreen.matches || reducedMotion.matches) {
             return;
           }
-          const box = backdropLayer.getBoundingClientRect();
-          if (box.width === 0 || box.height === 0) {
-            return;
-          }
-          const overForeground = event.target instanceof Element && Boolean(event.target.closest(lensQuietSelector));
-          sky.setPointer((event.clientX - box.left) / box.width, (event.clientY - box.top) / box.height, !overForeground);
+          targetPointerX = (event.clientX / window.innerWidth - 0.5) * 2;
+          targetPointerY = (event.clientY / window.innerHeight - 0.5) * 2;
+          schedule();
         },
         { passive: true, signal: events.signal },
       );
       this.addEventListener(
         "pointerleave",
         () => {
-          sky?.setPointer(0.5, 0.5, false);
+          targetPointerX = 0;
+          targetPointerY = 0;
+          schedule();
         },
         { passive: true, signal: events.signal },
       );
@@ -815,8 +1302,8 @@ const deferredSprites = await Promise.all(
         };
         const sway = between(3, 6) * (Math.random() < 0.5 ? -1 : 1);
         const tilt = between(-14, 14);
-        const pose = (progress: number, drift: number, scale: number, opacity: number, rotate: number) => ({
-          transform: `translate(${left + dx * progress + drift}px, ${top + dy * progress}px) rotate(${rotate}deg) scale(${scale})`,
+        const pose = (progressValue: number, drift: number, scale: number, opacity: number, rotate: number) => ({
+          transform: `translate(${left + dx * progressValue + drift}px, ${top + dy * progressValue}px) rotate(${rotate}deg) scale(${scale})`,
           opacity,
         });
         note
@@ -999,21 +1486,12 @@ const deferredSprites = await Promise.all(
       measure();
       render();
       this.setAttribute("data-ready", "");
-      let skyIdleId = 0;
-      const mountBackdrops = () => {
+      let idleId = 0;
+      const mountDeferred = () => {
         if (events.signal.aborted) {
           return;
         }
-        void import("@/lib/forest-sky-backdrop").then(({ createForestSkyBackdrop }) => {
-          if (events.signal.aborted) {
-            return;
-          }
-          sky = createForestSkyBackdrop(skyCanvas, skyLifeCanvas, seasonPaused || reducedMotion.matches);
-          if (sky) {
-            sky.setProgress(currentProgress);
-            this.setAttribute("data-sky-ready", "");
-          }
-        });
+        warmDeferredImages();
         void import("@/lib/season-backdrop").then(({ createSeasonBackdrop }) => {
           if (events.signal.aborted) {
             return;
@@ -1026,23 +1504,21 @@ const deferredSprites = await Promise.all(
         });
       };
       if (typeof window.requestIdleCallback === "function") {
-        skyIdleId = window.requestIdleCallback(mountBackdrops, { timeout: 600 });
+        idleId = window.requestIdleCallback(mountDeferred, { timeout: 600 });
       } else {
-        skyIdleId = Number(globalThis.setTimeout(mountBackdrops, 0));
+        idleId = Number(globalThis.setTimeout(mountDeferred, 0));
       }
       this.cleanup = () => {
         if (typeof window.cancelIdleCallback === "function") {
-          window.cancelIdleCallback(skyIdleId);
+          window.cancelIdleCallback(idleId);
         } else {
-          clearTimeout(skyIdleId);
+          clearTimeout(idleId);
         }
         events.abort();
         themeObserver.disconnect();
         resizeObserver.disconnect();
         cancelAnimationFrame(frame);
         keyTimers.forEach((timer) => clearTimeout(timer));
-        sky?.destroy();
-        sky = null;
         backdrop?.destroy();
         backdrop = null;
       };

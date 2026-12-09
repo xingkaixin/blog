@@ -1,211 +1,159 @@
 ---
-import { getImage } from "astro:assets";
-import curtain from "@/assets/travel-window/curtain.webp";
-import frame from "@/assets/travel-window/frame.webp";
-import bangkok from "@/assets/travel-window/scenes/bangkok.webp";
-import chongqing from "@/assets/travel-window/scenes/chongqing.webp";
-import harbin from "@/assets/travel-window/scenes/harbin.webp";
-import hongKong from "@/assets/travel-window/scenes/hong-kong.webp";
-import kyoto from "@/assets/travel-window/scenes/kyoto.webp";
-import suzhou from "@/assets/travel-window/scenes/suzhou.webp";
-import { TRAVEL_STOPS, travelAlbumHref } from "@/lib/home-playground";
 import { localeFromPath } from "@/lib/i18n";
 import { homeMessages } from "@/lib/messages/home";
 
+export interface TravelWindowScene {
+  id: string;
+  name: string;
+  km: number;
+  albumHref: string;
+  avifSrc: string;
+  avifSrcSet: string;
+  webpSrc: string;
+  webpSrcSet: string;
+}
+
+type Props = {
+  scenes: readonly TravelWindowScene[];
+};
+
+const { scenes } = Astro.props as Props;
 const locale = localeFromPath(Astro.url.pathname);
 const t = homeMessages[locale];
-const sceneImages = {
-  kyoto,
-  "hong-kong": hongKong,
-  bangkok,
-  chongqing,
-  suzhou,
-  harbin,
-} as const;
-const scenes = await Promise.all(
-  TRAVEL_STOPS.map(async ({ id, km }) => {
-    const image = await getImage({ src: sceneImages[id], widths: [320, 600], format: "avif", quality: 52 });
-    return {
-      id,
-      name: t.places[id],
-      km,
-      albumHref: travelAlbumHref(id, locale),
-      src: image.src,
-      srcset: image.srcSet.attribute,
-    };
-  }),
-);
-const frameImage = await getImage({ src: frame, widths: [380, 760], format: "avif", quality: 52 });
-const curtainImage = await getImage({ src: curtain, width: 320, format: "avif", quality: 52 });
 const [first] = scenes;
 const formattedKm = (km: number) => km.toLocaleString(locale === "en" ? "en-US" : "zh-CN");
 ---
 
 <travel-window
   data-story-art
-  data-stamped
   data-route-prefix={t.travel.routePrefix}
   data-locale={locale}
-  data-scenes={JSON.stringify(scenes.map(({ id, name, km, albumHref, src, srcset }) => ({ id, name, km, albumHref, src, srcset })))}
+  data-scenes={JSON.stringify(scenes)}
 >
-  <button type="button" class="window-trigger" aria-label={t.travel.windowAction}>
-    <!-- 窄屏不显示窗户，地址由脚本在宽屏时填入 -->
-    <div class="glass">
-      <img class="view" data-src={first.src} data-srcset={first.srcset} sizes="28vh" alt="" decoding="async" />
-      <canvas class="scenery" aria-hidden="true"></canvas>
-    </div>
-    <img class="frame" data-src={frameImage.src} data-srcset={frameImage.srcSet.attribute} sizes="44vh" alt="" decoding="async" />
-    <span class="stamp">
-      <svg viewBox="0 0 120 120" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="60" cy="60" r="56" stroke-width="3" /><circle cx="60" cy="60" r="48" stroke-width="1.2" stroke-dasharray="3 3" /></svg>
-      <!-- 地名全部写进页面，字体裁剪脚本才收集得到这些字 -->
-      {scenes.map((scene, index) => <span class="stamp-name" hidden={index > 0}>{scene.name}</span>)}
-    </span>
-    <canvas class="curtains" data-src={curtainImage.src}></canvas>
-  </button>
+  <button type="button" class="window-trigger" aria-label={t.travel.windowAction}></button>
   <div class="ticket-stub">
-    <div class="ticket-meta">
+    <button type="button" class="ticket-route-btn" aria-label={t.travel.windowAction}>
       <span class="ticket-route" data-ticket-route>{t.travel.routePrefix} {first.name} · {formattedKm(first.km)} km</span>
-      <span class="ticket-progress" data-ticket-progress>{t.travel.stops(1, scenes.length)}</span>
-    </div>
+      <span class="ticket-progress" data-ticket-progress>1/{scenes.length}</span>
+    </button>
     <a class="ticket-link" data-ticket-link href={first.albumHref}>{t.travel.openRoll}</a>
   </div>
 </travel-window>
 
 <style>
-  /* 按 1024px 的 frame.webp 换算：玻璃孔 (184, 197)–(840, 888)，窗帘杆两端约在 10% 与 90% */
+  /* 与 HomeStory 的 16:9 舞台完全重合，使热区与窗楣车票精准贴合木窗 */
   travel-window {
-    --glass-top: 19.24%;
-    --glass-left: 17.97%;
-    --glass-right: 17.97%;
-    --glass-bottom: 13.28%;
-    --rod-end: 10.5%;
-    --curtain-w: 16.5%;
     position: absolute;
-    top: 6cqh;
-    /* 沙发中线 68% 右侧紧挨头部；右边给场景导航的标签留出位置 */
-    left: calc(68% + 1cqh);
-    width: min(44cqh, calc(32% - 1cqh - 110px));
+    top: 50%;
+    left: 50%;
+    width: max(110cqw, calc(110cqh * 16 / 9));
+    height: max(110cqh, calc(110cqw * 9 / 16));
+    translate: -50% -50%;
+    z-index: 1;
     opacity: var(--art-fade, 1);
-    pointer-events: auto;
+    pointer-events: none;
   }
+
   .window-trigger {
-    position: relative;
-    display: block;
-    width: 100%;
-    aspect-ratio: 1;
+    position: absolute;
+    left: 51.6%;
+    top: 12.8%;
+    width: 39.2%;
+    height: 54.0%;
     padding: 0;
     border: 0;
     border-radius: 6px;
     background: none;
     cursor: pointer;
+    pointer-events: auto;
   }
   .window-trigger:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 4px;
   }
-  :global([data-theme="dark"]) .window-trigger { filter: brightness(.82) saturate(.9); }
-  .glass { position: absolute; inset: var(--glass-top) var(--glass-right) var(--glass-bottom) var(--glass-left); overflow: hidden; background: var(--ink-50); }
-  .view { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .scenery { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
-  travel-window[data-scenery-ready] .scenery { opacity: 1; }
-  travel-window[data-scenery-ready] .view { visibility: hidden; }
-  .frame { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-  /* 左右外扩的 8% 与 travel-curtains.ts 的 curtainBleed 一致 */
-  .curtains { position: absolute; top: 0; left: -8%; width: 116%; height: 100%; pointer-events: none; }
-  .stamp {
-    position: absolute;
-    right: calc(var(--rod-end) + var(--curtain-w) + 3%);
-    bottom: calc(var(--glass-bottom) + 4%);
-    display: grid;
-    place-items: center;
-    width: 22%;
-    aspect-ratio: 1;
-    container-type: inline-size;
-    color: var(--accent);
-    opacity: 0;
-    scale: 1.4;
-    rotate: -12deg;
-    mix-blend-mode: multiply;
-    pointer-events: none;
-    transition: opacity 200ms ease-out, scale 200ms ease-out;
-  }
-  .stamp svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .stamp-name { font-family: var(--font-display); font-size: 15cqi; line-height: 1; letter-spacing: .04em; white-space: nowrap; }
-  travel-window[data-stamped] .stamp { opacity: .9; scale: 1; transition: opacity 120ms ease-out, scale 320ms var(--ease-smooth-out); }
 
   .ticket-stub {
-    display: flex;
+    position: absolute;
+    left: 51.8%;
+    top: 9.2%;
+    z-index: 2;
+    display: inline-flex;
     align-items: center;
-    justify-content: space-between;
     gap: 8px;
-    margin-top: 6px;
-    padding: 7px 10px;
-    border: 1px dashed color-mix(in srgb, var(--pond-caption-ink) 28%, transparent);
-    border-radius: 6px;
+    padding: 4px 6px 4px 10px;
+    border: 1px dashed color-mix(in srgb, var(--pond-caption-ink) 32%, transparent);
+    border-radius: 5px;
     background: var(--pond-caption-paper);
     color: var(--pond-caption-ink);
     box-shadow: var(--shadow-card);
+    transform: rotate(-0.8deg);
+    pointer-events: auto;
   }
-  .ticket-meta {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    gap: 1px;
-  }
-  .ticket-route {
+  .ticket-route-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
     font-family: var(--font-mono);
     font-size: 10.5px;
     line-height: 1.3;
-    font-weight: 600;
     font-variant-numeric: tabular-nums;
+    cursor: pointer;
     white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+  }
+  .ticket-route-btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 3px;
+  }
+  .ticket-route {
+    font-weight: 600;
   }
   .ticket-progress {
-    font-family: var(--font-mono);
-    font-size: 10px;
-    line-height: 1.3;
-    opacity: .72;
-    font-variant-numeric: tabular-nums;
+    opacity: 0.68;
   }
   .ticket-link {
     flex-shrink: 0;
-    padding: 4px 8px;
+    padding: 3px 8px;
     border-radius: 4px;
     background: var(--accent);
     color: #fff;
     font-family: var(--font-mono);
     font-size: 10px;
-    line-height: 1.2;
+    line-height: 1.25;
     white-space: nowrap;
     text-decoration: none;
     transition: filter var(--duration-quick) var(--ease-smooth-out);
   }
   .ticket-link:active { filter: brightness(0.95); }
   @media (hover: hover) {
+    .ticket-route-btn:hover .ticket-route { color: var(--accent); }
     .ticket-link:hover { filter: brightness(1.1); }
   }
   .ticket-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-  @media (prefers-reduced-motion: reduce) {
-    travel-window[data-scenery-ready] .scenery { opacity: 0; }
-    travel-window[data-scenery-ready] .view { visibility: visible; }
-  }
-  @media (max-width: 63.999rem) {
-    .ticket-stub { flex-wrap: wrap; }
-  }
   @media (max-width: 47.999rem) {
     travel-window { display: none; }
   }
 </style>
 
 <script>
-  import type { TravelCurtains } from "@/lib/travel-curtains";
   import type { TravelScenery } from "@/lib/travel-scenery";
   import { HOLD_DURATION_MS, RIDE_DURATION_MS, sampleTravelRide } from "@/lib/travel-window-motion";
 
-  type Scene = { id: string; name: string; km: number; albumHref: string; src: string; srcset: string };
+  type Scene = {
+    id: string;
+    name: string;
+    km: number;
+    albumHref: string;
+    avifSrc: string;
+    avifSrcSet: string;
+    webpSrc: string;
+    webpSrcSet: string;
+  };
 
   class TravelWindow extends HTMLElement {
     private cleanup?: () => void;
@@ -214,36 +162,38 @@ const formattedKm = (km: number) => km.toLocaleString(locale === "en" ? "en-US" 
       this.cleanup?.();
       const scenes = JSON.parse(this.dataset.scenes!) as Scene[];
       const locale = this.dataset.locale === "en" ? "en" : "zh";
-      const routePrefix = this.dataset.routePrefix ?? (locale === "en" ? "Shanghai →" : "上海 →");
-      const formatStops = (visited: number, total: number) =>
-        locale === "en" ? `${visited}/${total} stops` : `${visited}/${total} 站`;
-      const trigger = this.querySelector<HTMLButtonElement>(".window-trigger")!;
-      const view = this.querySelector<HTMLImageElement>(".view")!;
-      const sceneryCanvas = this.querySelector<HTMLCanvasElement>(".scenery")!;
-      const curtainsCanvas = this.querySelector<HTMLCanvasElement>(".curtains")!;
-      const names = [...this.querySelectorAll<HTMLElement>(".stamp-name")];
+      const routePrefix = this.dataset.routePrefix ?? (locale === "en" ? "SHA →" : "上海 →");
+      const story = this.closest("home-story");
+      const aperture = story?.querySelector<HTMLElement>("[data-travel-scenery-slot]") ?? null;
+      const viewAvif = aperture?.querySelector<HTMLSourceElement>("[data-travel-view-avif]") ?? null;
+      const view = aperture?.querySelector<HTMLImageElement>(".view") ?? null;
+      const sceneryCanvas = aperture?.querySelector<HTMLCanvasElement>(".scenery") ?? null;
+      const stamp = aperture?.querySelector<HTMLElement>("[data-travel-stamp]") ?? null;
+      const names = stamp ? [...stamp.querySelectorAll<HTMLElement>(".stamp-name")] : [];
+      const triggers = [...this.querySelectorAll<HTMLButtonElement>(".window-trigger, .ticket-route-btn")];
       const ticketRoute = this.querySelector<HTMLElement>("[data-ticket-route]");
       const ticketProgress = this.querySelector<HTMLElement>("[data-ticket-progress]");
       const ticketLink = this.querySelector<HTMLAnchorElement>("[data-ticket-link]");
+      if (!aperture || !view || !sceneryCanvas) {
+        return;
+      }
+
       const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
       const wide = matchMedia("(min-width: 48rem)");
       const events = new AbortController();
       const loader = new Image();
       loader.decoding = "async";
-      loader.sizes = "28vh";
+      loader.sizes = "44vw";
 
       let stopped = false;
       let index = 0;
       const visited = new Set([scenes[0].id]);
       let scenery: TravelScenery | null = null;
       let sceneryInitialized = false;
-      let curtains: TravelCurtains | null = null;
 
       let frame = 0;
-      let lastTime = 0;
       let rideStart = 0;
       let rideActive = false;
-      let curtainsMoving = false;
       let rideResolve: (() => void) | null = null;
       let wakeTimer: (() => void) | null = null;
       let manualRequested = false;
@@ -264,8 +214,11 @@ const formattedKm = (km: number) => km.toLocaleString(locale === "en" ? "en-US" 
       const stampArrival = () => {
         const current = scenes[index];
         visited.add(current.id);
-        view.srcset = current.srcset;
-        view.src = current.src;
+        if (viewAvif) {
+          viewAvif.srcset = current.avifSrcSet;
+        }
+        view.srcset = current.webpSrcSet;
+        view.src = current.webpSrc;
         names.forEach((name, stop) => {
           name.hidden = stop !== index;
         });
@@ -273,15 +226,15 @@ const formattedKm = (km: number) => km.toLocaleString(locale === "en" ? "en-US" 
           ticketRoute.textContent = `${routePrefix} ${current.name} · ${current.km.toLocaleString(locale === "en" ? "en-US" : "zh-CN")} km`;
         }
         if (ticketProgress) {
-          ticketProgress.textContent = formatStops(visited.size, scenes.length);
+          ticketProgress.textContent = `${visited.size}/${scenes.length}`;
         }
         if (ticketLink) {
           ticketLink.href = current.albumHref;
         }
-        this.toggleAttribute("data-stamped", true);
+        stamp?.toggleAttribute("data-stamped", true);
       };
 
-      const finishActiveRide = (snapCurtains: boolean) => {
+      const finishActiveRide = (cancelFrame: boolean) => {
         if (rideActive) {
           rideActive = false;
           scenery?.commitRide();
@@ -289,11 +242,9 @@ const formattedKm = (km: number) => km.toLocaleString(locale === "en" ? "en-US" 
             stampArrival();
           }
         }
-        if (snapCurtains) {
+        if (cancelFrame && frame) {
           cancelAnimationFrame(frame);
           frame = 0;
-          curtainsMoving = false;
-          curtains?.reset();
         }
         const resolve = rideResolve;
         rideResolve = null;
@@ -309,112 +260,87 @@ const formattedKm = (km: number) => km.toLocaleString(locale === "en" ? "en-US" 
           finishActiveRide(true);
           return;
         }
-        const dt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
-        lastTime = now;
-
-        let speed = 0;
-        let acceleration = 0;
         if (rideActive) {
           const tau = (now - rideStart) / RIDE_DURATION_MS;
           const ride = sampleTravelRide(tau);
           if (tau >= 1 || !scenery || !scenery.renderRide(ride.track, ride.blur)) {
             finishActiveRide(false);
           } else {
-            speed = ride.speed;
-            acceleration = ride.acceleration;
+            frame = requestAnimationFrame(tick);
           }
-        }
-
-        curtainsMoving = curtains?.step(dt, speed, acceleration) ?? false;
-        if (rideActive || curtainsMoving) {
-          frame = requestAnimationFrame(tick);
         }
       };
 
       const wake = () => {
         if (!frame && !stopped) {
-          lastTime = performance.now();
           frame = requestAnimationFrame(tick);
         }
       };
 
-      const load = () => {
-        if (!wide.matches) {
+      const initScenery = () => {
+        if (!wide.matches || sceneryInitialized) {
           return;
         }
-        for (const image of this.querySelectorAll<HTMLImageElement>("img[data-src]")) {
-          image.srcset = image.dataset.srcset!;
-          image.src = image.dataset.src!;
-          image.removeAttribute("data-src");
-        }
-        if (!sceneryInitialized) {
-          sceneryInitialized = true;
-          const initCanvas = () => {
-            if (stopped || !wide.matches) {
+        sceneryInitialized = true;
+        const mount = () => {
+          if (stopped || !wide.matches) {
+            return;
+          }
+          void import("@/lib/travel-scenery").then(({ createTravelScenery }) => {
+            if (stopped) {
               return;
             }
-            void Promise.all([
-              import("@/lib/travel-curtains"),
-              import("@/lib/travel-scenery"),
-            ]).then(([{ createCurtains }, { createTravelScenery }]) => {
-              if (stopped) {
-                return;
-              }
-              curtains ??= createCurtains(curtainsCanvas, curtainsCanvas.dataset.src!);
-              scenery = createTravelScenery(sceneryCanvas);
-              if (scenery) {
-                void view
-                  .decode()
-                  .catch(() => undefined)
-                  .then(() => {
-                    if (!stopped && scenery?.setInitial(view)) {
-                      this.setAttribute("data-scenery-ready", "");
-                    }
-                  });
-              }
-            });
-          };
-          if (typeof window.requestIdleCallback === "function") {
-            window.requestIdleCallback(initCanvas, { timeout: 800 });
-          } else {
-            globalThis.setTimeout(initCanvas, 50);
-          }
+            scenery = createTravelScenery(sceneryCanvas);
+            if (scenery) {
+              void view
+                .decode()
+                .catch(() => undefined)
+                .then(() => {
+                  if (!stopped && scenery?.setInitial(view)) {
+                    aperture.setAttribute("data-scenery-ready", "");
+                  }
+                });
+            }
+          });
+        };
+        if (typeof window.requestIdleCallback === "function") {
+          window.requestIdleCallback(mount, { timeout: 800 });
+        } else {
+          globalThis.setTimeout(mount, 50);
         }
       };
 
       const handleInterruption = () => {
-        if ((reducedMotion.matches || document.hidden) && (rideActive || curtainsMoving)) {
+        if ((reducedMotion.matches || document.hidden) && rideActive) {
           finishActiveRide(true);
         }
       };
 
-      load();
-      wide.addEventListener("change", load, { signal: events.signal });
+      initScenery();
+      wide.addEventListener("change", initScenery, { signal: events.signal });
       reducedMotion.addEventListener("change", handleInterruption, { signal: events.signal });
       document.addEventListener("visibilitychange", handleInterruption, { signal: events.signal });
       sceneryCanvas.addEventListener(
         "webglcontextlost",
         () => {
-          this.removeAttribute("data-scenery-ready");
+          aperture.removeAttribute("data-scenery-ready");
           scenery = null;
           finishActiveRide(true);
         },
         { signal: events.signal },
       );
 
-      trigger.addEventListener(
-        "click",
-        () => {
-          if (rideActive) {
-            return;
-          }
-          manualRequested = true;
-          wakeTimer?.();
-        },
-        { signal: events.signal },
-      );
+      const requestNextCity = () => {
+        if (rideActive) {
+          return;
+        }
+        manualRequested = true;
+        wakeTimer?.();
+      };
+      triggers.forEach((button) => {
+        button.addEventListener("click", requestNextCity, { signal: events.signal });
+      });
 
-      // 页面隐藏、窄屏不显示、窗户随滚动淡出或要求减少动态时停在当前城市
       const idle = () =>
         document.hidden || reducedMotion.matches || !wide.matches || Number(getComputedStyle(this).opacity) < 0.05;
 
@@ -431,13 +357,14 @@ const formattedKm = (km: number) => km.toLocaleString(locale === "en" ? "en-US" 
           const isManual = manualRequested;
           manualRequested = false;
           index = (index + 1) % scenes.length;
-          loader.srcset = scenes[index].srcset;
-          loader.src = scenes[index].src;
+          const useAvif = view.currentSrc.endsWith(".avif");
+          loader.srcset = useAvif ? scenes[index].avifSrcSet : scenes[index].webpSrcSet;
+          loader.src = useAvif ? scenes[index].avifSrc : scenes[index].webpSrc;
           await loader.decode().catch(() => undefined);
           if (stopped || (!isManual && idle())) {
             continue;
           }
-          this.removeAttribute("data-stamped");
+          stamp?.removeAttribute("data-stamped");
           if (!reducedMotion.matches && scenery !== null && scenery.prepareRide(loader)) {
             await new Promise<void>((resolve) => {
               rideStart = performance.now();
@@ -449,8 +376,11 @@ const formattedKm = (km: number) => km.toLocaleString(locale === "en" ? "en-US" 
               return;
             }
           } else {
-            view.srcset = scenes[index].srcset;
-            view.src = scenes[index].src;
+            if (viewAvif) {
+              viewAvif.srcset = scenes[index].avifSrcSet;
+            }
+            view.srcset = scenes[index].webpSrcSet;
+            view.src = scenes[index].webpSrc;
             await view.decode().catch(() => undefined);
             if (stopped) {
               return;
@@ -468,8 +398,6 @@ const formattedKm = (km: number) => km.toLocaleString(locale === "en" ? "en-US" 
         finishActiveRide(true);
         scenery?.destroy();
         scenery = null;
-        curtains?.destroy();
-        curtains = null;
       };
     }
 
