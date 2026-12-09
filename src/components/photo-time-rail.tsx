@@ -192,7 +192,7 @@ export function PhotoTimeRail({ periods, activeMonth, onSelect }: PhotoTimeRailP
     releasePointerCaptureSafely(event.currentTarget, event.pointerId);
     delete event.currentTarget.dataset.dragging;
     // Flush style so `transition-none` clears before snapping the thumb to the target tick.
-    void event.currentTarget.offsetWidth;
+    event.currentTarget.getBoundingClientRect();
     updateVisual(targetIndex);
     onSelect(periods[targetIndex].month);
   };
@@ -203,7 +203,7 @@ export function PhotoTimeRail({ periods, activeMonth, onSelect }: PhotoTimeRailP
     }
     releasePointerCaptureSafely(event.currentTarget, event.pointerId);
     delete event.currentTarget.dataset.dragging;
-    void event.currentTarget.offsetWidth;
+    event.currentTarget.getBoundingClientRect();
     updateVisual(activeIndex);
   };
 

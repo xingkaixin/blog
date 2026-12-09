@@ -1,7 +1,7 @@
 import Matter from "matter-js";
 import type * as React from "react";
 
-const { Bodies, Body, Composite, Constraint, Engine, Events, Sleeping } = Matter;
+const { Bodies, Body, Composite, Constraint, Engine, Events, Sleeping, Vector } = Matter;
 
 const WALL = 80;
 const STEP_MS = 1000 / 60;
@@ -55,15 +55,12 @@ export function clampBodyCenter(
   halfHeight: number,
   worldWidth: number,
   worldHeight: number,
-): { x: number; y: number } {
+): Matter.Vector {
   const minX = halfWidth;
   const maxX = Math.max(halfWidth, worldWidth - halfWidth);
   const minY = halfHeight;
   const maxY = Math.max(halfHeight, worldHeight - halfHeight);
-  return {
-    x: Math.min(Math.max(x, minX), maxX),
-    y: Math.min(Math.max(y, minY), maxY),
-  };
+  return Vector.create(Math.min(Math.max(x, minX), maxX), Math.min(Math.max(y, minY), maxY));
 }
 
 export function createBoundsWalls(width: number, height: number, wallThickness = WALL) {
@@ -142,10 +139,13 @@ export function mountGravityWorld({
     for (const item of items) {
       const { body, halfWidth, halfHeight } = item;
       if (body.speed > maxSpeed) {
-        Body.setVelocity(body, {
-          x: (body.velocity.x / body.speed) * maxSpeed,
-          y: (body.velocity.y / body.speed) * maxSpeed,
-        });
+        Body.setVelocity(
+          body,
+          Vector.create(
+            (body.velocity.x / body.speed) * maxSpeed,
+            (body.velocity.y / body.speed) * maxSpeed,
+          ),
+        );
       }
       const next = clampBodyCenter(
         body.position.x,
@@ -197,7 +197,7 @@ export function mountGravityWorld({
 
   const toWorld = (event: PointerEvent | React.PointerEvent) => {
     const rect = container.getBoundingClientRect();
-    return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+    return Vector.create(event.clientX - rect.left, event.clientY - rect.top);
   };
 
   const grab = (event: PointerEvent | React.PointerEvent, index: number) => {
@@ -212,7 +212,7 @@ export function mountGravityWorld({
     const constraint = Constraint.create({
       pointA: point,
       bodyB: item.body,
-      pointB: { x: point.x - item.body.position.x, y: point.y - item.body.position.y },
+      pointB: Vector.create(point.x - item.body.position.x, point.y - item.body.position.y),
       stiffness: 0.2,
       damping: 0.1,
       length: 0.01,
@@ -251,10 +251,10 @@ export function mountGravityWorld({
     onGravityChange?.(nextGravity);
     for (const body of bodies) {
       Sleeping.set(body, false);
-      Body.setVelocity(body, {
-        x: body.velocity.x + (Math.random() - 0.5) * 1.2,
-        y: Math.sign(nextGravity) * 1.1,
-      });
+      Body.setVelocity(
+        body,
+        Vector.create(body.velocity.x + (Math.random() - 0.5) * 1.2, Math.sign(nextGravity) * 1.1),
+      );
     }
     start();
   };
@@ -310,10 +310,10 @@ export function mountGravityWorld({
     const pullSign = Math.sign(engine.gravity.y || THEME_GRAVITY);
     for (const body of bodies) {
       Sleeping.set(body, false);
-      Body.setVelocity(body, {
-        x: (Math.random() - 0.5) * 16,
-        y: (Math.random() - 0.5) * 10 - pullSign * 6,
-      });
+      Body.setVelocity(
+        body,
+        Vector.create((Math.random() - 0.5) * 16, (Math.random() - 0.5) * 10 - pullSign * 6),
+      );
       Body.setAngularVelocity(body, (Math.random() - 0.5) * 0.22);
     }
     start();
@@ -330,7 +330,7 @@ export function mountGravityWorld({
         body,
         clampBodyCenter(target.x, target.y, halfWidth, halfHeight, width, height),
       );
-      Body.setVelocity(body, { x: 0, y: 0 });
+      Body.setVelocity(body, Vector.create(0, 0));
       Body.setAngle(body, target.angle ?? 0);
       Body.setAngularVelocity(body, 0);
     });
