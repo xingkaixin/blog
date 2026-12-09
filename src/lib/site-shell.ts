@@ -218,7 +218,7 @@ class StampBook extends HTMLElement {
       toastSeal.textContent = seal;
       toastName.textContent = seal;
       toast.hidden = false;
-      void toast.offsetWidth;
+      toast.getBoundingClientRect();
       this.timer = window.setTimeout(() => {
         hideToast(() => {
           if (queue.length > 0) {

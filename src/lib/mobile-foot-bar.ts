@@ -185,13 +185,13 @@ export function attachMobileFootBar(root: HTMLElement): () => void {
       const fromTransform = `translate3d(${lastActiveTabIndex! * 100}%, 0, 0)`;
       pill.style.transition = "none";
       pill.style.transform = fromTransform;
-      void pill.offsetWidth;
+      pill.getBoundingClientRect();
       pill.style.transition = "";
       pill.style.transform = targetTransform;
     } else {
       pill.style.transition = "none";
       pill.style.transform = targetTransform;
-      void pill.offsetWidth;
+      pill.getBoundingClientRect();
       pill.style.transition = "";
     }
     lastActiveTabIndex = activeIndex;

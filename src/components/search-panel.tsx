@@ -175,7 +175,7 @@ export function SearchPanel({
     }
     popup.style.removeProperty("transform");
     if (hasStartingStyle) {
-      void popup.offsetWidth;
+      popup.getBoundingClientRect();
     }
     popup.style.removeProperty("transition");
   }, [open, popupMounted, source, triggerElement]);
