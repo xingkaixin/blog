@@ -27,6 +27,17 @@ const zh = {
   visit: "访问产品",
   details: "详情",
   collapseDetails: "收起",
+  lab: {
+    eyebrow: "站内实验室 · LAB & API",
+    heading: "互动实验与公开接口",
+    lead: "藏在 ⌘K 里的站点实验，以及供脚本和 AI Agent 读取的只读内容接口。",
+    chineseOnly: "中文",
+    api: {
+      title: "博客内容 API",
+      tag: "OpenAPI 3.1",
+      summary: "只读文章索引、Markdown 正文端点与 OpenAPI 3.1 机器可读定义。",
+    },
+  },
 };
 
 export type ProjectMessages = typeof zh;
@@ -55,6 +66,17 @@ const en: ProjectMessages = {
   visit: "Visit",
   details: "Details",
   collapseDetails: "Hide",
+  lab: {
+    eyebrow: "LAB & PUBLIC API",
+    heading: "Interactive experiments & API",
+    lead: "Playful experiments built inside the site, plus read-only endpoints for scripts and AI agents.",
+    chineseOnly: "ZH",
+    api: {
+      title: "Blog Content API",
+      tag: "OpenAPI 3.1",
+      summary: "Read-only post index, Markdown payloads, and OpenAPI 3.1 specification.",
+    },
+  },
 };
 
 export const projectMessages: Record<Locale, ProjectMessages> = { zh, en };
