@@ -90,4 +90,15 @@ describe("RSS feed", () => {
     expect(xml).toContain("]]]]><![CDATA[>");
     expect(xml).toContain('href="https://xingkaixin.me/posts/demo/"');
   });
+
+  it("builds localized English feeds with /en/ self links, language, and post URLs", () => {
+    const posts = [post(0, ["Agent"]), post(1, ["生活"])];
+
+    const enAiFeed = buildFeed(posts, "ai", "en");
+    expect(enAiFeed).toContain('<atom:link href="https://xingkaixin.me/en/feed-ai.xml"');
+    expect(enAiFeed).toContain("<link>https://xingkaixin.me/en/</link>");
+    expect(enAiFeed).toContain("<language>en</language>");
+    expect(enAiFeed).toContain("<link>https://xingkaixin.me/en/posts/post-0/</link>");
+    expect(enAiFeed).not.toContain("/posts/post-1/");
+  });
 });

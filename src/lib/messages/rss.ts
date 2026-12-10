@@ -51,7 +51,7 @@ const en: RssMessages = {
   description: (site) =>
     `Subscribe to ${site} via RSS and get new posts in the reader you already use.`,
   intro: "Get my new posts in the reader you already use.",
-  body: "Tune the shortwave dial below to follow everything, or pick just AI engineering or life notes. Posts are written in Chinese.",
+  body: "Tune the shortwave dial below to follow everything, or pick just AI engineering or life notes. Feeds deliver the AI-translated English editions.",
   tunerLabel: "Choose an RSS channel",
   unit: "MHz",
   onAir: "Latest on air",
