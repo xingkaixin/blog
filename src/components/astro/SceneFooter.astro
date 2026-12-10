@@ -1,13 +1,16 @@
 ---
 import type { FooterScene } from "@/lib/footer-scene";
-import { localeFromPath, translatedPath } from "@/lib/i18n";
+import { localeFromPath, localizedHref, translatedPath } from "@/lib/i18n";
 import { chromeMessages } from "@/lib/messages/chrome";
+import { publicApiRoutes } from "@/lib/public-api";
 import { siteShortcuts } from "@/lib/site-shortcuts";
 import { stamps } from "@/lib/stamps";
 
 type Props = { currentPath: string; stage?: boolean; article?: boolean };
 const { currentPath, stage = true, article = false } = Astro.props;
-const t = chromeMessages[localeFromPath(currentPath)];
+const locale = localeFromPath(currentPath);
+const t = chromeMessages[locale];
+const labHref = `${localizedHref("/projects/", locale)}#lab`;
 const basePath = translatedPath(currentPath, "zh") ?? currentPath;
 const scene: FooterScene = basePath.startsWith("/photos")
   ? "photography"
@@ -37,9 +40,15 @@ const content = t.footer[scene];
     )
   }
   <div class="footer-bottom">
-    <button type="button" class="stamps-entry" data-open-stamps>
-      {t.stamps.title} <span class="inline-block min-w-[2ch] text-right" data-stamp-count>0</span>/{stamps.length}
-    </button>
+    <div class="footer-links">
+      <button type="button" class="stamps-entry" data-open-stamps>
+        {t.stamps.title} <span class="inline-block min-w-[2ch] text-right" data-stamp-count>0</span>/{stamps.length}
+      </button>
+      <span class="footer-sep stamps-sep" aria-hidden="true">·</span>
+      <a class="footer-meta-link" href={labHref}>{t.footerLinks.lab}</a>
+      <span class="footer-sep" aria-hidden="true">·</span>
+      <a class="footer-meta-link" href={publicApiRoutes.docs}>{t.footerLinks.api}</a>
+    </div>
     <span class="shortcuts">{siteShortcuts.search.hint} {t.commandPalette} · {siteShortcuts.theme.hint} {t.flipWorld}</span>
   </div>
 </footer>
@@ -52,15 +61,22 @@ const content = t.footer[scene];
   .footer-description { margin: 8px 0 0; color: var(--ink-500); font-size: 13px; line-height: 1.8; }
   /* 与 footer-scene.ts 的 400/1440 设计比例一致，缩放上下限对应 0.62 与 1.15 */
   .footer-art { display: block; width: 100%; height: clamp(248px, 27.78vw, 460px); }
-  .footer-bottom { display: flex; max-width: 1280px; margin: auto; padding: 12px 32px; font-family: var(--font-mono); font-size: 10px; color: var(--ink-500); }
+  .footer-bottom { display: flex; align-items: center; max-width: 1280px; margin: auto; padding: 12px 32px; font-family: var(--font-mono); font-size: 10px; color: var(--ink-500); }
+  .footer-links { display: inline-flex; align-items: center; gap: 10px; }
+  .footer-sep { color: var(--ink-300); }
   .shortcuts { margin-left: auto; }
-  .stamps-entry { position: relative; border-radius: 3px; font: inherit; font-variant-numeric: tabular-nums; color: inherit; cursor: pointer; transition: color var(--duration-quick) var(--ease-smooth-out); }
-  .stamps-entry::before { content: ""; position: absolute; inset: -14px -8px; }
-  .stamps-entry:active { color: var(--accent); }
+  .stamps-entry,
+  .footer-meta-link { position: relative; border-radius: 3px; font: inherit; font-variant-numeric: tabular-nums; color: inherit; cursor: pointer; text-decoration: none; transition: color var(--duration-quick) var(--ease-smooth-out); }
+  .stamps-entry::before,
+  .footer-meta-link::before { content: ""; position: absolute; inset: -14px -6px; }
+  .stamps-entry:active,
+  .footer-meta-link:active { color: var(--accent); }
   @media (hover: hover) {
-    .stamps-entry:hover { color: var(--accent); }
+    .stamps-entry:hover,
+    .footer-meta-link:hover { color: var(--accent); }
   }
-  .stamps-entry:focus-visible { outline: 2px solid color-mix(in oklab, var(--accent) 60%, transparent); outline-offset: 2px; }
+  .stamps-entry:focus-visible,
+  .footer-meta-link:focus-visible { outline: 2px solid color-mix(in oklab, var(--accent) 60%, transparent); outline-offset: 2px; }
   [data-stage] .footer-bottom {
     position: absolute;
     left: 50%;
@@ -76,6 +92,18 @@ const content = t.footer[scene];
     .footer-copy { position: static; padding: 28px 16px 0; }
     .footer-title { font-size: 23px; }
     .footer-description { font-size: 12px; }
-    .footer-bottom { display: none; }
+    .footer-bottom,
+    [data-stage] .footer-bottom {
+      position: static;
+      width: auto;
+      padding: 12px 16px 20px;
+      border-radius: 0;
+      background: none;
+      backdrop-filter: none;
+      transform: none;
+    }
+    .stamps-entry,
+    .stamps-sep,
+    .shortcuts { display: none; }
   }
 </style>

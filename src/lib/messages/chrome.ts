@@ -66,6 +66,10 @@ const zh = {
       text: "不用常回来看，阅读器会替你留意。",
     },
   },
+  footerLinks: {
+    lab: "实验室",
+    api: "API",
+  },
   search: {
     description: "搜索文章与项目、跳转页面或执行站点命令",
     inputLabel: "搜索与命令",
@@ -161,6 +165,10 @@ const en: ChromeMessages = {
       title: "New posts will find you.",
       text: "No need to keep checking back. Your reader keeps watch.",
     },
+  },
+  footerLinks: {
+    lab: "Lab",
+    api: "API",
   },
   search: {
     description: "Search posts and projects, jump to a page, or run a site command",
