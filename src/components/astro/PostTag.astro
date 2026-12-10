@@ -1,12 +1,14 @@
 ---
+import { localeFromPath, type Locale } from "@/lib/i18n";
 import { tagHref } from "@/lib/post-tags";
 
 type Props = {
   tag: string;
   linked: boolean;
+  locale?: Locale;
 };
 
-const { tag, linked } = Astro.props;
+const { tag, linked, locale = localeFromPath(Astro.url.pathname) } = Astro.props;
 const className =
   "inline-flex items-center rounded-[4px] border border-line bg-surface px-1.5 py-1 font-mono text-[10px] tracking-[0.03em] text-ink-500";
 ---
@@ -14,7 +16,7 @@ const className =
 {
   linked ? (
     <a
-      href={tagHref(tag)}
+      href={tagHref(tag, locale)}
       class={`${className} transition-colors duration-(--duration-quick) hover:border-accent/40 hover:text-accent`}
     >
       {tag}

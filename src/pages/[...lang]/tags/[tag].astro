@@ -2,34 +2,49 @@
 import Breadcrumb from "@/components/astro/Breadcrumb.astro";
 import PostCover from "@/components/astro/PostCover.astro";
 import SiteLayout from "@/layouts/SiteLayout.astro";
-import { getPublishedPosts, toPostListItem } from "@/lib/astro-posts";
+import { getLocalizedPublishedPosts } from "@/lib/astro-posts";
+import { locales, localizedHref, type Locale } from "@/lib/i18n";
 import { buildPostTaxonomy, tagSlug, type TagArchive } from "@/lib/post-tags";
 import { postHref } from "@/lib/published-post";
-import { siteConfig } from "@/lib/site";
+import { siteConfig, siteCopy } from "@/lib/site";
 
 type Props = {
   archive: TagArchive;
+  locale: Locale;
 };
 
 export async function getStaticPaths() {
-  const posts = (await getPublishedPosts()).map(toPostListItem);
-  return buildPostTaxonomy(posts).archives.map((archive) => ({
-    params: { tag: tagSlug(archive.tag) },
-    props: { archive },
-  }));
+  const byLocale = await Promise.all(
+    locales.map(async (locale) => ({
+      locale,
+      posts: (await getLocalizedPublishedPosts(locale)).map((entry) => entry.post),
+    })),
+  );
+
+  return byLocale.flatMap(({ locale, posts }) =>
+    buildPostTaxonomy(posts, locale).archives.map((archive) => ({
+      params: { lang: locale === "en" ? "en" : undefined, tag: tagSlug(archive.tag) },
+      props: { archive, locale },
+    })),
+  );
 }
 
-const { archive } = Astro.props as Props;
+const { archive, locale } = Astro.props as Props;
 const { tag, posts } = archive;
+const isEn = locale === "en";
+const homeHref = localizedHref("/", locale);
+const tagsHref = localizedHref("/tags/", locale);
 const url = `${siteConfig.url}${archive.href}`;
 const meta = {
   title: `#${tag}`,
-  description: `浏览 ${siteConfig.title} 中标记为“${tag}”的 ${posts.length} 篇文章。`,
+  description: isEn
+    ? `Browse ${posts.length} posts tagged “${tag}” on ${siteCopy.en.title}.`
+    : `浏览 ${siteCopy.zh.title} 中标记为“${tag}”的 ${posts.length} 篇文章。`,
   url,
   type: "webpage" as const,
   breadcrumb: [
-    { name: "首页", url: `${siteConfig.url}/` },
-    { name: "标签", url: `${siteConfig.url}/tags/` },
+    { name: isEn ? "Home" : "首页", url: `${siteConfig.url}${homeHref}` },
+    { name: isEn ? "Tags" : "标签", url: `${siteConfig.url}${tagsHref}` },
     { name: `#${tag}`, url },
   ],
 };
@@ -40,22 +55,24 @@ const meta = {
     <header class="border-b border-line pb-5">
       <Breadcrumb
         items={[
-          { name: "首页", url: "/" },
-          { name: "标签", url: "/tags/" },
+          { name: isEn ? "Home" : "首页", url: homeHref },
+          { name: isEn ? "Tags" : "标签", url: tagsHref },
           { name: `#${tag}` },
         ]}
       />
       <div class="mt-4 flex flex-wrap items-end justify-between gap-4">
         <h1 class="font-display text-4xl leading-none text-ink-800 sm:text-5xl">#{tag}</h1>
-        <p class="font-mono text-[10px] text-ink-400">{posts.length} 篇</p>
+        <p class="font-mono text-[10px] text-ink-400">
+          {isEn ? `${posts.length} ${posts.length === 1 ? "post" : "posts"}` : `${posts.length} 篇`}
+        </p>
       </div>
     </header>
 
-    <div aria-label={`标记为${tag}的文章`}>
+    <div aria-label={isEn ? `Posts tagged ${tag}` : `标记为${tag}的文章`}>
       {
         posts.map((post) => (
           <a
-            href={postHref(post.slug)}
+            href={postHref(post.slug, locale)}
             data-tag-post-row={post.slug}
             class="group -mx-1 block border-b border-ink-100 px-3 py-3.5 transition-[background-color,box-shadow] hover:bg-surface hover:shadow-[inset_3px_0_0_var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/40 lg:flex lg:items-center lg:gap-5 lg:px-4 lg:py-3"
           >

@@ -1,3 +1,4 @@
+import type { Locale } from "./i18n";
 import { canonicalTag } from "./post-tag";
 import type { PublishedPost } from "./published-post";
 
@@ -41,11 +42,15 @@ export function tagSlug(tag: string): string {
   return canonical;
 }
 
-export function tagHref(tag: string): string {
-  return `/tags/${encodeURIComponent(tagSlug(tag))}/`;
+export function tagHref(tag: string, locale: Locale = "zh"): string {
+  const path = `/tags/${encodeURIComponent(tagSlug(tag))}/`;
+  return locale === "en" ? `/en${path}` : path;
 }
 
-export function buildPostTaxonomy<T extends TaggedPost>(posts: T[]): PostTaxonomy<T> {
+export function buildPostTaxonomy<T extends TaggedPost>(
+  posts: T[],
+  locale: Locale = "zh",
+): PostTaxonomy<T> {
   const groups = new Map<string, T[]>();
 
   for (const post of posts) {
@@ -62,7 +67,7 @@ export function buildPostTaxonomy<T extends TaggedPost>(posts: T[]): PostTaxonom
     left.localeCompare(right, "zh-CN"),
   )) {
     const count = taggedPosts.length;
-    const href = count >= MIN_ARCHIVE_POSTS ? tagHref(tag) : null;
+    const href = count >= MIN_ARCHIVE_POSTS ? tagHref(tag, locale) : null;
     tags.push({ tag, count, href });
     if (href !== null) {
       archives.push({ tag, href, posts: taggedPosts });
