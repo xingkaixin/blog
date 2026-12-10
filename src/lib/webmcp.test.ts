@@ -114,11 +114,62 @@ describe("blog WebMCP tools", () => {
       /Unknown WebMCP tool/,
     );
   });
+
+  it("supports English content across search_posts, get_post, and list_projects", async () => {
+    const signal = new AbortController().signal;
+    const enPost: SearchIndexItem = {
+      slug: "agent-tools",
+      title: "Agent Tool Design",
+      date: "2026-08-26",
+      summary: "Notes on agent tool contracts.",
+      tags: ["AI", "Agent"],
+    };
+    const fetch = vi
+      .spyOn(global, "fetch")
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => [enPost],
+      } as Response)
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ ...enPost, content: "# Agent Tool Design\n" }),
+      } as Response);
+
+    const tools = await registeredTools("en");
+    await expect(
+      requiredTool(tools, "search_posts").execute({ query: "contracts" }, { signal }),
+    ).resolves.toEqual({
+      total: 1,
+      posts: [{ ...enPost, url: `${siteConfig.url}/en/posts/agent-tools/` }],
+    });
+    expect(fetch).toHaveBeenNthCalledWith(1, "/search-index-en.json", { cache: "no-cache" });
+
+    await expect(
+      requiredTool(tools, "get_post").execute({ slug: "agent-tools" }, { signal }),
+    ).resolves.toMatchObject({
+      slug: "agent-tools",
+      url: `${siteConfig.url}/en/posts/agent-tools/`,
+      content: "# Agent Tool Design\n",
+      license: { url: "https://creativecommons.org/licenses/by-nc-nd/4.0/deed.en" },
+    });
+    expect(fetch).toHaveBeenNthCalledWith(2, "/en/webmcp/posts/agent-tools.json", {
+      headers: { Accept: "application/json" },
+      signal,
+    });
+
+    expect(
+      requiredTool(tools, "list_projects").execute({ query: "voice" }, { signal }),
+    ).toMatchObject({
+      total: 1,
+      projects: [{ id: "voicen", kind: "iOS app", links: [{ label: "Website" }] }],
+    });
+  });
 });
 
-async function registeredTools(): Promise<Map<string, CapturedTool>> {
+async function registeredTools(lang?: string): Promise<Map<string, CapturedTool>> {
   const tools = new Map<string, CapturedTool>();
   const target = {
+    ...(lang ? { documentElement: { lang } } : {}),
     modelContext: {
       registerTool: async (tool: CapturedTool) => {
         tools.set(tool.name, tool);
