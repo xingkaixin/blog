@@ -1,25 +1,35 @@
 ---
 import Breadcrumb from "@/components/astro/Breadcrumb.astro";
 import SiteLayout from "@/layouts/SiteLayout.astro";
-import { getPublishedPosts, toPostListItem } from "@/lib/astro-posts";
+import { getLocalizedPublishedPosts } from "@/lib/astro-posts";
+import { bilingualStaticPaths, localeFromPath, localizedHref } from "@/lib/i18n";
 import { buildPostTaxonomy } from "@/lib/post-tags";
-import { siteConfig } from "@/lib/site";
+import { siteConfig, siteCopy } from "@/lib/site";
 
-const posts = (await getPublishedPosts()).map(toPostListItem);
-const archives = buildPostTaxonomy(posts).archives
+export const getStaticPaths = bilingualStaticPaths;
+
+const locale = localeFromPath(Astro.url.pathname);
+const copy = siteCopy[locale];
+const homeHref = localizedHref("/", locale);
+const tagsHref = localizedHref("/tags/", locale);
+const posts = (await getLocalizedPublishedPosts(locale)).map((entry) => entry.post);
+const archives = buildPostTaxonomy(posts, locale).archives
   .map(({ tag, href, posts: taggedPosts }) => ({ tag, href, count: taggedPosts.length }))
   .toSorted(
     (left, right) => right.count - left.count || left.tag.localeCompare(right.tag, "zh-CN"),
   );
 const largestArchive = Math.max(...archives.map(({ count }) => count), 1);
+const isEn = locale === "en";
 const meta = {
-  title: "标签索引",
-  description: `按主题浏览 ${siteConfig.title} 的 ${archives.length} 个文章标签。`,
-  url: `${siteConfig.url}/tags/`,
+  title: isEn ? "Tag Index" : "标签索引",
+  description: isEn
+    ? `Browse ${archives.length} post tags on ${copy.title}.`
+    : `按主题浏览 ${copy.title} 的 ${archives.length} 个文章标签。`,
+  url: `${siteConfig.url}${tagsHref}`,
   type: "webpage" as const,
   breadcrumb: [
-    { name: "首页", url: `${siteConfig.url}/` },
-    { name: "标签", url: `${siteConfig.url}/tags/` },
+    { name: isEn ? "Home" : "首页", url: `${siteConfig.url}${homeHref}` },
+    { name: isEn ? "Tags" : "标签", url: `${siteConfig.url}${tagsHref}` },
   ],
 };
 ---
@@ -27,11 +37,22 @@ const meta = {
 <SiteLayout meta={meta} preloadDisplayFont>
   <section class="mx-auto max-w-320 px-3 pb-20 pt-7 sm:px-5 lg:px-8 lg:pt-9">
     <header class="border-b border-line pb-5">
-      <Breadcrumb items={[{ name: "首页", url: "/" }, { name: "标签" }]} />
+      <Breadcrumb
+        items={[
+          { name: isEn ? "Home" : "首页", url: homeHref },
+          { name: isEn ? "Tags" : "标签" },
+        ]}
+      />
       <div class="mt-4 flex flex-wrap items-end justify-between gap-4">
-        <h1 class="font-display text-4xl leading-none text-ink-800 sm:text-5xl">标签</h1>
+        <h1 class="font-display text-4xl leading-none text-ink-800 sm:text-5xl">
+          {isEn ? "Tags" : "标签"}
+        </h1>
         <p class="font-mono text-[10px] text-ink-400">
-          {archives.length} 个标签 · {posts.length} 篇文章
+          {
+            isEn
+              ? `${archives.length} tags · ${posts.length} posts`
+              : `${archives.length} 个标签 · ${posts.length} 篇文章`
+          }
         </p>
       </div>
     </header>
@@ -48,7 +69,9 @@ const meta = {
                 <span class="text-[15px] text-ink-800 transition-colors group-hover:text-accent">
                   #{tag}
                 </span>
-                <span class="shrink-0 font-mono text-[10px] text-ink-400">{count} 篇</span>
+                <span class="shrink-0 font-mono text-[10px] text-ink-400">
+                  {isEn ? `${count} ${count === 1 ? "post" : "posts"}` : `${count} 篇`}
+                </span>
               </div>
               <span class="mt-8 block h-px bg-ink-100" aria-hidden="true">
                 <span

@@ -84,7 +84,7 @@ const x = 1;
         }),
       ]);
 
-      const sourceWithLinks = `${sampleChinesePost}\nSee [ext](https://example.com/a?x=1), [post](/posts/other-post/#sec), and [tag](/tags/ai/).\n`;
+      const sourceWithLinks = `${sampleChinesePost}\nSee [ext](https://example.com/a?x=1), [post](/posts/other-post/#sec), [tag](/tags/ai/), and [lab](/lab/shell/).\n`;
       fs.writeFileSync(path.join(postsDir, "demo.md"), sourceWithLinks);
       const linkHash = computePostSourceHash(sourceWithLinks);
 
@@ -105,7 +105,7 @@ First paragraph.
 const x = 1;
 \`\`\`
 
-See [ext](https://example.com/a?x=2), [post](/posts/other-post/), and [tag](/tags/ai/).
+See [ext](https://example.com/a?x=2), [post](/posts/other-post/), [tag](/tags/ai/), and [lab](/lab/shell/).
 `;
       fs.writeFileSync(path.join(enDir, "demo.md"), badLinksEnglish);
       expect(validateSingleTranslation("demo", postsDir, enDir)).toEqual(
@@ -123,7 +123,8 @@ See [ext](https://example.com/a?x=2), [post](/posts/other-post/), and [tag](/tag
 
       const goodLinksEnglish = badLinksEnglish
         .replace("https://example.com/a?x=2", "https://example.com/a?x=1")
-        .replace("(/posts/other-post/)", "(/en/posts/other-post/?ref=1#section)");
+        .replace("(/posts/other-post/)", "(/en/posts/other-post/?ref=1#section)")
+        .replace("(/tags/ai/)", "(/en/tags/ai/)");
       fs.writeFileSync(path.join(enDir, "demo.md"), goodLinksEnglish);
       expect(validateSingleTranslation("demo", postsDir, enDir)).toEqual([]);
 

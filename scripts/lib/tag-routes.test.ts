@@ -13,10 +13,10 @@ it("builds tag archives whose paths and canonical URLs match encoded links", () 
   const root = fs.mkdtempSync(path.join(project, ".astro", "tag-routes-test-"));
   const tags = ["100%", "%25", "C/C++", "中文", "Claude Code", "A?#", ".", "..", "~31303025"];
   try {
-    const pages = path.join(root, "src", "pages", "tags");
+    const pages = path.join(root, "src", "pages", "[...lang]", "tags");
     fs.mkdirSync(pages, { recursive: true });
     fs.copyFileSync(
-      path.join(project, "src", "pages", "tags", "[tag].astro"),
+      path.join(project, "src", "pages", "[...lang]", "tags", "[tag].astro"),
       path.join(pages, "[tag].astro"),
     );
     for (const directory of ["components", "hooks", "layouts", "lib"]) {
@@ -40,7 +40,7 @@ it("builds tag archives whose paths and canonical URLs match encoded links", () 
     const postsFile = path.join(root, "posts.ts");
     fs.writeFileSync(
       postsFile,
-      `export async function getPublishedPosts() { return ${JSON.stringify(posts)}; }\nexport function toPostListItem(post) { return post; }\n`,
+      `export async function getLocalizedPublishedPosts(locale) { return ${JSON.stringify(posts)}.map((post) => ({ slug: post.slug, locale, post, body: "", contentEntry: null })); }\n`,
     );
     const config = path.join(root, "astro.config.ts");
     const directories = {
@@ -70,6 +70,12 @@ it("builds tag archives whose paths and canonical URLs match encoded links", () 
       const html = fs.readFileSync(file, "utf8");
       expect(html).toContain(`rel="canonical" href="${siteConfig.url}${href}"`);
       expect(html).toContain(`标记为“${tag}”的 2 篇文章`);
+
+      const enHref = tagHref(tag, "en");
+      const enFile = path.join(root, "dist", decodeURI(enHref), "index.html");
+      const enHtml = fs.readFileSync(enFile, "utf8");
+      expect(enHtml).toContain(`rel="canonical" href="${siteConfig.url}${enHref}"`);
+      expect(enHtml).toContain(`tagged “${tag}”`);
     }
   } finally {
     fs.rmSync(root, { recursive: true, force: true });

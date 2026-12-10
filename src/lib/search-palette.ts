@@ -110,7 +110,7 @@ export function buildSearchPalette(
     ];
   }
 
-  const taxonomy = posts ? buildPostTaxonomy(posts) : null;
+  const taxonomy = posts ? buildPostTaxonomy(posts, locale) : null;
   const matchedPosts = posts
     ? rankPosts(posts, { query })
         .slice(0, 8)

@@ -105,6 +105,11 @@ function isPostsIndexPath(pathname: string): boolean {
   return path === "/posts" || path === "/en/posts";
 }
 
+function isTagsIndexPath(pathname: string): boolean {
+  const path = normalizeSitePath(pathname);
+  return path === "/tags" || path === "/en/tags";
+}
+
 function isReturnTarget(pathname: string): boolean {
   const path = normalizeSitePath(pathname);
   return isPostsIndexPath(path) || path === "/" || path === "/en" || isTagArchivePath(path);
@@ -365,7 +370,11 @@ export function installPostTransitions(): void {
 
     if (fromSlug && isReturnTarget(toPath)) {
       event.direction = "back";
-    } else if (isTagArchivePath(fromPath) && fromPath !== "/tags" && toPath === "/tags") {
+    } else if (
+      isTagArchivePath(fromPath) &&
+      !isTagsIndexPath(fromPath) &&
+      isTagsIndexPath(toPath)
+    ) {
       event.direction = "back";
     }
 
@@ -376,7 +385,7 @@ export function installPostTransitions(): void {
     let slug: string | null = null;
     if (
       toSlug &&
-      (isPostsIndexPath(fromPath) || (isTagArchivePath(fromPath) && fromPath !== "/tags")) &&
+      (isPostsIndexPath(fromPath) || (isTagArchivePath(fromPath) && !isTagsIndexPath(fromPath))) &&
       (isPostEntryTrigger(event.sourceElement) || event.navigationType === "traverse")
     ) {
       direction = "forward";

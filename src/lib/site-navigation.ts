@@ -69,7 +69,7 @@ const routes: SiteRoute[] = [
     href: "/tags/",
     label: "标签",
     searchTitle: "标签索引",
-    en: { label: "Tags (Chinese)", searchTitle: "Tag Index (Chinese)" },
+    en: { label: "Tags", searchTitle: "Tag Index" },
     keywords: "标签 主题 分类 tags taxonomy",
     reload: false,
     desktop: false,
@@ -141,7 +141,12 @@ export function parsePostDetailSlug(pathname: string): string | null {
 
 export function isTagArchivePath(pathname: string): boolean {
   const path = normalizeSitePath(pathname);
-  return path === "/tags" || path.startsWith("/tags/");
+  return (
+    path === "/tags" ||
+    path.startsWith("/tags/") ||
+    path === "/en/tags" ||
+    path.startsWith("/en/tags/")
+  );
 }
 
 export function isSiteRouteActive(currentPath: string, routePath: string): boolean {
@@ -172,14 +177,17 @@ export function mobileNavigation(locale: Locale = "zh") {
 }
 
 export function searchNavigation(locale: Locale = "zh") {
-  return routes.map(({ id, href, searchTitle, en, keywords, reload }) => ({
-    id: `route-${id}`,
-    href: localizedHref(href, locale),
-    hint: routePath(href),
-    title: locale === "en" ? en.searchTitle : searchTitle,
-    keywords,
-    reload,
-  }));
+  return routes.map(({ id, href, searchTitle, en, keywords, reload }) => {
+    const localized = localizedHref(href, locale);
+    return {
+      id: `route-${id}`,
+      href: localized,
+      hint: routePath(localized),
+      title: locale === "en" ? en.searchTitle : searchTitle,
+      keywords,
+      reload,
+    };
+  });
 }
 
 export function sitemapNavigation() {
