@@ -1,8 +1,9 @@
 import { createMarkdownProcessor } from "@astrojs/markdown-remark";
 import { resolveCover } from "@/lib/covers";
+import { htmlLang, type Locale } from "@/lib/i18n";
 import { resolvePostImage } from "@/lib/post-images";
 import { postHref, type PublishedPost } from "@/lib/published-post";
-import { siteConfig } from "@/lib/site";
+import { siteConfig, siteCopy } from "@/lib/site";
 import { escapeXml } from "@/lib/xml-escaping";
 import { remarkFeedDiagrams } from "./remark-blog-diagrams";
 
@@ -72,8 +73,37 @@ export function filterFeedPosts<T extends Pick<PublishedPost, "tags">>(
   return posts.filter((post) => post.tags.some((tag) => LIFE_TAGS.has(tag)));
 }
 
-export function getFeedChannel(channelId: FeedChannelId): FeedChannel {
-  return feedChannels.find((channel) => channel.id === channelId) ?? feedChannels[0];
+const englishChannelCopy: Record<FeedChannelId, { title: string; description: string }> = {
+  all: {
+    title: siteCopy.en.title,
+    description: siteCopy.en.description,
+  },
+  ai: {
+    title: `${siteCopy.en.title} · AI Coding & Agents`,
+    description:
+      "Engineering essays on AI coding, agent harnesses, code review, specs, and developer tools (AI-translated from Chinese).",
+  },
+  life: {
+    title: `${siteCopy.en.title} · Travel & Life`,
+    description:
+      "Travel diaries, film notes, year reviews, and observations beyond code (AI-translated from Chinese).",
+  },
+};
+
+export function feedChannelPath(path: string, locale: Locale = "zh"): string {
+  return locale === "en" ? `/en${path}` : path;
+}
+
+export function getFeedChannel(channelId: FeedChannelId, locale: Locale = "zh"): FeedChannel {
+  const channel = feedChannels.find((item) => item.id === channelId) ?? feedChannels[0];
+  if (locale === "zh") {
+    return channel;
+  }
+  return {
+    ...channel,
+    path: feedChannelPath(channel.path, "en"),
+    ...englishChannelCopy[channel.id],
+  };
 }
 
 function rssDate(value: string) {
@@ -115,8 +145,8 @@ export function normalizeFeedHtml(html: string, cover?: { filename: string; alt:
   }
 }
 
-function buildItem(post: FeedPost) {
-  const url = `${siteConfig.url}${postHref(post.slug)}`;
+function buildItem(post: FeedPost, locale: Locale) {
+  const url = `${siteConfig.url}${postHref(post.slug, locale)}`;
   const categories = post.tags.map((tag) => `      <category>${escapeXml(tag)}</category>`);
   const contentLines = post.contentHtml
     ? [`      <content:encoded><![CDATA[${escapeCdata(post.contentHtml)}]]></content:encoded>`]
@@ -135,23 +165,28 @@ function buildItem(post: FeedPost) {
   ].join("\n");
 }
 
-export function buildFeed(posts: FeedPost[], channelId: FeedChannelId = "all") {
-  const channel = getFeedChannel(channelId);
+export function buildFeed(
+  posts: FeedPost[],
+  channelId: FeedChannelId = "all",
+  locale: Locale = "zh",
+) {
+  const channel = getFeedChannel(channelId, locale);
   const items = filterFeedPosts(posts, channelId).slice(0, FEED_ITEM_LIMIT);
   const lastBuildDate = items[0] ? rssDate(items[0].date) : new Date(0).toUTCString();
   const feedUrl = `${siteConfig.url}${channel.path}`;
+  const siteLink = locale === "en" ? `${siteConfig.url}/en/` : siteConfig.url;
 
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">',
     "  <channel>",
     `    <title>${escapeXml(channel.title)}</title>`,
-    `    <link>${escapeXml(siteConfig.url)}</link>`,
+    `    <link>${escapeXml(siteLink)}</link>`,
     `    <description>${escapeXml(channel.description)}</description>`,
-    `    <language>${escapeXml(siteConfig.language)}</language>`,
+    `    <language>${escapeXml(htmlLang[locale])}</language>`,
     `    <lastBuildDate>${lastBuildDate}</lastBuildDate>`,
     `    <atom:link href="${escapeXml(feedUrl)}" rel="self" type="application/rss+xml" />`,
-    ...items.map(buildItem),
+    ...items.map((item) => buildItem(item, locale)),
     "  </channel>",
     "</rss>",
     "",
@@ -161,6 +196,7 @@ export function buildFeed(posts: FeedPost[], channelId: FeedChannelId = "all") {
 export async function renderFeedXml(
   posts: Array<{ post: PublishedPost; body: string }>,
   channelId: FeedChannelId = "all",
+  locale: Locale = "zh",
 ): Promise<string> {
   const selected = filterFeedPosts(
     posts.map((entry) => ({ ...entry.post, body: entry.body })),
@@ -168,7 +204,7 @@ export async function renderFeedXml(
   ).slice(0, FEED_ITEM_LIMIT);
   const rendered: FeedPost[] = await Promise.all(
     selected.map(async ({ body, ...post }) => {
-      const postUrl = `${siteConfig.url}${postHref(post.slug)}`;
+      const postUrl = `${siteConfig.url}${postHref(post.slug, locale)}`;
       const processor = await createMarkdownProcessor({
         syntaxHighlight: false,
         remarkPlugins: [[remarkFeedDiagrams, postUrl]],
@@ -180,5 +216,5 @@ export async function renderFeedXml(
       };
     }),
   );
-  return buildFeed(rendered, channelId);
+  return buildFeed(rendered, channelId, locale);
 }

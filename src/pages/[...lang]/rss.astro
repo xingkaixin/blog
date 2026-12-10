@@ -1,7 +1,7 @@
 ---
 import SiteLayout from "@/layouts/SiteLayout.astro";
 import { getLocalizedPublishedPosts } from "@/lib/astro-posts";
-import { feedChannels, filterFeedPosts } from "@/lib/feed";
+import { feedChannelPath, feedChannels, filterFeedPosts } from "@/lib/feed";
 import { bilingualStaticPaths, localeFromPath, localizedHref } from "@/lib/i18n";
 import { rssMessages } from "@/lib/messages/rss";
 import { postHref } from "@/lib/published-post";
@@ -20,7 +20,7 @@ const channelItems = feedChannels.map((channel) => {
     id: channel.id,
     frequency: channel.frequency,
     dialPosition: channel.dialPosition,
-    url: `${siteConfig.url}${channel.path}`,
+    url: `${siteConfig.url}${feedChannelPath(channel.path, locale)}`,
     shortLabel: copy.shortLabel,
     name: copy.name,
     description: copy.description,
@@ -44,17 +44,6 @@ const meta = {
 
 <SiteLayout meta={meta} preloadDisplayFont>
   <noscript slot="head"><style>[data-rss-copy] { display: none !important; }</style></noscript>
-  {
-    channelItems.slice(1).map((channel) => (
-      <link
-        slot="head"
-        rel="alternate"
-        type="application/rss+xml"
-        title={`${siteCopy[locale].title} · ${channel.name}`}
-        href={channel.url}
-      />
-    ))
-  }
 
   <article class="rss-page" data-agent-content>
     <svg class="rss-background" data-rss-waves viewBox="0 0 320 320" fill="none" aria-hidden="true">
