@@ -1,5 +1,6 @@
+import { localeFromLang, locales, type Locale } from "./i18n";
 import { canonicalTag } from "./post-tag";
-import { primaryProjectUrl, projects, rankProjects, type Project } from "./projects";
+import { localizedProjects, primaryProjectUrl, rankProjects, type Project } from "./projects";
 import { postHref, parsePostSlug } from "./published-post";
 import { loadSearchIndex, rankPosts, type SearchIndexItem } from "./search";
 import { siteConfig } from "./site";
@@ -10,9 +11,20 @@ const MAX_SLUG_LENGTH = 255;
 const MAX_TAG_LENGTH = 80;
 const DEFAULT_SEARCH_LIMIT = 8;
 const MAX_SEARCH_LIMIT = 20;
-const POST_LICENSE = {
-  name: "CC BY-NC-ND 4.0",
-  url: "https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans",
+const POST_LICENSES: Record<Locale, { name: string; url: string }> = {
+  zh: {
+    name: "CC BY-NC-ND 4.0",
+    url: "https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans",
+  },
+  en: {
+    name: "CC BY-NC-ND 4.0",
+    url: "https://creativecommons.org/licenses/by-nc-nd/4.0/deed.en",
+  },
+};
+const localeSchema = {
+  type: "string",
+  enum: [...locales],
+  description: "Content language: zh (Chinese original) or en (AI-translated English).",
 } as const;
 
 type ToolExecuteOptions = {
@@ -47,107 +59,119 @@ type SearchPostsInput = {
   tag?: string;
   year?: string;
   limit: number;
+  locale: Locale;
 };
 
-const searchPostsTool: WebMcpTool = {
-  name: "search_posts",
-  title: "搜索博客文章",
-  description:
-    "Search published blog posts by text, exact tag, and year. Returns metadata and canonical URLs without changing the page.",
-  inputSchema: {
-    type: "object",
-    properties: {
-      query: { type: "string", maxLength: MAX_QUERY_LENGTH },
-      tag: { type: "string", maxLength: MAX_TAG_LENGTH },
-      year: { type: "string", pattern: "^[0-9]{4}$" },
-      limit: {
-        type: "integer",
-        minimum: 1,
-        maximum: MAX_SEARCH_LIMIT,
-        default: DEFAULT_SEARCH_LIMIT,
+function createBlogTools(resolveDefaultLocale: () => Locale = () => "zh"): WebMcpTool[] {
+  const searchPostsTool: WebMcpTool = {
+    name: "search_posts",
+    title: "搜索博客文章",
+    description:
+      "Search published blog posts by text, exact tag, year, and locale (zh or en). Returns metadata and canonical URLs without changing the page.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        query: { type: "string", maxLength: MAX_QUERY_LENGTH },
+        tag: { type: "string", maxLength: MAX_TAG_LENGTH },
+        year: { type: "string", pattern: "^[0-9]{4}$" },
+        locale: localeSchema,
+        limit: {
+          type: "integer",
+          minimum: 1,
+          maximum: MAX_SEARCH_LIMIT,
+          default: DEFAULT_SEARCH_LIMIT,
+        },
       },
+      additionalProperties: false,
     },
-    additionalProperties: false,
-  },
-  annotations: { readOnlyHint: true, untrustedContentHint: true },
-  async execute(input) {
-    const params = parseSearchPostsInput(input);
-    const posts = await loadSearchIndex();
-    const matches = matchingPosts(posts, params);
+    annotations: { readOnlyHint: true, untrustedContentHint: true },
+    async execute(input) {
+      const params = parseSearchPostsInput(input, resolveDefaultLocale());
+      const posts = await loadSearchIndex(params.locale);
+      const matches = matchingPosts(posts, params);
 
-    return {
-      total: matches.length,
-      posts: matches.slice(0, params.limit).map(postForAgent),
-    };
-  },
-};
+      return {
+        total: matches.length,
+        posts: matches.slice(0, params.limit).map((post) => postForAgent(post, params.locale)),
+      };
+    },
+  };
 
-const getPostTool: WebMcpTool = {
-  name: "get_post",
-  title: "读取博客文章",
-  description:
-    "Read one published blog post by slug. Returns the original Markdown and metadata as source material.",
-  inputSchema: {
-    type: "object",
-    properties: {
-      slug: {
-        type: "string",
-        maxLength: MAX_SLUG_LENGTH,
-        pattern: "^[A-Za-z0-9_-]+$",
+  const getPostTool: WebMcpTool = {
+    name: "get_post",
+    title: "读取博客文章",
+    description:
+      "Read one published blog post by slug and optional locale (zh or en). Returns the Markdown and metadata as source material.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        slug: {
+          type: "string",
+          maxLength: MAX_SLUG_LENGTH,
+          pattern: "^[A-Za-z0-9_-]+$",
+        },
+        locale: localeSchema,
       },
+      required: ["slug"],
+      additionalProperties: false,
     },
-    required: ["slug"],
-    additionalProperties: false,
-  },
-  annotations: { readOnlyHint: true, untrustedContentHint: true },
-  async execute(input, { signal }) {
-    const slug = parsePostSlug(requiredString(input, "slug", MAX_SLUG_LENGTH), "slug");
-    const response = await fetch(`/webmcp/posts/${encodeURIComponent(slug)}.json`, {
-      headers: { Accept: "application/json" },
-      signal,
-    });
-    if (!response.ok) {
-      throw new Error(`Failed to load post ${slug}: ${response.status}`);
-    }
+    annotations: { readOnlyHint: true, untrustedContentHint: true },
+    async execute(input, { signal }) {
+      const slug = parsePostSlug(requiredString(input, "slug", MAX_SLUG_LENGTH), "slug");
+      const locale = optionalLocale(input, resolveDefaultLocale());
+      const prefix = locale === "en" ? "/en" : "";
+      const response = await fetch(`${prefix}/webmcp/posts/${encodeURIComponent(slug)}.json`, {
+        headers: { Accept: "application/json" },
+        signal,
+      });
+      if (!response.ok) {
+        throw new Error(`Failed to load post ${slug}: ${response.status}`);
+      }
 
-    const post = parseWebMcpPost(await response.json());
-    if (post.slug !== slug) {
-      throw new Error(`Loaded post slug ${post.slug} does not match ${slug}`);
-    }
+      const post = parseWebMcpPost(await response.json());
+      if (post.slug !== slug) {
+        throw new Error(`Loaded post slug ${post.slug} does not match ${slug}`);
+      }
 
-    return {
-      ...post,
-      author: siteConfig.author,
-      url: `${siteConfig.url}${postHref(post.slug)}`,
-      contentType: "text/markdown",
-      license: POST_LICENSE,
-    };
-  },
-};
-
-const listProjectsTool: WebMcpTool = {
-  name: "list_projects",
-  title: "查看作者项目",
-  description: "List software projects published by the blog author, optionally filtered by text.",
-  inputSchema: {
-    type: "object",
-    properties: {
-      query: { type: "string", maxLength: MAX_QUERY_LENGTH },
+      return {
+        ...post,
+        author: siteConfig.author,
+        url: `${siteConfig.url}${postHref(post.slug, locale)}`,
+        contentType: "text/markdown",
+        license: POST_LICENSES[locale],
+      };
     },
-    additionalProperties: false,
-  },
-  annotations: { readOnlyHint: true, untrustedContentHint: false },
-  execute(input) {
-    const query = optionalString(input, "query", MAX_QUERY_LENGTH) ?? "";
-    const matches = rankProjects(projects, query);
-    return {
-      total: matches.length,
-      projects: matches.map(projectForAgent),
-    };
-  },
-};
+  };
 
-const blogTools = [searchPostsTool, getPostTool, listProjectsTool];
+  const listProjectsTool: WebMcpTool = {
+    name: "list_projects",
+    title: "查看作者项目",
+    description:
+      "List software projects published by the blog author, optionally filtered by text and localized by locale (zh or en).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        query: { type: "string", maxLength: MAX_QUERY_LENGTH },
+        locale: localeSchema,
+      },
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: true, untrustedContentHint: false },
+    execute(input) {
+      const query = optionalString(input, "query", MAX_QUERY_LENGTH) ?? "";
+      const locale = optionalLocale(input, resolveDefaultLocale());
+      const matches = rankProjects(localizedProjects(locale), query);
+      return {
+        total: matches.length,
+        projects: matches.map((project) => projectForAgent(project, locale)),
+      };
+    },
+  };
+
+  return [searchPostsTool, getPostTool, listProjectsTool];
+}
+
+const blogTools = createBlogTools();
 
 export function listBlogWebMcpTools(): readonly WebMcpToolDescriptor[] {
   return blogTools.map((tool) => ({
@@ -177,10 +201,13 @@ export async function registerBlogWebMcpTools(target: Document): Promise<void> {
     return;
   }
 
-  await Promise.all(blogTools.map((tool) => modelContext.registerTool(tool)));
+  const tools = createBlogTools(() =>
+    target.documentElement?.lang ? localeFromLang(target.documentElement.lang) : "zh",
+  );
+  await Promise.all(tools.map((tool) => modelContext.registerTool(tool)));
 }
 
-function parseSearchPostsInput(input: unknown): SearchPostsInput {
+function parseSearchPostsInput(input: unknown, defaultLocale: Locale): SearchPostsInput {
   const query = optionalString(input, "query", MAX_QUERY_LENGTH);
   const tag = optionalString(input, "tag", MAX_TAG_LENGTH);
   const year = optionalString(input, "year", 4);
@@ -193,6 +220,7 @@ function parseSearchPostsInput(input: unknown): SearchPostsInput {
     tag: tag ? canonicalTag(tag) : undefined,
     year,
     limit: optionalLimit(input),
+    locale: optionalLocale(input, defaultLocale),
   };
 }
 
@@ -205,24 +233,36 @@ function matchingPosts(posts: SearchIndexItem[], input: SearchPostsInput): Searc
   );
 }
 
-function postForAgent(post: SearchIndexItem) {
+function postForAgent(post: SearchIndexItem, locale: Locale) {
   return {
     ...post,
-    url: `${siteConfig.url}${postHref(post.slug)}`,
+    url: `${siteConfig.url}${postHref(post.slug, locale)}`,
   };
 }
 
-function projectForAgent(project: Project) {
+function projectForAgent(project: Project, locale: Locale) {
+  const defaultLabel = locale === "en" ? "Website" : "网站";
   return {
     id: project.id,
     name: project.name,
     kind: project.kind,
     description: project.description,
     tags: project.tags,
-    links: (project.links ?? [{ label: "网站", url: primaryProjectUrl(project) }]).map(
+    links: (project.links ?? [{ label: defaultLabel, url: primaryProjectUrl(project) }]).map(
       ({ label, url }) => ({ label, url }),
     ),
   };
+}
+
+function optionalLocale(input: unknown, fallback: Locale): Locale {
+  const value = inputRecord(input).locale;
+  if (value === undefined) {
+    return fallback;
+  }
+  if (value === "zh" || value === "en") {
+    return value;
+  }
+  throw new Error('locale must be "zh" or "en"');
 }
 
 function inputRecord(input: unknown): Record<string, unknown> {
