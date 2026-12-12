@@ -4,6 +4,7 @@ import outfit400CoreUrl from "@/assets/fonts/outfit-400-core.woff2?url";
 import smileySans400CoreUrl from "@/assets/fonts/smiley-sans-oblique-400-core.woff2?url";
 import smileyFontUrl from "@/assets/fonts/smiley-sans.css?url";
 import { ClientRouter } from "astro:transitions";
+import ArticleFooter from "@/components/astro/ArticleFooter.astro";
 import MobileFootBar, { type FootBarConfig } from "@/components/astro/MobileFootBar.astro";
 import MobileHeaderMenu from "@/components/astro/MobileHeaderMenu.astro";
 import SceneFooter from "@/components/astro/SceneFooter.astro";
@@ -463,7 +464,10 @@ const pageTransition = {
         <slot />
       </main>
 
-      {!hideFooter && <SceneFooter currentPath={currentPath} stage={footerStage} article={meta.type === "article"} />}
+      {!hideFooter && (meta.type === "article"
+        ? <ArticleFooter locale={locale} />
+        : <SceneFooter currentPath={currentPath} stage={footerStage} />
+      )}
     </div>
     <MobileFootBar config={footBar} currentPath={currentPath} locale={locale} />
     {meta.type !== "article" && <Screensaver />}
