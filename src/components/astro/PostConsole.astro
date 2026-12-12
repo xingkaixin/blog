@@ -284,6 +284,11 @@ const items = posts.map((post) => {
     }
   }
 
+  @media (width < 64rem) {
+    .fpa-random { display: none; }
+    .fpa-select { margin-left: auto; }
+  }
+
   @media (max-width: 890px) {
     .fpa-wrap {
       width: 89%;
@@ -330,6 +335,7 @@ const items = posts.map((post) => {
 
     .fpa-body h3 {
       font-size: 16px;
+      text-wrap: balance;
     }
 
     .fpa-meta {
@@ -345,6 +351,30 @@ const items = posts.map((post) => {
 </style>
 
 <script>
+  import { localeFromPath } from "@/lib/i18n";
+  import { parsePostDetailSlug } from "@/lib/site-navigation";
+
+  let saved: { path: string; query: string; year: string; y: number } | undefined;
+
+  document.addEventListener("astro:before-swap", (event) => {
+    if (!parsePostDetailSlug(event.to.pathname)) {
+      if (event.to.pathname !== saved?.path) {saved = undefined;}
+      return;
+    }
+    const archive = document.querySelector("flight-post-archive");
+    if (archive) {
+      saved = {
+        path: event.from.pathname,
+        query: archive.querySelector<HTMLInputElement>("[data-archive-query]")?.value ?? "",
+        year: archive.querySelector<HTMLSelectElement>("[data-archive-year]")?.value ?? "",
+        y: window.scrollY,
+      };
+    }
+    if (saved && localeFromPath(saved.path) === localeFromPath(event.to.pathname)) {
+      event.newDocument.querySelector("[data-posts-link]")?.setAttribute("href", saved.path);
+    }
+  });
+
   class FlightPostArchive extends HTMLElement {
     private controller: AbortController | null = null;
 
@@ -355,7 +385,7 @@ const items = posts.map((post) => {
 
       const yearSelect = this.querySelector<HTMLSelectElement>("[data-archive-year]");
       const queryInput = this.querySelector<HTMLInputElement>("[data-archive-query]");
-      const randomBtn = this.querySelector<HTMLButtonElement>("[data-archive-random]");
+      const randomButtons = document.querySelectorAll<HTMLButtonElement>("[data-archive-random]");
       const emptyEl = this.querySelector<HTMLElement>("[data-archive-empty]");
       const entries = [...this.querySelectorAll<HTMLAnchorElement>(".fpa-entry")];
 
@@ -373,23 +403,28 @@ const items = posts.map((post) => {
           if (visible) {shown += 1;}
         }
         if (emptyEl) {emptyEl.hidden = shown > 0;}
-        if (randomBtn) {randomBtn.disabled = shown === 0;}
+        for (const button of randomButtons) {button.disabled = shown === 0;}
       };
 
       yearSelect?.addEventListener("change", refresh, { signal });
       queryInput?.addEventListener("input", refresh, { signal });
-      randomBtn?.addEventListener(
-        "click",
-        () => {
-          const pool = visibleEntries();
-          if (pool.length === 0) {return;}
-          const chosen = pool[Math.floor(Math.random() * pool.length)];
-          if (chosen) {
-            window.location.assign(chosen.href);
-          }
-        },
-        { signal },
-      );
+      const shuffle = () => {
+        const pool = visibleEntries();
+        pool[Math.floor(Math.random() * pool.length)]?.click();
+      };
+      for (const button of randomButtons) {
+        button.addEventListener("click", shuffle, { signal });
+      }
+
+      document.addEventListener("astro:after-swap", () => {
+        if (saved?.path === location.pathname && queryInput && yearSelect) {
+          queryInput.value = saved.query;
+          yearSelect.value = saved.year;
+          refresh();
+          window.scrollTo({top: saved.y, behavior: "instant"});
+        }
+        saved = undefined;
+      }, { signal, once: true });
       refresh();
     }
 

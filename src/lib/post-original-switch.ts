@@ -73,7 +73,7 @@ export function stripEnhancedProse(prose: HTMLElement): string {
 
 export function extractTocItems(root: ParentNode): TocItem[] {
   const items: TocItem[] = [];
-  for (const link of root.querySelectorAll<HTMLElement>("[data-toc-track] [data-toc-link]")) {
+  for (const link of root.querySelectorAll<HTMLElement>("[data-toc-track] [data-toc-depth]")) {
     const id = link.getAttribute("data-toc-link")?.trim() ?? "";
     const text = link.textContent?.trim() ?? "";
     if (!id || !text) {

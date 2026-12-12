@@ -1,6 +1,6 @@
 ---
 /**
- * 阅读进度：窄屏是顶部的细条；宽屏换成菲菲，她沿视口底边跟着进度往前挪，身后留一小段爪印，
+ * 阅读进度：窄屏显示在底栏的圆环上；宽屏换成菲菲，她沿视口底边跟着进度往前挪，身后留一小段爪印，
  * 读完正文后和终点的骨头一起淡出。
  */
 import { Image } from "astro:assets";
@@ -8,7 +8,6 @@ import feifei from "@/assets/about/feifei-angel.png";
 ---
 
 <div class="reading-progress print:hidden" aria-hidden="true">
-  <div class="reading-bar"></div>
   <div class="reading-walk">
     <div class="reading-trail"><div class="reading-paws"></div></div>
     <Image src={feifei} alt="" class="reading-feifei" widths={[92, 184]} width={92} sizes="46px" format="avif" quality={65} loading="lazy" decoding="async" />
@@ -23,28 +22,12 @@ import feifei from "@/assets/about/feifei-angel.png";
     --progress: 0;
   }
 
-  .reading-bar {
-    position: fixed;
-    /* Sit below the sticky header so Safari iOS 26 does not sample this accent bar into the status bar. */
-    inset: calc(60px + env(safe-area-inset-top, 0px)) 0 auto;
-    height: 2px;
-    z-index: 21;
-    background: var(--accent);
-    transform: scaleX(var(--progress));
-    transform-origin: left;
-    pointer-events: none;
-  }
-
   .reading-walk {
     display: none;
   }
 
   /* Restrict bottom-edge walker to fine pointers so iPad landscape has no transparent fixed bottom strip for Safari 26. */
   @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
-    .reading-bar {
-      display: none;
-    }
-
     .reading-walk {
       /* 菲菲 46px 宽，终点再留 44px 给骨头 */
       --walk: calc(var(--progress) * (100cqw - 90px));
@@ -134,14 +117,17 @@ import feifei from "@/assets/about/feifei-angel.png";
     const body = document.querySelector<HTMLElement>(".article-prose");
     if (!root || !body) {return;}
 
+    const ring = document.querySelector<SVGElement>("[data-reading-ring]");
+    const dock = document.querySelector<HTMLElement>("[data-mobile-foot-bar]");
     let frame = 0;
     let rest = 0;
     function update() {
       frame = 0;
       const rect = body!.getBoundingClientRect();
       const start = rect.top + window.scrollY;
-      const distance = Math.max(1, rect.height - window.innerHeight);
+      const distance = Math.max(1, rect.height - window.innerHeight + (dock?.offsetHeight ?? 0));
       const progress = Math.min(1, Math.max(0, (window.scrollY - start) / distance));
+      ring?.style.setProperty("--read-percent", String(progress * 100));
       root!.style.setProperty("--progress", String(progress));
       root!.toggleAttribute("data-done", progress >= 1);
     }

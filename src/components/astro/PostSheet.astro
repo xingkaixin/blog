@@ -1,0 +1,110 @@
+---
+import { X } from "@phosphor-icons/react/ssr";
+
+type Props = { id: string; title: string; closeLabel: string };
+const { id, title, closeLabel } = Astro.props;
+---
+
+<dialog id={id} class="post-sheet" aria-labelledby={`${id}-title`}>
+  <header>
+    <h2 id={`${id}-title`}>{title}</h2>
+    <button type="button" aria-label={closeLabel} data-close-sheet>
+      <X size={20} aria-hidden="true" />
+    </button>
+  </header>
+  <div class="sheet-body">
+    <slot />
+  </div>
+</dialog>
+
+<style>
+  :global(html:has(.post-sheet[open])) { overflow: hidden; }
+  .post-sheet {
+    position: fixed;
+    inset: auto 0 0;
+    width: 100%;
+    max-width: none;
+    max-height: 78dvh;
+    margin: 0;
+    border: 0;
+    border-radius: 22px 22px 0 0;
+    background: var(--surface);
+    color: var(--ink-800);
+    overflow: hidden;
+    box-shadow: 0 -8px 40px #0d203118;
+  }
+  .post-sheet[open] { display: flex; flex-direction: column; }
+  .post-sheet::backdrop { background: rgb(8 23 40 / 32%); }
+  :global([data-theme="dark"]) .post-sheet::backdrop { background: rgb(0 0 0 / 50%); }
+  header {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 14px 8px 24px;
+    touch-action: none;
+  }
+  header::before {
+    content: "";
+    position: absolute;
+    top: 8px;
+    left: calc(50% - 18px);
+    width: 36px;
+    height: 4px;
+    background: var(--ink-200);
+    border-radius: 4px;
+  }
+  h2 { font-size: 19px; font-weight: 600; }
+  button { display: grid; place-items: center; width: 44px; height: 44px; cursor: pointer; }
+  .sheet-body {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0 24px calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .post-sheet {
+      transition: translate 240ms var(--ease-drawer), opacity 180ms ease-out,
+        display 240ms allow-discrete, overlay 240ms allow-discrete;
+    }
+    .post-sheet::backdrop { transition: opacity 180ms ease-out, display 240ms allow-discrete, overlay 240ms allow-discrete; }
+    .post-sheet:not([open]) { translate: 0 25%; opacity: 0; }
+    .post-sheet:not([open])::backdrop { opacity: 0; }
+    @starting-style {
+      .post-sheet[open] { translate: 0 25%; opacity: 0; }
+      .post-sheet[open]::backdrop { opacity: 0; }
+    }
+  }
+</style>
+
+<script>
+  function closeSheet() {
+    document.querySelector<HTMLDialogElement>(".post-sheet[open]")?.close();
+  }
+
+  document.addEventListener("astro:before-swap", closeSheet);
+  matchMedia("(min-width: 64rem)").addEventListener("change", closeSheet);
+  document.addEventListener("click", (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) {return;}
+    const trigger = target.closest("[data-open-sheet]");
+    if (trigger) {
+      const sheet = document.getElementById(trigger.getAttribute("aria-controls") ?? "");
+      if (sheet instanceof HTMLDialogElement) {
+        sheet.showModal();
+        sheet.querySelector<HTMLElement>('[aria-current="location"]')?.scrollIntoView({ block: "nearest" });
+      }
+    } else if (target.matches(".post-sheet") || target.closest(".post-sheet :is(a, [data-close-sheet], [data-highlight-jump])")) {
+      closeSheet();
+    }
+  }, true);
+
+  document.addEventListener("astro:page-load", () => {
+    for (const header of document.querySelectorAll<HTMLElement>(".post-sheet > header")) {
+      let startY = 0;
+      header.addEventListener("touchstart", (event) => {startY = event.touches[0].clientY;}, { passive: true });
+      header.addEventListener("touchend", (event) => {
+        if (event.changedTouches[0].clientY - startY > 60) {closeSheet();}
+      });
+    }
+  });
+</script>

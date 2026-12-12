@@ -18,10 +18,7 @@ const zh = {
   openTools: "打开更多工具",
   closeTools: "关闭更多工具",
   footBar: {
-    readerNav: "上一篇与下一篇",
     openToc: "打开文章目录",
-    prevPost: (title: string) => `上一篇：${title}`,
-    nextPost: (title: string) => `下一篇：${title}`,
   },
   flipWorld: "翻转世界",
   commandPalette: "命令面板",
@@ -118,10 +115,7 @@ const en: ChromeMessages = {
   openTools: "Open tools",
   closeTools: "Close tools",
   footBar: {
-    readerNav: "Previous and next post",
     openToc: "Open table of contents",
-    prevPost: (title) => `Previous: ${title}`,
-    nextPost: (title) => `Next: ${title}`,
   },
   flipWorld: "Flip the world",
   commandPalette: "Command palette",
