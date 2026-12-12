@@ -12,13 +12,13 @@ const t = chromeMessages[locale];
 
 <a
   href={localizedHref("/", locale)}
-  class="site-brand flex shrink-0 items-center gap-2.5"
+  class="site-brand flight-brand flex shrink-0 items-center gap-2.5"
   aria-label={t.backHome}
   data-day-part="day"
   data-site-brand
 >
-  <span class="relative h-7 w-7 shrink-0" data-brand-mark>
-    <svg class="site-logo h-7 w-7" viewBox="0 0 200 200" fill="#A52222" aria-hidden="true">
+  <span class="flight-brand-seal relative h-[34px] w-[34px] shrink-0" data-brand-mark>
+    <svg class="site-logo h-full w-full" viewBox="0 0 200 200" fill="#A52222" aria-hidden="true">
       <g class="site-logo-body">
         <path d="m182.4 5.67h-164.8c-7.59 0-12.25 7.02-12.25 12.75v163.2c0 7.53 5.56 13.42 12.25 13.42h164.8c7.4 0 12.25-7.17 12.25-13.42v-163.2c0-7.04-5.61-12.75-12.25-12.75zm1.25 175c0 2.1-1.21 2.95-2.8 2.95h-162.4c-2.1 0-2.85-1.27-2.85-2.95v-161.8c0-2.1 0.95-2.8 2.85-2.8h162.4c1.74 0 2.8 1.1 2.8 2.8v161.8z"></path>
         <path d="m113.4 104.9h-42v-37.81c0-8.37 2.87-11.22 12.57-11.22 5.3 0 8.98 0.38 13.56 0.82 0.98 0.1 1.41-0.72 0.97-1.67l-4.02-11.51c-0.38-1.02-1.03-1.28-2.08-1.41-2.6-0.32-5.24-0.32-8.56-0.32-17.88 0-27.58 4.97-27.58 24.6v38.52h-13.46c-1.18 0-1.76 0.82-1.76 1.9v9.25c0 1.14 0.58 1.72 1.76 1.72h70.6c1.17 0 1.68-0.71 1.68-1.72v-9.44c0-1.08-0.64-1.71-1.68-1.71z"></path>
@@ -47,15 +47,17 @@ const t = chromeMessages[locale];
     </svg>
     <span class="site-logo-sleep font-mono text-accent" aria-hidden="true">Z</span>
     <span data-holiday-mark aria-hidden="true">
-      <img data-holiday-art="light" alt="" width="28" height="28" />
-      <img data-holiday-art="dark" alt="" width="28" height="28" />
+      <img data-holiday-art="light" alt="" width="30" height="30" />
+      <img data-holiday-art="dark" alt="" width="30" height="30" />
     </span>
   </span>
-  <span class="site-brand-label hidden font-mono text-xs tracking-[0.05em] text-ink-800 sm:inline-grid">
-    <span class="site-brand-domain">xingkaixin.me</span>
+  <span class="site-brand-label inline-grid items-center">
+    <span class="site-brand-domain font-hand text-[28px] leading-none tracking-normal sm:text-[30px]">
+      XingKaiXin
+    </span>
     {
       Object.entries(t.dayGreetings).map(([part, greeting]) => (
-        <span data-greeting={part} aria-hidden="true">
+        <span data-greeting={part} aria-hidden="true" class="font-sans text-sm font-semibold">
           {greeting}
         </span>
       ))

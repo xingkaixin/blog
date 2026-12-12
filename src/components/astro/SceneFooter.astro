@@ -1,109 +1,111 @@
 ---
-import type { FooterScene } from "@/lib/footer-scene";
-import { localeFromPath, localizedHref, translatedPath } from "@/lib/i18n";
+import { localeFromPath, localizedHref } from "@/lib/i18n";
 import { chromeMessages } from "@/lib/messages/chrome";
 import { publicApiRoutes } from "@/lib/public-api";
-import { siteShortcuts } from "@/lib/site-shortcuts";
 import { stamps } from "@/lib/stamps";
 
 type Props = { currentPath: string; stage?: boolean; article?: boolean };
-const { currentPath, stage = true, article = false } = Astro.props;
+const { currentPath } = Astro.props;
 const locale = localeFromPath(currentPath);
 const t = chromeMessages[locale];
+const homeHref = localizedHref("/", locale);
+const rssHref = localizedHref("/rss/", locale);
+const aboutHref = `${homeHref}#about`;
 const labHref = `${localizedHref("/projects/", locale)}#lab`;
-const basePath = translatedPath(currentPath, "zh") ?? currentPath;
-const scene: FooterScene = basePath.startsWith("/photos")
-  ? "photography"
-  : basePath === "/projects/"
-    ? "building"
-    : basePath === "/rss/"
-      ? "rss"
-      : "writing";
-const content = t.footer[scene];
 ---
 
-<footer
-  class="scene-footer print:hidden"
-  data-scene={scene}
-  data-stage={stage ? "" : undefined}
-  data-footer-artwork={article ? "ink-wash" : undefined}
->
-  {
-    stage && (
-      <div class="footer-stage">
-        <div class="footer-copy">
-          <p class="footer-title">{content.title}</p>
-          <p class="footer-description">{content.text}</p>
-        </div>
-        <canvas class="footer-art" aria-hidden="true" />
-      </div>
-    )
-  }
-  <div class="footer-bottom">
-    <div class="footer-links">
-      <button type="button" class="stamps-entry" data-open-stamps>
-        {t.stamps.title} <span class="inline-block min-w-[2ch] text-right" data-stamp-count>0</span>/{stamps.length}
+<footer class="flight-end print:hidden">
+  <div class="flight-end-inner">
+    <a href={homeHref} class="flight-end-brand">XingKaiXin</a>
+    <div class="flight-end-links">
+      <a href={rssHref}>{locale === "en" ? "RSS feeds" : "订阅 RSS"}</a>
+      <a href={aboutHref}>{locale === "en" ? "About me" : "关于我"}</a>
+      <button type="button" class="flight-end-btn" data-open-stamps>
+        {t.stamps.title} <span class="tabular-nums" data-stamp-count>0</span>/{stamps.length}
       </button>
-      <span class="footer-sep stamps-sep" aria-hidden="true">·</span>
-      <a class="footer-meta-link" href={labHref}>{t.footerLinks.lab}</a>
-      <span class="footer-sep" aria-hidden="true">·</span>
-      <a class="footer-meta-link" href={publicApiRoutes.docs}>{t.footerLinks.api}</a>
+      <a href={labHref}>{t.footerLinks.lab}</a>
+      <a href={publicApiRoutes.docs}>{t.footerLinks.api}</a>
     </div>
-    <span class="shortcuts">{siteShortcuts.search.hint} {t.commandPalette} · {siteShortcuts.theme.hint} {t.flipWorld}</span>
+    <button type="button" class="flight-end-top" data-back-to-top>
+      {locale === "en" ? "Back to top ↑" : "回到顶部 ↑"}
+    </button>
   </div>
 </footer>
 
 <style>
-  .scene-footer { position: relative; border-top: 1px solid var(--line); background: var(--ink-50); overflow: hidden; }
-  .footer-stage { position: relative; }
-  .footer-copy { position: absolute; z-index: 1; top: 40px; left: max(32px, calc((100% - 1056px) / 2 + 32px)); max-width: 24em; }
-  .footer-title { margin: 0; font-family: var(--font-display); font-size: 30px; color: var(--ink-700); }
-  .footer-description { margin: 8px 0 0; color: var(--ink-500); font-size: 13px; line-height: 1.8; }
-  /* 与 footer-scene.ts 的 400/1440 设计比例一致，缩放上下限对应 0.62 与 1.15 */
-  .footer-art { display: block; width: 100%; height: clamp(248px, 27.78vw, 460px); }
-  .footer-bottom { display: flex; align-items: center; max-width: 1280px; margin: auto; padding: 12px 32px; font-family: var(--font-mono); font-size: 10px; color: var(--ink-500); }
-  .footer-links { display: inline-flex; align-items: center; gap: 10px; }
-  .footer-sep { color: var(--ink-300); }
-  .shortcuts { margin-left: auto; }
-  .stamps-entry,
-  .footer-meta-link { position: relative; border-radius: 3px; font: inherit; font-variant-numeric: tabular-nums; color: inherit; cursor: pointer; text-decoration: none; transition: color var(--duration-quick) var(--ease-smooth-out); }
-  .stamps-entry::before,
-  .footer-meta-link::before { content: ""; position: absolute; inset: -14px -6px; }
-  .stamps-entry:active,
-  .footer-meta-link:active { color: var(--accent); }
-  @media (hover: hover) {
-    .stamps-entry:hover,
-    .footer-meta-link:hover { color: var(--accent); }
+  .flight-end {
+    margin-top: clamp(56px, 7vw, 88px);
+    color: var(--ink-500);
+    font-size: 14px;
   }
-  .stamps-entry:focus-visible,
-  .footer-meta-link:focus-visible { outline: 2px solid color-mix(in oklab, var(--accent) 60%, transparent); outline-offset: 2px; }
-  [data-stage] .footer-bottom {
-    position: absolute;
-    left: 50%;
-    bottom: 12px;
-    width: min(1056px, 100% - 32px);
-    padding: 10px 16px;
-    border-radius: 12px;
-    background: color-mix(in oklab, var(--ink-50) 62%, transparent);
-    backdrop-filter: blur(8px);
-    transform: translateX(-50%);
+
+  .flight-end-inner {
+    width: min(1120px, 86%);
+    margin: 0 auto;
+    padding: 26px 0 48px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 28px;
   }
-  @media (max-width: 640px) {
-    .footer-copy { position: static; padding: 28px 16px 0; }
-    .footer-title { font-size: 23px; }
-    .footer-description { font-size: 12px; }
-    .footer-bottom,
-    [data-stage] .footer-bottom {
-      position: static;
-      width: auto;
-      padding: 12px 16px 20px;
-      border-radius: 0;
-      background: none;
-      backdrop-filter: none;
-      transform: none;
+
+  .flight-end-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 22px;
+  }
+
+  .flight-end a,
+  .flight-end button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    color: inherit;
+    text-decoration: none;
+    background: none;
+    border: 0;
+    padding: 0;
+    font: inherit;
+    cursor: pointer;
+    transition: color var(--duration-quick) var(--ease-smooth-out);
+  }
+
+  .flight-end a.flight-end-brand {
+    font-family: var(--font-hand);
+    font-size: 30px;
+    line-height: 1;
+    color: var(--ink-800);
+    margin-right: auto;
+  }
+
+  .flight-end a:hover,
+  .flight-end button:hover {
+    color: var(--accent);
+  }
+
+  .flight-end a:focus-visible,
+  .flight-end button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+    border-radius: 4px;
+  }
+
+  @media (max-width: 760px) {
+    .flight-end-inner {
+      width: 89%;
+      gap: 12px 18px;
+      padding: 20px 0 40px;
+      font-size: 13px;
     }
-    .stamps-entry,
-    .stamps-sep,
-    .shortcuts { display: none; }
+
+    .flight-end-brand {
+      font-size: 25px;
+    }
+
+    .flight-end-links {
+      gap: 8px 16px;
+    }
   }
 </style>
