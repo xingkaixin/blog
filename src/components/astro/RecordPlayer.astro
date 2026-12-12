@@ -42,6 +42,7 @@ const t = homeMessages[localeFromPath(Astro.url.pathname)].record;
       <circle cx="121" cy="30" r="3" fill="#dfdfcf" stroke="#858777" />
       <circle class="power" cx="22" cy="96" r="2.3" fill="#625442" />
     </svg>
+    <slot />
   </button>
   <span class="status sr-only" aria-live="polite">{t.toPlay}</span>
   <audio preload="none" src="https://photos.xingkaixin.me/audio/seasons-from-the-sofa/3a29c298faf3c76e.mp3"></audio>
@@ -49,12 +50,16 @@ const t = homeMessages[localeFromPath(Astro.url.pathname)].record;
 </record-player>
 
 <style>
-  record-player { display: block; flex: 0 0 80px; }
-  .turntable { display: block; width: 80px; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 8px; transition: transform 160ms ease-out; -webkit-tap-highlight-color: transparent; }
+  record-player { display: block; min-width: 0; }
+  .turntable { display: flex; align-items: center; gap: 12px; min-height: 44px; text-align: left; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 8px; transition: transform 160ms ease-out; -webkit-tap-highlight-color: transparent; }
   .turntable:disabled { cursor: default; }
   .turntable:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
   .turntable:active:not(:disabled) { transform: scale(.97); }
-  svg { display: block; width: 100%; overflow: visible; }
+  .turntable > svg { flex: none; display: block; width: 76px; overflow: visible; }
+  @media (max-width: 47.999rem) {
+    .turntable { gap: 6px; padding-left: 6px; }
+    .turntable > svg { width: 34px; }
+  }
   .vinyl { transform-origin: 64px 59px; animation: record-spin 3s linear infinite; animation-play-state: paused; }
   .tonearm { transform-origin: 121px 30px; transition: transform 420ms cubic-bezier(.22, 1, .36, 1); }
   [data-playing] .vinyl { animation-play-state: running; }

@@ -1,4 +1,5 @@
 ---
+import { ArrowDown, ArrowRight, ArrowUp, ArrowUpRight, Pause, PianoKeys, Play } from "@phosphor-icons/react/ssr";
 import type { ImageMetadata } from "astro";
 import { getImage, Image } from "astro:assets";
 import hello from "@/assets/footer/hello.png";
@@ -38,11 +39,17 @@ import { siteContacts, siteCopy } from "@/lib/site";
 type Props = {
   recentPosts: readonly Pick<PublishedPost, "slug" | "title" | "date">[];
   totalPosts: number;
+  readingMinutes: number;
 };
 
-const { recentPosts, totalPosts } = Astro.props as Props;
+const { recentPosts, totalPosts, readingMinutes } = Astro.props as Props;
 const locale = localeFromPath(Astro.url.pathname);
 const t = homeMessages[locale];
+const [latest] = recentPosts;
+const titleBreak = latest?.title.match(/^(.+?)(?:：|: )(.+)$/);
+const featureDate = latest && new Intl.DateTimeFormat(locale === "en" ? "en-US" : "zh-CN", {
+  month: "short", day: "numeric", timeZone: "UTC",
+}).format(new Date(latest.date));
 const contacts = Object.values(siteContacts);
 const featuredTools = featuredHomeProjects(locale);
 // 唱片旁的琴键：F4–F6 两个八度，黑键压在相邻白键的接缝上
@@ -235,7 +242,7 @@ const deferredSprites = await Promise.all(
 
   <div class="cast">
     <div class="cast-actors" data-cast-actors>
-      <TravelWindow scenes={travelScenes} />
+      <button type="button" class="window-trigger" aria-label={t.travel.windowAction}></button>
       <div class="sprite" data-sprite="sofa"><AboutCharacter /></div>
       {deferredSprites.map(({ name, sizes, image }) => (
         <img
@@ -259,19 +266,21 @@ const deferredSprites = await Promise.all(
   <div class="stage-foreground">
     <div class="stage-16-9 stage-fg-plates" aria-hidden="true">
       <div class="stage-plane is-active" data-plane="s1-near">
-        <picture class="stage-picture">
-          <source type="image/avif" srcset={s1NearImg.avifSrcSet} sizes={stageSizes} />
-          <img
-            class="stage-plate stage-day-near"
-            src={s1NearImg.webpSrc}
-            srcset={s1NearImg.webpSrcSet}
-            sizes={stageSizes}
-            width={s1NearImg.width}
-            height={s1NearImg.height}
-            alt=""
-            loading="eager"
-          />
-        </picture>
+        {["lamp", "plants"].map((part) => (
+          <picture class="stage-picture">
+            <source type="image/avif" srcset={s1NearImg.avifSrcSet} sizes={stageSizes} />
+            <img
+              class:list={["stage-plate stage-day-near", part]}
+              src={s1NearImg.webpSrc}
+              srcset={s1NearImg.webpSrcSet}
+              sizes={stageSizes}
+              width={s1NearImg.width}
+              height={s1NearImg.height}
+              alt=""
+              loading="eager"
+            />
+          </picture>
+        ))}
       </div>
       <div class="stage-plane" data-plane="s2-near">
         <picture class="stage-picture">
@@ -356,29 +365,40 @@ const deferredSprites = await Promise.all(
   <section id="living-room" class="scene room" data-story-scene>
     <div data-story-copy>
       <div class="room-copy">
-        <div class="status-row">
-          <span class="status-pill"><span aria-hidden="true"></span>{t.room.status}</span>
-        </div>
         <AboutIntro />
-        <p class="intro-extra">{t.room.extra}</p>
-        <button type="button" class="motto" data-motto-toggle aria-pressed="false" aria-description={t.room.mottoFlipLabel}>
-          <span data-motto-a>{siteCopy[locale].motto}</span>
-          <span data-motto-b data-inactive aria-hidden="true">{t.room.mottoBSide}</span>
-        </button>
-        <div class="record">
-          <RecordPlayer />
-          <div class="record-copy">
-            <span class="record-slot">
-              <span class="record-title" data-idle>{t.room.recordIdle}</span>
-              <span class="record-title" data-active>{t.room.recordActive}</span>
-              <span class="record-title" data-bside>{t.room.recordBSide}</span>
-            </span>
-            <span class="record-slot">
-              <span class="record-hint" data-idle>{t.room.recordHint}</span>
-              <span class="record-hint" data-active>{t.room.recordJam}</span>
-              <span class="record-hint" data-bside>{t.room.recordBSideHint}</span>
-            </span>
-            <div class="record-keys" role="group" aria-label={t.room.pianoLabel}>
+        <div class="note">
+          {latest && (
+            <a class="lead" aria-label={latest.title} href={postHref(latest.slug, locale)}>
+              <span class="meta">
+                <b>{t.hello.postsHeading}</b>
+                <time datetime={latest.date}>{featureDate}</time>
+                <span>{t.room.reading(readingMinutes)}</span>
+              </span>
+              <strong>{titleBreak ? <>{titleBreak[1]}<br />{titleBreak[2]}</> : latest.title}</strong>
+              <ArrowUpRight size="1em" aria-hidden="true" />
+            </a>
+          )}
+          <button type="button" class="motto" hidden={!!latest} data-motto-toggle aria-pressed="false" aria-description={t.room.mottoFlipLabel}>
+            <span data-motto-a>{siteCopy[locale].motto}</span>
+            <span data-motto-b data-inactive aria-hidden="true">{t.room.mottoBSide}</span>
+          </button>
+          {latest && <button class="fold" type="button" aria-pressed="false" aria-label={t.room.flipNote} title={t.room.flipNote}></button>}
+        </div>
+        <div class="room-actions">
+          <div class="record">
+            <RecordPlayer>
+              <span class="record-copy">
+                <span class="record-title">{t.room.recordIdle}</span>
+                <span class="record-hint" data-idle>{t.room.recordHint}</span>
+                <span class="record-hint" data-active>{t.room.recordJam}</span>
+                <span class="record-hint" data-bside>{t.room.recordBSideHint}</span>
+              </span>
+              <span class="play-icon" aria-hidden="true"><Play size="1em" /><Pause size="1em" /></span>
+            </RecordPlayer>
+            <button class="piano-toggle" type="button" aria-label={t.room.pianoLabel} aria-expanded="false" aria-controls="piano" title={t.room.pianoLabel}>
+              <PianoKeys size="1.25em" aria-hidden="true" />
+            </button>
+            <div id="piano" class="record-keys" role="group" aria-label={t.room.pianoLabel} hidden>
               {whiteKeys.map((midi, index) => (
                 <button
                   type="button"
@@ -398,64 +418,53 @@ const deferredSprites = await Promise.all(
               ))}
             </div>
           </div>
+          <TravelWindow scenes={travelScenes} />
         </div>
       </div>
-      <span class="cue" aria-hidden="true">
-        {t.room.cue}
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6" /></svg>
-      </span>
+      <a href="#say-hello" class="cue"><span class="cue-long">{t.room.cue}</span><span class="cue-short">{t.scenes["say-hello"]}</span><ArrowDown size={18} aria-hidden="true" /></a>
     </div>
   </section>
 
   <section id="say-hello" class="scene hello" data-story-scene>
     <div class="hello-copy" data-story-copy>
-      <div class="bubble">
-        <h2>{t.hello.title}</h2>
-        <p>{t.hello.text}</p>
-      </div>
-      <div class="contacts">
-        {contacts.map((contact) => <ContactCard contact={contact} />)}
-      </div>
-      {recentPosts.length > 0 && (
-        <section class="contacts home-posts" aria-labelledby="home-posts-heading">
+      <div class="sheet">
+        {recentPosts.length > 0 && (
+          <section aria-labelledby="home-posts-heading">
+            <div class="home-tools-head">
+              <h2 id="home-posts-heading">{t.hello.postsHeading}</h2>
+              <a href={localizedHref("/posts/", locale)}>{t.hello.allPosts(totalPosts)}<ArrowRight size={16} aria-hidden="true" /></a>
+            </div>
+            {recentPosts.map((post) => (
+              <a class="home-tool-row home-post-row" href={postHref(post.slug, locale)}>
+                <time datetime={post.date}>{post.date.slice(5).replace("-", ".")}</time>
+                <span>{post.title.split(/(?<=[：，])/).map((phrase) => <span class="phrase">{phrase}</span>)}</span>
+                <ArrowUpRight size={17} aria-hidden="true" />
+              </a>
+            ))}
+          </section>
+        )}
+        <section class="home-tools" aria-labelledby="home-tools-heading">
           <div class="home-tools-head">
-            <h3 id="home-posts-heading">{t.hello.postsHeading}</h3>
-            <a href={localizedHref("/posts/", locale)}>{t.hello.allPosts(totalPosts)}</a>
+            <h2 id="home-tools-heading">{t.hello.toolsHeading}</h2>
+            <a href={localizedHref("/projects/", locale)}>{t.hello.allTools(projects.length)}<ArrowRight size={16} aria-hidden="true" /></a>
           </div>
-          {recentPosts.map((post) => (
-            <a class="home-tool-row home-post-row" href={postHref(post.slug, locale)}>
-              <span class="home-post-title" data-overflow-tooltip>{post.title}</span>
-              <time class="home-tool-meta" datetime={post.date}>{post.date}</time>
+          {featuredTools.map((project) => (
+            <a class="home-tool-row" href={primaryProjectUrl(project)} target="_blank" rel="noopener" data-product-link={project.id} data-product-source="home">
+              <img src={project.logo} alt="" width="32" height="32" loading="lazy" decoding="async" />
+              <span class="home-tool-copy">
+                <b>{project.name}</b>
+                <small>{project.summary}</small>
+              </span>
+              <ArrowUpRight size={17} aria-label={project.kind} />
             </a>
           ))}
         </section>
-      )}
-      <section class="contacts home-tools" aria-labelledby="home-tools-heading">
-        <div class="home-tools-head">
-          <h3 id="home-tools-heading">{t.hello.toolsHeading}</h3>
-          <a href={localizedHref("/projects/", locale)}>{t.hello.allTools(projects.length)}</a>
-        </div>
-        {featuredTools.map((project) => (
-          <a
-            class="home-tool-row"
-            href={primaryProjectUrl(project)}
-            target="_blank"
-            rel="noopener"
-            data-product-link={project.id}
-            data-product-source="home"
-          >
-            <img src={project.logo} alt="" width="20" height="20" loading="lazy" decoding="async" />
-            <span class="home-tool-copy">
-              <span class="home-tool-name">{project.name}</span>
-              <span class="home-tool-summary" data-overflow-tooltip>{project.summary}</span>
-            </span>
-            <span class="home-tool-meta" aria-label={project.kind}>
-              <span class="home-tool-kind" aria-hidden="true">{project.kind}</span>
-              <span aria-hidden="true">↗</span>
-            </span>
-          </a>
-        ))}
-      </section>
+      </div>
+      <div class="bubble">
+        <h2>{t.hello.title}</h2>
+        <div class="contacts">{contacts.map((contact) => <ContactCard contact={contact} />)}</div>
+      </div>
+      <a href="#living-room" class="cue"><ArrowUp size={18} aria-hidden="true" />{t.room.back}</a>
     </div>
   </section>
 
@@ -476,18 +485,31 @@ const deferredSprites = await Promise.all(
 
 <style>
   home-story {
-    /* 站点页眉 60px 加 1px 底边；脚本会按实际高度覆盖 */
-    --stage-top: 61px;
+    /* 脚本会按包含安全区的页眉实际高度覆盖。 */
+    --stage-top: 72px;
     /* 舞台按工具栏收起时的视口定高，工具栏伸缩时不重排；贴底的角色再抬高工具栏的高度 */
     --stage-h: calc(100lvh - var(--stage-top));
     --toolbar-h: calc(100lvh - 100svh);
-    --masthead-top: calc(var(--stage-h) * .065);
-    --masthead-size: clamp(50px, min(10.4vw, 18.5svh), 152px);
-    --gutter: clamp(24px, 4.4vw, 64px);
+    --masthead-top: clamp(28px, 10.5svh, 120px);
+    --masthead-size: min(6.95vw, 12svh);
+    --gutter: min(7.2vw, 124px);
+    --paper: #fffef9;
+    --stub: #fffaf0f2;
+    --tape: #d59177aa;
+    --floor: 0px;
     position: relative;
     display: block;
     isolation: isolate;
     overflow-x: clip;
+  }
+
+  :global([data-theme="dark"]) home-story {
+    --paper: #232a27;
+    --stub: #16201af2;
+    --tape: #c7755d94;
+  }
+  @media (max-width: 63.999rem) {
+    home-story { --stage-top: 56px; --floor: calc(80px + env(safe-area-inset-bottom, 0px)); }
   }
 
   /* 背景、角色与前景三层都吸附在页眉下方；负外边距让后面的场景从同一起点开始排布 */
@@ -537,6 +559,17 @@ const deferredSprites = await Promise.all(
     object-fit: cover;
     user-select: none;
     -webkit-user-drag: none;
+  }
+  /* 同一张透明前景里，单独移开遮到签名的吊灯，保留右侧绿植。 */
+  [data-plane="s1-near"] .stage-picture { position: absolute; inset: 0; }
+  .stage-day-near.plants { clip-path: inset(0 0 0 66%); }
+  .stage-day-near.lamp {
+    clip-path: inset(0 58% 50% 23%);
+    position: absolute;
+    left: 50%;
+    width: 100cqw;
+    height: auto;
+    translate: -36% 0;
   }
   .stage-aperture-plate {
     position: relative;
@@ -695,10 +728,20 @@ const deferredSprites = await Promise.all(
     pointer-events: none;
   }
 
+  .window-trigger {
+    position: absolute;
+    left: 52%;
+    top: max(16%, 120px);
+    width: 41%;
+    height: 56%;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+  .window-trigger:focus-visible { outline: 2px solid var(--accent); }
   .sprite {
     position: absolute;
     left: var(--xw);
-    bottom: calc(var(--bw) + var(--toolbar-h));
+    bottom: calc(var(--bw) + var(--toolbar-h) + var(--floor));
     z-index: 2;
     height: var(--hw);
     width: auto;
@@ -706,11 +749,11 @@ const deferredSprites = await Promise.all(
     transform-origin: 50% 100%;
     will-change: transform, opacity;
   }
-  [data-sprite="sofa"] { --xw: 68%; --xn: 56%; --hw: 64cqh; --hn: 22cqh; --bw: 3cqh; --bn: 2cqh; aspect-ratio: 1160 / 970; }
-  [data-sprite="walker"] { --hw: 64cqh; --hn: 30cqh; --bw: 3cqh; --bn: 1cqh; opacity: 0; }
+  [data-sprite="sofa"] { --xw: 71%; --xn: 50%; --hw: min(72cqh, 42cqw); --hn: clamp(118px, calc(100cqh - var(--copy-bottom, 50%) - var(--floor) - var(--toolbar-h) - 18px), min(82cqw, 41cqh)); --bw: 3cqh; --bn: 6px; aspect-ratio: 1160 / 970; }
+  [data-sprite="walker"] { --hw: min(60cqh, 38cqw); --hn: 148px; --bw: 4cqh; --bn: 0px; opacity: 0; }
   [data-sprite="building"] { --hw: 56cqh; --hn: 22cqh; --bw: 4cqh; --bn: 2cqh; opacity: 0; filter: drop-shadow(0 16px 26px rgba(0, 0, 0, 0.45)); }
   [data-sprite="photographer"] { --hw: 58cqh; --hn: 30cqh; --bw: 2cqh; --bn: 0px; opacity: 0; filter: brightness(0.86) contrast(1.04); }
-  [data-sprite="feifei"] { --xw: calc(68% + 28cqh); --xn: calc(56% + 9.6cqh); --hw: 25cqh; --hn: 9.5cqh; --bw: 4cqh; --bn: 2cqh; }
+  [data-sprite="feifei"] { --xw: 90%; --xn: 80%; --hw: min(25cqh, 14cqw); --hn: min(30cqw, 15cqh); --bw: 4cqh; --bn: 4px; }
   home-story[data-night] [data-sprite="feifei"] { filter: brightness(0.8) saturate(0.88); }
   .sprite-feifei { padding: 0; border: 0; background: none; pointer-events: auto; cursor: pointer; }
   .sprite-feifei:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 9999px; }
@@ -748,35 +791,109 @@ const deferredSprites = await Promise.all(
   .scene { position: relative; z-index: 1; box-sizing: border-box; min-height: var(--stage-h); padding: 96px var(--gutter) 64px; scroll-margin-top: var(--stage-top); }
   h2 { margin: 0; font-family: var(--font-display); font-size: 30px; line-height: 36px; font-weight: 400; color: var(--ink-800); }
 
-  .room-copy { display: flex; flex-direction: column; gap: clamp(12px, 1.8svh, 18px); max-width: 500px; }
-  .status-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-  .status-pill { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border: 1px solid var(--line); border-radius: 9999px; background: color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter: blur(8px); color: var(--ink-600); font-size: 11px; font-weight: 500; }
-  .status-pill > span { width: 6px; height: 6px; border-radius: 9999px; background: var(--accent); }
-  .intro-extra { margin: 0; font-size: 15px; line-height: 27px; color: var(--ink-600); }
-  .motto { position: relative; display: inline-grid; align-items: center; align-self: flex-start; max-width: 420px; margin: 2px 0 0; padding: 16px 20px 16px 40px; border: 1px solid var(--line); border-radius: 4px; background: color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter: blur(8px); box-shadow: var(--shadow-card); rotate: -1.2deg; text-align: left; font: inherit; cursor: pointer; transition: rotate 220ms var(--ease-smooth-out), border-color 180ms; }
-  .motto:active { transform: scale(0.985); }
-  @media (hover: hover) { .motto:hover { border-color: var(--ink-300); } }
-  .motto:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .motto[data-flipped="true"] { rotate: 1.4deg; border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
-  .motto::before { content: ""; position: absolute; top: 12px; bottom: 12px; left: 22px; border-left: 1px dashed var(--ink-200); }
-  .motto::after { content: ""; position: absolute; top: -9px; left: calc(50% - 32px); width: 64px; height: 18px; background: color-mix(in srgb, var(--accent) 20%, transparent); rotate: 2deg; }
-  .motto span { grid-area: 1 / 1; font-size: 14px; line-height: 24px; color: var(--ink-700); transition: opacity var(--duration-quick) var(--ease-smooth-out); }
+  .room {
+    padding-top: calc(var(--masthead-top) + var(--masthead-size) * 1.24 + 24px);
+    padding-bottom: calc(112px + var(--floor));
+  }
+  .cue-short { display: none; }
+  .room-copy { width: min(37vw, 540px); }
+  .note, .sheet, .bubble {
+    background-color: var(--paper);
+    box-shadow: 0 1px 2px #34291a24, 0 6px 12px -6px #37261540, 0 25px 36px -26px #2c210e36;
+  }
+  .note {
+    position: relative;
+    width: min(100%, 458px);
+    margin: clamp(24px, 4.8svh, 48px) 0 clamp(20px, 4svh, 40px);
+    border-radius: 4px;
+    rotate: -1.4deg;
+    background-image: linear-gradient(90deg, transparent 5%, #ce776457 5% calc(5% + 1px), transparent 0),
+      repeating-linear-gradient(transparent 0 35px, #62859c22 35px 36px);
+    background-position: 0 0, 0 17px;
+    transition: rotate 220ms var(--ease-smooth-out);
+  }
+  .note:has(.motto:not([hidden])) { rotate: 1.4deg; }
+  .note:has(.motto[data-flipped="true"]:not([hidden])) { rotate: -1.4deg; }
+  .note::before, .sheet::before {
+    content: "";
+    position: absolute;
+    width: 104px;
+    height: 28px;
+    left: 50%;
+    top: 0;
+    translate: -50% -50%;
+    rotate: 4deg;
+    background: repeating-linear-gradient(90deg, transparent 0 3px, #fff2 3px 4px), var(--tape);
+    pointer-events: none;
+  }
+  .lead, .motto {
+    padding: 24px 8% 28px 10%;
+    min-height: 168px;
+    width: 100%;
+    text-align: left;
+    cursor: pointer;
+    color: inherit;
+  }
+  .lead:not([hidden]) { display: block; }
+  .meta { display: flex; align-items: center; gap: 12px; color: var(--ink-600); font-size: 14px; line-height: 20px; }
+  .meta b { color: var(--accent); margin-right: auto; }
+  .lead strong {
+    display: block;
+    margin-top: 14px;
+    padding-right: 40px;
+    font-size: clamp(20px, 1.85vw, 27px);
+    font-weight: 600;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+  .lead > :global(svg) { position: absolute; bottom: 34px; right: 42px; font-size: 26px; color: var(--accent); transition: transform 180ms; }
+  .lead:hover > :global(svg) { transform: translate(3px, -3px); }
+  .motto:not([hidden]) { display: grid; align-items: center; }
+  .motto span { grid-area: 1 / 1; font-size: 17px; line-height: 1.8; color: var(--ink-700); transition: opacity var(--duration-quick) var(--ease-smooth-out); }
   .motto span[data-inactive] { opacity: 0; visibility: hidden; }
-  .record { position: relative; display: flex; align-items: flex-end; gap: 14px; }
+  .fold { position: absolute; right: 0; bottom: 0; width: 42px; height: 42px; cursor: pointer; }
+  .fold::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 22px;
+    height: 22px;
+    background: linear-gradient(135deg, #c4bca9 49%, #8d86733b 50%);
+    box-shadow: -2px -2px 4px #22170d22;
+    transition: scale 180ms;
+    transform-origin: right bottom;
+  }
+  .fold:hover::after { scale: 1.35; }
+  .room-actions, .record { display: flex; align-items: center; gap: 12px; }
+  .record { position: relative; }
   .record :global(.float-note) { position: absolute; top: 0; left: 0; color: var(--ink-400); opacity: 0; pointer-events: none; }
   .record :global(.float-note svg) { display: block; width: 100%; height: 100%; }
-  .record-copy { display: flex; flex-direction: column; gap: 2px; margin: 0; padding-bottom: 6px; }
-  .record-slot { display: grid; align-items: start; }
-  .record-slot > * { grid-area: 1 / 1; transition: opacity var(--duration-quick) var(--ease-smooth-out); }
-  .record-title { font-size: 13px; line-height: 18px; font-weight: 500; color: var(--ink-800); }
-  .record-hint { font-size: 12px; line-height: 17px; color: var(--ink-600); }
-  .record [data-active],
-  .record [data-bside],
-  .record:has(record-player[data-playing]) [data-idle],
-  .record:has(record-player[data-playing][data-b-side]) [data-active] { opacity: 0; visibility: hidden; }
-  .record:has(record-player[data-playing]:not([data-b-side])) [data-active],
-  .record:has(record-player[data-playing][data-b-side]) [data-bside] { opacity: 1; visibility: visible; }
-  .record-keys { position: relative; display: flex; width: min(240px, 100%); height: 28px; margin-top: 6px; user-select: none; }
+  .record-copy { display: grid; font-size: 16px; line-height: 1.5; font-weight: 500; }
+  .record-hint { font-size: 13px; font-weight: 400; color: var(--ink-600); }
+  .play-icon, .piano-toggle { display: grid; place-items: center; border-radius: 50%; flex: none; }
+  .play-icon { width: 32px; height: 32px; border: 1px solid currentColor; }
+  .piano-toggle { width: 40px; height: 40px; cursor: pointer; }
+  .piano-toggle:is(:hover, [aria-expanded="true"]) { background: var(--stub); color: var(--accent); }
+  .record [data-active], .record [data-bside],
+  .record :global(record-player:not([data-playing])) .play-icon :global(svg:last-child),
+  .record :global(record-player[data-playing]) .play-icon :global(svg:first-child),
+  .record :global(record-player[data-playing]) [data-idle] { display: none; }
+  @media (min-width: 48rem) {
+    .record :global(record-player[data-playing]:not([data-b-side])) [data-active],
+    .record :global(record-player[data-b-side]) [data-bside] { display: block; }
+  }
+  .record-keys:not([hidden]) {
+    position: absolute;
+    z-index: 1;
+    top: 100%;
+    display: flex;
+    width: min(320px, 85vw);
+    height: 46px;
+    user-select: none;
+    box-shadow: var(--shadow-card);
+  }
   .key-white { flex: 1; padding: 0; border: 1px solid var(--ink-300); border-left-width: 0; background: var(--surface); cursor: pointer; transition: background-color 120ms ease-out; }
   .key-white:first-child { border-left-width: 1px; border-radius: 3px 0 0 3px; }
   .key-last { border-radius: 0 3px 3px 0; }
@@ -789,45 +906,88 @@ const deferredSprites = await Promise.all(
   }
   .key-white:focus-visible, .key-black:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; z-index: 2; }
   .record-keys [data-lit] { background: var(--accent); }
-  .cue { position: absolute; left: var(--gutter); bottom: 28px; display: inline-flex; align-items: center; gap: 8px; color: var(--ink-600); font-size: 12px; font-weight: 500; }
-  .cue svg { width: 14px; height: 14px; animation: nudge 1.8s ease-in-out infinite; }
+  .cue {
+    position: absolute;
+    bottom: calc(32px + var(--floor));
+    left: var(--gutter);
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    height: 44px;
+    padding: 0 18px;
+    background: var(--stub);
+    box-shadow: 0 1px 3px #56320b24;
+    border-radius: 24px;
+    font-size: 15px;
+    font-weight: 500;
+  }
+  .cue :global(svg) { animation: nudge 1.8s ease-in-out infinite; }
   @keyframes nudge { 50% { translate: 0 4px; } }
-
   .hello, .credits { display: flex; align-items: center; }
-  .hello-copy { display: flex; flex-direction: column; gap: 14px; width: min(480px, 46%); margin-left: 46%; }
-  .bubble { position: relative; align-self: flex-start; padding: 18px 22px; border: 1px solid var(--line); border-radius: 16px; background: color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter: blur(10px); box-shadow: var(--shadow-card); }
-  .bubble::before { content: ""; position: absolute; left: -8px; top: 26px; width: 14px; height: 14px; border-left: 1px solid var(--line); border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 92%, transparent); rotate: 45deg; }
-  .bubble p { margin: 6px 0 0; font-size: 14px; line-height: 23px; color: var(--ink-500); }
-  .contacts { padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; background: color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter: blur(10px); box-shadow: var(--shadow-card); }
-  .contacts > :global(:last-child) { border-bottom: 0; }
-  .home-tools-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0 8px; border-bottom: 1px solid var(--ink-100); font-family: var(--font-mono); font-size: 10px; }
-  .home-tools-head h3 { margin: 0; font-weight: 500; letter-spacing: .06em; color: var(--ink-400); }
-  .home-tools-head a { color: var(--accent); font-weight: 500; text-decoration: none; }
-  .home-tools-head a:focus-visible, .home-tool-row:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
-  .home-tools { container-type: inline-size; container-name: home-tools; }
-  .home-tool-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--ink-100); text-decoration: none; color: inherit; }
-  .home-tool-row:active .home-tool-name, .home-post-row:active .home-post-title { color: var(--accent); }
-  .home-tool-row img { width: 20px; height: 20px; border-radius: 5px; object-fit: contain; flex-shrink: 0; }
-  .home-tool-copy { min-width: 0; flex: 1; display: flex; align-items: baseline; gap: 8px; }
-  .home-tool-name { font-size: 12px; font-weight: 500; color: var(--ink-700); white-space: nowrap; flex-shrink: 0; transition: color 150ms ease-out; }
-  .home-post-title { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 500; color: var(--ink-700); transition: color 150ms ease-out; }
-  .home-tool-summary { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; color: var(--ink-400); }
-  .home-tool-meta { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; font-family: var(--font-mono); font-size: 10px; color: var(--ink-400); transition: color 150ms ease-out; }
-  /* 退让顺序：先隐去次要类型词，再把简介折到第二行，最后才截断 */
-  @container home-tools (max-width: 420px) {
-    .home-tool-kind { display: none; }
+  .hello { padding-block: 56px calc(56px + var(--floor)); z-index: 4; pointer-events: none; }
+  .sheet, .bubble, .hello .cue { pointer-events: auto; }
+  .hello-copy { width: 100%; display: grid; grid-template-columns: 42% 58%; align-items: start; }
+  .sheet { position: relative; grid-column: 2; grid-row: 1; padding: 40px min(3.35vw, 48px) 36px; border-radius: 4px; }
+  .sheet::before { rotate: -3deg; }
+  .bubble {
+    grid-column: 1;
+    grid-row: 1;
+    position: relative;
+    justify-self: end;
+    margin-right: 5vw;
+    padding: 24px 32px 16px;
+    border-radius: 32px 26px 30px 26px;
+    rotate: -3deg;
   }
-  @container home-tools (max-width: 340px) {
-    .home-tool-row:not(.home-post-row) { align-items: flex-start; }
-    .home-tool-copy { flex-direction: column; gap: 2px; }
-    .home-tool-summary { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-    .home-tool-row:not(.home-post-row) .home-tool-meta { padding-top: 2px; }
+  .bubble::before {
+    content: "";
+    position: absolute;
+    bottom: -24px;
+    left: 34px;
+    width: 42px;
+    height: 30px;
+    clip-path: polygon(27% 0, 100% 0, 0 100%);
+    background: var(--paper);
   }
-  @media (hover: hover) {
-    .home-tools-head a:hover { text-decoration: underline; text-underline-offset: 3px; }
-    .home-tool-row:hover .home-tool-name, .home-post-row:hover .home-post-title, .home-tool-row:hover .home-tool-meta { color: var(--accent); }
+  .contacts { display: flex; flex-wrap: wrap; width: 170px; gap: 0 6px; margin-top: 4px; font-size: 17px; }
+  .hello .cue { left: auto; right: calc(50% + 8vw); }
+  .home-tools-head, .home-tools-head a, .home-tool-row { display: flex; align-items: center; }
+  .home-tools-head { justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+  .home-tools-head a { min-height: 44px; gap: 6px; font-size: 15px; color: var(--accent); white-space: nowrap; }
+  .home-tools-head a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .home-tools { margin-top: 24px; }
+  .home-tool-row { min-height: 58px; gap: 12px; padding: 10px 0; font-size: 17px; line-height: 1.5; }
+  .home-tool-row + .home-tool-row { border-top: 1px solid color-mix(in srgb, var(--ink-800) 13%, transparent); }
+  .home-tool-row > :global(svg) { flex: none; margin-left: auto; color: var(--ink-600); }
+  .home-tool-row img { width: 32px; height: 32px; border-radius: 7px; }
+  .home-tool-copy b { display: inline-block; min-width: 116px; font-size: 18px; font-weight: 500; }
+  .home-tool-copy small { font-size: 15px; color: var(--ink-600); }
+  .home-post-row { gap: 20px; min-height: 56px; align-items: center; }
+  .home-post-row time { font: 14px var(--font-mono); color: var(--ink-600); }
+  .home-post-row > span { min-width: 0; text-wrap: pretty; overflow-wrap: anywhere; }
+  .home-post-row > :global(svg) { align-self: center; }
+  .home-tool-row:hover, .home-tool-row:hover > :global(svg), .cue:hover, .lead:hover strong { color: var(--accent); }
+  .scene :is(a, button):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  @media (max-width: 75rem), (max-height: 48rem) {
+    .hello { padding-block: 36px calc(36px + var(--floor)); }
+    .sheet { padding: 24px; }
+    .home-tool-row { min-height: 46px; padding: 8px 0; font-size: 15px; }
+    .home-post-row { gap: 12px; }
+    .home-tools { margin-top: 12px; }
+    .home-tool-copy b { font-size: 16px; min-width: 100px; }
+    .home-tool-copy small { font-size: 14px; }
+    .hello h2 { font-size: 26px; }
+    .bubble { padding: 14px 20px 10px; }
+    home-story { --masthead-top: 5svh; }
   }
-
+  @media (max-width: 63.999rem) {
+    .home-tool-copy b, .home-tool-copy small { display: block; }
+    .room-copy { width: 40vw; }
+    .record-copy { font-size: 14px; }
+    .record-hint { font-size: 12px; }
+    .hello .cue { display: none; }
+    .lead strong { font-size: 18px; }
+  }
   .credits-copy { display: flex; flex-direction: column; gap: 12px; width: 40%; }
   home-story[data-rolling] :global(.roll) { animation-play-state: running; }
 
@@ -850,23 +1010,99 @@ const deferredSprites = await Promise.all(
   home-story:not([data-ready]) .story-night { background: #0a0d0c; }
 
   @media (max-width: 47.999rem) {
-    home-story { --masthead-top: 52px; }
-    .stage-fg-plates { display: none; }
-    .mobile-scrim { display: block; }
-    .sprite { left: var(--xn); bottom: calc(var(--bn) + var(--toolbar-h)); height: var(--hn); }
-    .scene { padding: 48px 20px 34svh; }
-    .hello-copy, .credits-copy { width: 100%; margin-left: 0; }
-    .rail, .cue, .intro-extra, .bubble::before { display: none; }
-    .season-chip { top: 12px; right: 12px; }
+    home-story { --masthead-top: 22px; --masthead-size: min(15vw, 68px); --gutter: clamp(16px, 6vw, 32px); }
+    .stage-fg-plates, .rail, .hello .cue { display: none; }
+    .stage-plane[data-plane="s1-scene"] {
+      width: max(250cqw, 122cqh);
+      height: auto;
+      aspect-ratio: 16/9;
+      inset: auto auto 4.55% 50%;
+      translate: -66% 0;
+      mask-image: linear-gradient(transparent, #000 28%);
+    }
+    .stage-plane[data-plane="s2-scene"] { translate: min(23%, calc(50% - 50cqw)) 0; }
+    home-story[data-terrace] .mobile-scrim { opacity: 0; }
+    .backdrop { background: var(--paper); }
+    .mobile-scrim { display: block; background: linear-gradient(var(--bg) 0%, color-mix(in srgb, var(--bg) 80%, transparent) 40%, transparent 65%); }
+    .sprite { left: var(--xn); bottom: calc(var(--bn) + var(--toolbar-h) + var(--floor)); height: var(--hn); }
+    home-story[data-night] [data-sprite="feifei"] { height: 9.5cqh; }
+    .window-trigger {
+      left: 10%;
+      top: var(--copy-bottom, 50%);
+      width: 88%;
+      height: 24%;
+      max-height: calc(100% - var(--copy-bottom, 50%) - var(--floor) - var(--toolbar-h) - 40px);
+    }
+    .room { padding-top: calc(var(--masthead-top) + var(--masthead-size) * 1.24 + 10px); padding-bottom: calc(var(--floor) + var(--toolbar-h) + 136px); }
+    .room-copy, .credits-copy { width: 100%; }
+    .note {
+      width: 100%;
+      margin: 25px 0 16px;
+      background-size: auto, 100% 28px;
+      background-position: 0 0, 0 12px;
+      background-image: linear-gradient(90deg, transparent 5%, #ce776457 5% calc(5% + 1px), transparent 0),
+        repeating-linear-gradient(transparent 0 27px, #62859c22 27px 28px);
+    }
+    .note::before, .sheet::before { width: 72px; height: 20px; }
+    .lead, .motto { min-height: 124px; padding: 17px 6% 16px 8%; }
+    .lead strong { margin-top: 6px; font-size: clamp(17px, 5.1vw, 22px); line-height: 1.4; }
+    .lead > :global(svg) { font-size: 22px; bottom: 26px; }
+    .meta { font-size: 13px; gap: 8px; }
+    .motto span { font-size: 15px; line-height: 1.75; }
+    .room-actions { gap: 8px; justify-content: space-between; }
+    .record { gap: 0; justify-content: space-between; background: var(--stub); border-radius: 6px; }
+    .record-copy { font-size: clamp(12px, 3.33vw, 14px); line-height: 1.15; text-wrap: balance; }
+    .record-title:lang(zh) { white-space: nowrap; }
+    .record-hint, .play-icon { display: none; }
+    .piano-toggle { width: 38px; height: 44px; font-size: 14px; }
+    .record-keys:not([hidden]) { top: auto; bottom: calc(100% + 6px); }
+    .cue:lang(en) .cue-long { display: none; }
+    .cue:lang(en) .cue-short { display: inline; }
+    .cue { bottom: calc(var(--floor) + var(--toolbar-h)); left: 16px; height: 40px; gap: 4px; padding: 0 12px; font-size: 13px; }
+    .hello { padding: 40px 16px calc(var(--floor) + var(--toolbar-h) + 6px); align-items: end; }
+    .hello-copy { display: flex; flex-direction: column; gap: 32px; }
+    .sheet { width: 100%; padding: 12px 18px; }
+    .hello h2 { font-size: 23px; line-height: 1.25; }
+    .home-tools-head { margin: 0; }
+    .home-tools-head a { min-height: 40px; font-size: 13px; }
+    .home-tools { margin-top: 10px; }
+    .home-tool-row { gap: 10px; padding: 5px 0; min-height: 47px; line-height: 1.35; }
+    .home-tool-row > :global(svg) { display: none; }
+    .home-tool-row img { width: 30px; height: 30px; }
+    .home-tool-copy b, .home-tool-copy small { display: block; }
+    .home-tool-copy b { font-size: 15px; }
+    .home-tool-copy small { font-size: 13px; }
+    .home-post-row { padding: 8px 0; min-height: 42px; line-height: 1.5; align-items: baseline; gap: 12px; }
+    .home-post-row time { font-size: 12px; }
+    .home-post-row > span { text-wrap: balance; }
+    .home-post-row .phrase { display: inline-block; max-width: 100%; }
+    .bubble { margin: 0 0 0 34%; padding: 10px 16px 5px; border-radius: 14px; rotate: -1deg; }
+    .bubble::before { bottom: 36px; left: -18px; clip-path: polygon(50% 0,100% 50%,0 63%); }
+    .contacts { margin: 0; width: 148px; font-size: 15px; }
+    .season-chip { top: 8px; right: 12px; padding: 0 4px 0 8px; gap: 4px; }
+    .season-chip .season-label { font-size: 0; }
+    home-story[data-season] .season-label { gap: 0; }
+    .credits { padding: 48px 20px 34svh; }
     .scene.pond { --pond-height: min(66.6667vw, max(33.4vw, calc(var(--stage-h) * .42))); }
-    .pond-copy { padding: 48px 20px 32px; }
+    .pond-copy { min-height: calc(var(--stage-h) - var(--pond-height) - var(--floor) - var(--toolbar-h)); padding: 48px 20px 32px; }
   }
 
-  .room { padding-top: calc(var(--masthead-top) + var(--masthead-size) * 1.15 + 16px); }
-
+  @media (max-width: 47.999rem) and (max-height: 46rem) {
+    home-story { --masthead-top: 12px; --masthead-size: 12vw; --gutter: 16px; }
+    .room { padding-top: calc(var(--masthead-top) + var(--masthead-size) * 1.24 + 5px); }
+    .note { margin: 17px 0 12px; }
+    .lead { min-height: 100px; padding-block: 12px; }
+    .lead strong { margin-top: 2px; font-size: 17px; }
+    .cue { font-size: 13px; padding-inline: 12px; }
+    .cue-short { display: inline; }
+    .cue-long { display: none; }
+  }
+  @media (max-width: 23.5rem) {
+    home-story { --masthead-size: min(13vw, 8svh); }
+  }
   @media (prefers-reduced-motion: reduce) {
-    .cue svg { animation: none; }
-    .motto, .motto span, .record-slot > *, .rail-label, .rail-dot, .key-white, .key-black { transition: none; }
+    .cue :global(svg) { animation: none; }
+    .note, .motto span, .fold::after, .lead > :global(svg), .rail-label, .rail-dot, .key-white, .key-black { transition: none; }
     .season-chip:not([hidden]) { display: none; }
     .window-aperture[data-scenery-ready] .scenery { opacity: 0; }
     .window-aperture[data-scenery-ready] .view { visibility: visible; }
@@ -885,11 +1121,11 @@ const deferredSprites = await Promise.all(
 
   // 关键帧：[进度, 宽屏 x %, 宽屏 x cqh, 窄屏 x %, 窄屏 x cqh, 透明度]。四个场景分别停在进度 0、1、2、3。
   const sprites: Record<string, Sprite> = {
-    sofa: { keys: [[0, 68, 0, 56, 0, 1], [0.3, 68, 0, 56, 0, 1], [0.44, 72, 0, 59, 0, 0], [3, 72, 0, 59, 0, 0]] },
+    sofa: { keys: [[0, 71, 0, 50, 0, 1], [0.3, 71, 0, 50, 0, 1], [0.44, 72, 0, 59, 0, 0], [3, 72, 0, 59, 0, 0]] },
     walker: {
       keys: [
-        [0, 68, -9.9, 56, -3.4, 0], [0.28, 68, -9.9, 56, -3.4, 0], [0.4, 66, -9.9, 55, -3.4, 1],
-        [0.9, 20, 0, 72, 0, 1], [1.25, 20, 0, 72, 0, 1], [1.8, 72, 0, 62, 0, 1], [1.88, 72, 0, 62, 0, 0],
+        [0, 71, -11, 50, -6, 0], [0.28, 71, -11, 50, -6, 0], [0.4, 66, -9.9, 55, -3.4, 1],
+        [0.9, 23, 0, 20, 0, 1], [1.25, 23, 0, 20, 0, 1], [1.8, 72, 0, 62, 0, 1], [1.88, 72, 0, 62, 0, 0],
         [2.14, 72, 0, 62, 0, 0], [2.24, 70, 0, 60, 0, 1], [2.82, 16, 0, 22, 0, 1], [2.9, 16, 0, 22, 0, 0], [3, 16, 0, 22, 0, 0],
       ],
       steps: 7,
@@ -901,7 +1137,7 @@ const deferredSprites = await Promise.all(
     photographer: { keys: [[0, 16, 0, 22, 0, 0], [2.82, 16, 0, 22, 0, 0], [2.92, 16, 0, 22, 0, 1], [3, 16, 0, 22, 0, 1]] },
     feifei: {
       keys: [
-        [0, 68, 28, 56, 9.6, 1], [0.45, 68, 28, 56, 9.6, 1], [1, 20, -21, 72, -12, 1], [1.35, 20, -21, 72, -12, 1],
+        [0, 90, 0, 81, 0, 1], [0.45, 90, 0, 81, 0, 1], [1, 11, 0, 9, 0, 1], [1.35, 11, 0, 9, 0, 1],
         [1.95, 72, -34, 62, -13, 1], [2.28, 72, -34, 62, -13, 1], [2.95, 16, 22, 22, 11, 1], [3, 16, 22, 22, 11, 1],
       ],
       steps: 5,
@@ -1006,8 +1242,10 @@ const deferredSprites = await Promise.all(
       }));
       const sofa = cast.find(({ element }) => element.dataset.sprite === "sofa")!.element;
       const feifeiButton = cast.find(({ element }) => element.dataset.sprite === "feifei")?.element;
+      const bubble = this.querySelector<HTMLElement>(".bubble")!;
       const masthead = this.querySelector<HTMLElement>("[data-story-masthead]")!;
       const art = this.querySelector<HTMLElement>("[data-story-art]")!;
+      const windowTrigger = this.querySelector<HTMLButtonElement>(".window-trigger")!;
       const travelFar = this.querySelector<HTMLElement>("[data-travel-far]");
       const seasonCanvas = this.querySelector<HTMLCanvasElement>("[data-story-season]")!;
       const seasonChip = this.querySelector<HTMLElement>("[data-season-chip]")!;
@@ -1037,7 +1275,7 @@ const deferredSprites = await Promise.all(
       const mottoA = mottoToggle?.querySelector<HTMLElement>("[data-motto-a]") ?? null;
       const mottoB = mottoToggle?.querySelector<HTMLElement>("[data-motto-b]") ?? null;
       const recordPlayer = this.querySelector<HTMLElement>("record-player");
-      const turntable = recordPlayer?.querySelector("button");
+      const turntable = recordPlayer?.querySelector("svg");
       const recordRow = this.querySelector<HTMLElement>(".record");
       const keyboard = this.querySelector<HTMLElement>(".record-keys");
       const keys = new Map(
@@ -1055,6 +1293,7 @@ const deferredSprites = await Promise.all(
       let stageTop = 0;
       let tops: number[] = [];
       let sofaDrop = 0;
+      let stageHeight = 0;
       let active = -1;
       let frame = 0;
       let pointerX = 0;
@@ -1082,16 +1321,19 @@ const deferredSprites = await Promise.all(
         stageTop = header?.offsetHeight ?? 0;
         this.style.setProperty("--stage-top", `${stageTop}px`);
         tops = scenes.map((scene) => scene.getBoundingClientRect().top + scrollY - stageTop);
-        // 手机首屏放不下文案和沙发时，沙发先沉到文案下方，随文案滚走再升起
-        const copyBottom = copies[0].getBoundingClientRect().bottom + scrollY;
-        sofaDrop = narrowScreen.matches ? Math.max(0, copyBottom + 12 - stageTop - sofa.offsetTop) : 0;
+        stageHeight = castLayer.clientHeight;
+        const copyBottom = copies[0].getBoundingClientRect().bottom + scrollY - stageTop;
+        castLayer.style.setProperty("--copy-bottom", `${copyBottom}px`);
+        sofaDrop = narrowScreen.matches ? Math.max(0, copyBottom + 12 - sofa.offsetTop) : 0;
       };
 
       const progress = () => {
         let value = 0;
         for (let k = 0; k < tops.length - 1; k++) {
           if (scrollY >= tops[k]) {
-            value = k + Math.min(1, (scrollY - tops[k]) / (tops[k + 1] - tops[k]));
+            // 矮屏先读完当前幕，避免联系方式还没滚进来，人物就已经走向片尾。
+            const start = Math.max(tops[k], tops[k + 1] - stageHeight);
+            value = k + Math.min(1, Math.max(0, scrollY - start) / (tops[k + 1] - start));
           }
         }
         return value;
@@ -1150,6 +1392,10 @@ const deferredSprites = await Promise.all(
           const bob = moving ? -Math.abs(Math.sin(raw * Math.PI * (sprite.steps ?? 0))) * (sprite.lift ?? 0) : 0;
           element.style.setProperty("--xw", `calc(${value[1]}% + ${value[2]}cqh)`);
           element.style.setProperty("--xn", `calc(${value[3]}% + ${value[4]}cqh)`);
+          if (element === feifeiButton && narrowScreen.matches) {
+            const scale = 1 - .5 * smooth(.45, 1, p);
+            element.style.setProperty("--hn", `min(${30 * scale}cqw, ${15 * scale}cqh)`);
+          }
           element.style.opacity = String(value[5]);
           if (element.dataset.sprite === "sofa" || element.dataset.sprite === "feifei") {
             element.inert = value[5] < 0.05;
@@ -1158,19 +1404,12 @@ const deferredSprites = await Promise.all(
         }
         this.style.setProperty("--sprite-drop", `${Math.max(0, sofaDrop - scrollY)}px`);
         masthead.style.opacity = String(1 - smooth(0.18, 0.56, p));
-        // 手机上文案比舞台高，页名要跟文案同速离开，否则会被滚上来的文案压住
-        if (narrowScreen.matches) {
-          masthead.style.transform = `translateY(${-Math.max(0, scrollY)}px)`;
-        } else {
-          const titlePx = usePointer ? -pointerX * 4 : 0;
-          const titlePy = usePointer ? -pointerY * 3 : 0;
-          masthead.style.transform = still
-            ? ""
-            : `translate3d(${titlePx.toFixed(2)}px, calc(${(-Math.min(p, 1) * 32).toFixed(2)}cqh + ${titlePy.toFixed(2)}px), 0)`;
-        }
+        // 签名和简介同步离开，保留鼠标造成的轻微视差。
+        masthead.style.transform = `translate3d(${-pointerX * 4}px, ${-Math.max(0, scrollY) - pointerY * 3}px, 0)`;
         const artFade = 1 - smooth(0.2, 0.62, p);
         art.style.setProperty("--art-fade", String(artFade));
         art.inert = artFade < 0.05;
+        windowTrigger.inert = art.inert;
         nightAmount = smooth(1.38, 1.76, p);
         this.style.setProperty("--night-amount", String(nightAmount));
         backdrop?.setNight(nightAmount);
@@ -1179,14 +1418,17 @@ const deferredSprites = await Promise.all(
           const enter = smooth(from, to, p);
           const leave = leaveFrom === undefined || leaveTo === undefined ? 0 : smooth(leaveFrom, leaveTo, p);
           copy.style.opacity = String(enter * (1 - leave));
-          copy.style.transform = still ? "" : `translateY(${(1 - enter) * 40}px)`;
+          copy.style.transform = still || enter === 1 ? "" : `translateY(${(1 - enter) * 40}px)`;
         };
         copies[0].style.opacity = String(1 - smooth(0.35, 0.68, p));
         reveal(copies[1], 0.62, 0.94, 1.32, 1.62);
+        // 桌面端的对话框要停在挥手人物上方，不能从脸上滑过。
+        bubble.style.translate = narrowScreen.matches || p <= .62 ? "" : `0 ${Math.min(0, scrollY - tops[1])}px`;
         reveal(copies[2], 1.56, 1.92, 2.32, 2.62);
         reveal(copies[3], 2.6, 2.92);
 
         this.toggleAttribute("data-night", p > 1.55);
+        this.toggleAttribute("data-terrace", p >= 0.6 && p < 1.55);
         this.toggleAttribute("data-rolling", p > 1.7 && p < 2.5);
         const current = Math.min(scenes.length - 1, Math.max(0, Math.round(p)));
         if (current !== active) {
@@ -1324,7 +1566,7 @@ const deferredSprites = await Promise.all(
           const { midi, velocity, duration, jam, bSide } = (event as CustomEvent<RecordNote>).detail;
           lightKey(midi, Math.min(900, duration * 1000));
           // 只跟一拍以上的长音，从键盘右端往右上（或 B 面向右下）飘，不压文字
-          if (!jam && keyboard && duration >= 0.6 && performance.now() - lastKeyNote >= 450) {
+          if (!jam && keyboard && !keyboard.hidden && duration >= 0.6 && performance.now() - lastKeyNote >= 450) {
             lastKeyNote = performance.now();
             const lift = Math.min(1, Math.max(0, (midi - 64) / 24));
             const box = keyboard.getBoundingClientRect();
@@ -1358,6 +1600,25 @@ const deferredSprites = await Promise.all(
         },
         { signal: events.signal },
       );
+      const pianoToggle = this.querySelector<HTMLButtonElement>(".piano-toggle");
+      pianoToggle?.addEventListener("click", () => {
+        if (!keyboard) {
+          return;
+        }
+        keyboard.hidden = !keyboard.hidden;
+        pianoToggle.setAttribute("aria-expanded", String(!keyboard.hidden));
+      }, { signal: events.signal });
+
+      const fold = this.querySelector<HTMLButtonElement>(".fold");
+      const lead = this.querySelector<HTMLAnchorElement>(".lead");
+      fold?.addEventListener("click", () => {
+        if (!lead || !mottoToggle) {
+          return;
+        }
+        lead.hidden = !lead.hidden;
+        mottoToggle.hidden = !lead.hidden;
+        fold.setAttribute("aria-pressed", String(lead.hidden));
+      }, { signal: events.signal });
       const isMottoFlipped = () => manualMottoFlipped ?? document.documentElement.dataset.theme === "dark";
       const syncMotto = () => {
         if (!mottoToggle || !mottoA || !mottoB) {
@@ -1481,6 +1742,7 @@ const deferredSprites = await Promise.all(
 
       const resizeObserver = new ResizeObserver(refresh);
       resizeObserver.observe(this);
+      resizeObserver.observe(copies[0]);
       this.dataset.season = season;
       syncSeasonMotion();
       measure();

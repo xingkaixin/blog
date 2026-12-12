@@ -1,4 +1,5 @@
 ---
+import { ArrowUpRight, Camera, CaretLeft, CaretRight } from "@phosphor-icons/react/ssr";
 import { localeFromPath } from "@/lib/i18n";
 import { homeMessages } from "@/lib/messages/home";
 
@@ -30,113 +31,72 @@ const formattedKm = (km: number) => km.toLocaleString(locale === "en" ? "en-US" 
   data-locale={locale}
   data-scenes={JSON.stringify(scenes)}
 >
-  <button type="button" class="window-trigger" aria-label={t.travel.windowAction}></button>
-  <div class="ticket-stub">
-    <button type="button" class="ticket-route-btn" aria-label={t.travel.windowAction}>
-      <span class="ticket-route" data-ticket-route>{t.travel.routePrefix} {first.name} · {formattedKm(first.km)} km</span>
-      <span class="ticket-progress" data-ticket-progress>1/{scenes.length}</span>
-    </button>
-    <a class="ticket-link" data-ticket-link href={first.albumHref}>{t.travel.openRoll}</a>
-  </div>
+  <button type="button" class="ticket-route-btn" data-previous aria-label={t.travel.previous}>
+    <CaretLeft size={16} aria-hidden="true" />
+  </button>
+  <a class="ticket-link" data-ticket-link href={first.albumHref} title={`${t.travel.routePrefix} ${first.name} · ${formattedKm(first.km)} km · 1/${scenes.length}`}>
+    <Camera size={17} aria-hidden="true" />
+    <b data-ticket-route>{first.name}</b>
+    <span>{t.travel.openRoll}</span>
+    <ArrowUpRight size={14} aria-hidden="true" />
+  </a>
+  <button type="button" class="ticket-route-btn" aria-label={t.travel.windowAction}>
+    <CaretRight size={16} aria-hidden="true" />
+  </button>
 </travel-window>
 
 <style>
-  /* 与 HomeStory 的 16:9 舞台完全重合，使热区与窗楣车票精准贴合木窗 */
   travel-window {
     position: absolute;
-    top: 50%;
-    left: 50%;
-    width: max(110cqw, calc(110cqh * 16 / 9));
-    height: max(110cqh, calc(110cqw * 9 / 16));
-    translate: -50% -50%;
-    z-index: 1;
-    opacity: var(--art-fade, 1);
-    pointer-events: none;
-  }
-
-  .window-trigger {
-    position: absolute;
-    left: 51.6%;
-    top: 12.8%;
-    width: 39.2%;
-    height: 54.0%;
-    padding: 0;
-    border: 0;
-    border-radius: 6px;
-    background: none;
-    cursor: pointer;
-    pointer-events: auto;
-  }
-  .window-trigger:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 4px;
-  }
-
-  .ticket-stub {
-    position: absolute;
-    left: 51.8%;
-    top: 9.2%;
-    z-index: 2;
-    display: inline-flex;
+    top: calc(var(--stage-h) * .076);
+    left: 54%;
+    display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 4px 6px 4px 10px;
-    border: 1px dashed color-mix(in srgb, var(--pond-caption-ink) 32%, transparent);
+    color: var(--ink-800);
+    background: var(--stub);
+    outline: 1px solid color-mix(in srgb, var(--pond-caption-ink) 24%, transparent);
+    outline-offset: -4px;
     border-radius: 5px;
-    background: var(--pond-caption-paper);
-    color: var(--pond-caption-ink);
     box-shadow: var(--shadow-card);
-    transform: rotate(-0.8deg);
-    pointer-events: auto;
+    rotate: -1deg;
+    opacity: var(--art-fade, 1);
   }
-  .ticket-route-btn {
+  .ticket-route-btn, .ticket-link {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 0;
-    border: 0;
-    background: none;
+    justify-content: center;
     color: inherit;
-    font-family: var(--font-mono);
-    font-size: 10.5px;
-    line-height: 1.3;
-    font-variant-numeric: tabular-nums;
     cursor: pointer;
-    white-space: nowrap;
-  }
-  .ticket-route-btn:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-    border-radius: 3px;
-  }
-  .ticket-route {
-    font-weight: 600;
-  }
-  .ticket-progress {
-    opacity: 0.68;
+    height: 48px;
+    min-width: 44px;
   }
   .ticket-link {
-    flex-shrink: 0;
-    padding: 3px 8px;
-    border-radius: 4px;
-    background: var(--accent);
-    color: #fff;
-    font-family: var(--font-mono);
-    font-size: 10px;
-    line-height: 1.25;
+    height: 40px;
+    gap: 6px;
+    padding: 0 14px;
+    border-inline: 1px dashed var(--ink-200);
+    font-size: 14px;
     white-space: nowrap;
-    text-decoration: none;
-    transition: filter var(--duration-quick) var(--ease-smooth-out);
   }
-  .ticket-link:active { filter: brightness(0.95); }
-  @media (hover: hover) {
-    .ticket-route-btn:hover .ticket-route { color: var(--accent); }
-    .ticket-link:hover { filter: brightness(1.1); }
-  }
-  .ticket-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .ticket-link b { margin-right: 6px; font-size: 16px; font-weight: 600; }
+  .ticket-route-btn:hover, .ticket-link:hover { color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
+  @media (max-width: 64rem) {
+    .ticket-link span { display: none; }
+  }
   @media (max-width: 47.999rem) {
-    travel-window { display: none; }
+    travel-window { position: static; rotate: 1deg; }
+    .ticket-route-btn { height: 44px; min-width: 38px; }
+    .ticket-link { padding: 0 6px; gap: 4px; min-width: 72px; }
+    .ticket-link b { font-size: 13px; margin: 0; }
+    .ticket-link :global(svg:last-child) { display: none; }
+    :global(html[lang="en"]) .ticket-link b { font-size: 11px; }
+  }
+  @media (max-width: 23.5rem) {
+    .ticket-link :global(svg) { display: none; }
+    .ticket-link { min-width: 52px; }
+    .ticket-route-btn { min-width: 34px; }
   }
 </style>
 
@@ -170,9 +130,8 @@ const formattedKm = (km: number) => km.toLocaleString(locale === "en" ? "en-US" 
       const sceneryCanvas = aperture?.querySelector<HTMLCanvasElement>(".scenery") ?? null;
       const stamp = aperture?.querySelector<HTMLElement>("[data-travel-stamp]") ?? null;
       const names = stamp ? [...stamp.querySelectorAll<HTMLElement>(".stamp-name")] : [];
-      const triggers = [...this.querySelectorAll<HTMLButtonElement>(".window-trigger, .ticket-route-btn")];
+      const triggers = story?.querySelectorAll<HTMLButtonElement>(".window-trigger, .ticket-route-btn");
       const ticketRoute = this.querySelector<HTMLElement>("[data-ticket-route]");
-      const ticketProgress = this.querySelector<HTMLElement>("[data-ticket-progress]");
       const ticketLink = this.querySelector<HTMLAnchorElement>("[data-ticket-link]");
       if (!aperture || !view || !sceneryCanvas) {
         return;
@@ -197,6 +156,7 @@ const formattedKm = (km: number) => km.toLocaleString(locale === "en" ? "en-US" 
       let rideResolve: (() => void) | null = null;
       let wakeTimer: (() => void) | null = null;
       let manualRequested = false;
+      let direction = 1;
 
       const waitHold = () =>
         new Promise<boolean>((resolve) => {
@@ -223,12 +183,10 @@ const formattedKm = (km: number) => km.toLocaleString(locale === "en" ? "en-US" 
           name.hidden = stop !== index;
         });
         if (ticketRoute) {
-          ticketRoute.textContent = `${routePrefix} ${current.name} · ${current.km.toLocaleString(locale === "en" ? "en-US" : "zh-CN")} km`;
-        }
-        if (ticketProgress) {
-          ticketProgress.textContent = `${visited.size}/${scenes.length}`;
+          ticketRoute.textContent = current.name;
         }
         if (ticketLink) {
+          ticketLink.title = `${routePrefix} ${current.name} · ${current.km.toLocaleString(locale === "en" ? "en-US" : "zh-CN")} km · ${visited.size}/${scenes.length}`;
           ticketLink.href = current.albumHref;
         }
         stamp?.toggleAttribute("data-stamped", true);
@@ -330,15 +288,16 @@ const formattedKm = (km: number) => km.toLocaleString(locale === "en" ? "en-US" 
         { signal: events.signal },
       );
 
-      const requestNextCity = () => {
+      const requestCity = (event: Event) => {
         if (rideActive) {
           return;
         }
+        direction = (event.currentTarget as HTMLButtonElement).hasAttribute("data-previous") ? -1 : 1;
         manualRequested = true;
         wakeTimer?.();
       };
-      triggers.forEach((button) => {
-        button.addEventListener("click", requestNextCity, { signal: events.signal });
+      triggers?.forEach((button) => {
+        button.addEventListener("click", requestCity, { signal: events.signal });
       });
 
       const idle = () =>
@@ -356,14 +315,16 @@ const formattedKm = (km: number) => km.toLocaleString(locale === "en" ? "en-US" 
           }
           const isManual = manualRequested;
           manualRequested = false;
-          index = (index + 1) % scenes.length;
+          const nextIndex = (index + direction + scenes.length) % scenes.length;
+          direction = 1;
           const useAvif = view.currentSrc.endsWith(".avif");
-          loader.srcset = useAvif ? scenes[index].avifSrcSet : scenes[index].webpSrcSet;
-          loader.src = useAvif ? scenes[index].avifSrc : scenes[index].webpSrc;
+          loader.srcset = useAvif ? scenes[nextIndex].avifSrcSet : scenes[nextIndex].webpSrcSet;
+          loader.src = useAvif ? scenes[nextIndex].avifSrc : scenes[nextIndex].webpSrc;
           await loader.decode().catch(() => undefined);
           if (stopped || (!isManual && idle())) {
             continue;
           }
+          index = nextIndex;
           stamp?.removeAttribute("data-stamped");
           if (!reducedMotion.matches && scenery !== null && scenery.prepareRide(loader)) {
             await new Promise<void>((resolve) => {
