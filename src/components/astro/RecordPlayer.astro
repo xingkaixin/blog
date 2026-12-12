@@ -45,7 +45,7 @@ const t = homeMessages[localeFromPath(Astro.url.pathname)].record;
     <slot />
   </button>
   <span class="status sr-only" aria-live="polite">{t.toPlay}</span>
-  <audio preload="none" src="https://photos.xingkaixin.me/audio/seasons-from-the-sofa/3a29c298faf3c76e.mp3"></audio>
+  <audio preload="none" src="https://photos.xingkaixin.me/audio/half-past-four/187c67fca1aefcdb.mp3"></audio>
   <noscript><span class="status sr-only">{t.noScript}</span></noscript>
 </record-player>
 
@@ -125,7 +125,6 @@ const t = homeMessages[localeFromPath(Astro.url.pathname)].record;
       let requested = false;
       let bSideActive = false;
       let attempt = 0;
-      let fadeFrame = 0;
       let followFrame = 0;
       let bSideFrame = 0;
       let cue = 0;
@@ -206,7 +205,6 @@ const t = homeMessages[localeFromPath(Astro.url.pathname)].record;
         requested = false;
         stopBSide();
         attempt++;
-        cancelAnimationFrame(fadeFrame);
         cancelAnimationFrame(followFrame);
         audio.pause();
         show(false, audio.currentTime > 0 && !audio.ended ? t.toResume : t.toPlay, false);
@@ -225,7 +223,6 @@ const t = homeMessages[localeFromPath(Astro.url.pathname)].record;
         const { invertedVariation, homeSong } = bundle;
         requested = false;
         attempt++;
-        cancelAnimationFrame(fadeFrame);
         cancelAnimationFrame(followFrame);
         audio.pause();
         stopBSide();
@@ -280,7 +277,7 @@ const t = homeMessages[localeFromPath(Astro.url.pathname)].record;
         if (audio.error) {
           audio.load();
         }
-        audio.volume = 0;
+        audio.volume = 0.35;
         show(false, t.preparing, false);
         const bundlePromise = loadSongBundle();
         try {
@@ -294,15 +291,6 @@ const t = homeMessages[localeFromPath(Astro.url.pathname)].record;
           void import("@/lib/piano-synth").then((module) => {
             createPiano = module.createPiano;
           });
-          const start = performance.now();
-          const fadeIn = (time: number) => {
-            const progress = Math.max(0, Math.min(1, (time - start - 420) / 300));
-            audio.volume = progress * 0.35;
-            if (progress < 1) {
-              fadeFrame = requestAnimationFrame(fadeIn);
-            }
-          };
-          fadeFrame = requestAnimationFrame(fadeIn);
         } catch {
           if (currentAttempt === attempt) {
             fail();
