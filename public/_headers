@@ -14,7 +14,13 @@
 /posts/images/*
   Cache-Control: public, max-age=31536000, immutable
 
-/projects/*
+/projects/*.webp
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+
+/projects/*.svg
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+
+/projects/*.png
   Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
 
 /holiday-logos/*
@@ -48,6 +54,15 @@
 /search-index.json
   Cache-Control: public, max-age=300, stale-while-revalidate=86400
 
+/search-index-en.json
+  Cache-Control: public, max-age=300, stale-while-revalidate=86400
+
+/llms.txt
+  Cache-Control: public, max-age=300, stale-while-revalidate=86400
+
+/sitemap.xml
+  Cache-Control: public, max-age=300, stale-while-revalidate=86400
+
 /analytics/*
   X-Robots-Tag: noindex
 
@@ -59,21 +74,27 @@
 
 /feed.xml
   Content-Type: application/rss+xml; charset=utf-8
+  Cache-Control: public, max-age=300, stale-while-revalidate=86400
 
 /feed-ai.xml
   Content-Type: application/rss+xml; charset=utf-8
+  Cache-Control: public, max-age=300, stale-while-revalidate=86400
 
 /feed-life.xml
   Content-Type: application/rss+xml; charset=utf-8
+  Cache-Control: public, max-age=300, stale-while-revalidate=86400
 
 /en/feed.xml
   Content-Type: application/rss+xml; charset=utf-8
+  Cache-Control: public, max-age=300, stale-while-revalidate=86400
 
 /en/feed-ai.xml
   Content-Type: application/rss+xml; charset=utf-8
+  Cache-Control: public, max-age=300, stale-while-revalidate=86400
 
 /en/feed-life.xml
   Content-Type: application/rss+xml; charset=utf-8
+  Cache-Control: public, max-age=300, stale-while-revalidate=86400
 
 /openapi.json
   Content-Type: application/vnd.oai.openapi+json;version=3.1

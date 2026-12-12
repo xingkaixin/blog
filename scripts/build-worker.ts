@@ -9,6 +9,7 @@ const workerDirectory = path.join(output, "v1/workers/default");
 const { worker, ...settings } = config;
 const { entrypoint, ...workerConfig } = worker;
 
+const buildId = Date.now().toString(36);
 await fs.rm(output, { recursive: true, force: true });
 const result = await Bun.build({
   entrypoints: [entrypoint],
@@ -17,6 +18,9 @@ const result = await Bun.build({
   target: "browser",
   format: "esm",
   minify: true,
+  define: {
+    WORKER_BUILD_ID: JSON.stringify(buildId),
+  },
 });
 if (!result.success) {
   throw new AggregateError(result.logs, "Worker 构建失败");
