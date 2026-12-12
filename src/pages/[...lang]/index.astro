@@ -1,10 +1,9 @@
 ---
-import HomeStory from "@/components/astro/HomeStory.astro";
+import FlightHome from "@/components/astro/FlightHome.astro";
 import SiteLayout from "@/layouts/SiteLayout.astro";
 import { getLocalizedPublishedPosts } from "@/lib/astro-posts";
 import { bilingualStaticPaths, localeFromPath, localizedHref } from "@/lib/i18n";
 import { homeMessages } from "@/lib/messages/home";
-import { estimateReadingMetrics } from "@/lib/reading-metrics";
 import { postHref } from "@/lib/published-post";
 import { siteConfig, siteContacts, siteCopy } from "@/lib/site";
 
@@ -15,7 +14,6 @@ const copy = siteCopy[locale];
 const t = homeMessages[locale];
 const allPosts = await getLocalizedPublishedPosts(locale);
 const recentPosts = allPosts.slice(0, 4).map(({ post }) => post);
-const readingMinutes = allPosts.length ? estimateReadingMetrics(allPosts[0].body).readingMinutes : 0;
 const meta = {
   title: copy.title,
   description: t.description,
@@ -24,8 +22,7 @@ const meta = {
 };
 ---
 
-<SiteLayout meta={meta} footerStage={false}>
-  <h1 class="sr-only">{copy.title}</h1>
+<SiteLayout meta={meta} headerOverlay hideFooter preloadDisplayFont>
   <template data-agent-content>
     <h1>{copy.title}</h1>
     <p>{copy.description}</p>
@@ -51,5 +48,5 @@ const meta = {
       <li><a href={localizedHref("/photos/", locale)}>{t.agent.photos}</a></li>
     </ul>
   </template>
-  <HomeStory recentPosts={recentPosts} readingMinutes={readingMinutes} totalPosts={allPosts.length} />
+  <FlightHome locale={locale} recentPosts={recentPosts} />
 </SiteLayout>
