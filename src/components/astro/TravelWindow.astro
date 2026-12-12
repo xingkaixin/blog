@@ -75,10 +75,11 @@ const formattedKm = (km: number) => km.toLocaleString(locale === "en" ? "en-US" 
     gap: 6px;
     padding: 0 14px;
     border-inline: 1px dashed var(--ink-200);
-    font-size: 14px;
+    font-family: var(--font-mono);
+    font-size: 11px;
     white-space: nowrap;
   }
-  .ticket-link b { margin-right: 6px; font-size: 16px; font-weight: 600; }
+  .ticket-link b { margin-right: 4px; font-family: var(--font-sans); font-size: 13px; font-weight: 500; }
   .ticket-route-btn:hover, .ticket-link:hover { color: var(--accent); }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
@@ -89,7 +90,7 @@ const formattedKm = (km: number) => km.toLocaleString(locale === "en" ? "en-US" 
     travel-window { position: static; rotate: 1deg; }
     .ticket-route-btn { height: 44px; min-width: 38px; }
     .ticket-link { padding: 0 6px; gap: 4px; min-width: 72px; }
-    .ticket-link b { font-size: 13px; margin: 0; }
+    .ticket-link b { font-size: 12px; margin: 0; }
     .ticket-link :global(svg:last-child) { display: none; }
     :global(html[lang="en"]) .ticket-link b { font-size: 11px; }
   }
