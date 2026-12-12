@@ -156,6 +156,10 @@ const heightEm = Number((viewHeight / 1000).toFixed(3));
     line-height: 1;
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    .signature-animated { display: none; }
+  }
+
   .signature-svg {
     display: block;
     overflow: visible;
