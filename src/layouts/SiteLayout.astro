@@ -32,14 +32,9 @@ import {
   type Locale,
 } from "@/lib/i18n";
 import { chromeMessages } from "@/lib/messages/chrome";
-import { splitMiddleText } from "@/lib/middle-truncate";
 import { feedChannels, getFeedChannel } from "@/lib/feed";
 import { siteConfig, siteCopy } from "@/lib/site";
-import {
-  desktopNavigation,
-  isSiteRouteActive,
-  normalizeSitePath,
-} from "@/lib/site-navigation";
+import { isSiteRouteActive, normalizeSitePath } from "@/lib/site-navigation";
 import { THEME_TOGGLE_EVENT } from "@/lib/site-events";
 import "@/assets/fonts/fonts.css";
 import "../index.css";
@@ -55,6 +50,8 @@ type Props = {
   meta: PageMeta;
   noindex?: boolean;
   smartHeader?: boolean;
+  headerOverlay?: boolean;
+  hideFooter?: boolean;
   footerStage?: boolean;
   preloadDisplayFont?: boolean;
   compactHeader?: CompactHeaderProps;
@@ -65,14 +62,14 @@ const {
   meta,
   noindex = false,
   smartHeader = meta.type === "article",
-  footerStage = true,
-  preloadDisplayFont = meta.type === "article",
+  headerOverlay = false,
+  hideFooter = false,
+  footerStage = false,
+  preloadDisplayFont = meta.type === "article" || headerOverlay,
   compactHeader,
-  footBar = { kind: "tabs" },
+  footBar = { kind: "none" },
 } = Astro.props;
 const currentPath = normalizeSitePath(Astro.url.pathname);
-const decodedPath = decodeURI(currentPath);
-const currentPathSplit = splitMiddleText(decodedPath, "path");
 const locale = localeFromPath(Astro.url.pathname);
 const darkroom = isSiteRouteActive(currentPath, normalizeSitePath(localizedHref("/photos/", locale)));
 const copy = siteCopy[locale];
@@ -87,13 +84,57 @@ const switchPath = translatedPath(Astro.url.pathname, switchLocale);
 const image = pageImage(meta, locale);
 const title = pageTitle(meta, locale);
 const themeToggleEvent = THEME_TOGGLE_EVENT;
-// 只预加载每页首屏都会用到的核心字体；带首屏得意黑大标题的页面一并预加载核心子集
 const preloadFontUrls = [
   outfit400CoreUrl,
   jetBrainsMono400CoreUrl,
   ...(preloadDisplayFont ? [smileySans400CoreUrl] : []),
 ];
-const navItems = desktopNavigation(locale);
+
+const homeHref = localizedHref("/", locale);
+const postsHref = localizedHref("/posts/", locale);
+const projectsHref = localizedHref("/projects/", locale);
+const photosHref = localizedHref("/photos/", locale);
+const rssHref = localizedHref("/rss/", locale);
+const tagsPrefix = normalizeSitePath(localizedHref("/tags/", locale));
+const postsPrefix = normalizeSitePath(postsHref);
+
+const navItems = [
+  {
+    href: homeHref,
+    label: locale === "en" ? "Home" : "首页",
+    active: currentPath === normalizeSitePath(homeHref),
+  },
+  {
+    href: postsHref,
+    label: locale === "en" ? "Writing" : "文章",
+    active:
+      currentPath === postsPrefix ||
+      currentPath.startsWith(`${postsPrefix}/`) ||
+      currentPath === tagsPrefix ||
+      currentPath.startsWith(`${tagsPrefix}/`),
+  },
+  {
+    href: projectsHref,
+    label: locale === "en" ? "Projects" : "项目",
+    active: currentPath === normalizeSitePath(projectsHref),
+  },
+  {
+    href: photosHref,
+    label: locale === "en" ? "Photos" : "照片",
+    active: currentPath === normalizeSitePath(photosHref),
+  },
+  {
+    href: rssHref,
+    label: "RSS",
+    active: currentPath === normalizeSitePath(rssHref),
+  },
+  {
+    href: `${homeHref}#about`,
+    label: locale === "en" ? "About" : "关于",
+    active: false,
+  },
+];
+
 const pageTransition = {
   forwards: {
     old: {
@@ -127,10 +168,18 @@ const pageTransition = {
 ---
 
 <!doctype html>
-<html lang={htmlLang[locale]} data-darkroom={darkroom ? "" : undefined} transition:name="root" transition:animate="none">
+<html
+  lang={htmlLang[locale]}
+  data-darkroom={darkroom ? "" : undefined}
+  transition:name="root"
+  transition:animate="none"
+>
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content"
+    />
     <title>{title}</title>
     <meta name="description" content={meta.description} />
     {noindex && <meta name="robots" content="noindex" />}
@@ -158,13 +207,13 @@ const pageTransition = {
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="行开心" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content={darkroom ? "#121211" : "#f8faf9"} />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content={darkroom ? "#121211" : "#131715"} />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f8faf9" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#11202e" />
     <script is:inline define:vars={{ themeToggleEvent }}>
       (function () {
         var storageKey = "site-theme";
         var colorScheme = matchMedia("(prefers-color-scheme: dark)");
-        var themeColors = { light: "#f8faf9", dark: "#131715", darkroom: "#121211" };
+        var themeColors = { light: "#f8faf9", dark: "#11202e" };
 
         function readStoredTheme() {
           try {
@@ -188,12 +237,9 @@ const pageTransition = {
         function applyTheme(theme) {
           document.documentElement.dataset.theme = theme;
           var metas = document.querySelectorAll('meta[name="theme-color"]');
-          var darkroom = document.documentElement.hasAttribute("data-darkroom");
           var stored = readStoredTheme();
           metas.forEach(function (meta) {
-            if (darkroom) {
-              meta.setAttribute("content", themeColors.darkroom);
-            } else if (stored) {
+            if (stored) {
               meta.setAttribute("content", themeColors[theme]);
             } else {
               var isDarkMedia = (meta.getAttribute("media") || "").indexOf("dark") !== -1;
@@ -211,6 +257,7 @@ const pageTransition = {
           document.documentElement.toggleAttribute("data-theme-instant", !animate);
           var nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
           var apply = function () {
+            document.body.classList.remove("flight-evening");
             writeStoredTheme(nextTheme);
             applyTheme(nextTheme);
           };
@@ -271,7 +318,6 @@ const pageTransition = {
     {preloadFontUrls.map((href) => (
       <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />
     ))}
-    <!-- 先用回退字体显示文字，中文字体 CSS 下载完成后再参与屏幕渲染。 -->
     <link
       rel="stylesheet"
       href={smileyFontUrl}
@@ -281,7 +327,6 @@ const pageTransition = {
     />
     <noscript><link rel="stylesheet" href={smileyFontUrl} /></noscript>
     <slot name="head" />
-    {/* 在 ClientRouter 之前抢先注册，使同页历史 popstate（如照片墙）能先于 Astro 消费并阻断整页交换 */}
     <script is:inline>
       (function () {
         if (window.siteSamePagePopState) {
@@ -318,87 +363,67 @@ const pageTransition = {
       </a>
 
       <header
-        class="sticky top-0 z-20 border-b border-line bg-surface pt-[env(safe-area-inset-top,0px)] print:hidden"
+        class="flight-header pt-[env(safe-area-inset-top,0px)] print:hidden"
         data-site-header
+        data-header-overlay={headerOverlay ? "" : undefined}
+        data-header-solid={headerOverlay ? undefined : ""}
         data-smart-header={smartHeader ? "" : undefined}
         data-has-compact-bar={compactHeader ? "" : undefined}
       >
-        <div class="relative mx-auto h-[60px] max-w-320">
-          <div class="header-bar-main flex h-full items-center gap-3 px-3 sm:gap-4 sm:px-6 lg:px-8">
+        <div class="flight-header-inner">
+          <div class="header-bar-main flight-header-bar">
             <SiteBrand locale={locale} />
 
-          {currentPath !== "/" && currentPath !== "/en" && (
-            currentPathSplit ? (
-              <span
-                data-mid-ellipsis
-                data-overflow-tooltip="mono"
-                data-overflow-tooltip-text={decodedPath}
-                class="mid-ellipsis hidden max-w-52 shrink-0 font-mono text-xs text-ink-400 xl:inline-flex"
-              >
-                <span data-mid-head class="mid-ellipsis-head">{currentPathSplit.head}</span>
-                <span data-mid-tail class="mid-ellipsis-tail">{currentPathSplit.tail}</span>
-              </span>
-            ) : (
-              <span
-                data-overflow-tooltip="mono"
-                class="hidden max-w-52 shrink-0 truncate font-mono text-xs text-ink-400 xl:inline"
-              >
-                {decodedPath}
-              </span>
-            )
-          )}
-
-          <SearchLauncher />
-
-          <nav aria-label={t.mainNav} class="hidden shrink-0 items-center gap-0.5 lg:flex">
-            {
-              navItems.map((item) => {
-                const active = isSiteRouteActive(currentPath, normalizeSitePath(item.href));
-                return (
+            <nav aria-label={t.mainNav} class="flight-nav">
+              {
+                navItems.map((item) => (
                   <a
                     href={item.href}
-                    data-astro-reload={item.reload ? "" : undefined}
-                    aria-current={active ? "page" : undefined}
-                    class:list={[
-                      "relative isolate rounded-[6px] px-2.5 py-1.5 font-mono text-xs transition-colors duration-(--duration-quick) hover:bg-ink-50 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40",
-                      active ? "text-ink-800" : "text-ink-500",
-                    ]}
+                    aria-current={item.active ? "page" : undefined}
+                    class="flight-nav-link"
                   >
-                    {active && (
-                      <span
-                        aria-hidden="true"
-                        data-nav-active-pill
-                        class="pointer-events-none absolute inset-0 -z-10 rounded-[6px] bg-ink-50"
-                        style="view-transition-name: nav-active-pill"
-                      />
-                    )}
-                    {item.path}
-                    {item.chineseOnly && <span class="ml-1 text-[10px] text-ink-400">{t.chineseOnly}</span>}
+                    {item.label}
                   </a>
-                );
-              })
-            }
-          </nav>
+                ))
+              }
+            </nav>
 
-          {switchPath && (
-            <a
-              href={switchPath}
-              hreflang={htmlLang[switchLocale]}
-              lang={htmlLang[switchLocale]}
-              aria-label={t.switchLanguage.aria}
-              data-language-switch={switchLocale}
-              data-astro-reload
-              class="relative inline-flex h-[34px] shrink-0 items-center rounded-[8px] border border-line bg-surface px-2.5 font-mono text-xs text-ink-600 transition-[transform,colors] duration-(--duration-quick) before:absolute before:-inset-[5px] hover:bg-ink-50 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 active:scale-[0.96]"
-            >
-              {t.switchLanguage.label}
-            </a>
-          )}
-
-            <MobileHeaderMenu currentPath={currentPath} locale={locale} hasBottomTabs={footBar.kind === "tabs"} />
+            <div class="flight-utilities">
+              <SearchLauncher />
+              <button
+                type="button"
+                data-theme-toggle
+                aria-label={t.flipWorld}
+                title={t.flipWorld}
+                class="flight-util-btn flight-theme-btn"
+              >
+                <svg aria-hidden="true" viewBox="0 0 256 256" fill="currentColor" class="theme-icon-moon h-[22px] w-[22px]">
+                  <path d="M244,96a12,12,0,0,1-12,12H220v12a12,12,0,0,1-24,0V108H184a12,12,0,0,1,0-24h12V72a12,12,0,0,1,24,0V84h12A12,12,0,0,1,244,96ZM144,60h4v4a12,12,0,0,0,24,0V60h4a12,12,0,0,0,0-24h-4V32a12,12,0,0,0-24,0v4h-4a12,12,0,0,0,0,24Zm75.81,90.38A12,12,0,0,1,222,162.3,100,100,0,1,1,93.7,34a12,12,0,0,1,15.89,13.6A85.12,85.12,0,0,0,108,64a84.09,84.09,0,0,0,84,84,85.22,85.22,0,0,0,16.37-1.59A12,12,0,0,1,219.81,150.38ZM190,172A108.13,108.13,0,0,1,84,66,76,76,0,1,0,190,172Z"></path>
+                </svg>
+                <svg aria-hidden="true" viewBox="0 0 256 256" fill="currentColor" class="theme-icon-sun h-[22px] w-[22px]">
+                  <path d="M116,36V20a12,12,0,0,1,24,0V36a12,12,0,0,1-24,0Zm80,92a68,68,0,1,1-68-68A68.07,68.07,0,0,1,196,128Zm-24,0a44,44,0,1,0-44,44A44.05,44.05,0,0,0,172,128ZM51.51,68.49a12,12,0,1,0,17-17l-12-12a12,12,0,0,0-17,17Zm0,119-12,12a12,12,0,0,0,17,17l12-12a12,12,0,1,0-17-17ZM196,72a12,12,0,0,0,8.49-3.51l12-12a12,12,0,0,0-17-17l-12,12A12,12,0,0,0,196,72Zm8.49,115.51a12,12,0,0,0-17,17l12,12a12,12,0,0,0,17-17ZM48,128a12,12,0,0,0-12-12H20a12,12,0,0,0,0,24H36A12,12,0,0,0,48,128Zm80,80a12,12,0,0,0-12,12v16a12,12,0,0,0,24,0V220A12,12,0,0,0,128,208Zm108-92H220a12,12,0,0,0,0,24h16a12,12,0,0,0,0-24Z"></path>
+                </svg>
+              </button>
+              {switchPath && (
+                <a
+                  href={switchPath}
+                  hreflang={htmlLang[switchLocale]}
+                  lang={htmlLang[switchLocale]}
+                  aria-label={t.switchLanguage.aria}
+                  data-language-switch={switchLocale}
+                  data-astro-reload
+                  class="flight-lang-link"
+                >
+                  {t.switchLanguage.label}
+                </a>
+              )}
+              <MobileHeaderMenu currentPath={currentPath} locale={locale} hasBottomTabs={footBar.kind === "tabs"} />
+            </div>
           </div>
+
           {
             compactHeader && (
-              <div class="header-bar-compact absolute inset-0 flex items-center justify-between gap-3 px-3 sm:gap-4 sm:px-6 lg:px-8">
+              <div class="header-bar-compact absolute inset-0 flex items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
                 <a
                   data-compact-back
                   href={compactHeader.backHref ?? (locale === "en" ? "/en/posts/" : "/posts/")}
@@ -428,11 +453,17 @@ const pageTransition = {
         </div>
       </header>
 
-      <main id="main-content" class="flex-1" tabindex="-1" transition:name="page-content" transition:animate={pageTransition}>
+      <main
+        id="main-content"
+        class="flex-1"
+        tabindex="-1"
+        transition:name="page-content"
+        transition:animate={pageTransition}
+      >
         <slot />
       </main>
 
-      <SceneFooter currentPath={currentPath} stage={footerStage} article={meta.type === "article"} />
+      {!hideFooter && <SceneFooter currentPath={currentPath} stage={footerStage} article={meta.type === "article"} />}
     </div>
     <MobileFootBar config={footBar} currentPath={currentPath} locale={locale} />
     {meta.type !== "article" && <Screensaver />}

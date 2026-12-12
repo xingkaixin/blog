@@ -1,0 +1,317 @@
+---
+import buildingImg from "@/assets/flight/building.webp";
+import photographyImg from "@/assets/flight/photography.webp";
+import shanghaiImg from "@/assets/flight/shanghai.webp";
+import writingImg from "@/assets/flight/writing.webp";
+
+type Scene = "writing" | "building" | "photography" | "radio";
+
+type Props = {
+  title: string;
+  caption: string;
+  scene: Scene;
+  compactTitle?: boolean;
+};
+
+const { title, caption, scene, compactTitle } = Astro.props;
+const isLong = compactTitle ?? title.length > 11;
+const artMap = {
+  writing: writingImg.src,
+  building: buildingImg.src,
+  photography: photographyImg.src,
+  radio: null,
+} as const;
+const artSrc = artMap[scene];
+---
+
+<section
+  class="flight-mast"
+  data-flight-mast
+  data-scene={scene}
+  style={`--mast-sky: url(${shanghaiImg.src})`}
+>
+  <div class="flight-mast-width">
+    <div class:list={["flight-mast-label", isLong && "is-long"]}>
+      <h1>{title}</h1>
+      <p>{caption}</p>
+    </div>
+    <svg
+      class="flight-mast-path"
+      viewBox="0 0 720 240"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        stroke="currentColor"
+        stroke-width="3"
+        stroke-dasharray="6 12"
+        stroke-linecap="round"
+        d="M5 169C74 18 241 32 238 104C234 189 129 148 164 97C215 24 430 250 724 41"
+      />
+    </svg>
+    {
+      artSrc ? (
+        <img
+          class="flight-mast-object"
+          data-mast-parallax
+          src={artSrc}
+          alt=""
+          decoding="async"
+          fetchpriority="high"
+        />
+      ) : (
+        <slot />
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .flight-mast {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: #0358bd;
+    color: #fff;
+  }
+
+  .flight-mast::before,
+  .flight-mast::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+
+  .flight-mast::before {
+    background-image: var(--mast-sky);
+    background-position: 50% 8%;
+    background-size: 100% auto;
+    background-repeat: no-repeat;
+  }
+
+  .flight-mast::after {
+    background:
+      linear-gradient(180deg, rgba(0, 52, 119, 0.68), transparent 40%),
+      linear-gradient(115deg, rgba(0, 56, 139, 0.56), rgba(0, 74, 178, 0.22) 66%, transparent);
+  }
+
+  :global([data-theme="dark"]) .flight-mast::before {
+    filter: hue-rotate(18deg) brightness(0.5);
+  }
+
+  :global([data-theme="dark"]) .flight-mast::after {
+    background:
+      linear-gradient(180deg, rgba(8, 20, 48, 0.62), transparent 42%),
+      rgba(14, 19, 71, 0.28);
+  }
+
+  .flight-mast-width {
+    position: relative;
+    width: min(1120px, 86%);
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: clamp(296px, 24vw, 376px);
+    padding: calc(var(--flight-bar) + 28px) 0 48px;
+  }
+
+  .flight-mast-label {
+    position: relative;
+    z-index: 2;
+    width: 62%;
+  }
+
+  .flight-mast h1 {
+    margin: 0;
+    display: inline-block;
+    position: relative;
+    max-width: 100%;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(50px, 6vw, 102px);
+    line-height: 1.12;
+    color: #fffef6;
+    rotate: -4deg;
+    letter-spacing: 0.01em;
+    text-shadow: 2px 4px 0 #004398;
+    -webkit-text-stroke: 0.012em;
+    overflow-wrap: break-word;
+  }
+
+  :global(:lang(en)) .flight-mast h1 {
+    font-family: var(--font-sans);
+    font-weight: 900;
+    font-size: clamp(44px, 5.5vw, 92px);
+    transform: skewX(-7deg);
+    letter-spacing: -0.03em;
+    -webkit-text-stroke: 0;
+  }
+
+  .flight-mast-label.is-long h1 {
+    font-family: var(--font-sans);
+    font-weight: 700;
+    font-size: clamp(30px, 4vw, 62px);
+    line-height: 1.16;
+    letter-spacing: -0.025em;
+    -webkit-text-stroke: 0;
+  }
+
+  .flight-mast h1::after {
+    content: "";
+    position: absolute;
+    inset: calc(100% + 4px) -3% auto -2%;
+    height: 0.12em;
+    background: var(--flight-gold);
+    clip-path: polygon(0 65%, 24% 18%, 63% 0, 96% 19%, 100% 50%, 65% 40%, 29% 62%, 2% 100%);
+  }
+
+  .flight-mast p {
+    margin: clamp(28px, 3vw, 46px) 0 0;
+    font-size: clamp(16px, 1.25vw, 20px);
+    line-height: 1.6;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.96);
+    text-shadow: 0 2px 8px rgba(0, 42, 108, 0.72);
+    max-width: 34em;
+    text-wrap: balance;
+  }
+
+  .flight-mast-path {
+    position: absolute;
+    pointer-events: none;
+    opacity: 0.65;
+    width: 64%;
+    left: 44%;
+    top: 24%;
+    mask-image: linear-gradient(90deg, transparent, #000 30%);
+  }
+
+  .flight-mast-object {
+    position: absolute;
+    top: 25%;
+    right: 1%;
+    width: 36%;
+    height: 68%;
+    object-fit: contain;
+    filter: drop-shadow(3px 10px 3px rgba(0, 54, 112, 0.22));
+    will-change: transform;
+  }
+
+  @media (max-width: 890px) {
+    /* 只取上半片蓝天和云层，避免移动端建筑高楼与白色副标题撞色 */
+    .flight-mast::before {
+      background-size: auto 240%;
+      background-position: 78% 4%;
+    }
+
+    .flight-mast::after {
+      background:
+        linear-gradient(180deg, rgba(0, 48, 114, 0.7), rgba(0, 74, 178, 0.42) 60%, rgba(0, 62, 148, 0.62)),
+        linear-gradient(95deg, rgba(0, 58, 146, 0.68), transparent 78%);
+    }
+
+    .flight-mast-width {
+      width: 89%;
+      min-height: 272px;
+    }
+
+    .flight-mast h1 {
+      font-size: 48px;
+    }
+
+    .flight-mast p {
+      max-width: 94%;
+      text-wrap: pretty;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .flight-mast-width {
+      padding: calc(var(--flight-bar) + 28px) 0 28px;
+      min-height: 236px;
+    }
+
+    .flight-mast-label {
+      width: 63%;
+    }
+
+    .flight-mast h1,
+    :global(:lang(en)) .flight-mast h1 {
+      font-size: clamp(32px, 8.4vw, 52px);
+    }
+
+    .flight-mast-label.is-long h1 {
+      font-size: 26px;
+    }
+
+    .flight-mast p {
+      margin-top: 22px;
+      font-size: 14px;
+    }
+
+    .flight-mast-object {
+      width: 37%;
+      right: -3%;
+      top: 28%;
+      height: 58%;
+    }
+
+    .flight-mast-path {
+      top: 30%;
+      width: 74%;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .flight-mast-label {
+      width: 60%;
+    }
+  }
+</style>
+
+<script>
+  let cleanup: (() => void) | null = null;
+
+  function setupMastParallax() {
+    cleanup?.();
+    cleanup = null;
+    const obj = document.querySelector<HTMLElement>("[data-mast-parallax]");
+    if (!obj) {
+      return;
+    }
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    let raf = 0;
+    const paint = () => {
+      raf = 0;
+      if (reduced.matches) {
+        obj.style.transform = "";
+        return;
+      }
+      const y = Math.min(window.scrollY, 500);
+      obj.style.transform = `translateY(${y * 0.19}px) rotate(${y * 0.025 - 5}deg)`;
+    };
+    const schedule = () => {
+      if (!raf) {
+        raf = requestAnimationFrame(paint);
+      }
+    };
+    paint();
+    window.addEventListener("scroll", schedule, { passive: true });
+    reduced.addEventListener("change", schedule);
+    cleanup = () => {
+      window.removeEventListener("scroll", schedule);
+      reduced.removeEventListener("change", schedule);
+      if (raf) {
+        cancelAnimationFrame(raf);
+      }
+    };
+  }
+
+  document.addEventListener("astro:page-load", setupMastParallax);
+  document.addEventListener("astro:before-swap", () => {
+    cleanup?.();
+    cleanup = null;
+  });
+</script>

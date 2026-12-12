@@ -61,6 +61,7 @@ class MobileHeaderMenu extends HTMLElement {
       panel.setAttribute("aria-hidden", String(!next));
       panel.inert = !next;
       panel.classList.toggle("is-open", next);
+      this.closest("[data-site-header]")?.toggleAttribute("data-header-menu-open", next);
 
       if (next) {
         firstItem?.focus({ preventScroll: true });
@@ -724,6 +725,15 @@ export function installSiteShell(): void {
       window.location.reload();
       return;
     }
+    if (target.closest("[data-theme-toggle]")) {
+      window.dispatchEvent(new Event(THEME_TOGGLE_EVENT));
+      return;
+    }
+    if (target.closest("[data-back-to-top]")) {
+      const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollTo({ top: 0, behavior: reduced ? "instant" : "smooth" });
+      return;
+    }
     const tocButton = target.closest<HTMLButtonElement>("[data-compact-toc]");
     if (tocButton && document.querySelector("[data-post-toc]")) {
       document.dispatchEvent(new CustomEvent("site:open-toc"));
@@ -753,6 +763,7 @@ export function installSiteShell(): void {
   let headerController: SmartHeaderController | null = null;
   let footBarCleanup: (() => void) | null = null;
   let scrollFadeCleanup: (() => void) | null = null;
+  let overlayHeaderCleanup: (() => void) | null = null;
 
   function setupSmartHeader() {
     headerController?.destroy();
@@ -761,6 +772,24 @@ export function installSiteShell(): void {
     footBarCleanup = null;
     scrollFadeCleanup?.();
     scrollFadeCleanup = mountScrollFades(document);
+    overlayHeaderCleanup?.();
+    overlayHeaderCleanup = null;
+
+    const overlayHeader = document.querySelector<HTMLElement>("header[data-header-overlay]");
+    if (overlayHeader) {
+      const syncOverlay = () => {
+        const isHome = Boolean(document.querySelector("[data-flight-home]"));
+        const threshold = isHome ? window.innerHeight * 0.18 : 70;
+        overlayHeader.toggleAttribute("data-header-solid", window.scrollY > threshold);
+      };
+      syncOverlay();
+      window.addEventListener("scroll", syncOverlay, { passive: true });
+      window.addEventListener("resize", syncOverlay, { passive: true });
+      overlayHeaderCleanup = () => {
+        window.removeEventListener("scroll", syncOverlay);
+        window.removeEventListener("resize", syncOverlay);
+      };
+    }
 
     const footBar = document.querySelector<HTMLElement>("[data-mobile-foot-bar]");
     if (footBar) {
@@ -790,5 +819,7 @@ export function installSiteShell(): void {
     footBarCleanup = null;
     scrollFadeCleanup?.();
     scrollFadeCleanup = null;
+    overlayHeaderCleanup?.();
+    overlayHeaderCleanup = null;
   });
 }
