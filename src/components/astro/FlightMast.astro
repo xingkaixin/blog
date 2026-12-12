@@ -1,8 +1,5 @@
 ---
-import buildingImg from "@/assets/flight/building.webp";
-import photographyImg from "@/assets/flight/photography.webp";
-import shanghaiImg from "@/assets/flight/shanghai.webp";
-import writingImg from "@/assets/flight/writing.webp";
+import { getMastObjectImage, getShanghaiSkyImage } from "@/lib/flight-images";
 
 type Scene = "writing" | "building" | "photography" | "radio";
 
@@ -15,21 +12,30 @@ type Props = {
 
 const { title, caption, scene, compactTitle } = Astro.props;
 const isLong = compactTitle ?? title.length > 11;
-const artMap = {
-  writing: writingImg.src,
-  building: buildingImg.src,
-  photography: photographyImg.src,
-  radio: null,
-} as const;
-const artSrc = artMap[scene];
+const [shanghaiSky, mastArt] = await Promise.all([
+  getShanghaiSkyImage(),
+  scene === "radio" ? Promise.resolve(null) : getMastObjectImage(scene),
+]);
 ---
 
 <section
   class="flight-mast"
   data-flight-mast
   data-scene={scene}
-  style={`--mast-sky: url(${shanghaiImg.src})`}
 >
+  <picture class="flight-mast-sky" aria-hidden="true">
+    <source type="image/avif" srcset={shanghaiSky.avifSrcSet} sizes={shanghaiSky.sizes} />
+    <img
+      src={shanghaiSky.fallbackSrc}
+      srcset={shanghaiSky.webpSrcSet}
+      sizes={shanghaiSky.sizes}
+      width={shanghaiSky.width}
+      height={shanghaiSky.height}
+      alt=""
+      decoding="async"
+      fetchpriority="high"
+    />
+  </picture>
   <div class="flight-mast-width">
     <div class:list={["flight-mast-label", isLong && "is-long"]}>
       <h1>{title}</h1>
@@ -50,15 +56,22 @@ const artSrc = artMap[scene];
       />
     </svg>
     {
-      artSrc ? (
-        <img
-          class="flight-mast-object"
-          data-mast-parallax
-          src={artSrc}
-          alt=""
-          decoding="async"
-          fetchpriority="high"
-        />
+      mastArt ? (
+        <picture class="contents">
+          <source type="image/avif" srcset={mastArt.avifSrcSet} sizes={mastArt.sizes} />
+          <img
+            class="flight-mast-object"
+            data-mast-parallax
+            src={mastArt.fallbackSrc}
+            srcset={mastArt.webpSrcSet}
+            sizes={mastArt.sizes}
+            width={mastArt.width}
+            height={mastArt.height}
+            alt=""
+            decoding="async"
+            fetchpriority="high"
+          />
+        </picture>
       ) : (
         <slot />
       )
@@ -75,28 +88,36 @@ const artSrc = artMap[scene];
     color: #fff;
   }
 
-  .flight-mast::before,
+  .flight-mast-sky,
   .flight-mast::after {
-    content: "";
     position: absolute;
     inset: 0;
-    z-index: -1;
+    pointer-events: none;
   }
 
-  .flight-mast::before {
-    background-image: var(--mast-sky);
-    background-position: 50% 8%;
-    background-size: 100% auto;
-    background-repeat: no-repeat;
+  .flight-mast-sky {
+    z-index: -2;
+    display: block;
+    overflow: hidden;
+  }
+
+  .flight-mast-sky img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 8%;
   }
 
   .flight-mast::after {
+    content: "";
+    z-index: -1;
     background:
       linear-gradient(180deg, rgba(0, 52, 119, 0.68), transparent 40%),
       linear-gradient(115deg, rgba(0, 56, 139, 0.56), rgba(0, 74, 178, 0.22) 66%, transparent);
   }
 
-  :global([data-theme="dark"]) .flight-mast::before {
+  :global([data-theme="dark"]) .flight-mast-sky img {
     filter: hue-rotate(18deg) brightness(0.5);
   }
 
@@ -201,9 +222,9 @@ const artSrc = artMap[scene];
 
   @media (max-width: 890px) {
     /* 只取上半片蓝天和云层，避免移动端建筑高楼与白色副标题撞色 */
-    .flight-mast::before {
-      background-size: auto 240%;
-      background-position: 78% 4%;
+    .flight-mast-sky img {
+      height: 240%;
+      object-position: 78% 4%;
     }
 
     .flight-mast::after {

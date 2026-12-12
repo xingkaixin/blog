@@ -12,7 +12,7 @@ export type ResponsiveCover = {
 };
 
 export const POST_COVER_SIZES =
-  "(max-width: 639px) calc(100vw - 24px), (max-width: 1023px) calc(100vw - 40px), 860px";
+  "(max-width: 639px) calc(100vw - 24px), (max-width: 1023px) calc(100vw - 40px), 800px";
 
 const covers: Record<string, ResponsiveCover> = coverData;
 
