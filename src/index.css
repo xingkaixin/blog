@@ -1,4 +1,23 @@
-@import "tailwindcss";
+@import "tailwindcss" source("./");
+@source not "./**/*.test.*";
+@source not "./assets";
+@source not "./components/astro/HomeStory.astro";
+@source not "./components/astro/ShanghaiPreview.astro";
+@source not "./components/astro/KoiPond.astro";
+@source not "./components/astro/AboutCharacter.astro";
+@source not "./components/astro/AboutIntro.astro";
+@source not "./components/astro/TravelWindow.astro";
+@source not "./components/astro/RecordPlayer.astro";
+@source not "./components/astro/RecordShuffle.astro";
+@source not "./components/astro/PostFilter.astro";
+@source not "./components/astro/PostPreview.astro";
+@source not "./components/astro/PostPreviewLink.astro";
+@source not "./components/astro/ProjectStickers.astro";
+@source not "./components/astro/PageArtwork.astro";
+@source not "./components/astro/ContactCard.astro";
+@source not "./components/astro/PondEnding.astro";
+@source not "./components/astro/SiteCredits.astro";
+@source not "./components/astro/contact-artifacts";
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 

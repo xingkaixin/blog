@@ -27,7 +27,8 @@ const labHref = `${localizedHref("/projects/", locale)}#lab`;
       <a href={publicApiRoutes.docs}>{t.footerLinks.api}</a>
     </div>
     <button type="button" class="flight-end-top" data-back-to-top>
-      {locale === "en" ? "Back to top ↑" : "回到顶部 ↑"}
+      {locale === "en" ? "Back to top" : "回到顶部"}{" "}
+      <span class="font-[system-ui,sans-serif]" aria-hidden="true">↑</span>
     </button>
   </div>
 </footer>
