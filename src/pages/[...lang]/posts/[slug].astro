@@ -406,19 +406,35 @@ const meta = {
 </SiteLayout>
 
 <script>
-  import { attachPostOriginalSwitch } from "@/lib/post-original-switch";
+  import "@/lib/post-reader/agent-view";
+  import "@/lib/post-reader/post-enhancements";
+  import "@/lib/post-reader/quote-toolbar";
+  import "@/lib/post-reader/toc-nav";
 
   let detachOriginalSwitch: (() => void) | undefined;
+  let loadGeneration = 0;
 
-  function mountOriginalSwitch() {
-    detachOriginalSwitch?.();
-    detachOriginalSwitch = attachPostOriginalSwitch();
-  }
-
-  document.addEventListener("astro:before-swap", () => {
+  function teardownOriginalSwitch() {
+    loadGeneration += 1;
     detachOriginalSwitch?.();
     detachOriginalSwitch = undefined;
-  });
+  }
+
+  function mountOriginalSwitch() {
+    teardownOriginalSwitch();
+    if (!document.querySelector("[data-post-original-switch]")) {
+      return;
+    }
+    const generation = loadGeneration;
+    void import("@/lib/post-original-switch").then(({ attachPostOriginalSwitch }) => {
+      if (generation !== loadGeneration) {
+        return;
+      }
+      detachOriginalSwitch = attachPostOriginalSwitch();
+    });
+  }
+
+  document.addEventListener("astro:before-swap", teardownOriginalSwitch);
   document.addEventListener("astro:page-load", mountOriginalSwitch);
   mountOriginalSwitch();
 </script>

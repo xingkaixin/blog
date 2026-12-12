@@ -1,5 +1,4 @@
-import { localeFromPath, type Locale } from "./i18n";
-import { postPreviewContent } from "./post-console";
+import { localeFromPath } from "./i18n";
 import { postHref } from "./published-post";
 import {
   isDarkroomTransition,
@@ -183,164 +182,6 @@ function findForwardSourceElements(
   return { title: null, cover: null };
 }
 
-type CompactConsoleTuple = readonly [
-  slug: string,
-  date: string,
-  tags: string[],
-  summary: string,
-  coverAlt: string,
-  coverMobile: string,
-  coverDesktop: string,
-  coverWidth: number,
-  coverHeight: number,
-  wordCount: number,
-  readingMinutes: number,
-  coverDesktopAvif?: string,
-  coverMobileAvif?: string,
-];
-
-function readReturningRowMeta(newDoc: Document, row: HTMLElement, slug: string, locale: Locale) {
-  const titleText = row.querySelector("[data-post-title]")?.textContent?.trim() ?? "";
-  const script = newDoc.querySelector<HTMLScriptElement>("script[data-post-console-data]");
-  if (script?.textContent) {
-    const tuples = JSON.parse(script.textContent) as CompactConsoleTuple[];
-    const tuple = tuples.find((entry) => entry[0] === slug);
-    if (tuple) {
-      let summary = tuple[3];
-      if (!summary) {
-        const template = newDoc.querySelector<HTMLTemplateElement>("template[data-agent-content]");
-        const href = postHref(slug, locale);
-        if (template) {
-          for (const item of template.content.querySelectorAll("li")) {
-            if (item.querySelector("a")?.getAttribute("href") === href) {
-              summary = item.querySelector("p")?.textContent?.trim() ?? "";
-              break;
-            }
-          }
-        }
-      }
-      const coverDesktop = tuple[6];
-      const coverDesktopAvif = tuple[11] ?? "";
-      return {
-        date: tuple[1],
-        tags: tuple[2],
-        summary,
-        titleText,
-        coverAlt: tuple[4] || titleText,
-        coverMobile: tuple[5] || coverDesktop.replace("-800.", "-400."),
-        coverDesktop,
-        coverMobileAvif: tuple[12] || coverDesktopAvif.replace("-800.", "-400."),
-        coverDesktopAvif,
-        coverWidth: tuple[7],
-        coverHeight: tuple[8],
-        wordCount: tuple[9],
-        readingMinutes: tuple[10],
-      };
-    }
-  }
-  return {
-    date: row.dataset.postDate ?? "",
-    tags: JSON.parse(row.dataset.postTags ?? "[]") as string[],
-    summary: row.dataset.postSummary ?? "",
-    titleText,
-    coverAlt: row.dataset.postCoverAlt ?? "",
-    coverMobile: row.dataset.postCoverMobile ?? "",
-    coverDesktop: row.dataset.postCoverDesktop ?? "",
-    coverMobileAvif: row.dataset.postCoverMobileAvif ?? "",
-    coverDesktopAvif: row.dataset.postCoverDesktopAvif ?? "",
-    coverWidth: Number(row.dataset.postCoverWidth),
-    coverHeight: Number(row.dataset.postCoverHeight),
-    wordCount: Number(row.dataset.postWordCount),
-    readingMinutes: Number(row.dataset.postReadingMinutes),
-  };
-}
-
-function syncReturningPostConsole(newDoc: Document, slug: string, locale: Locale): void {
-  const row = newDoc.querySelector<HTMLElement>(`[data-post-row="${cssEscape(slug)}"]`);
-  if (!row) {
-    return;
-  }
-  const meta = readReturningRowMeta(newDoc, row, slug, locale);
-
-  const postYear = meta.date.slice(0, 4);
-  const activeYearBtn = newDoc.querySelector<HTMLElement>(
-    '[data-filter-kind="year"][aria-pressed="true"]',
-  );
-  const activeYear = activeYearBtn?.dataset.filterValue ?? "";
-  if (activeYear && postYear && activeYear !== postYear) {
-    const hasYearOption = Boolean(
-      newDoc.querySelector(`[data-filter-kind="year"][data-filter-value="${cssEscape(postYear)}"]`),
-    );
-    const targetYear = hasYearOption ? postYear : "";
-    for (const button of newDoc.querySelectorAll<HTMLElement>('[data-filter-kind="year"]')) {
-      button.setAttribute(
-        "aria-pressed",
-        String((button.dataset.filterValue ?? "") === targetYear),
-      );
-    }
-  }
-
-  for (const active of newDoc.querySelectorAll<HTMLElement>("[data-post-row][data-active]")) {
-    active.removeAttribute("data-active");
-  }
-  row.setAttribute("data-active", "");
-  row.closest("details")?.setAttribute("open", "");
-
-  const preview = newDoc.querySelector<HTMLElement>("[data-post-preview]");
-  if (!preview) {
-    return;
-  }
-
-  const content = postPreviewContent(
-    {
-      wordCount: meta.wordCount,
-      readingMinutes: meta.readingMinutes,
-      tags: meta.tags,
-    },
-    {
-      mobile: meta.coverMobile,
-      desktop: meta.coverDesktop,
-      mobileAvif: meta.coverMobileAvif,
-      desktopAvif: meta.coverDesktopAvif,
-    },
-    locale,
-  );
-  const href = postHref(slug, locale);
-  for (const link of preview.querySelectorAll<HTMLAnchorElement>("[data-preview-link]")) {
-    link.href = href;
-  }
-  const image = preview.querySelector<HTMLImageElement>("[data-preview-image]");
-  if (image) {
-    image.src = meta.coverDesktop;
-    image.alt = meta.coverAlt;
-    image.width = meta.coverWidth;
-    image.height = meta.coverHeight;
-  }
-  const avifSource = preview.querySelector<HTMLSourceElement>("[data-preview-source-avif]");
-  if (avifSource) {
-    if (content.coverAvifSrcSet) {
-      avifSource.srcset = content.coverAvifSrcSet;
-    } else {
-      avifSource.removeAttribute("srcset");
-    }
-  }
-  const source = preview.querySelector<HTMLSourceElement>("[data-preview-source]");
-  if (source) {
-    source.srcset = content.coverSrcSet;
-  }
-  const setText = (selector: string, value: string) => {
-    const element = preview.querySelector<HTMLElement>(selector);
-    if (element) {
-      element.textContent = value;
-    }
-  };
-  setText("[data-preview-title]", meta.titleText);
-  setText("[data-preview-summary]", meta.summary);
-  setText("[data-preview-word-count]", content.wordCount);
-  setText("[data-preview-reading-minutes]", content.readingMinutes);
-  setText("[data-preview-tags]", content.tags);
-}
-
 function canExpectReturnCover(newDoc: Document, toPath: string, slug: string): boolean {
   if (!isPostsIndexPath(toPath)) {
     return false;
@@ -472,10 +313,6 @@ export function installPostTransitions(): void {
     const plan = activePlan;
     if (!plan) {
       return;
-    }
-
-    if (plan.direction === "back" && isPostsIndexPath(plan.toPath) && plan.slug) {
-      syncReturningPostConsole(event.newDocument, plan.slug, localeFromPath(plan.toPath));
     }
 
     applyRootAttributes(event.newDocument, plan.kind, plan.darkroom);

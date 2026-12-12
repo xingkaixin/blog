@@ -324,27 +324,7 @@ export function featuredHomeProjects(locale: Locale): Project[] {
   });
 }
 
-const ownedProjectHostToId = new Map(
-  projects.map((project) => [new URL(primaryProjectUrl(project)).hostname, project.id]),
-);
-
-export function projectIdForUrl(href: string): string | undefined {
-  try {
-    const { hostname } = new URL(href);
-    return ownedProjectHostToId.get(hostname);
-  } catch {
-    return undefined;
-  }
-}
-
-export function isOwnedProductUrl(href: string): boolean {
-  try {
-    const { hostname } = new URL(href);
-    return hostname.endsWith(".xingkaixin.me") || ownedProjectHostToId.has(hostname);
-  } catch {
-    return false;
-  }
-}
+export { isOwnedProductUrl, projectIdForUrl } from "./project-hosts";
 
 export function rankProjects(items: Project[], query: string): Project[] {
   const terms = searchTerms(query);

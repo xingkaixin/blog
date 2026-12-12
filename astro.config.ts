@@ -1,14 +1,55 @@
+import { readdir, readFile, writeFile } from "node:fs/promises";
+import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { unified } from "@astrojs/markdown-remark";
 import react from "@astrojs/react";
 import { agentMarkdown } from "@iannuttall/seo-graph-astro";
 import tailwindcss from "@tailwindcss/vite";
+import type { AstroIntegration } from "astro";
 import { defineConfig } from "astro/config";
 import { photoPreviewPlugin } from "./scripts/lib/photo-preview";
 import { rehypeBlogContent } from "./src/lib/rehype-blog-content";
 import { remarkBlogDiagrams } from "./src/lib/remark-blog-diagrams";
 import { shikiCodeEnhancements } from "./src/lib/shiki-code-enhancements";
 import { siteConfig } from "./src/lib/site";
+
+const AGENT_TEMPLATE_RE = /<template\b[^>]*\bdata-agent-content\b[^>]*>[\s\S]*?<\/template>/g;
+
+/** agentMarkdown 已在 astro:build:done 消费完 <template data-agent-content> 生成 .md，从交付 HTML 中移除避免浪费字节。 */
+function stripAgentTemplates(): AstroIntegration {
+  return {
+    name: "strip-agent-templates",
+    hooks: {
+      "astro:build:done": async ({ dir }) => {
+        const root = fileURLToPath(dir);
+        async function walk(current: string): Promise<void> {
+          const entries = await readdir(current, { withFileTypes: true });
+          await Promise.all(
+            entries.map(async (entry) => {
+              const target = resolve(current, entry.name);
+              if (entry.isDirectory()) {
+                await walk(target);
+                return;
+              }
+              if (!entry.isFile() || !entry.name.endsWith(".html")) {
+                return;
+              }
+              const html = await readFile(target, "utf8");
+              if (!html.includes("data-agent-content")) {
+                return;
+              }
+              const stripped = html.replace(AGENT_TEMPLATE_RE, "");
+              if (stripped !== html) {
+                await writeFile(target, stripped, "utf8");
+              }
+            }),
+          );
+        }
+        await walk(root);
+      },
+    },
+  };
+}
 
 const configuredPhotoUrl = process.env.PUBLIC_PHOTO_BASE_URL?.trim() || siteConfig.photoUrl;
 const previewDirectory = process.env.PHOTO_PREVIEW_DIRECTORY?.trim();
@@ -33,6 +74,7 @@ export default defineConfig({
       llmsTxt: { title: siteConfig.title, summary: siteConfig.description },
       routeMigrationWarnings: false,
     }),
+    stripAgentTemplates(),
   ],
   markdown: {
     shikiConfig: {
@@ -62,7 +104,7 @@ export default defineConfig({
                     groups: [
                       {
                         name: "site-shell",
-                        test: /src\/lib\/(?:site-shell|site-shortcuts|holiday-logo-browser|holiday-logo-lookup|search-launcher|site|stamps|published-post|i18n|site-events|day-part|analytics|smart-header|post-transition|skip-to-content|article-engagement|post-console)\.ts|config\/holiday-logos\.json/,
+                        test: /src\/lib\/(?:site-shell|site-shortcuts|holiday-logo-browser|holiday-logo-lookup|search-launcher|site|stamps|published-post|i18n|site-events|day-part|analytics|project-hosts|smart-header|post-transition|skip-to-content|article-engagement|scroll-fade|overflow-tooltip|shell-recede|site-navigation)\.ts|config\/holiday-logos\.json/,
                         priority: 20,
                       },
                       {
