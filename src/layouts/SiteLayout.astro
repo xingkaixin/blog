@@ -71,7 +71,6 @@ const {
   footBar = { kind: "tabs" },
 } = Astro.props;
 const currentPath = normalizeSitePath(Astro.url.pathname);
-const home = currentPath === "/" || currentPath === "/en";
 const decodedPath = decodeURI(currentPath);
 const currentPathSplit = splitMiddleText(decodedPath, "path");
 const locale = localeFromPath(Astro.url.pathname);
@@ -319,16 +318,16 @@ const pageTransition = {
       </a>
 
       <header
-        class:list={["sticky top-0 z-20 border-b border-line pt-[env(safe-area-inset-top,0px)] print:hidden", home ? "bg-paper" : "bg-surface"]}
+        class="sticky top-0 z-20 border-b border-line bg-surface pt-[env(safe-area-inset-top,0px)] print:hidden"
         data-site-header
         data-smart-header={smartHeader ? "" : undefined}
         data-has-compact-bar={compactHeader ? "" : undefined}
       >
-        <div class:list={["relative mx-auto", home ? "h-[55px] max-w-[1304px] lg:h-[71px]" : "h-[60px] max-w-320"]}>
-          <div class:list={["header-bar-main flex h-full items-center sm:px-6 lg:px-8", home ? "gap-1 px-3 lg:gap-6" : "gap-3 px-3 sm:gap-4"]}>
-            <SiteBrand locale={locale} title={home ? copy.title : undefined} />
+        <div class="relative mx-auto h-[60px] max-w-320">
+          <div class="header-bar-main flex h-full items-center gap-3 px-3 sm:gap-4 sm:px-6 lg:px-8">
+            <SiteBrand locale={locale} />
 
-          {!home && (
+          {currentPath !== "/" && currentPath !== "/en" && (
             currentPathSplit ? (
               <span
                 data-mid-ellipsis
@@ -349,9 +348,9 @@ const pageTransition = {
             )
           )}
 
-          {!home && <SearchLauncher />}
+          <SearchLauncher />
 
-          <nav aria-label={t.mainNav} class:list={["hidden shrink-0 items-center lg:flex", home ? "ml-auto gap-3" : "gap-0.5"]}>
+          <nav aria-label={t.mainNav} class="hidden shrink-0 items-center gap-0.5 lg:flex">
             {
               navItems.map((item) => {
                 const active = isSiteRouteActive(currentPath, normalizeSitePath(item.href));
@@ -361,9 +360,8 @@ const pageTransition = {
                     data-astro-reload={item.reload ? "" : undefined}
                     aria-current={active ? "page" : undefined}
                     class:list={[
-                      "relative isolate rounded-[6px] px-2.5 py-1.5 transition-colors duration-(--duration-quick) hover:bg-ink-50 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40",
-                      home ? "text-base font-medium text-ink-800" : "font-mono text-xs",
-                      !home && (active ? "text-ink-800" : "text-ink-500"),
+                      "relative isolate rounded-[6px] px-2.5 py-1.5 font-mono text-xs transition-colors duration-(--duration-quick) hover:bg-ink-50 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40",
+                      active ? "text-ink-800" : "text-ink-500",
                     ]}
                   >
                     {active && (
@@ -374,15 +372,13 @@ const pageTransition = {
                         style="view-transition-name: nav-active-pill"
                       />
                     )}
-                    {home ? item.label : item.path}
+                    {item.path}
                     {item.chineseOnly && <span class="ml-1 text-[10px] text-ink-400">{t.chineseOnly}</span>}
                   </a>
                 );
               })
             }
           </nav>
-
-          {home && <SearchLauncher compact />}
 
           {switchPath && (
             <a
@@ -392,7 +388,7 @@ const pageTransition = {
               aria-label={t.switchLanguage.aria}
               data-language-switch={switchLocale}
               data-astro-reload
-              class:list={[home ? "h-10 px-2 text-sm text-ink-800" : "h-[34px] border border-line bg-surface px-2.5 text-xs text-ink-600", "relative inline-flex shrink-0 items-center rounded-[8px] font-mono transition-[transform,colors] duration-(--duration-quick) before:absolute before:-inset-[5px] hover:bg-ink-50 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 active:scale-[0.96]"]}
+              class="relative inline-flex h-[34px] shrink-0 items-center rounded-[8px] border border-line bg-surface px-2.5 font-mono text-xs text-ink-600 transition-[transform,colors] duration-(--duration-quick) before:absolute before:-inset-[5px] hover:bg-ink-50 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 active:scale-[0.96]"
             >
               {t.switchLanguage.label}
             </a>
