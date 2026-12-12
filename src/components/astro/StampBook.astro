@@ -94,6 +94,31 @@ const t = chromeMessages[localeFromPath(Astro.url.pathname)].stamps;
     z-index: 45;
   }
 
+  @media (max-width: 47.999rem) {
+    body:has(home-story) .stamp-toast-region {
+      top: calc(60px + env(safe-area-inset-top, 0px));
+      right: calc(74px + env(safe-area-inset-right, 0px));
+    }
+    body:has(home-story) .stamp-toast {
+      width: 40px;
+      height: 40px;
+      justify-content: center;
+      background: transparent;
+      padding: 0;
+      border: 0;
+      box-shadow: none;
+    }
+    body:has(home-story) .stamp-toast .stamp-seal {
+      width: 36px;
+      outline-offset: -4px;
+    }
+    body:has(home-story) .stamp-toast .stamp-seal > span { font-size: 9px; }
+    body:has(home-story) .stamp-toast-text {
+      position: absolute;
+      clip-path: inset(50%);
+    }
+  }
+
   .stamp-toast {
     display: flex;
     align-items: center;

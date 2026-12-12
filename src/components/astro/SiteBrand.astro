@@ -4,15 +4,16 @@ import { chromeMessages } from "@/lib/messages/chrome";
 
 type Props = {
   locale: Locale;
+  title?: string;
 };
 
-const { locale } = Astro.props;
+const { locale, title } = Astro.props;
 const t = chromeMessages[locale];
 ---
 
 <a
   href={localizedHref("/", locale)}
-  class="site-brand flex shrink-0 items-center gap-2.5"
+  class:list={["site-brand flex items-center gap-2.5", title ? "min-w-0" : "shrink-0"]}
   aria-label={t.backHome}
   data-day-part="day"
   data-site-brand
@@ -51,8 +52,8 @@ const t = chromeMessages[locale];
       <img data-holiday-art="dark" alt="" width="28" height="28" />
     </span>
   </span>
-  <span class="site-brand-label hidden font-mono text-xs tracking-[0.05em] text-ink-800 sm:inline-grid">
-    <span class="site-brand-domain">xingkaixin.me</span>
+  <span class:list={["site-brand-label text-ink-800", title ? "inline-grid min-w-0 grid-cols-1 text-base font-semibold max-sm:[&:lang(en)]:text-sm lg:text-[19px]" : "hidden font-mono text-xs tracking-[0.05em] sm:inline-grid"]}>
+    <span class="site-brand-domain truncate">{title ?? "xingkaixin.me"}</span>
     {
       Object.entries(t.dayGreetings).map(([part, greeting]) => (
         <span data-greeting={part} aria-hidden="true">

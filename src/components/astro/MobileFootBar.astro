@@ -211,6 +211,10 @@ const routeIcons: Record<SiteRouteId, { duo: string; stroke: string }> = {
     pointer-events: none;
   }
 
+  @media (min-width: 64rem) {
+    body:has(home-story) .mfb-root { display: none; }
+  }
+
   [data-theme="dark"] .mfb-root,
   :root:has([data-photo-darkroom]) .mfb-root,
   :root:has(home-story[data-night]) .mfb-root {

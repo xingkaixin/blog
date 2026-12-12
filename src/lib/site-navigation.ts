@@ -156,7 +156,8 @@ export function isSiteRouteActive(currentPath: string, routePath: string): boole
 export function desktopNavigation(locale: Locale = "zh") {
   return routes
     .filter((route) => route.desktop)
-    .map(({ href, reload }) => ({
+    .map(({ id, href, label, en, reload }) => ({
+      label: id === "feed" ? "RSS" : locale === "en" ? en.label : label,
       href: localizedHref(href, locale),
       path: routePath(href),
       chineseOnly: locale === "en" && !hasEnglishVersion(href),
