@@ -1,0 +1,2211 @@
+---
+import chiangMaiImg from "@/assets/flight/chiang-mai.webp";
+import chongqingImg from "@/assets/flight/chongqing.webp";
+import harbinImg from "@/assets/flight/harbin.webp";
+import kamakuraImg from "@/assets/flight/kamakura.webp";
+import kyotoImg from "@/assets/flight/kyoto.webp";
+import planeImg from "@/assets/flight/plane.webp";
+import shanghaiImg from "@/assets/flight/shanghai.webp";
+import { resolveCover } from "@/lib/covers";
+import { localizedHref, type Locale } from "@/lib/i18n";
+import { chromeMessages } from "@/lib/messages/chrome";
+import { featuredHomeProjects, primaryProjectUrl } from "@/lib/projects";
+import { publicApiRoutes } from "@/lib/public-api";
+import { postHref, type PublishedPost } from "@/lib/published-post";
+import { siteContacts } from "@/lib/site";
+import { stamps } from "@/lib/stamps";
+
+type Props = {
+  locale: Locale;
+  recentPosts: PublishedPost[];
+};
+
+const { locale, recentPosts } = Astro.props;
+const isEn = locale === "en";
+const chrome = chromeMessages[locale];
+const homeProjects = featuredHomeProjects(locale);
+const postsHref = localizedHref("/posts/", locale);
+const projectsHref = localizedHref("/projects/", locale);
+const photosHref = localizedHref("/photos/", locale);
+const rssHref = localizedHref("/rss/", locale);
+const labHref = `${projectsHref}#lab`;
+
+const writingItems = recentPosts.slice(0, 4).map((post) => {
+  const cover = resolveCover(post.cover);
+  return {
+    slug: post.slug,
+    title: post.title,
+    date: post.date,
+    shortDate: post.date.slice(5).replace("-", "."),
+    dottedDate: post.date.replaceAll("-", "."),
+    tagsText: post.tags.slice(0, 2).join(" / "),
+    href: postHref(post.slug, locale),
+    coverSrc: cover.desktop,
+    coverAvif: cover.desktopAvif,
+    coverAlt: post.coverAlt || post.title,
+  };
+});
+
+const travelStops = [
+  { id: "kamakura", name: isEn ? "Kamakura" : "镰仓", date: "2024.09", image: kamakuraImg.src },
+  { id: "kyoto", name: isEn ? "Kyoto" : "京都", date: "2024.10", image: kyotoImg.src },
+  { id: "chongqing", name: isEn ? "Chongqing" : "重庆", date: "2024.03", image: chongqingImg.src },
+  { id: "chiang-mai", name: isEn ? "Chiang Mai" : "清迈", date: "2026.04", image: chiangMaiImg.src },
+  { id: "harbin", name: isEn ? "Harbin" : "哈尔滨", date: "2026.01", image: harbinImg.src },
+];
+
+const firstPost = writingItems[0];
+---
+
+<flight-home
+  data-flight-home
+  data-locale={locale}
+  data-play-label={isEn ? "Play Half Past Four" : "播放四点半的窗台"}
+  data-pause-label={isEn ? "Pause Half Past Four" : "暂停四点半的窗台"}
+  data-track-name={isEn ? "Half Past Four" : "四点半的窗台"}
+  data-retry-label={isEn ? "Replay" : "重新播放"}
+  data-roll-label={isEn ? "Do a barrel roll" : "让飞机翻个跟头"}
+  data-theme-label={isEn ? "Switch day and night" : "切换日夜"}
+  data-dive-motion={isEn ? "Scroll to flip" : "向下翻转"}
+  data-dive-reduced={isEn ? "Read posts" : "读文章"}
+>
+  <section id="home" class="fh-hero" aria-label={isEn ? "XingKaiXin’s Upside Down" : "行开心的颠倒世界"}>
+    <div id="sky" class="fh-sky">
+      <div id="land" class="fh-land">
+        <img
+          src={shanghaiImg.src}
+          alt={isEn ? "A summer sky over the Huangpu River" : "黄浦江两岸，外滩和陆家嘴的夏日晴空"}
+          fetchpriority="high"
+        />
+        <div id="stars" class="fh-stars" aria-hidden="true"></div>
+      </div>
+      <div id="sunset" class="fh-sunset" aria-hidden="true"><i></i></div>
+      <div class="fh-shade" aria-hidden="true"></div>
+      <svg id="trail" class="fh-trail" aria-hidden="true" viewBox="0 0 1000 500" preserveAspectRatio="none">
+        <path
+          pathLength="1"
+          d="M-30 303 Q18 302 60 264 C133 196 5 197 31 265 Q53 313 154 239 L301 214 C420 182 400 303 497 289 C562 279 507 211 476 235 C437 265 539 293 596 182"
+        />
+      </svg>
+
+      <div id="title" class="fh-title">
+        <div class="fh-poster">
+          <h1>
+            <span class="fh-prefix">
+              {isEn ? "XingKaiXin’s" : "行开心的"}
+              <svg class="fh-tips" viewBox="0 0 100 95" aria-hidden="true">
+                <path d="M17 53Q19 28 34 2Q43 0 46 11L24 56ZM43 62Q70 30 88 31Q97 32 95 43L49 68ZM54 82Q77 75 89 84Q91 91 85 94L54 88Z" />
+              </svg>
+            </span>
+            <span class="fh-main-title">{isEn ? "Upside Down" : "颠倒世界"}</span>
+          </h1>
+          <svg class="fh-brush" viewBox="0 0 520 48" aria-hidden="true">
+            <path d="M4 29 Q190 -4 495 14 L510 22 Q254 6 29 38 L2 37 L10 34Z M142 34 Q312 10 508 25 L516 29 Q279 21 139 40Z" />
+          </svg>
+        </div>
+        <p>{isEn ? "I write code in Shanghai and take my camera everywhere." : "在上海写代码，也带着相机到处跑。"}</p>
+      </div>
+
+      <div id="fly" class="fh-fly">
+        <div id="rig" class="fh-rig">
+          <button
+            type="button"
+            id="pilot"
+            class="fh-pilot"
+            aria-label={isEn ? "Do a barrel roll" : "让飞机翻个跟头"}
+            title={isEn ? "Do a barrel roll" : "翻个跟头"}
+          >
+            <img
+              fetchpriority="high"
+              src={planeImg.src}
+              alt={isEn ? "XingKaiXin flying a red propeller plane over Shanghai" : "开心戴着圆眼镜，驾驶红色螺旋桨飞机飞过上海"}
+            />
+            <svg class="fh-prop" viewBox="0 0 100 100" aria-hidden="true">
+              <path d="M50 1A49 49 0 0 1 98 48Q88 9 50 1M50 99A49 49 0 0 1 2 52Q12 91 50 99" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            id="fin"
+            class="fh-fin"
+            aria-label={isEn ? "Toggle sunset" : "切换日落"}
+            aria-pressed="false"
+            title="18:06"
+          >
+            <svg viewBox="0 0 130 130" aria-hidden="true">
+              <defs>
+                <linearGradient id="fh-dusk" x2="0" y2="1">
+                  <stop stop-color="#502480" />
+                  <stop offset=".45" stop-color="#d13772" />
+                  <stop offset="1" stop-color="#ff7223" />
+                </linearGradient>
+              </defs>
+              <circle cx="65" cy="65" r="62" fill="#7d2033" stroke="#65101b" stroke-width="3" />
+              <circle cx="65" cy="65" r="57" fill="url(#fh-dusk)" stroke="#ffdb84" stroke-width="6" />
+              <path d="M25 93H105M31 99H99M41 105H89" stroke="#ffe385" stroke-width="3.5" />
+              <path d="M29 34H47L54 70L73 34H92L61 87H43ZM95 34H110L98 87H82Z" fill="#fff4b4" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="motto" class="fh-motto">
+        {isEn ? "There’s more than one way to live." : "人生不该只有一种体验。"}
+      </div>
+
+      <div id="base" class="fh-base">
+        <button
+          type="button"
+          id="music"
+          class="fh-music"
+          aria-label={isEn ? "Play Half Past Four" : "播放四点半的窗台"}
+          aria-pressed="false"
+        >
+          <i class="fh-record" aria-hidden="true"></i>
+          <span data-track-label>{isEn ? "Half Past Four" : "四点半的窗台"}</span>
+          <svg class="fh-icon-play" xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+            <path d="M240,128a15.74,15.74,0,0,1-7.6,13.51L88.32,229.65a16,16,0,0,1-16.2.3A15.86,15.86,0,0,1,64,216.13V39.87a15.86,15.86,0,0,1,8.12-13.82,16,16,0,0,1,16.2.3L232.4,114.49A15.74,15.74,0,0,1,240,128Z" />
+          </svg>
+          <svg class="fh-icon-pause" xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+            <path d="M216,48V208a16,16,0,0,1-16,16H160a16,16,0,0,1-16-16V48a16,16,0,0,1,16-16h40A16,16,0,0,1,216,48ZM96,32H56A16,16,0,0,0,40,48V208a16,16,0,0,0,16,16H96a16,16,0,0,0,16-16V48A16,16,0,0,0,96,32Z" />
+          </svg>
+        </button>
+        <audio
+          id="song"
+          preload="none"
+          src="https://photos.xingkaixin.me/audio/half-past-four/187c67fca1aefcdb.mp3"
+        ></audio>
+
+        <a id="dive" class="fh-dive" href="#writing">
+          <span data-dive-label>{isEn ? "Scroll to flip" : "向下翻转"}</span>
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+            <path d="M208.49,152.49l-72,72a12,12,0,0,1-17,0l-72-72a12,12,0,0,1,17-17L116,187V40a12,12,0,0,1,24,0V187l51.51-51.52a12,12,0,0,1,17,17Z" />
+          </svg>
+        </a>
+
+        <div id="clock" class="fh-clock">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+            <path d="M128,16a88.1,88.1,0,0,0-88,88c0,75.3,80,132.17,83.41,134.55a8,8,0,0,0,9.18,0C136,236.17,216,179.3,216,104A88.1,88.1,0,0,0,128,16Zm0,56a32,32,0,1,1-32,32A32,32,0,0,1,128,72Z" />
+          </svg>
+          <span>{isEn ? "Shanghai" : "上海"}</span>
+          <time id="now"></time>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="writing" class="fh-sheet fh-writing">
+    <div class="fh-width">
+      <div class="fh-section-head">
+        <h2>{isEn ? "Recent writing" : "最近在写"}</h2>
+        <a href={postsHref}>
+          {isEn ? "All posts" : "全部文章"}
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+            <path d="M204,64V168a12,12,0,0,1-24,0V93L72.49,200.49a12,12,0,0,1-17-17L163,76H88a12,12,0,0,1,0-24H192A12,12,0,0,1,204,64Z" />
+          </svg>
+        </a>
+      </div>
+
+      <div class="fh-desk">
+        <div class="fh-letters" data-letters>
+          <a
+            id="letter"
+            class="fh-letter"
+            href={firstPost?.href ?? postsHref}
+            aria-label={firstPost?.title ?? ""}
+          >
+            <div class="fh-mailtop">
+              <span>XingKaiXin</span>
+              <span id="postdate">{firstPost?.dottedDate ?? ""}</span>
+            </div>
+            <div id="covers" class="fh-covers">
+              {
+                writingItems.map((item, idx) => (
+                  <picture class:list={["fh-cover-slide", idx === 0 && "is-seen"]} data-cover-index={idx}>
+                    <source srcset={item.coverAvif} type="image/avif" />
+                    <img src={item.coverSrc} alt="" loading={idx === 0 ? "eager" : "lazy"} decoding="async" />
+                  </picture>
+                ))
+              }
+            </div>
+            <div class="fh-mailfoot">
+              <span id="tags">{firstPost?.tagsText ?? ""}</span>
+              <img src="/logo.svg" alt="" width="36" height="36" />
+            </div>
+          </a>
+        </div>
+
+        <div id="articles" class="fh-articles">
+          {
+            writingItems.map((item, idx) => (
+              <a
+                href={item.href}
+                class:list={["fh-article-row", idx === 0 && "is-selected"]}
+                data-post-index={idx}
+                data-post-date={item.dottedDate}
+                data-post-tags={item.tagsText}
+                data-post-title={item.title}
+              >
+                <time datetime={item.date}>{item.shortDate}</time>
+                <span>{item.title}</span>
+              </a>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="making" class="fh-sheet fh-making">
+    <div class="fh-width">
+      <div class="fh-section-head">
+        <h2>{isEn ? "Tools I’ve built" : "我做的工具"}</h2>
+        <a href={projectsHref}>
+          {isEn ? "All projects" : "全部项目"}
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+            <path d="M204,64V168a12,12,0,0,1-24,0V93L72.49,200.49a12,12,0,0,1-17-17L163,76H88a12,12,0,0,1,0-24H192A12,12,0,0,1,204,64Z" />
+          </svg>
+        </a>
+      </div>
+
+      <div id="tickets" class="fh-tickets">
+        {
+          homeProjects.map((project, idx) => (
+            <div class="fh-pass" data-pass-index={idx}>
+              <a href={primaryProjectUrl(project)} target="_blank" rel="noopener noreferrer">
+                <img src={project.logo} alt="" width="68" height="68" loading="lazy" decoding="async" />
+                <h3>{project.name}</h3>
+                <p>{project.summary}</p>
+                <div class="fh-pass-foot">
+                  <span>{project.kind}</span>
+                  <i aria-hidden="true"></i>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+                    <path d="M204,64V168a12,12,0,0,1-24,0V93L72.49,200.49a12,12,0,0,1-17-17L163,76H88a12,12,0,0,1,0-24H192A12,12,0,0,1,204,64Z" />
+                  </svg>
+                </div>
+              </a>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section id="photos" class="fh-photos" aria-label={isEn ? "Travel albums" : "旅行相册"}>
+    <div id="gallery" class="fh-gallery">
+      <div id="backdrops" class="fh-backdrops" aria-hidden="true">
+        {
+          travelStops.map((stop, idx) => (
+            <img
+              src={stop.image}
+              alt=""
+              class:list={[idx === 0 && "is-current"]}
+              data-backdrop-index={idx}
+              loading="lazy"
+              decoding="async"
+            />
+          ))
+        }
+      </div>
+
+      <div class="fh-width fh-section-head">
+        <h2>{isEn ? "Through my lens" : "带着相机去旅行"}</h2>
+        <a href={photosHref}>
+          {isEn ? "All photos" : "照片墙"}
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+            <path d="M204,64V168a12,12,0,0,1-24,0V93L72.49,200.49a12,12,0,0,1-17-17L163,76H88a12,12,0,0,1,0-24H192A12,12,0,0,1,204,64Z" />
+          </svg>
+        </a>
+      </div>
+
+      <div id="rail" class="fh-rail">
+        {
+          travelStops.map((stop, idx) => (
+            <a
+              class:list={["fh-print", idx === 0 && "is-current"]}
+              href={`${photosHref}?album=${stop.id}`}
+              data-print-index={idx}
+              tabindex={idx === 0 ? 0 : -1}
+              aria-label={isEn ? `View ${stop.name} photos` : `打开${stop.name}相册`}
+            >
+              <img src={stop.image} alt="" loading="lazy" decoding="async" />
+              <span class="fh-print-caption">
+                <span>{stop.name} ↗</span>
+                <time>{stop.date}</time>
+              </span>
+            </a>
+          ))
+        }
+      </div>
+
+      <div class="fh-controls">
+        <button type="button" id="prev" aria-label={isEn ? "Previous city" : "上一座城市"} disabled>
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+            <path d="M228,128a12,12,0,0,1-12,12H69l51.52,51.51a12,12,0,0,1-17,17l-72-72a12,12,0,0,1,0-17l72-72a12,12,0,0,1,17,17L69,116H216A12,12,0,0,1,228,128Z" />
+          </svg>
+        </button>
+        <span id="counter">01 / 0{travelStops.length}</span>
+        <button type="button" id="next" aria-label={isEn ? "Next city" : "下一座城市"}>
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+            <path d="M224.49,136.49l-72,72a12,12,0,0,1-17-17L187,140H40a12,12,0,0,1,0-24H187L135.51,64.48a12,12,0,0,1,17-17l72,72A12,12,0,0,1,224.49,136.49Z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <footer id="about" class="fh-about">
+    <div class="fh-width fh-about-inner">
+      <div class="fh-bio">
+        <img src="/avatar.webp" alt="XingKaiXin" width="122" height="122" loading="lazy" decoding="async" />
+        <div>
+          <h2>{isEn ? "Say hello" : "来打个招呼？"}</h2>
+          {
+            isEn ? (
+              <p>
+                I’m XingKaiXin, an engineer in Shanghai.<br />
+                Talk to me about cameras, gadgets or coding with AI.
+              </p>
+            ) : (
+              <p>
+                我是 XingKaiXin，在上海做工程师。<br />
+                喜欢摄影、数码产品，也爱聊 AI 编程。
+              </p>
+            )
+          }
+        </div>
+      </div>
+
+      <div class="fh-social">
+        <a href={siteContacts.email.href}>
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+            <path d="M224,44H32A12,12,0,0,0,20,56V192a20,20,0,0,0,20,20H216a20,20,0,0,0,20-20V56A12,12,0,0,0,224,44ZM193.15,68,128,127.72,62.85,68ZM44,188V83.28l75.89,69.57a12,12,0,0,0,16.22,0L212,83.28V188Z" />
+          </svg>
+          {siteContacts.email.value}
+        </a>
+        <a aria-label="GitHub" target="_blank" rel="noopener noreferrer" href={siteContacts.github.href}>
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+            <path d="M212.62,75.17A63.7,63.7,0,0,0,206.39,26,12,12,0,0,0,196,20a63.71,63.71,0,0,0-50,24H126A63.71,63.71,0,0,0,76,20a12,12,0,0,0-10.39,6,63.7,63.7,0,0,0-6.23,49.17A61.5,61.5,0,0,0,52,104v8a60.1,60.1,0,0,0,45.76,58.28A43.66,43.66,0,0,0,92,192v4H76a20,20,0,0,1-20-20,44.05,44.05,0,0,0-44-44,12,12,0,0,0,0,24,20,20,0,0,1,20,20,44.05,44.05,0,0,0,44,44H92v12a12,12,0,0,0,24,0V192a20,20,0,0,1,40,0v40a12,12,0,0,0,24,0V192a43.66,43.66,0,0,0-5.76-21.72A60.1,60.1,0,0,0,220,112v-8A61.5,61.5,0,0,0,212.62,75.17ZM196,112a36,36,0,0,1-36,36H112a36,36,0,0,1-36-36v-8a37.87,37.87,0,0,1,6.13-20.12,11.65,11.65,0,0,0,1.58-11.49,39.9,39.9,0,0,1-.4-27.72,39.87,39.87,0,0,1,26.41,17.8A12,12,0,0,0,119.82,68h32.35a12,12,0,0,0,10.11-5.53,39.84,39.84,0,0,1,26.41-17.8,39.9,39.9,0,0,1-.4,27.72,12,12,0,0,0,1.61,11.53A37.85,37.85,0,0,1,196,104Z" />
+          </svg>
+        </a>
+        <a aria-label="X" target="_blank" rel="noopener noreferrer" href={siteContacts.x.href}>
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+            <path d="M218.12,209.56l-61-95.8,59.72-65.69a12,12,0,0,0-17.76-16.14L143.81,92.77,106.12,33.56A12,12,0,0,0,96,28H48A12,12,0,0,0,37.88,46.44l61,95.8L39.12,207.93a12,12,0,1,0,17.76,16.14l55.31-60.84,37.69,59.21A12,12,0,0,0,160,228h48a12,12,0,0,0,10.12-18.44ZM166.59,204,69.86,52H89.41l96.73,152Z" />
+          </svg>
+        </a>
+        <a aria-label="Telegram" target="_blank" rel="noopener noreferrer" href={siteContacts.telegram.href}>
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+            <path d="M230.14,25.86a20,20,0,0,0-19.57-5.11l-.22.07L18.44,79a20,20,0,0,0-3.06,37.25L99,157l40.71,83.65a19.81,19.81,0,0,0,18,11.38c.57,0,1.15,0,1.73-.07A19.82,19.82,0,0,0,177,237.56L235.18,45.65a1.42,1.42,0,0,0,.07-.22A20,20,0,0,0,230.14,25.86ZM156.91,221.07l-34.37-70.64,46-45.95a12,12,0,0,0-17-17l-46,46L34.93,99.09,210,46Z" />
+          </svg>
+        </a>
+      </div>
+
+      <div class="fh-return">
+        <span>© XingKaiXin</span>
+        <div class="fh-return-meta">
+          <a href={rssHref}>RSS</a>
+          <button type="button" data-open-stamps>
+            {chrome.stamps.title} <span class="tabular-nums" data-stamp-count>0</span>/{stamps.length}
+          </button>
+          <a href={labHref}>{chrome.footerLinks.lab}</a>
+          <a href={publicApiRoutes.docs}>{chrome.footerLinks.api}</a>
+        </div>
+        <button type="button" data-back-to-top class="fh-top-btn">
+          {isEn ? "Back to the top" : "回到起点"}
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+            <path d="M208.49,120.49a12,12,0,0,1-17,0L140,69V216a12,12,0,0,1-24,0V69L64.49,120.49a12,12,0,0,1-17-17l72-72a12,12,0,0,1,17,0l72,72A12,12,0,0,1,208.49,120.49Z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </footer>
+</flight-home>
+
+<style>
+  flight-home {
+    display: block;
+    overflow-x: clip;
+  }
+
+  .fh-hero {
+    height: 205svh;
+  }
+
+  .fh-sky {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: hidden;
+    background: #0057be;
+    color: #fff;
+    isolation: isolate;
+    user-select: none;
+  }
+
+  .fh-land,
+  .fh-land img,
+  .fh-shade,
+  .fh-stars,
+  .fh-trail,
+  .fh-sunset {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .fh-land {
+    will-change: transform;
+  }
+
+  .fh-land img {
+    object-fit: fill;
+    transition: filter 500ms var(--ease-smooth-out);
+  }
+
+  .fh-shade {
+    background: linear-gradient(to bottom, rgba(0, 45, 117, 0.27), transparent 19%, transparent 80%, rgba(2, 25, 44, 0.62));
+  }
+
+  .fh-stars {
+    opacity: 0;
+    transition: opacity 400ms var(--ease-smooth-out);
+  }
+
+  .fh-stars :global(i) {
+    display: block;
+    width: 3px;
+    height: 3px;
+    position: absolute;
+    background: #fff9d1;
+    box-shadow: 0 0 6px #fcffc6;
+    border-radius: 100%;
+  }
+
+  :global([data-theme="dark"]) .fh-land img {
+    filter: brightness(0.49) saturate(1.1) hue-rotate(14deg);
+  }
+
+  :global([data-theme="dark"]) .fh-stars {
+    opacity: 1;
+  }
+
+  :global([data-theme="dark"]) .fh-pilot img {
+    filter: brightness(0.88);
+  }
+
+  .fh-sunset {
+    opacity: 0;
+    background: linear-gradient(178deg, #311068bc, #8a155bb0 36%, #ff5127aa 60%, #ff930f77 74%, #7d184dad);
+    transition: opacity 500ms var(--ease-smooth-out);
+    mix-blend-mode: hard-light;
+    overflow: hidden;
+  }
+
+  .fh-sunset i {
+    position: absolute;
+    left: 45%;
+    bottom: 30%;
+    width: 12vw;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #ffe0a2;
+    box-shadow: 0 0 90px 40px #ff9444a6;
+    transform: translateY(110%);
+    transition: transform 1s var(--ease-smooth-out);
+    mask-image: linear-gradient(black 56%, transparent 56% 59%, black 59% 66%, transparent 66% 70%, black 70% 76%, transparent 76% 82%, black 82% 87%, transparent 87% 94%, black 94%);
+  }
+
+  :global(body.flight-evening) .fh-sunset {
+    opacity: 1;
+  }
+
+  :global(body.flight-evening) .fh-sunset i {
+    transform: none;
+  }
+
+  :global(body.flight-evening) .fh-land img {
+    filter: saturate(0.82) hue-rotate(40deg) brightness(0.89);
+  }
+
+  :global(body.flight-evening) .fh-brush,
+  :global(body.flight-evening) .fh-tips {
+    fill: #ffbd66;
+  }
+
+  .fh-trail {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-dasharray: 0.006 0.009;
+    opacity: 0.74;
+    mask-image: linear-gradient(90deg, #000 5%, transparent 11% 41%, #000 45%);
+  }
+
+  :global(:lang(en)) .fh-trail {
+    mask-image: linear-gradient(90deg, #000 4%, transparent 8% 45%, #000 49%);
+  }
+
+  .fh-title {
+    position: absolute;
+    left: 11%;
+    top: 40%;
+    width: max-content;
+    translate: 0 -50%;
+  }
+
+  :global(:lang(en)) .fh-title {
+    left: 8.6%;
+  }
+
+  .fh-poster {
+    position: relative;
+    transform: rotate(-6deg);
+    transform-origin: left bottom;
+  }
+
+  :global(:lang(en)) .fh-poster {
+    width: max-content;
+  }
+
+  flight-home h1,
+  flight-home h2,
+  .fh-motto {
+    font-family: var(--font-display);
+    font-weight: 400;
+    line-height: 1.05;
+    margin: 0;
+  }
+
+  .fh-title h1 {
+    font-size: min(9.65vw, 17.5svh);
+    color: #fffef4;
+    letter-spacing: 0.015em;
+    text-shadow:
+      0.018em 0.04em 0 #074793,
+      0.03em 0.065em 0 rgba(0, 53, 128, 0.3);
+    -webkit-text-stroke: 0.019em;
+  }
+
+  :global(:lang(en)) .fh-title h1 {
+    font-family: var(--font-sans);
+    font-weight: 900;
+    font-size: min(6.1vw, 11svh);
+    line-height: 1.03;
+    letter-spacing: -0.03em;
+    transform: skew(-7deg);
+    -webkit-text-stroke: 0;
+  }
+
+  .fh-title h1 span {
+    display: block;
+    width: max-content;
+    position: relative;
+  }
+
+  .fh-prefix {
+    font-size: 0.6em;
+    letter-spacing: 0.045em;
+    margin-left: 0.14em;
+    margin-bottom: 0.09em;
+  }
+
+  :global(:lang(en)) .fh-prefix {
+    font-size: 0.72em;
+    letter-spacing: -0.02em;
+    margin: 0 0 0.035em;
+  }
+
+  .fh-tips {
+    position: absolute;
+    width: 0.82em;
+    right: -0.95em;
+    top: -0.16em;
+    fill: var(--flight-gold);
+    transform: rotate(3deg);
+  }
+
+  .fh-brush {
+    width: 101%;
+    position: absolute;
+    left: -2%;
+    bottom: -15%;
+    fill: var(--flight-gold);
+  }
+
+  :global(:lang(en)) .fh-brush {
+    bottom: -21%;
+    left: -1%;
+    width: 98%;
+  }
+
+  .fh-title p {
+    margin: clamp(36px, 5.2vh, 64px) 0 0;
+    font-size: clamp(16px, 1.32vw, 24px);
+    letter-spacing: 0.075em;
+    text-shadow: 0 2px 5px #003a76;
+    font-weight: 600;
+  }
+
+  :global(:lang(en)) .fh-title p {
+    margin-top: clamp(46px, 6.8vh, 76px);
+    letter-spacing: 0;
+    font-size: clamp(15px, 1.35vw, 23px);
+    font-weight: 500;
+    max-width: 44vw;
+  }
+
+  .fh-fly {
+    width: min(36vw, 61svh);
+    position: absolute;
+    left: 75%;
+    top: 33%;
+    translate: -50% -50%;
+    will-change: transform;
+  }
+
+  .fh-rig {
+    position: relative;
+    width: 100%;
+    animation: fh-arrival 1s var(--ease-smooth-out) both;
+  }
+
+  @keyframes fh-arrival {
+    from {
+      opacity: 0;
+      transform: translate(-25%, 18%) rotate(8deg) scale(0.92);
+    }
+  }
+
+  .fh-pilot,
+  .fh-pilot img {
+    display: block;
+    width: 100%;
+    position: relative;
+  }
+
+  .fh-pilot {
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    filter: drop-shadow(0 10px 6px rgba(5, 40, 92, 0.1));
+    transform-origin: 50% 54%;
+  }
+
+  .fh-prop {
+    position: absolute;
+    width: 44%;
+    height: auto;
+    left: 60%;
+    top: 7%;
+    fill: #fff7db;
+    opacity: 0.85;
+    scale: 0.61 1;
+    rotate: -18deg;
+    animation: fh-spin 0.35s linear infinite;
+    pointer-events: none;
+  }
+
+  @keyframes fh-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .fh-fin {
+    position: absolute;
+    left: 11.05%;
+    top: 45.2%;
+    width: 14%;
+    height: 20%;
+    translate: -50% -50%;
+    rotate: -15deg;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+  }
+
+  /* 保持可点击区域至少 44x44，不破坏视觉定位 */
+  .fh-fin::before {
+    content: "";
+    position: absolute;
+    min-width: 44px;
+    min-height: 44px;
+    inset: 50% auto auto 50%;
+    translate: -50% -50%;
+  }
+
+  .fh-fin svg {
+    width: 60%;
+    height: auto;
+    flex-shrink: 0;
+    transition: transform 250ms var(--ease-elastic-soft);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .fh-fin:hover svg {
+      transform: scale(1.18);
+    }
+
+    .fh-fin[aria-pressed="true"]:hover svg {
+      transform: rotate(10deg) scale(1.18);
+    }
+  }
+
+  .fh-motto {
+    position: absolute;
+    right: 11%;
+    top: 59%;
+    font-size: clamp(40px, 5vw, 96px);
+    text-shadow: 2px 4px #074793;
+    opacity: 0;
+    pointer-events: none;
+    rotate: -5deg;
+  }
+
+  :global(:lang(en)) .fh-motto {
+    font-family: var(--font-sans);
+    font-weight: 900;
+    font-size: clamp(28px, 3.8vw, 68px);
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    right: 5%;
+  }
+
+  .fh-base {
+    position: absolute;
+    bottom: clamp(24px, 4svh, 42px);
+    left: var(--flight-edge);
+    right: var(--flight-edge);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-shadow: 0 1px 6px #00253f;
+  }
+
+  .fh-clock,
+  .fh-music,
+  .fh-dive {
+    background: rgba(0, 25, 55, 0.46);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    color: #fff;
+  }
+
+  .fh-clock {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 15px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    border-radius: 30px;
+    padding: 9px 14px;
+  }
+
+  .fh-clock time {
+    margin-left: 4px;
+    letter-spacing: 0.05em;
+  }
+
+  .fh-music {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 40px;
+    padding: 5px 16px 5px 6px;
+    gap: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 150ms var(--ease-smooth-out), transform 150ms var(--ease-smooth-out);
+  }
+
+  .fh-music:active {
+    transform: scale(0.97);
+  }
+
+  .fh-record {
+    display: block;
+    width: 32px;
+    height: 32px;
+    background:
+      radial-gradient(circle, #fff 4%, #e84a32 6% 26%, #221e1d 28% 36%, transparent 39%),
+      conic-gradient(#151719, #555457, #101215, #555457, #151719);
+    border-radius: 50%;
+    animation: fh-spin 3s linear infinite paused;
+  }
+
+  .fh-music[aria-pressed="true"] .fh-record {
+    animation-play-state: running;
+  }
+
+  .fh-music[aria-pressed="false"] .fh-icon-pause,
+  .fh-music[aria-pressed="true"] .fh-icon-play {
+    display: none;
+  }
+
+  .fh-dive {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    translate: -50% 0;
+    display: inline-flex;
+    align-items: center;
+    flex-direction: column;
+    gap: 4px;
+    padding: 10px 18px;
+    border-radius: 18px;
+    font-size: 14px;
+    letter-spacing: 0.12em;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  :global(:lang(en)) .fh-dive {
+    letter-spacing: 0;
+  }
+
+  .fh-dive svg {
+    width: 22px;
+    height: 24px;
+    filter: drop-shadow(0 2px 4px #002e54);
+    animation: fh-nudge 1.6s ease-in-out infinite;
+  }
+
+  @keyframes fh-nudge {
+    50% {
+      transform: translateY(5px);
+    }
+  }
+
+  .fh-width {
+    width: min(1120px, 84%);
+    margin: 0 auto;
+  }
+
+  .fh-sheet {
+    position: relative;
+    background: var(--bg);
+    padding: clamp(72px, 8vw, 128px) 0 0;
+  }
+
+  .fh-writing::before {
+    content: "";
+    position: absolute;
+    inset: -8px 0 auto;
+    height: 8px;
+    background: repeating-linear-gradient(
+      115deg,
+      #d74a3a 0 24px,
+      var(--bg) 24px 44px,
+      #2873ad 44px 68px,
+      var(--bg) 68px 88px
+    );
+  }
+
+  .fh-section-head,
+  .fh-return {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  flight-home h2 {
+    font-size: clamp(40px, 4.6vw, 76px);
+    letter-spacing: 0.01em;
+    -webkit-text-stroke: 0.012em;
+  }
+
+  :global(:lang(en)) flight-home h2 {
+    font-family: var(--font-sans);
+    font-weight: 900;
+    font-size: clamp(32px, 4.1vw, 68px);
+    line-height: 1.04;
+    letter-spacing: -0.025em;
+    transform: skew(-6deg);
+    -webkit-text-stroke: 0;
+  }
+
+  .fh-section-head a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    font-size: 15px;
+    font-weight: 500;
+    white-space: nowrap;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .fh-section-head svg,
+  .fh-top-btn svg {
+    transition: transform 250ms var(--ease-smooth-out);
+  }
+
+  .fh-desk {
+    display: grid;
+    grid-template-columns: 42fr 54fr;
+    align-items: center;
+    gap: 7%;
+    margin-top: 44px;
+  }
+
+  .fh-letters {
+    position: relative;
+    isolation: isolate;
+    pointer-events: none;
+  }
+
+  .fh-letters::before,
+  .fh-letters::after,
+  .fh-letter {
+    background: #fff;
+    color: #163045;
+    border: 1px solid rgba(21, 54, 81, 0.1);
+    box-shadow:
+      0 3px 4px rgba(17, 40, 66, 0.04),
+      0 12px 24px rgba(18, 42, 66, 0.07);
+    border-radius: 5px;
+  }
+
+  .fh-letters::before,
+  .fh-letters::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    transform: rotate(3deg);
+  }
+
+  .fh-letters::after {
+    transform: rotate(0.5deg);
+    background: #fff9e8;
+  }
+
+  .fh-letter {
+    display: block;
+    position: relative;
+    padding: 6% 6% 5%;
+    rotate: -4deg;
+    pointer-events: auto;
+    text-decoration: none;
+  }
+
+  .fh-mailtop,
+  .fh-mailfoot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 14px;
+    color: #586578;
+  }
+
+  .fh-mailtop span:first-child {
+    font-family: var(--font-hand);
+    font-size: 30px;
+    line-height: 1;
+    color: #203344;
+  }
+
+  .fh-covers {
+    position: relative;
+    aspect-ratio: 2.1;
+    margin: 5% 0;
+  }
+
+  .fh-cover-slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transform: translateY(5%);
+    transition:
+      opacity 250ms var(--ease-smooth-out),
+      transform 250ms var(--ease-smooth-out);
+  }
+
+  .fh-cover-slide.is-seen {
+    opacity: 1;
+    transform: none;
+  }
+
+  .fh-cover-slide img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+
+  .fh-mailfoot img {
+    width: 36px;
+    height: 36px;
+    rotate: 8deg;
+  }
+
+  .fh-article-row {
+    display: grid;
+    grid-template-columns: 52px 1fr 24px;
+    align-items: center;
+    gap: 16px;
+    padding: 24px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: clamp(18px, 1.46vw, 24px);
+    line-height: 1.55;
+    font-weight: 600;
+    color: inherit;
+    text-decoration: none;
+    transition: color 150ms var(--ease-smooth-out);
+  }
+
+  :global(:lang(en)) .fh-article-row {
+    font-size: clamp(16px, 1.35vw, 22px);
+  }
+
+  .fh-article-row:first-child {
+    border-top: 1px solid var(--line);
+  }
+
+  .fh-article-row time {
+    color: var(--ink-500);
+    font: 500 15px var(--font-sans);
+    white-space: nowrap;
+  }
+
+  .fh-article-row span {
+    text-wrap: balance;
+  }
+
+  :global(:lang(en)) .fh-article-row span {
+    text-wrap: pretty;
+  }
+
+  .fh-article-row::after {
+    content: "↗";
+    font: 22px var(--font-sans);
+    justify-self: end;
+  }
+
+  .fh-article-row.is-selected {
+    color: var(--accent);
+  }
+
+  .fh-making {
+    padding-bottom: clamp(84px, 10vw, 156px);
+    overflow: clip;
+  }
+
+  .fh-tickets {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin-top: 64px;
+  }
+
+  .fh-pass a {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 28px 28px 0;
+    border-radius: 12px;
+    color: #142d47;
+    background: #d5e9fc;
+    text-decoration: none;
+    mask:
+      radial-gradient(10px at 0 calc(100% - 64px), transparent 98%, black) left / 51% 100% no-repeat,
+      radial-gradient(10px at 100% calc(100% - 64px), transparent 98%, black) right / 51% 100% no-repeat;
+    transition: transform 250ms var(--ease-smooth-out);
+  }
+
+  .fh-pass:nth-child(2) a {
+    background: #ffe391;
+  }
+
+  .fh-pass:nth-child(3) a {
+    background: #ffb9a7;
+  }
+
+  .fh-pass img {
+    height: 68px;
+    width: 68px;
+    object-fit: contain;
+    border-radius: 14px;
+    margin-bottom: 28px;
+  }
+
+  .fh-pass h3 {
+    margin: 0;
+    font: 500 clamp(26px, 2.4vw, 38px) / 1.2 var(--font-sans);
+    letter-spacing: -0.03em;
+  }
+
+  .fh-pass p {
+    font-size: 15px;
+    margin: 8px 0 32px;
+    text-wrap: pretty;
+  }
+
+  .fh-pass-foot {
+    margin-top: auto;
+    border-top: 1.5px dashed rgba(20, 52, 88, 0.4);
+    display: flex;
+    align-items: center;
+    height: 64px;
+    gap: 16px;
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .fh-pass-foot i {
+    margin-left: auto;
+    width: 70px;
+    height: 23px;
+    background: repeating-linear-gradient(
+      90deg,
+      currentColor 0 1px,
+      transparent 1px 3px,
+      currentColor 3px 6px,
+      transparent 6px 9px,
+      currentColor 9px 11px,
+      transparent 11px 13px
+    );
+  }
+
+  .fh-photos {
+    height: 315svh;
+    position: relative;
+    scroll-margin-top: calc(-1 * var(--flight-bar));
+    background: #142d45;
+    color: #fff;
+  }
+
+  .fh-gallery {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    align-items: center;
+    isolation: isolate;
+    overflow: hidden;
+    padding: var(--flight-bar) 0 36px;
+  }
+
+  .fh-gallery .fh-width {
+    margin: 0 auto;
+  }
+
+  .fh-backdrops,
+  .fh-backdrops img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+  }
+
+  .fh-backdrops {
+    background: #0a1e33;
+  }
+
+  .fh-backdrops img {
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 500ms var(--ease-smooth-out);
+  }
+
+  .fh-backdrops img.is-current {
+    opacity: 0.55;
+  }
+
+  .fh-backdrops::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(rgba(6, 34, 59, 0.85), transparent 45%, rgba(7, 25, 48, 0.68));
+  }
+
+  .fh-rail {
+    position: relative;
+    width: min(47vw, 62svh, 760px);
+    aspect-ratio: 1.22;
+  }
+
+  .fh-print {
+    padding: 3% 3% 0;
+    display: flex;
+    flex-direction: column;
+    background: #fffdf7;
+    color: #172c40;
+    position: absolute;
+    inset: 0;
+    border-radius: 4px;
+    text-decoration: none;
+    box-shadow:
+      0 14px 35px rgba(9, 21, 32, 0.27),
+      0 2px 4px rgba(2, 24, 53, 0.19);
+  }
+
+  .fh-print img {
+    width: 100%;
+    height: 82%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .fh-print-caption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex: 1;
+    padding: 0 2%;
+    font-size: clamp(18px, 1.7vw, 30px);
+    font-weight: 600;
+  }
+
+  .fh-print-caption time {
+    font: 500 16px var(--font-sans);
+    color: #566575;
+  }
+
+  .fh-controls {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .fh-controls button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    border-radius: 50%;
+    width: 48px;
+    height: 48px;
+    background: none;
+    color: #fff;
+    cursor: pointer;
+    transition: opacity 150ms, background 150ms;
+  }
+
+  .fh-controls button[disabled] {
+    opacity: 0.4;
+    cursor: default;
+  }
+
+  .fh-about {
+    padding: 104px 0 64px;
+  }
+
+  .fh-about-inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 40px;
+  }
+
+  .fh-bio,
+  .fh-social {
+    display: flex;
+    gap: 28px;
+    align-items: center;
+    max-width: 100%;
+  }
+
+  .fh-bio img {
+    width: 122px;
+    height: 122px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .fh-bio p {
+    margin: 18px 0 0;
+    color: var(--ink-500);
+    line-height: 1.8;
+  }
+
+  .fh-social {
+    gap: 8px;
+  }
+
+  .fh-social a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    color: inherit;
+    text-decoration: none;
+    transition: color 150ms var(--ease-smooth-out);
+  }
+
+  .fh-social a:first-child {
+    margin-right: 16px;
+    font-weight: 500;
+  }
+
+  .fh-return {
+    width: 100%;
+    padding-top: 24px;
+    margin-top: 36px;
+    border-top: 1px solid var(--line);
+    font-size: 14px;
+    color: var(--ink-500);
+    flex-wrap: wrap;
+  }
+
+  .fh-return-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 22px;
+  }
+
+  .fh-return a,
+  .fh-return button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    color: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+    font: inherit;
+    cursor: pointer;
+    text-decoration: none;
+    transition: color 150ms var(--ease-smooth-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .fh-controls button:enabled:hover,
+    .fh-music:hover {
+      background: rgba(0, 25, 55, 0.65);
+    }
+
+    .fh-section-head a:hover svg {
+      transform: translate(2px, -2px);
+    }
+
+    .fh-top-btn:hover svg {
+      transform: translateY(-3px);
+    }
+
+    .fh-social a:hover,
+    .fh-return a:hover,
+    .fh-return button:hover {
+      color: var(--accent);
+    }
+
+    .fh-pass a:hover {
+      transform: translateY(-9px) rotate(-2deg);
+    }
+  }
+
+  @media (max-aspect-ratio: 5/4) {
+    .fh-land img {
+      object-fit: cover;
+      object-position: 72% 50%;
+    }
+
+    .fh-title {
+      left: 8%;
+      top: 39%;
+    }
+
+    .fh-title p {
+      font-size: 16px;
+    }
+
+    .fh-fly {
+      left: 74%;
+      width: 39vw;
+      top: 33%;
+    }
+
+    .fh-title h1 {
+      font-size: 10.7vw;
+    }
+  }
+
+  @media (max-width: 960px) {
+    .fh-width {
+      width: 88%;
+    }
+
+    .fh-desk {
+      gap: 6%;
+      grid-template-columns: 38fr 56fr;
+    }
+
+    .fh-article-row {
+      font-size: 17px;
+      gap: 8px;
+      padding: 16px 0;
+    }
+
+    .fh-tickets {
+      gap: 14px;
+    }
+
+    .fh-pass a {
+      padding: 20px 16px 0;
+    }
+
+    .fh-pass p {
+      font-size: 14px;
+    }
+
+    .fh-pass-foot {
+      gap: 8px;
+    }
+
+    .fh-pass-foot i {
+      width: 44px;
+    }
+
+    .fh-mailfoot,
+    .fh-mailtop {
+      font-size: 12px;
+    }
+
+    .fh-mailtop span:first-child {
+      font-size: 22px;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .fh-desk {
+      display: flex;
+      flex-direction: column;
+      gap: 40px;
+    }
+
+    .fh-letters {
+      width: min(94%, 390px);
+    }
+
+    .fh-articles {
+      width: 100%;
+    }
+
+    .fh-sheet {
+      padding-top: 64px;
+    }
+
+    .fh-tickets {
+      grid-template-columns: 1fr;
+      margin-top: 36px;
+      gap: 20px;
+    }
+
+    .fh-pass a {
+      display: grid;
+      grid-template-columns: 52px 1fr;
+      grid-template-rows: auto auto 48px;
+      gap: 0 16px;
+      padding: 20px 20px 0;
+      mask:
+        radial-gradient(9px at 0 calc(100% - 48px), transparent 98%, black) left / 51% 100% no-repeat,
+        radial-gradient(9px at 100% calc(100% - 48px), transparent 98%, black) right / 51% 100% no-repeat;
+    }
+
+    .fh-pass img {
+      grid-row: 1 / 3;
+      width: 52px;
+      height: 52px;
+      margin: 4px 0 0;
+    }
+
+    .fh-pass p {
+      margin: 4px 0 20px;
+    }
+
+    .fh-pass-foot {
+      grid-column: 1 / -1;
+      height: 48px;
+      gap: 12px;
+    }
+
+    .fh-pass-foot i {
+      width: 60px;
+    }
+
+    .fh-about {
+      padding: 72px 0 48px;
+    }
+
+    .fh-about-inner {
+      gap: 24px;
+    }
+
+    .fh-bio {
+      align-items: start;
+      gap: 16px;
+    }
+
+    .fh-bio img {
+      width: 68px;
+      height: 68px;
+    }
+
+    .fh-bio p {
+      font-size: 14px;
+      margin-top: 12px;
+      overflow-wrap: anywhere;
+    }
+
+    .fh-social {
+      width: 100%;
+      gap: 2px;
+      justify-content: space-between;
+    }
+
+    .fh-social a:first-child {
+      margin-right: auto;
+      font-size: 14px;
+      min-width: 0;
+    }
+
+    .fh-return {
+      margin-top: 12px;
+      gap: 12px 18px;
+    }
+
+    flight-home h2 {
+      font-size: clamp(30px, 8vw, 44px);
+    }
+
+    :global(:lang(en)) flight-home h2 {
+      font-size: clamp(24px, 6.8vw, 40px);
+      letter-spacing: -0.015em;
+    }
+
+    .fh-section-head a {
+      font-size: 14px;
+      gap: 4px;
+    }
+
+    .fh-clock {
+      font-size: 14px;
+    }
+
+    .fh-music [data-track-label] {
+      display: none;
+    }
+
+    .fh-music {
+      gap: 6px;
+      padding-right: 10px;
+    }
+  }
+
+  @media (max-aspect-ratio: 9/10) {
+    .fh-land {
+      background: linear-gradient(#0046b1, #0062ce 49%);
+    }
+
+    :global([data-theme="dark"]) .fh-land {
+      background: #0b2360;
+    }
+
+    .fh-land img {
+      object-position: 80% 50%;
+      height: 68%;
+      top: auto;
+      mask-image: linear-gradient(transparent, #000 23%);
+    }
+
+    .fh-title {
+      top: 28%;
+      left: 50%;
+      translate: -50% -50%;
+    }
+
+    :global(:lang(en)) .fh-title {
+      left: 50%;
+      top: 27%;
+    }
+
+    .fh-title h1 {
+      font-size: min(18vw, 10svh);
+    }
+
+    :global(:lang(en)) .fh-title h1 {
+      font-size: min(12vw, 7.6svh);
+    }
+
+    :global(:lang(en)) .fh-poster {
+      margin: 0 auto;
+    }
+
+    .fh-prefix {
+      font-size: 0.61em;
+    }
+
+    .fh-title p {
+      text-align: center;
+      font-size: clamp(14px, 3.7vw, 20px);
+      margin-top: 3.6svh;
+      letter-spacing: 0.04em;
+    }
+
+    :global(:lang(en)) .fh-title p {
+      max-width: min(82vw, 40svh);
+      margin: 4.5svh auto 0;
+      text-wrap: balance;
+    }
+
+    .fh-fly {
+      width: min(68vw, 41svh);
+      left: 48%;
+      top: 56%;
+    }
+
+    .fh-trail {
+      height: 65%;
+      top: 25%;
+      width: 170%;
+      left: -52%;
+      mask-image: linear-gradient(90deg, #000 44%, transparent 60%);
+    }
+
+    .fh-motto {
+      font-size: min(9vw, 5.5svh);
+      top: 72%;
+      left: 50%;
+      translate: -50% 0;
+      white-space: nowrap;
+      right: auto;
+    }
+
+    :global(:lang(en)) .fh-motto {
+      font-size: 5.5vw;
+      width: max-content;
+      max-width: 90%;
+      white-space: normal;
+      text-align: center;
+    }
+
+    .fh-sunset i {
+      left: 72%;
+      bottom: 50%;
+      width: 24vw;
+    }
+
+    .fh-base {
+      bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .fh-dive {
+      padding: 8px 12px;
+      font-size: 13px;
+    }
+
+    .fh-clock {
+      padding: 8px 10px;
+      gap: 3px;
+    }
+
+    .fh-clock time {
+      margin-left: 2px;
+      font-size: 13px;
+    }
+
+    .fh-rail {
+      width: min(76vw, 54svh);
+      aspect-ratio: 0.89;
+    }
+
+    .fh-print-caption {
+      padding: 0 4%;
+    }
+
+    .fh-print-caption time {
+      font-size: 14px;
+    }
+  }
+
+  @media (max-width: 375px) {
+    :global(:lang(en)) .fh-clock {
+      font-size: 12px;
+      padding: 7px 9px;
+    }
+  }
+
+  @media (max-width: 355px) {
+    .fh-clock span,
+    .fh-clock svg {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fh-hero {
+      height: 100svh;
+    }
+
+    .fh-photos {
+      height: auto;
+    }
+
+    .fh-gallery {
+      position: relative;
+      padding: 72px 0;
+      gap: 36px;
+      height: auto;
+    }
+
+    .fh-prop {
+      display: none;
+    }
+
+    .fh-print:not(.is-current) {
+      visibility: hidden;
+    }
+  }
+</style>
+
+<script>
+  import { THEME_TOGGLE_EVENT } from "@/lib/site-events";
+  import { collectStamp } from "@/lib/stamps";
+
+  const clamp = (x: number) => Math.max(0, Math.min(1, x));
+  const smooth = (n: number) => clamp(n) ** 2 * (3 - 2 * clamp(n));
+
+  class FlightHome extends HTMLElement {
+    private controller: AbortController | null = null;
+    private raf = 0;
+    private windFrame = 0;
+    private clockTimer = 0;
+
+    connectedCallback() {
+      this.controller?.abort();
+      this.controller = new AbortController();
+      const { signal } = this.controller;
+
+      const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+      const narrow = matchMedia("(max-aspect-ratio: 9/10)");
+      const precise = matchMedia("(hover: hover) and (pointer: fine)");
+
+      const sky = this.querySelector<HTMLElement>("#sky");
+      const home = this.querySelector<HTMLElement>("#home");
+      const land = this.querySelector<HTMLElement>("#land");
+      const title = this.querySelector<HTMLElement>("#title");
+      const trail = this.querySelector<SVGElement>("#trail");
+      const sunsetSun = this.querySelector<HTMLElement>("#sunset i");
+      const base = this.querySelector<HTMLElement>("#base");
+      const motto = this.querySelector<HTMLElement>("#motto");
+      const fly = this.querySelector<HTMLElement>("#fly");
+      const rig = this.querySelector<HTMLElement>("#rig");
+      const pilot = this.querySelector<HTMLButtonElement>("#pilot");
+      const fin = this.querySelector<HTMLButtonElement>("#fin");
+      const stars = this.querySelector<HTMLElement>("#stars");
+      const music = this.querySelector<HTMLButtonElement>("#music");
+      const song = this.querySelector<HTMLAudioElement>("#song");
+      const dive = this.querySelector<HTMLAnchorElement>("#dive");
+      const diveLabel = this.querySelector<HTMLElement>("[data-dive-label]");
+      const nowEl = this.querySelector<HTMLElement>("#now");
+      const sheet = this.querySelector<HTMLElement>("#writing");
+      const letters = this.querySelector<HTMLElement>("[data-letters]");
+      const letter = this.querySelector<HTMLAnchorElement>("#letter");
+      const postdate = this.querySelector<HTMLElement>("#postdate");
+      const tagsEl = this.querySelector<HTMLElement>("#tags");
+      const covers = [...this.querySelectorAll<HTMLElement>("[data-cover-index]")];
+      const articleRows = [...this.querySelectorAll<HTMLAnchorElement>("[data-post-index]")];
+      const making = this.querySelector<HTMLElement>("#making");
+      const passes = [...this.querySelectorAll<HTMLElement>("[data-pass-index]")];
+      const photosSection = this.querySelector<HTMLElement>("#photos");
+      const gallery = this.querySelector<HTMLElement>("#gallery");
+      const rail = this.querySelector<HTMLElement>("#rail");
+      const prints = [...this.querySelectorAll<HTMLAnchorElement>("[data-print-index]")];
+      const backdrops = [...this.querySelectorAll<HTMLElement>("[data-backdrop-index]")];
+      const prevBtn = this.querySelector<HTMLButtonElement>("#prev");
+      const nextBtn = this.querySelector<HTMLButtonElement>("#next");
+      const counter = this.querySelector<HTMLElement>("#counter");
+
+      if (!sky || !home || !land || !fly || !rig || !pilot || !fin) {
+        return;
+      }
+
+      // Generate deterministic-feeling starfield once
+      if (stars && stars.childElementCount === 0) {
+        for (let i = 0; i < 75; i++) {
+          const star = document.createElement("i");
+          star.style.cssText = `left:${Math.random() * 98}%;top:${Math.random() * 61}%;opacity:${Math.random() * 0.7 + 0.3};scale:${Math.random() + 0.3}`;
+          stars.append(star);
+        }
+      }
+
+      // Shanghai clock
+      const fmt = new Intl.DateTimeFormat("zh-CN", {
+        timeZone: "Asia/Shanghai",
+        hour: "2-digit",
+        minute: "2-digit",
+        hourCycle: "h23",
+      });
+      const updateClock = () => {
+        if (nowEl) {
+          nowEl.textContent = fmt.format(new Date());
+        }
+      };
+      updateClock();
+      this.clockTimer = window.setInterval(updateClock, 10_000);
+
+      // Postcard switcher
+      const pickPost = (index: number) => {
+        const row = articleRows[index];
+        if (!row || !letter) {return;}
+        letter.href = row.href;
+        letter.setAttribute("aria-label", row.dataset.postTitle ?? "");
+        if (postdate) {postdate.textContent = row.dataset.postDate ?? "";}
+        if (tagsEl) {tagsEl.textContent = row.dataset.postTags ?? "";}
+        articleRows.forEach((el, j) => el.classList.toggle("is-selected", j === index));
+        covers.forEach((el, j) => el.classList.toggle("is-seen", j === index));
+      };
+      articleRows.forEach((row, i) => {
+        row.addEventListener(
+          "pointerenter",
+          () => {
+            if (precise.matches) {pickPost(i);}
+          },
+          { signal },
+        );
+        row.addEventListener("focus", () => pickPost(i), { signal });
+      });
+
+      // Travel photo rail
+      let cityIndex = -1;
+      const arrange = (value: number) => {
+        const current = Math.round(value);
+        if (current !== cityIndex) {
+          cityIndex = current;
+          if (counter) {counter.textContent = `0${current + 1} / 0${prints.length}`;}
+          if (prevBtn) {prevBtn.disabled = current === 0;}
+          if (nextBtn) {nextBtn.disabled = current === prints.length - 1;}
+          prints.forEach((el, i) => {
+            el.tabIndex = current === i ? 0 : -1;
+            el.classList.toggle("is-current", i === current);
+            backdrops[i]?.classList.toggle("is-current", i === current);
+          });
+        }
+        prints.forEach((el, i) => {
+          const offset = i - value;
+          const distance = Math.abs(offset);
+          el.style.zIndex = String(10 - Math.round(distance * 3));
+          el.style.transform = `translate(${offset * 88}%,${Math.min(40, distance * 11)}%) rotate(${offset * 9 - 2}deg) scale(${1 - Math.min(2, distance) * 0.13})`;
+        });
+      };
+
+      const goCity = (index: number) => {
+        const target = Math.max(0, Math.min(prints.length - 1, index));
+        if (reduce.matches || !photosSection || !gallery) {
+          arrange(target);
+          return;
+        }
+        window.scrollTo({
+          top:
+            photosSection.offsetTop +
+            ((photosSection.offsetHeight - gallery.offsetHeight) * target) /
+              Math.max(1, prints.length - 1),
+          behavior: "smooth",
+        });
+      };
+
+      prints.forEach((card, i) => {
+        card.addEventListener(
+          "click",
+          (e) => {
+            if (i !== cityIndex) {
+              e.preventDefault();
+              goCity(i);
+            }
+          },
+          { signal },
+        );
+      });
+      prevBtn?.addEventListener("click", () => goCity(cityIndex - 1), { signal });
+      nextBtn?.addEventListener("click", () => goCity(cityIndex + 1), { signal });
+
+      let touchStart: Touch | null = null;
+      rail?.addEventListener(
+        "touchstart",
+        (e) => {
+          touchStart = e.touches[0] ?? null;
+        },
+        { passive: true, signal },
+      );
+      rail?.addEventListener(
+        "touchend",
+        (e) => {
+          const end = e.changedTouches[0];
+          if (!touchStart || !end) {return;}
+          const dx = end.clientX - touchStart.clientX;
+          const dy = end.clientY - touchStart.clientY;
+          if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+            goCity(cityIndex - Math.sign(dx));
+          }
+          touchStart = null;
+        },
+        { passive: true, signal },
+      );
+
+      // Audio player (Half Past Four)
+      if (music && song) {
+        const trackLabel = music.querySelector<HTMLElement>("[data-track-label]");
+        const syncAudioState = () => {
+          const playing = !song.paused;
+          music.setAttribute("aria-pressed", String(playing));
+          music.setAttribute(
+            "aria-label",
+            playing ? (this.dataset.pauseLabel ?? "") : (this.dataset.playLabel ?? ""),
+          );
+          if (trackLabel) {
+            trackLabel.textContent = this.dataset.trackName ?? "";
+          }
+        };
+        music.addEventListener(
+          "click",
+          async () => {
+            if (song.paused) {
+              song.volume = 0.45;
+              try {
+                await song.play();
+              } catch {
+                if (trackLabel) {
+                  trackLabel.textContent = this.dataset.retryLabel ?? "";
+                }
+              }
+            } else {
+              song.pause();
+            }
+          },
+          { signal },
+        );
+        song.addEventListener("play", syncAudioState, { signal });
+        song.addEventListener("pause", syncAudioState, { signal });
+        song.addEventListener(
+          "ended",
+          () => {
+            collectStamp("record");
+            song.currentTime = 0;
+            void song.play().catch(() => syncAudioState());
+          },
+          { signal },
+        );
+      }
+
+      // Tail VI sunset easter egg
+      fin.addEventListener(
+        "click",
+        () => {
+          const on = document.body.classList.toggle("flight-evening");
+          fin.setAttribute("aria-pressed", String(on));
+          if (on && document.documentElement.dataset.theme === "dark") {
+            document.documentElement.dataset.theme = "light";
+          }
+        },
+        { signal },
+      );
+
+      // Plane barrel roll
+      let turn: Animation | null = null;
+      pilot.addEventListener(
+        "click",
+        () => {
+          if (reduce.matches) {
+            window.dispatchEvent(new Event(THEME_TOGGLE_EVENT));
+            return;
+          }
+          if (turn?.playState === "running") {return;}
+          turn = rig.animate(
+            [
+              { transform: "rotate(0deg)" },
+              { transform: "translateY(-9%) rotate(-180deg) scale(.85)" },
+              { transform: "rotate(-360deg)" },
+            ],
+            { duration: 1000, easing: "cubic-bezier(.77,0,.175,1)" },
+          );
+        },
+        { signal },
+      );
+
+      dive?.addEventListener(
+        "click",
+        (e) => {
+          e.preventDefault();
+          sheet?.scrollIntoView({ behavior: reduce.matches || !e.detail ? "instant" : "smooth" });
+        },
+        { signal },
+      );
+
+      // Scroll-driven flip, drift, postcard & ticket fan-out
+      let mx = 0;
+      let my = 0;
+      let px = 0;
+      let py = 0;
+      let attitude = { r: 0, angle: 0, phone: narrow.matches, still: reduce.matches, w: window.innerWidth, h: sky.offsetHeight };
+
+      const drift = (t: number) => {
+        if (signal.aborted) {return;}
+        const { r, angle, phone, still, w, h } = attitude;
+        px += (mx - px) * 0.08;
+        py += (my - py) * 0.08;
+        const wind = still ? 0 : Math.sin(t / 1550);
+        const x = phone ? -0.04 * r : -0.44 * r;
+        const z = phone ? -0.08 * r : 0.3 * r;
+        const roll = -360 * r + (still ? 0 : wind * 1.4 + py * 5);
+        fly.style.transform = `translate(${x * w + (still ? 0 : px * 34)}px,${z * h + wind * 7 + (still ? 0 : py * 26)}px) rotate(${roll}deg) scale(${1 - r * 0.38 - Math.sin(angle) * 0.27})`;
+        if (!still && window.scrollY < h * 1.18 && !document.hidden) {
+          this.windFrame = requestAnimationFrame(drift);
+        }
+      };
+
+      const paint = (t: number) => {
+        this.raf = 0;
+        const still = reduce.matches;
+        const phone = narrow.matches;
+        const y = window.scrollY;
+        const w = window.innerWidth;
+        const h = sky.offsetHeight || window.innerHeight;
+        const end = home.offsetHeight;
+
+        if (y <= end) {
+          const p = still ? 0 : clamp(y / Math.max(1, end - h));
+          const r = smooth((p - 0.04) / 0.92);
+          const angle = r * Math.PI;
+          const scale = Math.max(
+            1,
+            Math.abs(Math.cos(angle)) + Math.abs(Math.sin(angle)) * Math.max(w / h, h / w),
+          );
+          land.style.transform = `rotate(${-180 * r}deg) scale(${scale})`;
+          const fade = smooth(p / 0.34);
+          if (title) {
+            title.style.transform = `translateY(${-95 * fade}px) rotate(${-12 * fade}deg)`;
+            title.style.opacity = String(1 - fade);
+          }
+          if (trail) {trail.style.opacity = String(0.74 * (1 - fade));}
+          if (sunsetSun) {sunsetSun.style.opacity = String(1 - fade);}
+          if (base) {
+            base.style.opacity = String(1 - smooth(p / 0.18));
+            base.inert = p > 0.18;
+          }
+          if (motto) {
+            motto.style.opacity = String(smooth((p - 0.72) / 0.23));
+            motto.style.transform = `translateY(${(1 - r) * 120}px)`;
+          }
+          attitude = { r, angle, phone, still, w, h };
+          cancelAnimationFrame(this.windFrame);
+          drift(t);
+        }
+
+        if (letters && sheet) {
+          const opened = still
+            ? 1
+            : smooth((y + window.innerHeight - letters.offsetHeight * 0.3 - sheet.offsetTop - 100) / (window.innerHeight * 0.46));
+          letters.style.transform = `translateY(${(1 - opened) * 55}px) rotate(${(1 - opened) * 15}deg)`;
+        }
+
+        if (making) {
+          passes.forEach((el, i) => {
+            const f = still
+              ? 1
+              : smooth(
+                  (y + window.innerHeight - making.offsetTop - 120 - (phone ? i * 170 : 0)) /
+                    (window.innerHeight * 0.48),
+                );
+            const dx = (1 - f) * (1 - i) * (phone ? 14 : 85);
+            el.style.transform = `translate(${dx}%,${(1 - f) * 25}%) rotate(${(i - 1) * (phone ? 1 : 2 + (1 - f) * 12)}deg)`;
+          });
+        }
+
+        if (!still && photosSection && gallery && prints.length > 1) {
+          const progress = clamp(
+            (y - photosSection.offsetTop) / Math.max(1, photosSection.offsetHeight - gallery.offsetHeight),
+          );
+          arrange(progress * (prints.length - 1));
+        }
+      };
+
+      const requestPaint = () => {
+        if (!this.raf) {
+          this.raf = requestAnimationFrame(paint);
+        }
+      };
+
+      sky.addEventListener(
+        "pointermove",
+        (e) => {
+          if (!precise.matches || reduce.matches) {return;}
+          mx = e.clientX / window.innerWidth - 0.5;
+          my = e.clientY / window.innerHeight - 0.5;
+          requestPaint();
+        },
+        { signal },
+      );
+      sky.addEventListener(
+        "pointerleave",
+        () => {
+          mx = 0;
+          my = 0;
+          requestPaint();
+        },
+        { signal },
+      );
+
+      const syncMotion = () => {
+        if (diveLabel) {
+          diveLabel.textContent = reduce.matches
+            ? (this.dataset.diveReduced ?? "")
+            : (this.dataset.diveMotion ?? "");
+        }
+        const pilotLabel = reduce.matches
+          ? (this.dataset.themeLabel ?? "")
+          : (this.dataset.rollLabel ?? "");
+        pilot.title = pilotLabel;
+        pilot.setAttribute("aria-label", pilotLabel);
+        if (reduce.matches) {
+          turn?.cancel();
+          arrange(0);
+        }
+        requestPaint();
+      };
+
+      reduce.addEventListener("change", syncMotion, { signal });
+      window.addEventListener("scroll", requestPaint, { passive: true, signal });
+      window.addEventListener("resize", requestPaint, { signal });
+      document.addEventListener("visibilitychange", requestPaint, { signal });
+      void document.fonts.ready.then(requestPaint);
+      arrange(0);
+      syncMotion();
+    }
+
+    disconnectedCallback() {
+      this.controller?.abort();
+      this.controller = null;
+      cancelAnimationFrame(this.raf);
+      cancelAnimationFrame(this.windFrame);
+      clearInterval(this.clockTimer);
+      document.body.classList.remove("flight-evening");
+    }
+  }
+
+  if (!customElements.get("flight-home")) {
+    customElements.define("flight-home", FlightHome);
+  }
+</script>
