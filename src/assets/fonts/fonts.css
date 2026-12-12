@@ -5,7 +5,7 @@
   font-display: swap;
   font-weight: 400;
   src: url("./outfit-400-core.woff2") format("woff2");
-  unicode-range: U+20-7E, U+B7, U+2013-2014, U+2018-2019, U+201C-201D, U+2026;
+  unicode-range: U+20-7E, U+B7, U+2013-2014, U+2018-2019, U+201C-201D, U+2026, U+2191;
 }
 
 @font-face {
@@ -54,6 +54,93 @@
   size-adjust: 100.13%;
   ascent-override: 99.87%;
   descent-override: 25.97%;
+  line-gap-override: 0.00%;
+}
+
+@font-face {
+  font-family: "Outfit";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url("./outfit-600-core.woff2") format("woff2");
+  unicode-range: U+20-7E, U+B7, U+2013-2014, U+2018-2019, U+201C-201D, U+2026;
+}
+
+@font-face {
+  font-family: "Outfit";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url("./outfit-600-ext.woff2") format("woff2");
+  unicode-range: U+A0-AC, U+AE-B6, U+B8-FF, U+102, U+131, U+152-153;
+}
+
+@font-face {
+  font-family: "Outfit Fallback";
+  font-style: normal;
+  font-weight: 600;
+  src: local("Arial"), local("Helvetica Neue");
+  size-adjust: 101.83%;
+  ascent-override: 98.21%;
+  descent-override: 25.53%;
+  line-gap-override: 0.00%;
+}
+
+@font-face {
+  font-family: "Outfit";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url("./outfit-700-core.woff2") format("woff2");
+  unicode-range: U+20-7E, U+B7, U+2013-2014, U+2018-2019, U+201C-201D, U+2026;
+}
+
+@font-face {
+  font-family: "Outfit";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url("./outfit-700-ext.woff2") format("woff2");
+  unicode-range: U+A0-AC, U+AE-B6, U+B8-FF, U+102, U+131, U+152-153;
+}
+
+@font-face {
+  font-family: "Outfit Fallback";
+  font-style: normal;
+  font-weight: 700;
+  src: local("Arial"), local("Helvetica Neue");
+  size-adjust: 103.47%;
+  ascent-override: 96.65%;
+  descent-override: 25.13%;
+  line-gap-override: 0.00%;
+}
+
+@font-face {
+  font-family: "Outfit";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 900;
+  src: url("./outfit-900-core.woff2") format("woff2");
+  unicode-range: U+20-7E, U+B7, U+2013-2014, U+2018-2019, U+201C-201D, U+2026;
+}
+
+@font-face {
+  font-family: "Outfit";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 900;
+  src: url("./outfit-900-ext.woff2") format("woff2");
+  unicode-range: U+A0-AC, U+AE-B6, U+B8-FF, U+102, U+131, U+152-153;
+}
+
+@font-face {
+  font-family: "Outfit Fallback";
+  font-style: normal;
+  font-weight: 900;
+  src: local("Arial"), local("Helvetica Neue");
+  size-adjust: 106.73%;
+  ascent-override: 93.70%;
+  descent-override: 24.36%;
   line-gap-override: 0.00%;
 }
 

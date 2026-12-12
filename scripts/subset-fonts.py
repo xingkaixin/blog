@@ -134,6 +134,27 @@ FACES = [
         fallback=FallbackSpec("Outfit Fallback", ("Arial", "Helvetica Neue"), 0.448),
     ),
     Face(
+        "Outfit",
+        600,
+        "outfit-600",
+        [NODE_MODULES / "@fontsource/outfit/files/outfit-latin-600-normal.woff2"],
+        fallback=FallbackSpec("Outfit Fallback", ("Arial", "Helvetica Neue"), 0.448),
+    ),
+    Face(
+        "Outfit",
+        700,
+        "outfit-700",
+        [NODE_MODULES / "@fontsource/outfit/files/outfit-latin-700-normal.woff2"],
+        fallback=FallbackSpec("Outfit Fallback", ("Arial", "Helvetica Neue"), 0.448),
+    ),
+    Face(
+        "Outfit",
+        900,
+        "outfit-900",
+        [NODE_MODULES / "@fontsource/outfit/files/outfit-latin-900-normal.woff2"],
+        fallback=FallbackSpec("Outfit Fallback", ("Arial", "Helvetica Neue"), 0.448),
+    ),
+    Face(
         "JetBrains Mono",
         400,
         "jetbrains-mono-400",
