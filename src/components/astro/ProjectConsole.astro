@@ -1,9 +1,8 @@
 ---
-import "@/components/project-console.css";
 import { experiments } from "@/lib/experiments";
 import type { Locale } from "@/lib/i18n";
 import { projectFilters, projectMessages, type ProjectFilter } from "@/lib/messages/projects";
-import { isOwnedProductUrl, localizeProject, type Project } from "@/lib/projects";
+import { localizeProject, primaryProjectUrl, type Project } from "@/lib/projects";
 import { publicApiRoutes } from "@/lib/public-api";
 
 type Props = {
@@ -12,6 +11,7 @@ type Props = {
 };
 
 const { projects, locale } = Astro.props;
+const isEn = locale === "en";
 const t = projectMessages[locale];
 
 const filterMatchers: Record<ProjectFilter, (project: Project) => boolean> = {
@@ -23,32 +23,28 @@ const filterMatchers: Record<ProjectFilter, (project: Project) => boolean> = {
   database: (project) => project.tags.includes("数据库"),
 };
 
-const localized = projects.map((project) => ({
-  source: project,
-  view: localizeProject(project, locale),
-  filters: projectFilters.filter((filter) => filter !== "all" && filterMatchers[filter](project)),
-}));
-
-const searchPayload = JSON.stringify(
-  localized.map(({ view, filters }) => ({
-    id: view.id,
-    filters,
-    name: view.name,
-    kind: view.kind,
-    description: view.description,
-    tags: view.tags,
-  })),
-).replaceAll("<", "\\u003c");
-
-const showingTemplate =
-  locale === "en" ? "Showing {shown} of {total} projects" : "当前显示 {shown} / {total} 个项目";
+const localized = projects.map((project) => {
+  const view = localizeProject(project, locale);
+  const matched = projectFilters.filter(
+    (filter) => filter !== "all" && filterMatchers[filter](project),
+  );
+  return {
+    view,
+    href: primaryProjectUrl(view),
+    extraLinks: view.links ? view.links.slice(1) : [],
+    filters: matched.join(","),
+    searchBlob: [view.name, view.kind, view.summary, view.description, ...view.tags]
+      .join(" ")
+      .toLowerCase(),
+  };
+});
 
 const labCards = [
   ...experiments.map((item) => ({
     href: item.href,
-    title: locale === "en" ? item.englishTitle.replace(/\s*\(Chinese\)$/, "") : item.title,
-    tag: locale === "en" ? item.englishTag : item.tag,
-    summary: locale === "en" ? item.englishSummary : item.summary,
+    title: isEn ? item.englishTitle.replace(/\s*\(Chinese\)$/, "") : item.title,
+    tag: isEn ? item.englishTag : item.tag,
+    summary: isEn ? item.englishSummary : item.summary,
   })),
   {
     href: publicApiRoutes.docs,
@@ -59,283 +55,488 @@ const labCards = [
 ];
 ---
 
-<section
-  data-project-console
-  data-showing-template={showingTemplate}
-  class="mx-auto max-w-320 px-3 pb-14 pt-6 sm:px-5 lg:pb-20 lg:pt-10"
->
-  <script type="application/json" data-project-console-data set:html={searchPayload}></script>
-  <svg aria-hidden="true" class="hidden">
-    <symbol id="proj-arrow-up-right" viewBox="0 0 256 256" fill="currentColor">
-      <path d="M200,64V168a8,8,0,0,1-16,0V83.31L69.66,197.66a8,8,0,0,1-11.32-11.32L172.69,72H88a8,8,0,0,1,0-16H192A8,8,0,0,1,200,64Z" />
-    </symbol>
-  </svg>
-
-  <header class="flex flex-col gap-5 border-b border-line pb-5 sm:flex-row sm:items-end sm:justify-between">
-    <div>
-      <p class="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-400">
-        {t.maintained(projects.length)}
-      </p>
-      <h1 class="mt-2 flex items-center gap-2 text-3xl font-medium tracking-[-0.04em] text-ink-800 sm:text-4xl">
-        {t.title}{" "}
-        <span aria-hidden="true" class="font-mono text-xl text-accent">
-          :)
-        </span>
-      </h1>
-      <p class="mt-2 max-w-xl text-xs leading-6 text-ink-500 sm:text-[13px]">
-        {t.lead}
-      </p>
-    </div>
-    <div class="flex w-full flex-col gap-3 sm:w-auto sm:items-end">
-      <label class="flex h-9 w-full items-center gap-2 rounded-[6px] border border-line bg-surface px-2.5 focus-within:border-ink-300 focus-within:ring-2 focus-within:ring-accent/20 sm:w-72">
-        <svg aria-hidden="true" viewBox="0 0 256 256" fill="currentColor" class="h-3.5 w-3.5 shrink-0 text-ink-400">
-          <path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z" />
-        </svg>
-        <span class="sr-only">{t.searchLabel}</span>
-        <input
-          type="search"
-          data-project-search
-          placeholder={t.searchPlaceholder}
-          class="min-w-0 flex-1 bg-transparent font-mono text-xs text-ink-800 outline-none placeholder:text-ink-400 [&::-webkit-search-cancel-button]:hidden"
-        />
-        <button
-          type="button"
-          data-project-clear
-          hidden
-          aria-label={t.clearSearch}
-          class="text-ink-400 transition-colors hover:text-ink-700 focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
-        >
-          <svg aria-hidden="true" viewBox="0 0 256 256" fill="currentColor" class="h-3.5 w-3.5">
-            <path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z" />
-          </svg>
-        </button>
-      </label>
-      <div data-scroll-fade-shell class="scroll-fade-shell max-w-full">
-        <button
-          type="button"
-          data-scroll-fade-prev
-          aria-label={locale === "en" ? "Scroll left" : "向左滚动"}
-          class="scroll-fade-arrow scroll-fade-arrow-prev"
-        >
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="h-3.5 w-3.5">
-            <path d="m15 18-6-6 6-6" />
-          </svg>
-        </button>
-        <div
-          data-project-filter-track
-          data-scroll-fade-x
-          role="group"
-          aria-label={t.filterLabel}
-          class="relative isolate flex min-w-0 max-w-full flex-1 gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-        >
-        <span
-          data-project-filter-pill
-          aria-hidden="true"
-          class="sliding-pill absolute left-0 top-0 z-10 origin-center rounded-[6px] bg-ink-800 opacity-0"
-        />
-        {
-          projectFilters.map((filter) => (
-            <button
-              type="button"
-              data-project-filter={filter}
-              aria-pressed={filter === "all" ? "true" : "false"}
-              class="shrink-0 rounded-[6px] border border-line bg-surface px-2.5 py-1.5 font-mono text-[11px] text-ink-500 transition-[transform,color,border-color] hover:border-ink-300 hover:text-ink-800 aria-pressed:border-ink-800 aria-pressed:bg-ink-800 aria-pressed:text-paper active:scale-[0.96] pointer-coarse:min-h-9"
-            >
-              <span class="relative z-20">{t.filters[filter]}</span>
-            </button>
-          ))
-        }
-        </div>
-        <button
-          type="button"
-          data-scroll-fade-next
-          aria-label={locale === "en" ? "Scroll right" : "向右滚动"}
-          class="scroll-fade-arrow scroll-fade-arrow-next"
-        >
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="h-3.5 w-3.5">
-            <path d="m9 18 6-6-6-6" />
-          </svg>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <div data-project-grid class="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:gap-3.5">
-    {
-      localized.map(({ view }, index) => {
-        const links = view.links ?? [{ label: t.visit, url: view.url }];
-        return (
-          <article
-            data-project-card={view.id}
-            data-column={(index % 4) + 1}
-            class="project-card focus-within:outline-none sm:min-h-64 lg:min-h-68"
-          >
-            <div aria-hidden="true" class="project-card-surface">
-              <img
-                data-src={view.background}
-                alt=""
-                width="640"
-                height="427"
-                decoding="async"
-                class="project-card-art"
-              />
-              <div class="project-card-scrim" />
-            </div>
-
-            <div class="relative z-1 flex flex-col p-5 sm:min-h-64 lg:min-h-68">
-              <div class="flex items-start justify-between gap-4">
-                <span data-project-logo class="project-logo">
-                  <img
-                    src={view.logo}
-                    alt=""
-                    width="48"
-                    height="48"
-                    loading={index < 4 ? "eager" : "lazy"}
-                    decoding="async"
-                  />
-                  <canvas data-logo-outline aria-hidden="true" width="112" height="112" />
-                  <canvas data-logo-crt aria-hidden="true" width="112" height="112" />
-                </span>
-                <span class="font-mono text-[11px] text-ink-500">{view.kind}</span>
-              </div>
-
-              <div class="mt-6 sm:mt-auto sm:pt-8">
-                <h2 class="text-xl font-medium tracking-[-0.025em] text-ink-800">{view.name}</h2>
-                <p class="mt-1.5 max-w-60 text-[13px] leading-5 text-ink-600">{view.summary}</p>
-                <div class="mt-2.5 flex flex-wrap gap-1.5">
-                  {view.tags.slice(0, 3).map((tag) => (
-                    <span class="rounded-[4px] border border-line bg-ink-50 px-1.5 py-0.5 font-mono text-[10px] leading-none text-ink-500">
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-                <details class="project-details mt-3">
-                  <summary class="inline-flex cursor-pointer list-none items-center gap-1.5 font-mono text-[10.5px] text-ink-400 transition-colors hover:text-ink-700 focus-visible:rounded-[4px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40">
-                    <span class="project-details-closed">{t.details}</span>
-                    <span class="project-details-open">{t.collapseDetails}</span>
-                    <span aria-hidden="true" class="project-details-chevron"></span>
-                  </summary>
-                  <p data-project-details-body class="mt-2 border-t border-dashed border-line pt-2 text-[12px] leading-5 text-ink-500">
-                    {view.description}
-                  </p>
-                </details>
-                <div class="mt-4 flex flex-wrap gap-x-3 gap-y-2">
-                  {links.map((link) => (
-                    <a
-                      href={link.url}
-                      target="_blank"
-                      rel={isOwnedProductUrl(link.url) ? "noopener" : "noopener noreferrer"}
-                      data-product-link={view.id}
-                      data-product-source="projects"
-                      class="inline-flex items-center gap-1 whitespace-nowrap font-mono text-[11px] font-medium text-ink-700 underline decoration-ink-300 underline-offset-4 transition-colors duration-(--duration-quick) hover:text-accent hover:decoration-accent focus-visible:rounded-[4px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
-                    >
-                      {link.label}
-                      <svg aria-hidden="true" class="h-3 w-3"><use href="#proj-arrow-up-right" /></svg>
-                    </a>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </article>
-        );
-      })
-    }
-  </div>
-
-  <div
-    data-project-empty
-    hidden
-    class="mt-5 flex min-h-48 items-center justify-center rounded-[12px] border border-line bg-surface px-6 text-center"
-  >
-    <div>
-      <p class="text-sm font-medium text-ink-800">{t.empty}</p>
-      <p class="mt-1.5 text-xs leading-6 text-ink-500">{t.emptyHint}</p>
-    </div>
-  </div>
-
-  <p data-project-live aria-live="polite" class="sr-only">
-    {t.showing(projects.length, projects.length)}
-  </p>
-
-  <section
-    id="lab"
-    aria-labelledby="project-lab-heading"
-    class="mt-14 border-t border-dashed border-line pt-8 lg:mt-16"
-  >
-    <div>
-      <p class="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-400">
-        {t.lab.eyebrow}
-      </p>
-      <h2
-        id="project-lab-heading"
-        class="mt-2 text-xl font-medium tracking-[-0.025em] text-ink-800 sm:text-2xl"
-      >
-        {t.lab.heading}
-      </h2>
-      <p class="mt-1.5 max-w-2xl text-xs leading-6 text-ink-500 sm:text-[13px]">
-        {t.lab.lead}
-      </p>
-    </div>
-
-    <div class="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:gap-3.5">
+<flight-project-console class="fpc-wrap">
+  <div class="fpc-filters">
+    <div class="fpc-groups" role="group" aria-label={t.filterLabel}>
       {
-        labCards.map((item) => (
-          <a
-            href={item.href}
-            class="group flex flex-col rounded-[12px] border border-line bg-surface p-4 shadow-(--shadow-card) transition-colors duration-(--duration-quick) hover:border-ink-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
+        projectFilters.map((filter) => (
+          <button
+            type="button"
+            class="fpc-filter-btn"
+            data-project-filter={filter}
+            aria-pressed={filter === "all" ? "true" : "false"}
           >
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-mono text-[10px] text-ink-400">{item.tag}</span>
-              <span class="inline-flex items-center gap-1.5 font-mono text-[10px] text-ink-400">
-                {locale === "en" && (
-                  <span class="rounded-[4px] border border-line bg-ink-50 px-1 py-0.5 leading-none text-ink-500">
-                    {t.lab.chineseOnly}
-                  </span>
-                )}
-                <span aria-hidden="true" class="transition-colors group-hover:text-accent">
-                  →
-                </span>
-              </span>
+            {t.filters[filter]}
+          </button>
+        ))
+      }
+    </div>
+    <label class="fpc-search">
+      <svg aria-hidden="true" viewBox="0 0 256 256" fill="currentColor" width="18" height="18">
+        <path d="M232.49,215.51,185,168a92.12,92.12,0,1,0-17,17l47.53,47.54a12,12,0,0,0,17-17ZM44,112a68,68,0,1,1,68,68A68.07,68.07,0,0,1,44,112Z"></path>
+      </svg>
+      <input
+        type="search"
+        data-project-query
+        placeholder={isEn ? "Find a tool" : "找工具"}
+        aria-label={isEn ? "Find a tool" : "找工具"}
+      />
+    </label>
+  </div>
+
+  <div class="fpc-grid">
+    {
+      localized.map(({ view, href, extraLinks, filters, searchBlob }, idx) => (
+        <div
+          class:list={["fpc-card", `fpc-tone-${idx % 6}`]}
+          data-project-card
+          data-project-filters={filters}
+          data-project-search={searchBlob}
+        >
+          <a
+            class="fpc-tool"
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <img src={view.logo} alt="" width="72" height="72" loading="lazy" decoding="async" />
+            <div class="fpc-info">
+              <h3>{view.name}</h3>
+              <p>{view.summary}</p>
             </div>
-            <h3 class="mt-3 text-base font-medium tracking-[-0.02em] text-ink-800 transition-colors group-hover:text-accent">
-              {item.title}
-            </h3>
-            <p class="mt-1.5 text-[12.5px] leading-5 text-ink-500">{item.summary}</p>
-            <span class="mt-auto pt-3 font-mono text-[10.5px] text-ink-400">{item.href}</span>
+            <div class="fpc-stub">
+              <span>{view.kind}</span>
+              <b aria-hidden="true">↗</b>
+            </div>
+          </a>
+          {
+            extraLinks.length > 0 && (
+              <div class="fpc-extra-links">
+                {
+                  extraLinks.map((link) => (
+                    <a href={link.url} target="_blank" rel="noopener noreferrer">
+                      {link.label} ↗
+                    </a>
+                  ))
+                }
+              </div>
+            )
+          }
+        </div>
+      ))
+    }
+    <p class="fpc-empty" data-project-empty hidden>
+      {isEn ? "No matches. Try another search." : "没有匹配结果，试试其他关键词。"}
+    </p>
+  </div>
+
+  <section id="lab" class="fpc-lab">
+    <div class="fpc-lab-head">
+      <h2>{t.lab.heading}</h2>
+      <p>{t.lab.lead}</p>
+    </div>
+    <div class="fpc-lab-grid">
+      {
+        labCards.map((card) => (
+          <a class="fpc-lab-card" href={card.href}>
+            <div class="fpc-lab-top">
+              <h3>{card.title}</h3>
+              <span>{card.tag}</span>
+            </div>
+            <p>{card.summary}</p>
           </a>
         ))
       }
     </div>
   </section>
-</section>
+</flight-project-console>
 
 <style>
-  [data-project-filter-track][data-pill-ready] [data-project-filter][aria-pressed="true"] {
-    background-color: transparent;
-    border-color: transparent;
+  .fpc-wrap {
+    display: block;
+    width: min(1120px, 86%);
+    min-height: 46vh;
+    margin: 0 auto;
+  }
+
+  .fpc-filters {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 24px;
+    padding: 24px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .fpc-groups {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 24px;
+  }
+
+  .fpc-filter-btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ink-500);
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    transition: color 150ms var(--ease-smooth-out);
+  }
+
+  .fpc-filter-btn[aria-pressed="true"] {
+    color: var(--accent);
+  }
+
+  .fpc-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink-400);
+    font-size: 15px;
+    width: clamp(190px, 22vw, 270px);
+  }
+
+  .fpc-search:focus-within {
+    outline: 2px solid var(--flight-blue);
+    outline-offset: -1px;
+  }
+
+  .fpc-search input {
+    min-width: 0;
+    width: 100%;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--ink-800);
+  }
+
+  .fpc-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    margin-top: 32px;
+  }
+
+  .fpc-card {
+    position: relative;
+  }
+
+  .fpc-card[hidden] {
+    display: none;
+  }
+
+  .fpc-tool {
+    display: grid;
+    grid-template-columns: 72px 1fr 96px;
+    align-items: center;
+    gap: 20px;
+    min-height: 164px;
+    height: 100%;
+    padding-left: 24px;
+    border-radius: 12px;
+    color: #142d47;
+    background: #d6eaff;
+    text-decoration: none;
+    mask:
+      radial-gradient(11px at calc(100% - 96px) 0, transparent 98%, black) top / 100% 51% no-repeat,
+      radial-gradient(11px at calc(100% - 96px) 100%, transparent 98%, black) bottom / 100% 51% no-repeat;
+    transition: transform 250ms var(--ease-smooth-out);
+  }
+
+  .fpc-tone-1 .fpc-tool,
+  .fpc-tone-4 .fpc-tool {
+    background: #ffe397;
+  }
+
+  .fpc-tone-2 .fpc-tool,
+  .fpc-tone-5 .fpc-tool {
+    background: #ffc2b2;
+  }
+
+  .fpc-tone-3 .fpc-tool {
+    background: #c4e9e0;
+  }
+
+  .fpc-tool img {
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 16px;
+    object-fit: contain;
+    display: block;
+  }
+
+  .fpc-info {
+    padding: 24px 0;
+    min-width: 0;
+  }
+
+  .fpc-info h3 {
+    margin: 0;
+    font-size: clamp(19px, 1.65vw, 25px);
+    line-height: 1.3;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .fpc-info p {
+    margin: 6px 0 0;
+    font-size: 15px;
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+
+  .fpc-stub {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    padding: 0 8px;
+    border-left: 1px dashed rgba(23, 54, 79, 0.4);
+  }
+
+  .fpc-stub span {
+    font-size: 13px;
+    font-weight: 500;
+    text-align: center;
+    line-height: 1.35;
+  }
+
+  .fpc-stub b {
+    font: 500 24px / 1 var(--font-sans);
+  }
+
+  .fpc-extra-links {
+    display: flex;
+    gap: 10px;
+    margin-top: 8px;
+    padding-left: 4px;
+    font-size: 13px;
+  }
+
+  .fpc-extra-links a {
+    color: var(--ink-500);
+    text-decoration: none;
+    transition: color 150ms var(--ease-smooth-out);
+  }
+
+  .fpc-empty {
+    grid-column: 1 / -1;
+    padding: 60px 0;
+    color: var(--ink-500);
+  }
+
+  .fpc-lab {
+    margin-top: 72px;
+    padding-top: 40px;
+    border-top: 1px solid var(--line);
+  }
+
+  .fpc-lab-head h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(26px, 2.4vw, 36px);
+    font-weight: 400;
+    color: var(--ink-800);
+  }
+
+  :global(:lang(en)) .fpc-lab-head h2 {
+    font-family: var(--font-sans);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+  }
+
+  .fpc-lab-head p {
+    margin: 8px 0 0;
+    font-size: 15px;
+    color: var(--ink-500);
+  }
+
+  .fpc-lab-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 24px;
+  }
+
+  .fpc-lab-card {
+    display: block;
+    padding: 20px 22px;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: inherit;
+    text-decoration: none;
+    transition: border-color 150ms var(--ease-smooth-out), transform 200ms var(--ease-smooth-out);
+  }
+
+  .fpc-lab-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .fpc-lab-top h3 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--ink-800);
+    transition: color 150ms var(--ease-smooth-out);
+  }
+
+  .fpc-lab-top span {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-400);
+    white-space: nowrap;
+  }
+
+  .fpc-lab-card p {
+    margin: 8px 0 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--ink-500);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .fpc-filter-btn:hover,
+    .fpc-extra-links a:hover,
+    .fpc-lab-card:hover .fpc-lab-top h3 {
+      color: var(--accent);
+    }
+
+    .fpc-tool:hover {
+      transform: translateY(-4px) rotate(-0.8deg);
+    }
+
+    .fpc-lab-card:hover {
+      border-color: var(--ink-300);
+      transform: translateY(-2px);
+    }
+  }
+
+  @media (max-width: 1050px) {
+    .fpc-grid {
+      gap: 16px;
+    }
+
+    .fpc-tool {
+      gap: 14px;
+      grid-template-columns: 54px 1fr 78px;
+      padding-left: 18px;
+      mask: none;
+    }
+  }
+
+  @media (max-width: 890px) {
+    .fpc-wrap {
+      width: 89%;
+    }
+
+    .fpc-info h3 {
+      font-size: 18px;
+    }
+
+    .fpc-info p {
+      font-size: 14px;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .fpc-search {
+      width: 100%;
+      order: -1;
+      margin-left: 0;
+    }
+
+    .fpc-groups {
+      gap: 4px 16px;
+    }
+
+    .fpc-filter-btn {
+      font-size: 14px;
+    }
+
+    .fpc-grid,
+    .fpc-lab-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .fpc-tool {
+      min-height: 136px;
+    }
   }
 </style>
 
 <script>
-  import { initializeProjectConsole } from "@/lib/project-console-browser";
+  class FlightProjectConsole extends HTMLElement {
+    private controller: AbortController | null = null;
 
-  const cleanups = new Set<() => void>();
+    connectedCallback() {
+      this.controller?.abort();
+      this.controller = new AbortController();
+      const { signal } = this.controller;
 
-  function teardown() {
-    for (const cleanup of cleanups) {
-      cleanup();
+      const buttons = [...this.querySelectorAll<HTMLButtonElement>("[data-project-filter]")];
+      const input = this.querySelector<HTMLInputElement>("[data-project-query]");
+      const cards = [...this.querySelectorAll<HTMLElement>("[data-project-card]")];
+      const empty = this.querySelector<HTMLElement>("[data-project-empty]");
+      let activeFilter = "all";
+
+      const refresh = () => {
+        const term = (input?.value ?? "").trim().toLowerCase();
+        let shown = 0;
+        for (const card of cards) {
+          const filters = (card.dataset.projectFilters ?? "").split(",").filter(Boolean);
+          const matchFilter = activeFilter === "all" || filters.includes(activeFilter);
+          const matchQuery = !term || (card.dataset.projectSearch ?? "").includes(term);
+          const visible = matchFilter && matchQuery;
+          card.hidden = !visible;
+          if (visible) {shown += 1;}
+        }
+        if (empty) {empty.hidden = shown > 0;}
+      };
+
+      buttons.forEach((btn) => {
+        btn.addEventListener(
+          "click",
+          () => {
+            activeFilter = btn.dataset.projectFilter ?? "all";
+            buttons.forEach((other) => {
+              other.setAttribute("aria-pressed", String(other === btn));
+            });
+            refresh();
+          },
+          { signal },
+        );
+      });
+
+      input?.addEventListener("input", refresh, { signal });
+      refresh();
     }
-    cleanups.clear();
+
+    disconnectedCallback() {
+      this.controller?.abort();
+      this.controller = null;
+    }
   }
 
-  function setup() {
-    teardown();
-    for (const root of document.querySelectorAll<HTMLElement>("[data-project-console]")) {
-      cleanups.add(initializeProjectConsole(root));
-    }
+  if (!customElements.get("flight-project-console")) {
+    customElements.define("flight-project-console", FlightProjectConsole);
   }
-
-  setup();
-  document.addEventListener("astro:page-load", setup);
-  document.addEventListener("astro:before-swap", teardown);
 </script>
