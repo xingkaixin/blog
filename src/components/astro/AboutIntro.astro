@@ -1,16 +1,26 @@
 ---
 import InterestWord from "./InterestWord.astro";
 import ShanghaiPreview from "./ShanghaiPreview.astro";
-import { localeFromPath } from "@/lib/i18n";
-import { siteCopy } from "@/lib/site";
+import { localeFromPath, localizedHref } from "@/lib/i18n";
 
 const locale = localeFromPath(Astro.url.pathname);
 ---
 
-<p class="text-[17px] leading-8 text-ink-800">
-  {siteCopy[locale].aboutIntro.map((part) => typeof part === "string"
-    ? part
-    : part.kind === "location"
-    ? <ShanghaiPreview label={part.text} locale={locale} />
-    : <InterestWord kind={part.kind}>{part.text}</InterestWord>)}
+<p>
+  {locale === "zh" ? <>
+    嗨，我是开心，在<ShanghaiPreview label="上海" locale={locale} />做工程师。<br />
+    写 AI 编程和 Agent 工程，也做<a href="/projects/"><InterestWord kind="devices">工具</InterestWord></a>、拍<a href="/photos/"><InterestWord kind="photography">照片</InterestWord></a>。
+  </> : <>
+    Hi, I’m Kaixin, an engineer in <ShanghaiPreview label="Shanghai" locale={locale} />.<br />
+    I write about AI coding and agents, build <a href={localizedHref("/projects/", locale)}><InterestWord kind="devices">tools</InterestWord></a> and take <a href={localizedHref("/photos/", locale)}><InterestWord kind="photography">photos</InterestWord></a>.
+  </>}
 </p>
+
+<style>
+  p { margin: 0; font-size: clamp(16px, 1.53vw, 23px); line-height: 1.8; text-wrap: pretty; }
+  a { color: inherit; }
+  @media (min-width: 48rem) and (max-width: 63.999rem) { p { font-size: 15px; } }
+  @media (max-width: 47.999rem) {
+    p { font-size: clamp(14px, 4.1vw, 18px); line-height: 1.75; }
+  }
+</style>

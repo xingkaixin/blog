@@ -41,24 +41,28 @@ const { kind } = Astro.props;
 </span>
 
 <style>
-  .interest-word { white-space: nowrap; }
+  .interest-word { position: relative; white-space: nowrap; }
   .interest-label {
     text-decoration: underline;
-    text-decoration-color: var(--line);
-    text-decoration-thickness: 1px;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 2px;
     text-underline-offset: 4px;
     transition: color 150ms ease-out, text-decoration-color 150ms ease-out;
   }
   .interest-icon {
-    display: inline-block;
+    position: absolute;
+    left: 50%;
+    top: calc(100% + 6px);
+    translate: -50% 0;
+    opacity: 0;
+    pointer-events: none;
     width: 20px;
     height: 20px;
-    margin-left: 4px;
-    vertical-align: -4px;
     overflow: visible;
     color: var(--ink-500);
-    transition: color 150ms ease-out;
+    transition: opacity 150ms ease-out;
   }
+  :global(a:is(:hover, :focus-visible)) .interest-icon { color: var(--accent); opacity: 1; }
   .camera-iris { transform-origin: 12.5px 13px; }
   .camera-glint { opacity: 0; }
   .device-pixel { opacity: .45; }
@@ -66,7 +70,6 @@ const { kind } = Astro.props;
 
   @media (hover: hover) and (pointer: fine) {
     .interest-word:hover .interest-label { color: var(--accent); text-decoration-color: var(--accent); }
-    .interest-word:hover .interest-icon { color: var(--accent); }
     .interest-word:hover .device-button { fill: currentColor; }
   }
 
