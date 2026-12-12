@@ -62,7 +62,7 @@ export default defineConfig({
                     groups: [
                       {
                         name: "site-shell",
-                        test: /src\/lib\/(?:site-shell|site-shortcuts|holiday-logo-browser|holiday-logo-lookup|search-launcher|site|stamps|published-post|i18n|site-events|day-part|analytics|smart-header|mobile-foot-bar|post-transition|skip-to-content|article-engagement|post-console)\.ts|config\/holiday-logos\.json/,
+                        test: /src\/lib\/(?:site-shell|site-shortcuts|holiday-logo-browser|holiday-logo-lookup|search-launcher|site|stamps|published-post|i18n|site-events|day-part|analytics|smart-header|post-transition|skip-to-content|article-engagement|post-console)\.ts|config\/holiday-logos\.json/,
                         priority: 20,
                       },
                       {

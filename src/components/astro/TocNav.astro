@@ -1,4 +1,5 @@
 ---
+import PostSheet from "@/components/astro/PostSheet.astro";
 import { localeFromPath, type Locale } from "@/lib/i18n";
 import { postsMessages } from "@/lib/messages/posts";
 import type { TocItem } from "@/lib/post-toc";
@@ -24,6 +25,7 @@ const t = postsMessages[locale].toc;
         </div>
         <nav hidden={!items.length} data-toc-track class="relative space-y-0.5 pl-4">
           <span data-toc-dot aria-hidden="true" class="pointer-events-none absolute left-0 top-0 size-1.5 rounded-full bg-accent opacity-0" />
+          <a data-astro-reload data-toc-link="main-content" href="#main-content" class="toc-link block rounded-[6px] px-2.5 py-1.5 text-[13px] leading-5 text-ink-500 hover:bg-ink-50">{t.start}</a>
           {items.map((item) => (
             <a
               data-astro-reload
@@ -31,7 +33,7 @@ const t = postsMessages[locale].toc;
               data-toc-depth={String(item.depth)}
               href={`#${item.id}`}
               class:list={[
-                "toc-link block rounded-[6px] px-2.5 py-1.5 text-[12px] leading-5 text-ink-500 transition-[color,background-color] duration-(--duration-quick) hover:bg-ink-50 hover:text-ink-800",
+                "toc-link block rounded-[6px] px-2.5 py-1.5 text-[13px] leading-5 text-ink-500 transition-[color,background-color] duration-(--duration-quick) hover:bg-ink-50 hover:text-ink-800",
                 item.depth === 3 && "ml-3",
               ]}
             >
@@ -40,65 +42,15 @@ const t = postsMessages[locale].toc;
           ))}
         </nav>
       </div>
-      <details data-toc-mobile-details class="rounded-[8px] border border-line bg-surface px-4 py-3 lg:hidden">
-        <summary class="cursor-pointer list-none font-mono text-[11px] text-ink-600">
-          {t.expandMobile}
-        </summary>
-        <div data-toc-highlights hidden class="mt-3 border-t border-line pt-3">
-          <p class="mb-1.5 font-mono text-[10px] uppercase tracking-[0.08em] tabular-nums text-ink-400">
-            {t.highlights} · <span class="inline-block min-w-[2ch] text-right" data-toc-highlight-count>0</span>
-          </p>
-          <ul data-toc-highlight-list class="space-y-1"></ul>
-        </div>
-        <nav hidden={!items.length} data-toc-mobile-list class="mt-3 space-y-0.5 border-t border-line pt-3">
-          {items.map((item) => (
-            <a
-              data-astro-reload
-              data-toc-link={item.id}
-              data-toc-depth={String(item.depth)}
-              href={`#${item.id}`}
-              class:list={[
-                "toc-link block border-l-2 border-transparent px-2.5 py-1.5 text-[12px] leading-5 text-ink-500",
-                item.depth === 3 && "ml-3",
-              ]}
-            >
-              {item.text}
-            </a>
-          ))}
-        </nav>
-      </details>
-      <dialog
-        data-toc-sheet
-        aria-labelledby="toc-sheet-title"
-        class="toc-sheet fixed inset-x-0 bottom-0 top-auto m-0 max-h-[75dvh] w-full max-w-none flex-col overflow-hidden rounded-t-[16px] border-t border-line bg-surface p-0 text-ink-800 shadow-[0_-20px_60px_-32px_rgba(20,21,26,0.45)] lg:hidden"
-      >
-        <div class="flex shrink-0 justify-center pb-1 pt-2" aria-hidden="true">
-          <span class="h-1 w-9 rounded-full bg-ink-200" />
-        </div>
-        <div class="flex shrink-0 items-center justify-between border-b border-line px-5 pb-3 pt-1">
-          <h2 id="toc-sheet-title" class="font-mono text-xs uppercase tracking-[0.08em] text-ink-500">
-            {t.sheetTitle}
-          </h2>
-          <button
-            type="button"
-            data-toc-sheet-close
-            aria-label={t.closeSheet}
-            class="inline-flex size-8 items-center justify-center rounded-[6px] font-mono text-base text-ink-500 transition-colors hover:bg-ink-50 hover:text-ink-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 pointer-coarse:size-10"
-          >
-            ×
-          </button>
-        </div>
-        <div
-          data-toc-sheet-body
-          class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
-        >
+      <PostSheet id="post-contents" title={t.sheetTitle} closeLabel={t.closeSheet}>
           <div data-toc-highlights hidden class="mb-3 border-b border-line pb-3">
             <p class="mb-1.5 font-mono text-[10px] uppercase tracking-[0.08em] tabular-nums text-ink-400">
               {t.highlights} · <span class="inline-block min-w-[2ch] text-right" data-toc-highlight-count>0</span>
             </p>
             <ul data-toc-highlight-list class="space-y-1"></ul>
           </div>
-          <nav hidden={!items.length} data-toc-sheet-list class="space-y-0.5">
+          <nav hidden={!items.length} data-toc-sheet-list>
+            <a data-astro-reload data-toc-link="main-content" href="#main-content" class="toc-link">{t.start}</a>
             {items.map((item) => (
               <a
                 data-astro-reload
@@ -106,7 +58,7 @@ const t = postsMessages[locale].toc;
                 data-toc-depth={String(item.depth)}
                 href={`#${item.id}`}
                 class:list={[
-                  "toc-link block border-l-2 border-transparent px-2.5 py-2 text-[13px] leading-5 text-ink-500 transition-colors hover:text-ink-800",
+                  "toc-link",
                   item.depth === 3 && "ml-3",
                 ]}
               >
@@ -114,8 +66,7 @@ const t = postsMessages[locale].toc;
               </a>
             ))}
           </nav>
-        </div>
-      </dialog>
+      </PostSheet>
       <script>
         import {
           HIGHLIGHT_ATTR,
@@ -165,11 +116,7 @@ const t = postsMessages[locale].toc;
             return;
           }
           const highlights = orderedHighlightsForPage();
-          toc.hidden = !toc.querySelector("[data-toc-link]") && highlights.length === 0;
-          const shortcut = document.querySelector<HTMLButtonElement>("[data-compact-toc]");
-          if (shortcut) {
-            shortcut.hidden = toc.hidden;
-          }
+          toc.hidden = !toc.querySelector("[data-toc-depth]") && highlights.length === 0;
           for (const section of document.querySelectorAll<HTMLElement>("[data-toc-highlights]")) {
             const list = section.querySelector<HTMLElement>("[data-toc-highlight-list]");
             const count = section.querySelector<HTMLElement>("[data-toc-highlight-count]");
@@ -251,7 +198,6 @@ const t = postsMessages[locale].toc;
         let dotAnimation: Animation | undefined;
         let resizeObserver: ResizeObserver | undefined;
         let tocScrollController: AbortController | undefined;
-        let sheetCloseTimer = 0;
         let navigationTimer = 0;
 
         function moveDot(link: HTMLElement, animate = true) {
@@ -372,60 +318,6 @@ const t = postsMessages[locale].toc;
           });
         }
 
-        function openTocSheet() {
-          const sheet = document.querySelector<HTMLDialogElement>("[data-toc-sheet]");
-          if (!sheet || typeof sheet.showModal !== "function") {
-            const details = document.querySelector<HTMLDetailsElement>("[data-toc-mobile-details]");
-            if (details) {
-              setTocDetailsOpen(details, true);
-            }
-            return;
-          }
-          clearTimeout(sheetCloseTimer);
-          sheetCloseTimer = 0;
-          sheet.removeAttribute("data-closing");
-          if (!sheet.open) {
-            sheet.showModal();
-          }
-          const body = sheet.querySelector<HTMLElement>("[data-toc-sheet-body]");
-          const activeLink = body?.querySelector<HTMLElement>('[aria-current="location"]');
-          if (body && activeLink) {
-            keepActiveLinkVisible(body, activeLink);
-          }
-        }
-
-        function closeTocSheet(immediate = false) {
-          const sheet = document.querySelector<HTMLDialogElement>("[data-toc-sheet]");
-          clearTimeout(sheetCloseTimer);
-          sheetCloseTimer = 0;
-          if (!sheet) {
-            return;
-          }
-          if (!sheet.open) {
-            sheet.removeAttribute("data-closing");
-            return;
-          }
-          if (immediate || reducedMotion.matches) {
-            sheet.removeAttribute("data-closing");
-            sheet.close();
-            return;
-          }
-          if (sheet.hasAttribute("data-closing")) {
-            return;
-          }
-          sheet.setAttribute("data-closing", "");
-          const finish = () => {
-            clearTimeout(sheetCloseTimer);
-            sheetCloseTimer = 0;
-            sheet.removeAttribute("data-closing");
-            if (sheet.open) {
-              sheet.close();
-            }
-          };
-          sheet.addEventListener("transitionend", finish, { once: true });
-          sheetCloseTimer = window.setTimeout(finish, 200);
-        }
-
         function initialize() {
           if (animationFrame) {
             cancelAnimationFrame(animationFrame);
@@ -457,28 +349,6 @@ const t = postsMessages[locale].toc;
               passive: true,
               signal,
             });
-          }
-          const sheet = document.querySelector<HTMLDialogElement>("[data-toc-sheet]");
-          if (sheet) {
-            sheet.addEventListener(
-              "cancel",
-              (event) => {
-                if (!reducedMotion.matches) {
-                  event.preventDefault();
-                  closeTocSheet();
-                }
-              },
-              { signal },
-            );
-            sheet.addEventListener(
-              "close",
-              () => {
-                clearTimeout(sheetCloseTimer);
-                sheetCloseTimer = 0;
-                sheet.removeAttribute("data-closing");
-              },
-              { signal },
-            );
           }
           previousActiveId = null;
           renderHighlightBookmarks();
@@ -517,16 +387,12 @@ const t = postsMessages[locale].toc;
         function replaceTocNavItems(items: readonly TocItem[]) {
           const desktopTrack = document.querySelector<HTMLElement>("[data-toc-track]");
           if (desktopTrack) {
-            const dot = desktopTrack.querySelector<HTMLElement>("[data-toc-dot]");
-            const nodes: Node[] = [];
-            if (dot) {
-              nodes.push(dot);
-            }
+            const nodes: Node[] = [...desktopTrack.querySelectorAll("[data-toc-dot], [data-toc-link=main-content]")];
             for (const item of items) {
               nodes.push(
                 buildTocAnchor(
                   item,
-                  "toc-link block rounded-[6px] px-2.5 py-1.5 text-[12px] leading-5 text-ink-500 transition-[color,background-color] duration-(--duration-quick) hover:bg-ink-50 hover:text-ink-800",
+                  "toc-link block rounded-[6px] px-2.5 py-1.5 text-[13px] leading-5 text-ink-500 transition-[color,background-color] duration-(--duration-quick) hover:bg-ink-50 hover:text-ink-800",
                 ),
               );
             }
@@ -534,28 +400,11 @@ const t = postsMessages[locale].toc;
             desktopTrack.hidden = items.length === 0;
           }
 
-          const mobileList = document.querySelector<HTMLElement>("[data-toc-mobile-list]");
-          if (mobileList) {
-            mobileList.replaceChildren(
-              ...items.map((item) =>
-                buildTocAnchor(
-                  item,
-                  "toc-link block border-l-2 border-transparent px-2.5 py-1.5 text-[12px] leading-5 text-ink-500",
-                ),
-              ),
-            );
-            mobileList.hidden = items.length === 0;
-          }
-
           const sheetList = document.querySelector<HTMLElement>("[data-toc-sheet-list]");
           if (sheetList) {
             sheetList.replaceChildren(
-              ...items.map((item) =>
-                buildTocAnchor(
-                  item,
-                  "toc-link block border-l-2 border-transparent px-2.5 py-2 text-[13px] leading-5 text-ink-500 transition-colors hover:text-ink-800",
-                ),
-              ),
+              ...sheetList.querySelectorAll("[data-toc-link=main-content]"),
+              ...items.map((item) => buildTocAnchor(item, "toc-link")),
             );
             sheetList.hidden = items.length === 0;
           }
@@ -576,141 +425,6 @@ const t = postsMessages[locale].toc;
             renderHighlightBookmarks();
           }
         });
-        type TocDetailsAnimation = {
-          anim: Animation;
-          closing: boolean;
-        };
-
-        const tocDetailsAnimations = new WeakMap<HTMLDetailsElement, TocDetailsAnimation>();
-        let activeTocDetails: HTMLDetailsElement | null = null;
-
-        function clearTocDetailsAnimation(details: HTMLDetailsElement | null) {
-          if (!details) {
-            return;
-          }
-          const entry = tocDetailsAnimations.get(details);
-          if (!entry) {
-            return;
-          }
-          tocDetailsAnimations.delete(details);
-          entry.anim.cancel();
-          if (entry.closing) {
-            details.open = false;
-          }
-          details.style.height = "";
-          details.style.overflow = "";
-        }
-
-        function setTocDetailsOpen(details: HTMLDetailsElement, targetOpen: boolean) {
-          const entry = tocDetailsAnimations.get(details);
-          if (entry) {
-            if (entry.closing !== targetOpen) {
-              return;
-            }
-          } else if (details.open === targetOpen) {
-            return;
-          }
-
-          const startHeight = details.getBoundingClientRect().height || details.offsetHeight;
-          if (entry) {
-            tocDetailsAnimations.delete(details);
-            entry.anim.cancel();
-          }
-
-          if (reducedMotion.matches || typeof details.animate !== "function") {
-            details.style.height = "";
-            details.style.overflow = "";
-            details.open = targetOpen;
-            return;
-          }
-
-          activeTocDetails = details;
-          const easing =
-            getComputedStyle(document.documentElement).getPropertyValue("--ease-smooth-out").trim() ||
-            "cubic-bezier(0.22, 1, 0.36, 1)";
-          const duration = targetOpen ? 240 : 180;
-
-          if (targetOpen) {
-            details.style.height = "";
-            details.open = true;
-            const endHeight = details.getBoundingClientRect().height || details.offsetHeight;
-            if (Math.abs(endHeight - startHeight) < 1) {
-              details.style.overflow = "";
-              return;
-            }
-            details.style.overflow = "hidden";
-            const anim = details.animate(
-              [{ height: `${startHeight}px` }, { height: `${endHeight}px` }],
-              { duration, easing },
-            );
-            for (const section of details.querySelectorAll<HTMLElement>(
-              "[data-toc-highlights]:not([hidden]), [data-toc-mobile-list]:not([hidden])",
-            )) {
-              if (typeof section.animate === "function") {
-                section.animate(
-                  [
-                    { opacity: 0, transform: "translate3d(0, -6px, 0)" },
-                    { opacity: 1, transform: "translate3d(0, 0, 0)" },
-                  ],
-                  { duration: 200, delay: 35, easing, fill: "backwards" },
-                );
-              }
-            }
-            tocDetailsAnimations.set(details, { anim, closing: false });
-            void anim.finished
-              .catch(() => {})
-              .finally(() => {
-                if (tocDetailsAnimations.get(details)?.anim !== anim) {
-                  return;
-                }
-                tocDetailsAnimations.delete(details);
-                details.style.height = "";
-                details.style.overflow = "";
-              });
-            return;
-          }
-
-          const summary = details.querySelector("summary");
-          if (!(summary instanceof HTMLElement)) {
-            details.style.height = "";
-            details.style.overflow = "";
-            details.open = false;
-            return;
-          }
-          const cs = getComputedStyle(details);
-          const closedHeight =
-            summary.getBoundingClientRect().height +
-            parseFloat(cs.paddingTop) +
-            parseFloat(cs.paddingBottom) +
-            parseFloat(cs.borderTopWidth) +
-            parseFloat(cs.borderBottomWidth);
-          if (startHeight <= closedHeight + 1) {
-            details.style.height = "";
-            details.style.overflow = "";
-            details.open = false;
-            return;
-          }
-
-          details.style.overflow = "hidden";
-          details.style.height = `${closedHeight}px`;
-          const anim = details.animate(
-            [{ height: `${startHeight}px` }, { height: `${closedHeight}px` }],
-            { duration, easing },
-          );
-          tocDetailsAnimations.set(details, { anim, closing: true });
-          void anim.finished
-            .catch(() => {})
-            .finally(() => {
-              if (tocDetailsAnimations.get(details)?.anim !== anim) {
-                return;
-              }
-              tocDetailsAnimations.delete(details);
-              details.open = false;
-              details.style.height = "";
-              details.style.overflow = "";
-            });
-        }
-
         document.addEventListener("astro:before-swap", () => {
           if (animationFrame) {
             cancelAnimationFrame(animationFrame);
@@ -723,30 +437,11 @@ const t = postsMessages[locale].toc;
           resizeObserver?.disconnect();
           tocScrollController?.abort();
           tocScrollController = undefined;
-          closeTocSheet(true);
-          clearTocDetailsAnimation(activeTocDetails);
-          activeTocDetails = null;
-        });
-        document.addEventListener("site:open-toc", () => {
-          openTocSheet();
         });
         document.addEventListener("click", (event) => {
-          if (event.target instanceof HTMLDialogElement && event.target.hasAttribute("data-toc-sheet")) {
-            closeTocSheet();
-            return;
-          }
-
-          if (event.target instanceof Element && event.target.closest("[data-toc-sheet-close]")) {
-            closeTocSheet();
-            return;
-          }
-
           const jumpButton =
             event.target instanceof Element ? event.target.closest<HTMLElement>("[data-highlight-jump]") : null;
           if (jumpButton) {
-            if (jumpButton.closest("[data-toc-sheet]")) {
-              closeTocSheet(true);
-            }
             const id = jumpButton.dataset.highlightJump;
             const scope = document.querySelector<HTMLElement>("[data-quote-scope]");
             if (id && scope) {
@@ -764,10 +459,6 @@ const t = postsMessages[locale].toc;
                 }
               }, 900);
             }
-            const details = jumpButton.closest("details");
-            if (details instanceof HTMLDetailsElement) {
-              setTocDetailsOpen(details, false);
-            }
             return;
           }
 
@@ -777,21 +468,6 @@ const t = postsMessages[locale].toc;
             const id = removeButton.dataset.highlightRemove;
             if (id) {
               removeHighlights(activeHighlightPath(), [id]);
-            }
-            return;
-          }
-
-          const summary =
-            event.target instanceof Element
-              ? event.target.closest("[data-toc-mobile-details] > summary")
-              : null;
-          if (summary) {
-            const details = summary.parentElement;
-            if (details instanceof HTMLDetailsElement) {
-              event.preventDefault();
-              const entry = tocDetailsAnimations.get(details);
-              const isOpen = entry ? !entry.closing : details.open;
-              setTocDetailsOpen(details, !isOpen);
             }
             return;
           }
@@ -811,13 +487,6 @@ const t = postsMessages[locale].toc;
           navigationTimer = window.setTimeout(finishNavigation, 150);
           previousActiveId = id;
           setActive(Array.from(document.querySelectorAll("[data-toc-link]")), id, event.detail > 0);
-          if (target.closest("[data-toc-sheet]")) {
-            closeTocSheet(true);
-          }
-          const details = target.closest("details");
-          if (details instanceof HTMLDetailsElement) {
-            setTocDetailsOpen(details, false);
-          }
         });
         initialize();
       </script>

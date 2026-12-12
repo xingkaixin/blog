@@ -10,7 +10,6 @@ import { refreshHolidayLogo, refreshSiteBrandDayPart } from "@/lib/holiday-logo-
 import { holidayDateAt } from "@/lib/holiday-logo-lookup";
 import { LOCALE_COOKIE } from "@/lib/i18n";
 import type { PondHandle } from "@/lib/koi-pond/pond";
-import { attachMobileFootBar } from "@/lib/mobile-foot-bar";
 import { installOverflowTooltip } from "@/lib/overflow-tooltip";
 import { installPostTransitions } from "@/lib/post-transition";
 import { mountScrollFades } from "@/lib/scroll-fade";
@@ -462,19 +461,21 @@ function installSceneFooter() {
       let revealed = false;
       let loading = false;
 
+      const dock = document.querySelector<HTMLElement>("[data-mobile-foot-bar]");
       const checkReveal = () => {
         if (revealed) {
           return;
         }
         const rect = footer.getBoundingClientRect();
+        const inset = dock?.offsetHeight ?? 0;
         if (
           shouldTriggerArticleFooterReveal({
             top: rect.top,
             bottom: rect.bottom,
             height: rect.height,
-            viewportHeight: window.innerHeight,
+            viewportHeight: window.innerHeight - inset,
             scrollY: window.scrollY,
-            scrollHeight: document.documentElement.scrollHeight,
+            scrollHeight: document.documentElement.scrollHeight - inset,
           })
         ) {
           revealed = true;
@@ -519,12 +520,7 @@ function installSceneFooter() {
           handle?.setVisible(visible);
           if (visible) {
             ensureLoaded();
-            if ((entry?.intersectionRatio ?? 0) >= ARTICLE_FOOTER_REVEAL_THRESHOLD) {
-              revealed = true;
-              handle?.triggerReveal();
-            } else {
-              checkReveal();
-            }
+            checkReveal();
           }
         },
         { threshold: [0, 0.25, ARTICLE_FOOTER_REVEAL_THRESHOLD, 0.75, 1] },
@@ -734,10 +730,6 @@ export function installSiteShell(): void {
       window.scrollTo({ top: 0, behavior: reduced ? "instant" : "smooth" });
       return;
     }
-    const tocButton = target.closest<HTMLButtonElement>("[data-compact-toc]");
-    if (tocButton && document.querySelector("[data-post-toc]")) {
-      document.dispatchEvent(new CustomEvent("site:open-toc"));
-    }
   });
 
   // WebMCP 仅在支持 modelContext 的浏览器/Agent 中按需加载，避免全站首屏拉取项目与搜索模块。
@@ -761,15 +753,12 @@ export function installSiteShell(): void {
   installOverflowTooltip();
 
   let headerController: SmartHeaderController | null = null;
-  let footBarCleanup: (() => void) | null = null;
   let scrollFadeCleanup: (() => void) | null = null;
   let overlayHeaderCleanup: (() => void) | null = null;
 
   function setupSmartHeader() {
     headerController?.destroy();
     headerController = null;
-    footBarCleanup?.();
-    footBarCleanup = null;
     scrollFadeCleanup?.();
     scrollFadeCleanup = mountScrollFades(document);
     overlayHeaderCleanup?.();
@@ -791,11 +780,6 @@ export function installSiteShell(): void {
       };
     }
 
-    const footBar = document.querySelector<HTMLElement>("[data-mobile-foot-bar]");
-    if (footBar) {
-      footBarCleanup = attachMobileFootBar(footBar);
-    }
-
     const header = document.querySelector<HTMLElement>("header[data-smart-header]");
     if (!header) {
       return;
@@ -815,8 +799,6 @@ export function installSiteShell(): void {
   document.addEventListener("astro:before-swap", () => {
     headerController?.destroy();
     headerController = null;
-    footBarCleanup?.();
-    footBarCleanup = null;
     scrollFadeCleanup?.();
     scrollFadeCleanup = null;
     overlayHeaderCleanup?.();

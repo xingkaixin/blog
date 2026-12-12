@@ -5,7 +5,7 @@ import smileySans400CoreUrl from "@/assets/fonts/smiley-sans-oblique-400-core.wo
 import smileyFontUrl from "@/assets/fonts/smiley-sans.css?url";
 import { ClientRouter } from "astro:transitions";
 import ArticleFooter from "@/components/astro/ArticleFooter.astro";
-import MobileFootBar, { type FootBarConfig } from "@/components/astro/MobileFootBar.astro";
+import MobileFootBar, { type FootBarKind } from "@/components/astro/MobileFootBar.astro";
 import MobileHeaderMenu from "@/components/astro/MobileHeaderMenu.astro";
 import SceneFooter from "@/components/astro/SceneFooter.astro";
 import ReadingProgress from "@/components/astro/ReadingProgress.astro";
@@ -56,19 +56,19 @@ type Props = {
   footerStage?: boolean;
   preloadDisplayFont?: boolean;
   compactHeader?: CompactHeaderProps;
-  footBar?: FootBarConfig;
+  footBar?: FootBarKind;
 };
 
 const {
   meta,
   noindex = false,
-  smartHeader = meta.type === "article",
+  smartHeader,
   headerOverlay = false,
   hideFooter = false,
   footerStage = false,
   preloadDisplayFont = meta.type === "article" || headerOverlay,
   compactHeader,
-  footBar = { kind: "none" },
+  footBar,
 } = Astro.props;
 const currentPath = normalizeSitePath(Astro.url.pathname);
 const locale = localeFromPath(Astro.url.pathname);
@@ -352,7 +352,7 @@ const pageTransition = {
   <body>
     <div
       data-site-shell
-      data-has-foot-bar={footBar.kind !== "none" ? "" : undefined}
+      data-has-foot-bar={footBar}
       class="relative flex min-h-[100dvh] flex-col"
     >
       {meta.type === "article" && <ReadingProgress />}
@@ -368,7 +368,7 @@ const pageTransition = {
         data-site-header
         data-header-overlay={headerOverlay ? "" : undefined}
         data-header-solid={headerOverlay ? undefined : ""}
-        data-smart-header={smartHeader ? "" : undefined}
+        data-smart-header={(smartHeader ?? Boolean(compactHeader)) ? "" : undefined}
         data-has-compact-bar={compactHeader ? "" : undefined}
       >
         <div class="flight-header-inner">
@@ -418,7 +418,7 @@ const pageTransition = {
                   {t.switchLanguage.label}
                 </a>
               )}
-              <MobileHeaderMenu currentPath={currentPath} locale={locale} hasBottomTabs={footBar.kind === "tabs"} />
+              {!footBar && <MobileHeaderMenu currentPath={currentPath} locale={locale} />}
             </div>
           </div>
 
@@ -441,7 +441,9 @@ const pageTransition = {
                 </span>
                 <button
                   type="button"
-                  data-compact-toc
+                  data-open-sheet
+                  aria-controls="post-contents"
+                  aria-haspopup="dialog"
                   hidden={!compactHeader.hasToc}
                   class="peer inline-flex shrink-0 items-center gap-1 rounded-[6px] border border-line bg-paper px-2.5 py-1 font-mono text-[11px] text-ink-700 transition-[transform,colors] hover:border-ink-300 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 active:scale-[0.96] lg:hidden pointer-coarse:min-h-9"
                 >
@@ -469,7 +471,7 @@ const pageTransition = {
         : <SceneFooter currentPath={currentPath} stage={footerStage} />
       )}
     </div>
-    <MobileFootBar config={footBar} currentPath={currentPath} locale={locale} />
+    {footBar && <MobileFootBar kind={footBar} currentPath={currentPath} locale={locale} />}
     {meta.type !== "article" && <Screensaver />}
     <StampBook />
 
