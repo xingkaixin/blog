@@ -1,6 +1,6 @@
 ---
+import FlightMast from "@/components/astro/FlightMast.astro";
 import ProjectConsole from "@/components/astro/ProjectConsole.astro";
-import PageArtwork from "@/components/astro/PageArtwork.astro";
 import SiteLayout from "@/layouts/SiteLayout.astro";
 import { bilingualStaticPaths, localeFromPath, localizedHref } from "@/lib/i18n";
 import { projectMessages } from "@/lib/messages/projects";
@@ -10,6 +10,7 @@ import { siteConfig, siteCopy } from "@/lib/site";
 export const getStaticPaths = bilingualStaticPaths;
 
 const locale = localeFromPath(Astro.url.pathname);
+const isEn = locale === "en";
 const t = projectMessages[locale];
 const pageUrl = `${siteConfig.url}${localizedHref("/projects/", locale)}`;
 const meta = {
@@ -25,9 +26,15 @@ const meta = {
 };
 ---
 
-<SiteLayout meta={meta}>
-  <div class="relative isolate overflow-hidden">
-    <PageArtwork scene="building" />
-    <ProjectConsole projects={projects} locale={locale} />
-  </div>
+<SiteLayout meta={meta} headerOverlay>
+  <FlightMast
+    scene="building"
+    title={isEn ? "Projects" : "工具箱"}
+    caption={
+      isEn
+        ? `${projects.length} tools I’ve built and use myself.`
+        : `我自己写、自己用的 ${projects.length} 个小工具。`
+    }
+  />
+  <ProjectConsole projects={projects} locale={locale} />
 </SiteLayout>

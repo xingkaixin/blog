@@ -1,4 +1,5 @@
 ---
+import FlightMast from "@/components/astro/FlightMast.astro";
 import SiteLayout from "@/layouts/SiteLayout.astro";
 import { getPublishedPosts } from "@/lib/astro-posts";
 import { postHref } from "@/lib/published-post";
@@ -14,7 +15,7 @@ const meta = {
 const oldPostHrefs = shuffleablePosts(await getPublishedPosts()).map((post) => postHref(post.id));
 ---
 
-<SiteLayout meta={meta} noindex footerStage={false}>
+<SiteLayout meta={meta} noindex headerOverlay>
   <!-- 在首帧绘制前翻转，避免先闪一下正向页面 -->
   <script is:inline>
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -31,43 +32,33 @@ const oldPostHrefs = shuffleablePosts(await getPublishedPosts()).map((post) => p
       这一页掉进了颠倒世界 · 点一下翻回来
     </span>
   </button>
-  <section class="mx-auto flex min-h-[calc(100dvh-90px)] max-w-320 items-center px-3 py-16 sm:px-5 lg:px-8">
-    <div class="mx-auto w-full max-w-3xl border-y border-line py-8 sm:py-10">
-      <div class="grid gap-5 sm:grid-cols-[130px_minmax(0,1fr)] sm:items-start sm:gap-8">
-        <span aria-hidden="true" class="font-mono text-6xl leading-none text-ink-200 sm:text-7xl">
-          404
-        </span>
-        <div>
-          <h1 class="font-display text-4xl leading-none text-ink-800">页面未找到</h1>
-          <p class="mt-4 text-[15px] leading-7 text-ink-500">
-            这篇内容可能已经删除、移动，或者链接已经过期。
-          </p>
-          <div class="mt-6 flex flex-wrap gap-2.5">
-            <a
-              href="/"
-              class="inline-flex h-9 items-center justify-center rounded-[6px] border border-ink-800 bg-ink-800 px-4 font-mono text-[11px] text-paper transition-colors hover:border-accent hover:bg-accent hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:ring-offset-2"
-            >
-              ← 返回首页
-            </a>
-            <a
-              href="/posts/"
-              data-random-post={JSON.stringify(oldPostHrefs)}
-              class="inline-flex h-9 items-center justify-center gap-2 rounded-[6px] border border-line px-3.5 font-mono text-[11px] text-ink-700 transition-colors hover:border-ink-300 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:ring-offset-2"
-            >
-              <svg aria-hidden="true" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
-                <circle cx="12" cy="12" r="9" />
-                <circle cx="12" cy="12" r="2.5" />
-              </svg>
-              随机放一首旧文
-            </a>
-          </div>
-          <p lang="en" class="mt-8 border-t border-line pt-5 text-[13px] leading-6 text-ink-500">
-            Page not found. It may have been removed, moved, or the link has expired.
-            <a href="/en/" class="ml-1 text-ink-700 underline decoration-ink-300 underline-offset-4 hover:text-accent">Back to the English homepage →</a>
-          </p>
-        </div>
-      </div>
+
+  <FlightMast
+    scene="writing"
+    title="404"
+    caption="这页飞远了。这篇内容可能已经删除、移动，或者链接已经过期。"
+  />
+
+  <section class="mx-auto w-[min(1120px,86%)] py-14">
+    <div class="flex flex-wrap gap-3">
+      <a
+        href="/"
+        class="inline-flex min-h-11 items-center justify-center rounded-[12px] bg-[var(--flight-blue)] px-5 text-sm font-semibold text-paper transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
+      >
+        ← 回到首页
+      </a>
+      <a
+        href="/posts/"
+        data-random-post={JSON.stringify(oldPostHrefs)}
+        class="inline-flex min-h-11 items-center justify-center gap-2 rounded-[12px] border border-line bg-surface px-4 text-sm font-medium text-ink-700 transition-colors hover:border-ink-300 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
+      >
+        随机读一篇 ↝
+      </a>
     </div>
+    <p lang="en" class="mt-8 border-t border-line pt-5 text-sm leading-6 text-ink-500">
+      This page flew away. It may have been removed, moved, or the link has expired.
+      <a href="/en/" class="ml-1 font-medium text-[var(--flight-blue)] underline underline-offset-4 hover:text-accent">Fly back to the English homepage →</a>
+    </p>
   </section>
 </SiteLayout>
 
@@ -95,8 +86,6 @@ const oldPostHrefs = shuffleablePosts(await getPublishedPosts()).map((post) => p
     cursor: pointer;
   }
 
-  /* 外壳整体转了 180°，提示放在顶部再自转回来，才会正着出现在屏幕底部；
-     main 有 view-transition-name 自成层叠上下文，提示要避开页眉所在的区域 */
   .flip-hint {
     position: absolute;
     top: 96px;

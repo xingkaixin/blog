@@ -153,9 +153,9 @@ export function PhotoTimeline({
               <p className="relative font-mono text-[11px] tracking-[0.18em] text-film">
                 ROLL {String(selectedRoll).padStart(2, "0")}
               </p>
-              <h1 className="relative font-serif text-[56px] font-black leading-none text-ink-800 sm:text-[96px]">
+              <h2 className="relative font-serif text-[48px] font-black leading-none text-ink-800 sm:text-[72px]">
                 {selectedAlbum.title}
-              </h1>
+              </h2>
               <p className="relative font-mono text-xs tracking-[0.12em] text-ink-600">
                 {timelineRange && `${timelineRange} · `}
                 {t.photos(totalPhotoCount)}
@@ -174,7 +174,7 @@ export function PhotoTimeline({
         )}
 
         {albums.length > 0 && (
-          <div className="sticky top-[calc(60px+env(safe-area-inset-top,0px))] z-10 -mx-4 mt-8 flex items-center gap-4 border-y border-line bg-paper/95 py-3 pl-4 backdrop-blur sm:-mx-6 sm:pl-6 lg:-mx-10 lg:pl-10">
+          <div className="sticky top-[calc(var(--flight-bar)+env(safe-area-inset-top,0px))] z-10 -mx-4 mt-8 flex items-center gap-4 border-y border-line bg-paper/95 py-3 pl-4 backdrop-blur sm:-mx-6 sm:pl-6 lg:-mx-10 lg:pl-10">
             <div
               ref={albumShellRef}
               data-scroll-fade-shell

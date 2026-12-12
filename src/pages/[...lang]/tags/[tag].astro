@@ -1,15 +1,18 @@
 ---
-import Breadcrumb from "@/components/astro/Breadcrumb.astro";
-import PostCover from "@/components/astro/PostCover.astro";
+import FlightMast from "@/components/astro/FlightMast.astro";
+import PostConsole from "@/components/astro/PostConsole.astro";
 import SiteLayout from "@/layouts/SiteLayout.astro";
 import { getLocalizedPublishedPosts } from "@/lib/astro-posts";
 import { locales, localizedHref, type Locale } from "@/lib/i18n";
+import type { PostConsoleItem } from "@/lib/post-console";
 import { buildPostTaxonomy, tagSlug, type TagArchive } from "@/lib/post-tags";
-import { postHref } from "@/lib/published-post";
+import { estimateReadingMetrics } from "@/lib/reading-metrics";
 import { siteConfig, siteCopy } from "@/lib/site";
 
 type Props = {
   archive: TagArchive;
+  posts: PostConsoleItem[];
+  totalPostsCount: number;
   locale: Locale;
 };
 
@@ -17,20 +20,32 @@ export async function getStaticPaths() {
   const byLocale = await Promise.all(
     locales.map(async (locale) => ({
       locale,
-      posts: (await getLocalizedPublishedPosts(locale)).map((entry) => entry.post),
+      entries: await getLocalizedPublishedPosts(locale),
     })),
   );
 
-  return byLocale.flatMap(({ locale, posts }) =>
-    buildPostTaxonomy(posts, locale).archives.map((archive) => ({
+  return byLocale.flatMap(({ locale, entries }) => {
+    const items = entries.map((entry) => entry.post);
+    const metricsBySlug = new Map(
+      entries.map((entry) => [entry.slug, estimateReadingMetrics(entry.body)]),
+    );
+    return buildPostTaxonomy(items, locale).archives.map((archive) => ({
       params: { lang: locale === "en" ? "en" : undefined, tag: tagSlug(archive.tag) },
-      props: { archive, locale },
-    })),
-  );
+      props: {
+        archive,
+        posts: archive.posts.map((post) => ({
+          ...post,
+          ...(metricsBySlug.get(post.slug) ?? { wordCount: 0, readingMinutes: 1 }),
+        })),
+        totalPostsCount: items.length,
+        locale,
+      },
+    }));
+  });
 }
 
-const { archive, locale } = Astro.props as Props;
-const { tag, posts } = archive;
+const { archive, posts, totalPostsCount, locale } = Astro.props as Props;
+const { tag } = archive;
 const isEn = locale === "en";
 const homeHref = localizedHref("/", locale);
 const tagsHref = localizedHref("/tags/", locale);
@@ -50,55 +65,15 @@ const meta = {
 };
 ---
 
-<SiteLayout meta={meta} noindex preloadDisplayFont>
-  <section class="mx-auto max-w-320 px-3 pb-20 pt-7 sm:px-5 lg:px-8 lg:pt-9">
-    <header class="border-b border-line pb-5">
-      <Breadcrumb
-        items={[
-          { name: isEn ? "Home" : "首页", url: homeHref },
-          { name: isEn ? "Tags" : "标签", url: tagsHref },
-          { name: `#${tag}` },
-        ]}
-      />
-      <div class="mt-4 flex flex-wrap items-end justify-between gap-4">
-        <h1 class="font-display text-4xl leading-none text-ink-800 sm:text-5xl">#{tag}</h1>
-        <p class="font-mono text-[10px] text-ink-400">
-          {isEn ? `${posts.length} ${posts.length === 1 ? "post" : "posts"}` : `${posts.length} 篇`}
-        </p>
-      </div>
-    </header>
-
-    <div aria-label={isEn ? `Posts tagged ${tag}` : `标记为${tag}的文章`}>
-      {
-        posts.map((post) => (
-          <a
-            href={postHref(post.slug, locale)}
-            data-tag-post-row={post.slug}
-            class="group -mx-1 block border-b border-ink-100 px-3 py-3.5 transition-[background-color,box-shadow] hover:bg-surface hover:shadow-[inset_3px_0_0_var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/40 lg:flex lg:items-center lg:gap-5 lg:px-4 lg:py-3"
-          >
-            <span class="font-mono text-[10px] text-ink-400 lg:w-[76px] lg:shrink-0">
-              {post.date}
-            </span>
-            <span class="mt-1 block min-w-0 flex-1 lg:mt-0">
-              <h2
-                data-post-title
-                class="text-[15px] leading-6 text-ink-800 transition-colors group-hover:text-accent"
-              >
-                {post.title}
-              </h2>
-              <span class="mt-0.5 line-clamp-2 text-[12px] leading-5 text-ink-500 lg:line-clamp-1">
-                {post.summary}
-              </span>
-            </span>
-            <span
-              class="hover-preview-reveal hidden w-24 shrink-0 overflow-hidden rounded-[6px] border border-line lg:block"
-              data-post-cover
-            >
-              <PostCover cover={post.cover} alt="" imageClass="aspect-video object-cover" />
-            </span>
-          </a>
-        ))
-      }
-    </div>
-  </section>
+<SiteLayout meta={meta} noindex headerOverlay>
+  <FlightMast
+    scene="writing"
+    title={tag}
+    caption={
+      isEn
+        ? `${posts.length} ${posts.length === 1 ? "post" : "posts"} on this topic.`
+        : `关于「${tag}」的 ${posts.length} 篇文章。`
+    }
+  />
+  <PostConsole posts={posts} locale={locale} totalPostsCount={totalPostsCount} activeTab="tag" />
 </SiteLayout>

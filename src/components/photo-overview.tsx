@@ -1,7 +1,7 @@
 import { CaretLeftIcon } from "@phosphor-icons/react/dist/csr/CaretLeft";
 import { CaretRightIcon } from "@phosphor-icons/react/dist/csr/CaretRight";
 import { ShuffleIcon } from "@phosphor-icons/react/dist/csr/Shuffle";
-import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import { useRegisterPhotoThumbnail } from "@/components/photo-thumbnail-registry";
 import { usePhotoLocale, usePhotoMessages } from "@/hooks/use-photo-messages";
 import { formatCaptureMonth } from "@/lib/photo-captured-at";
@@ -29,10 +29,10 @@ type PhotoOverviewProps = {
   onRandomPhoto: (trigger?: HTMLElement | null) => void;
 };
 
-const PAGE_CLASS_NAME = "mx-auto max-w-340 px-4 pt-8 sm:px-6 lg:px-10 lg:pt-16";
+const PAGE_CLASS_NAME = "mx-auto w-[min(1120px,86%)] pt-2";
 const FOCUS_RING_CLASS_NAME =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50";
-const ROLL_CARD_COUNT = 6;
+const ROLL_CARD_COUNT = 7;
 const MAX_BAR_HEIGHT = 96;
 
 export function PhotoOverview({
@@ -48,66 +48,40 @@ export function PhotoOverview({
   onRandomPhoto,
 }: PhotoOverviewProps) {
   const t = usePhotoMessages();
-  const [featured, ...rest] = items;
-  const rollCards = rest.slice(0, ROLL_CARD_COUNT);
-  const rollLabels = rest.slice(ROLL_CARD_COUNT);
+  const rollCards = items.slice(0, ROLL_CARD_COUNT);
+  const rollLabels = items.slice(ROLL_CARD_COUNT);
 
   return (
     <div className={PAGE_CLASS_NAME}>
-      <section className="grid items-end gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
-        <div className="flex flex-col gap-7">
-          <h1 className="font-serif text-[88px] font-black leading-[0.95] tracking-tight text-ink-800 sm:text-[136px]">
-            {t.title}
-          </h1>
-          <p className="max-w-110 text-[17px] leading-[1.8] text-ink-600">
-            {t.intro(albumCount, photoCount)}
-          </p>
-          <div className="flex flex-wrap gap-3">
-            <button
-              type="button"
-              onClick={() => onOpenAlbum(null)}
-              className={cn(
-                "inline-flex min-h-12 items-center rounded-full bg-ink-800 px-6 text-[15px] font-medium text-paper transition-transform active:scale-[0.97]",
-                FOCUS_RING_CLASS_NAME,
-              )}
-            >
-              {t.browseAll}
-            </button>
-            <button
-              type="button"
-              onClick={(event) => onRandomPhoto(event.currentTarget)}
-              className={cn(
-                "inline-flex min-h-12 items-center gap-2 rounded-full border border-ink-300 px-6 text-[15px] text-ink-800 transition-[transform,border-color] hover:border-ink-500 active:scale-[0.97]",
-                FOCUS_RING_CLASS_NAME,
-              )}
-            >
-              <ShuffleIcon aria-hidden="true" className="h-4 w-4" />
-              {t.random}
-            </button>
-          </div>
-        </div>
-        {featured && (
-          <FeaturedRoll baseUrl={baseUrl} item={featured} onOpen={() => onOpenAlbum(featured.id)} />
-        )}
-      </section>
-
-      <div className="sticky top-[calc(60px+env(safe-area-inset-top,0px))] z-10 -mx-4 mt-16 border-y border-line bg-paper/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-10 lg:mt-24 lg:px-10">
+      <div className="flex flex-wrap items-center gap-4 border-b border-line py-5">
         <ViewSwitch
           view="overview"
           previousView={previousView}
           pillAnimationsEnabled={pillAnimationsEnabled}
           onSwitchView={() => onOpenAlbum(null)}
         />
+        <span className="text-sm text-ink-500">{t.intro(albumCount, photoCount)}</span>
+        <button
+          type="button"
+          onClick={(event) => onRandomPhoto(event.currentTarget)}
+          className={cn(
+            "ml-auto inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-ink-600 transition-colors hover:text-accent active:scale-[0.97]",
+            FOCUS_RING_CLASS_NAME,
+          )}
+        >
+          <ShuffleIcon aria-hidden="true" className="h-4 w-4" />
+          {t.random}
+        </button>
       </div>
 
       {rollCards.length > 0 && (
-        <section aria-labelledby="photo-rolls-title" className="mt-12">
-          <h2 id="photo-rolls-title" className="font-serif text-[28px] font-semibold text-ink-800">
+        <section aria-labelledby="photo-rolls-title" className="mt-9">
+          <h2 id="photo-rolls-title" className="sr-only">
             {t.cityRolls}
           </h2>
-          <div className="mt-7 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
             {rollCards.map((item, index) => (
-              <RollCard
+              <AlbumCard
                 key={item.id}
                 baseUrl={baseUrl}
                 item={item}
@@ -120,11 +94,8 @@ export function PhotoOverview({
       )}
 
       {rollLabels.length > 0 && (
-        <section aria-labelledby="photo-roll-labels-title" className="mt-18">
-          <h2
-            id="photo-roll-labels-title"
-            className="font-serif text-[22px] font-semibold text-ink-800"
-          >
+        <section aria-labelledby="photo-roll-labels-title" className="mt-16">
+          <h2 id="photo-roll-labels-title" className="font-sans text-xl font-semibold text-ink-800">
             {t.otherRolls(rollLabels.length)}
           </h2>
           <ul className="mt-4 grid gap-x-8 border-t border-line sm:grid-cols-2 lg:grid-cols-4">
@@ -140,7 +111,7 @@ export function PhotoOverview({
                   )}
                 >
                   <RollNumber roll={item.roll} className="w-6" />
-                  <span className="text-base text-ink-800 transition-colors group-hover:text-accent">
+                  <span className="text-base font-medium text-ink-800 transition-colors group-hover:text-accent">
                     {item.title}
                   </span>
                   <span
@@ -163,18 +134,10 @@ export function PhotoOverview({
 }
 
 export function PhotoWallPending() {
-  const t = usePhotoMessages();
   return (
     <div className={PAGE_CLASS_NAME}>
-      <section className="grid min-h-[420px] items-end gap-12 sm:min-h-[500px] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
-        <div className="flex flex-col gap-7">
-          <h1 className="font-serif text-[88px] font-black leading-[0.95] tracking-tight text-ink-800 sm:text-[136px]">
-            {t.title}
-          </h1>
-          <div aria-hidden="true" className="h-[60px]" />
-          <div aria-hidden="true" className="h-12" />
-        </div>
-      </section>
+      <div className="h-[85px] border-b border-line" />
+      <div className="min-h-[420px]" />
     </div>
   );
 }
@@ -183,67 +146,19 @@ export function PhotoWallLoading() {
   const t = usePhotoMessages();
   return (
     <div className={PAGE_CLASS_NAME} role="status" aria-label={t.loadingAlbums}>
-      <section className="grid items-end gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
-        <div className="flex flex-col gap-7">
-          <h1 className="font-serif text-[88px] font-black leading-[0.95] tracking-tight text-ink-800 sm:text-[136px]">
-            {t.title}
-          </h1>
-          <div aria-hidden="true" className="max-w-110 space-y-2.5 py-1">
-            <span data-photo-skeleton className="block h-5 w-full rounded-[4px]" />
-            <span data-photo-skeleton className="block h-5 w-3/4 rounded-[4px]" />
-          </div>
-          <div aria-hidden="true" className="flex flex-wrap gap-3">
-            <span data-photo-skeleton className="block h-12 w-36 rounded-full" />
-            <span data-photo-skeleton className="block h-12 w-32 rounded-full" />
-          </div>
-        </div>
-        <div aria-hidden="true" className="flex w-full flex-col gap-5">
-          <span data-photo-skeleton className="block h-4 w-24 rounded-[4px]" />
-          <FilmStrip className="gap-2.5 p-3 sm:px-3.5">
-            <span className="flex h-[220px] gap-2 sm:h-[320px]">
-              {Array.from({ length: 4 }, (_, index) => (
-                <span
-                  key={index}
-                  className={cn(
-                    "relative flex min-w-0 flex-1 flex-col gap-2",
-                    index === 3 && "max-sm:hidden",
-                  )}
-                >
-                  <span data-photo-skeleton className="block h-3.5 w-8 rounded-[2px]" />
-                  <span data-photo-skeleton className="block min-h-0 flex-1 rounded-[2px]" />
-                </span>
-              ))}
-            </span>
-          </FilmStrip>
-          <div className="flex items-end justify-between gap-4">
-            <span data-photo-skeleton className="block h-12 w-40 rounded-[4px] sm:h-16 sm:w-52" />
-            <span data-photo-skeleton className="block h-4 w-32 rounded-[4px]" />
-          </div>
-        </div>
-      </section>
-
-      <div
-        aria-hidden="true"
-        className="sticky top-[calc(60px+env(safe-area-inset-top,0px))] z-10 -mx-4 mt-16 border-y border-line bg-paper/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-10 lg:mt-24 lg:px-10"
-      >
-        <span data-photo-skeleton className="block h-12 w-48 rounded-full" />
+      <div aria-hidden="true" className="flex items-center gap-4 border-b border-line py-5">
+        <span data-photo-skeleton className="block h-11 w-48 rounded-full" />
+        <span data-photo-skeleton className="ml-auto block h-6 w-24 rounded-[4px]" />
       </div>
 
-      <section aria-hidden="true" className="mt-12">
-        <span data-photo-skeleton className="block h-9 w-36 rounded-[4px]" />
-        <div className="mt-7 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-          {Array.from({ length: ROLL_CARD_COUNT }, (_, index) => (
-            <div key={index} className="flex flex-col gap-3.5">
-              <FilmStrip className="gap-2 p-2.5">
-                <span className="flex h-[168px] gap-1.5">
-                  {Array.from({ length: 3 }, (_, frameIndex) => (
-                    <span key={frameIndex} data-photo-skeleton className="min-w-0 flex-1" />
-                  ))}
-                </span>
-              </FilmStrip>
+      <section aria-hidden="true" className="mt-9">
+        <div className="grid gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 6 }, (_, index) => (
+            <div key={index} className="flex flex-col gap-3">
+              <span data-photo-skeleton className="block aspect-[1.48] w-full rounded-[6px]" />
               <div className="flex items-baseline justify-between gap-3">
-                <span data-photo-skeleton className="block h-7 w-28 rounded-[4px]" />
-                <span data-photo-skeleton className="block h-4 w-24 rounded-[4px]" />
+                <span data-photo-skeleton className="block h-6 w-24 rounded-[4px]" />
+                <span data-photo-skeleton className="block h-4 w-16 rounded-[4px]" />
               </div>
             </div>
           ))}
@@ -303,9 +218,9 @@ export function PhotoArchiveHeader({
         <p className="font-mono text-[11px] tracking-[0.18em] text-ink-500">
           {detail ?? t.readingArchive}
         </p>
-        <h1 className="mt-3 font-serif text-[56px] font-black leading-none tracking-tight text-ink-800 sm:text-[80px]">
+        <h2 className="mt-2 font-sans text-3xl font-bold leading-tight tracking-tight text-ink-800 sm:text-4xl">
           {title ?? t.title}
-        </h1>
+        </h2>
       </div>
       {view && (
         <ViewSwitch
@@ -406,83 +321,7 @@ function RollNumber({ roll, className }: { roll: number; className?: string }) {
   );
 }
 
-function FeaturedRoll({
-  baseUrl,
-  item,
-  onOpen,
-}: {
-  baseUrl: string;
-  item: AlbumOverviewItem;
-  onOpen: () => void;
-}) {
-  const t = usePhotoMessages();
-  const frames = item.status === "ready" ? item.photos : Array.from({ length: 4 }, () => undefined);
-
-  return (
-    <button
-      type="button"
-      onClick={onOpen}
-      aria-label={t.openAlbum(item.title, item.count)}
-      className={cn(
-        "group flex w-full flex-col gap-5 rounded-[8px] text-left",
-        FOCUS_RING_CLASS_NAME,
-      )}
-    >
-      <span className="font-mono text-[11px] tracking-[0.16em] text-accent">
-        ● {item.latestMonth}
-      </span>
-      <FilmStrip className="gap-2.5 p-3 sm:px-3.5">
-        <span className="flex h-[220px] gap-2 sm:h-[320px]">
-          {frames.map((photo, index) => (
-            <span
-              key={photo?.id ?? index}
-              className={cn(
-                "relative flex min-w-0 flex-1 flex-col gap-2",
-                index === 3 && "max-sm:hidden",
-              )}
-            >
-              <span aria-hidden="true" className="font-mono text-[10px] tracking-[0.1em] text-film">
-                {index === 0 && "▸ "}
-                {String(index + 1).padStart(2, "0")}
-                {index % 2 === 1 && "A"}
-              </span>
-              <span className="relative min-h-0 flex-1">
-                <FilmFrame
-                  baseUrl={baseUrl}
-                  photo={photo}
-                  loading={item.status === "loading"}
-                  eager
-                  registerThumbnail
-                />
-                {index === 1 && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute -inset-x-2 -inset-y-2.5 -rotate-3 rounded-[48%_52%_46%_54%] border-[2.5px] border-accent"
-                  />
-                )}
-              </span>
-            </span>
-          ))}
-        </span>
-      </FilmStrip>
-      <span className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
-        <span className="flex items-baseline gap-4">
-          <span className="font-serif text-[48px] font-black leading-none text-ink-800 transition-colors group-hover:text-accent sm:text-[64px]">
-            {item.title}
-          </span>
-          <span className="font-mono text-xs text-ink-500">
-            ROLL {String(item.roll).padStart(2, "0")}
-          </span>
-        </span>
-        <span className="font-mono text-[13px] text-ink-600">
-          {item.latestMonth} · {t.photos(item.count)} →
-        </span>
-      </span>
-    </button>
-  );
-}
-
-function RollCard({
+function AlbumCard({
   baseUrl,
   item,
   eager,
@@ -494,55 +333,33 @@ function RollCard({
   onOpen: () => void;
 }) {
   const t = usePhotoMessages();
-  const frames = item.status === "ready" ? item.photos : Array.from({ length: 3 }, () => undefined);
+  const cover = item.status === "ready" ? item.photos[0] : undefined;
 
   return (
     <button
       type="button"
       onClick={onOpen}
       aria-label={t.openAlbum(item.title, item.count)}
-      className={cn(
-        "group flex w-full flex-col gap-3.5 rounded-[8px] text-left",
-        FOCUS_RING_CLASS_NAME,
-      )}
+      className={cn("group flex w-full flex-col text-left rounded-[6px]", FOCUS_RING_CLASS_NAME)}
     >
-      <FilmStrip className="gap-2 p-2.5 transition-transform duration-(--duration-fast) ease-(--ease-smooth-out) group-hover:-translate-y-0.5">
-        <span className="flex h-[168px] gap-1.5">
-          {frames.map((photo, index) => (
-            <span key={photo?.id ?? index} className="min-w-0 flex-1">
-              <FilmFrame
-                baseUrl={baseUrl}
-                photo={photo}
-                loading={item.status === "loading"}
-                eager={eager}
-                registerThumbnail
-              />
-            </span>
-          ))}
-        </span>
-      </FilmStrip>
-      <span className="flex items-baseline justify-between gap-3">
-        <span className="flex items-baseline gap-3">
-          <RollNumber roll={item.roll} />
-          <span className="font-serif text-[30px] font-black leading-none text-ink-800 transition-colors group-hover:text-accent">
-            {item.title}
-          </span>
-        </span>
-        <span className="font-mono text-xs text-ink-500">
-          {item.latestMonth} · {t.photos(item.count)}
+      <span className="block aspect-[1.48] w-full overflow-hidden rounded-[6px] bg-line">
+        <span className="block h-full w-full transition-transform duration-500 ease-(--ease-smooth-out) group-hover:scale-[1.06]">
+          <FilmFrame
+            baseUrl={baseUrl}
+            photo={cover}
+            loading={item.status === "loading"}
+            eager={eager}
+            registerThumbnail
+          />
         </span>
       </span>
+      <span className="mt-3 flex items-baseline justify-between gap-3">
+        <span className="text-[20px] font-semibold tracking-tight text-ink-800 transition-colors group-hover:text-accent">
+          {item.title}
+        </span>
+        <span className="shrink-0 text-sm text-ink-500">{t.photos(item.count)}</span>
+      </span>
     </button>
-  );
-}
-
-function FilmStrip({ className, children }: { className?: string; children: ReactNode }) {
-  return (
-    <span className={cn("flex flex-col rounded-[6px] bg-surface", className)}>
-      <span aria-hidden="true" className="film-sprockets" />
-      {children}
-      <span aria-hidden="true" className="film-sprockets" />
-    </span>
   );
 }
 

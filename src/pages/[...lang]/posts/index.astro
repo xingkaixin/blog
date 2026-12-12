@@ -1,6 +1,6 @@
 ---
+import FlightMast from "@/components/astro/FlightMast.astro";
 import PostConsole from "@/components/astro/PostConsole.astro";
-import RecordShuffle from "@/components/astro/RecordShuffle.astro";
 import SiteLayout from "@/layouts/SiteLayout.astro";
 import { getLocalizedPublishedPosts } from "@/lib/astro-posts";
 import { bilingualStaticPaths, localeFromPath, localizedHref } from "@/lib/i18n";
@@ -8,12 +8,12 @@ import { postsMessages } from "@/lib/messages/posts";
 import type { PostConsoleItem } from "@/lib/post-console";
 import { postHref } from "@/lib/published-post";
 import { estimateReadingMetrics } from "@/lib/reading-metrics";
-import { shuffleablePosts } from "@/lib/record-shuffle";
 import { siteConfig } from "@/lib/site";
 
 export const getStaticPaths = bilingualStaticPaths;
 
 const locale = localeFromPath(Astro.url.pathname);
+const isEn = locale === "en";
 const t = postsMessages[locale].index;
 const entries = await getLocalizedPublishedPosts(locale);
 const posts: PostConsoleItem[] = entries.map((entry) => ({
@@ -34,8 +34,7 @@ const meta = {
 };
 ---
 
-<SiteLayout meta={meta}>
-  <h1 class="sr-only">{t.title}</h1>
+<SiteLayout meta={meta} headerOverlay>
   <template data-agent-content>
     <h1>{t.title}</h1>
     <p>{meta.description}</p>
@@ -52,6 +51,14 @@ const meta = {
       }
     </ul>
   </template>
+  <FlightMast
+    scene="writing"
+    title={isEn ? "Writing" : "全部文章"}
+    caption={
+      isEn
+        ? "Notes on coding with AI, building tools and getting away from the desk."
+        : "写 AI 编程、独立开发，也记旅途中的小事。"
+    }
+  />
   <PostConsole posts={posts} locale={locale} />
-  <RecordShuffle posts={shuffleablePosts(posts)} locale={locale} />
 </SiteLayout>
