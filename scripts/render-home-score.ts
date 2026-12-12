@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 /// <reference lib="dom" />
 /**
- * 把首页钢琴曲的乐谱离线渲染成 MP3，需要本机装有 ffmpeg。
+ * 用首页合成器生成乐谱试听 MP3，需要本机装有 ffmpeg。正式录音使用三角钢琴采样。
  * 用法：bun run music:render [输出路径] [--bed <氛围垫底音频>] [--bed-pitch <移调倍率>]
  * 上传方式见 docs/music.md。
  */
