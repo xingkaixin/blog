@@ -1,5 +1,5 @@
 import { observeArticleEngagement } from "./article-engagement";
-import { projectIdForUrl } from "./projects";
+import { projectIdForUrl } from "./project-hosts";
 import { siteConfig } from "./site";
 
 export function installAnalytics() {
@@ -85,13 +85,29 @@ export function installAnalytics() {
   });
   setupReading();
 
-  const script = document.createElement("script");
-  script.src = "https://umami.xingkaixin.me/script.js";
-  script.defer = true;
-  script.dataset.websiteId = "da85e002-bf3e-4fcd-bbd9-9000cfb31fa4";
-  script.dataset.domains = hostname;
-  script.dataset.excludeHash = "true";
-  script.dataset.performance = "true";
-  script.addEventListener("load", flushPendingEvents, { once: true });
-  document.head.append(script);
+  function loadUmami() {
+    const script = document.createElement("script");
+    script.src = "https://umami.xingkaixin.me/script.js";
+    script.defer = true;
+    script.dataset.websiteId = "da85e002-bf3e-4fcd-bbd9-9000cfb31fa4";
+    script.dataset.domains = hostname;
+    script.dataset.excludeHash = "true";
+    script.dataset.performance = "true";
+    script.addEventListener("load", flushPendingEvents, { once: true });
+    document.head.append(script);
+  }
+
+  const scheduleUmami = () => {
+    if (typeof window.requestIdleCallback === "function") {
+      window.requestIdleCallback(loadUmami, { timeout: 2000 });
+    } else {
+      globalThis.setTimeout(loadUmami, 200);
+    }
+  };
+
+  if (document.readyState === "complete") {
+    scheduleUmami();
+  } else {
+    window.addEventListener("load", scheduleUmami, { once: true });
+  }
 }

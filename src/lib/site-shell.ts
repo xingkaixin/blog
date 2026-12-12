@@ -748,9 +748,19 @@ export function installSiteShell(): void {
   installSiteShortcuts(window);
   installBrandScheduler();
   installSceneFooter();
-  installScreensaver();
   installAnalytics();
-  installOverflowTooltip();
+
+  const runWhenIdle = (task: () => void) => {
+    if (typeof window.requestIdleCallback === "function") {
+      window.requestIdleCallback(task, { timeout: 1500 });
+    } else {
+      globalThis.setTimeout(task, 1);
+    }
+  };
+  runWhenIdle(() => {
+    installScreensaver();
+    installOverflowTooltip();
+  });
 
   let headerController: SmartHeaderController | null = null;
   let scrollFadeCleanup: (() => void) | null = null;
