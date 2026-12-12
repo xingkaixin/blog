@@ -485,8 +485,8 @@ const deferredSprites = await Promise.all(
 
 <style>
   home-story {
-    /* 脚本会按包含安全区的页眉实际高度覆盖。 */
-    --stage-top: 72px;
+    /* 站点页眉 60px 加 1px 底边；脚本会按实际高度覆盖。 */
+    --stage-top: 61px;
     /* 舞台按工具栏收起时的视口定高，工具栏伸缩时不重排；贴底的角色再抬高工具栏的高度 */
     --stage-h: calc(100lvh - var(--stage-top));
     --toolbar-h: calc(100lvh - 100svh);
@@ -509,7 +509,7 @@ const deferredSprites = await Promise.all(
     --tape: #c7755d94;
   }
   @media (max-width: 63.999rem) {
-    home-story { --stage-top: 56px; --floor: calc(80px + env(safe-area-inset-bottom, 0px)); }
+    home-story { --floor: calc(80px + env(safe-area-inset-bottom, 0px)); }
   }
 
   /* 背景、角色与前景三层都吸附在页眉下方；负外边距让后面的场景从同一起点开始排布 */
@@ -835,22 +835,22 @@ const deferredSprites = await Promise.all(
     color: inherit;
   }
   .lead:not([hidden]) { display: block; }
-  .meta { display: flex; align-items: center; gap: 12px; color: var(--ink-600); font-size: 14px; line-height: 20px; }
-  .meta b { color: var(--accent); margin-right: auto; }
+  .meta { display: flex; align-items: center; gap: 10px; color: var(--ink-500); font-family: var(--font-mono); font-size: 11px; line-height: 18px; }
+  .meta b { font-weight: 400; letter-spacing: 0.06em; color: var(--accent); margin-right: auto; }
   .lead strong {
     display: block;
-    margin-top: 14px;
+    margin-top: 12px;
     padding-right: 40px;
-    font-size: clamp(20px, 1.85vw, 27px);
-    font-weight: 600;
-    line-height: 1.35;
+    font-size: clamp(18px, 1.45vw, 21px);
+    font-weight: 500;
+    line-height: 1.45;
     overflow-wrap: anywhere;
     text-wrap: balance;
   }
-  .lead > :global(svg) { position: absolute; bottom: 34px; right: 42px; font-size: 26px; color: var(--accent); transition: transform 180ms; }
+  .lead > :global(svg) { position: absolute; bottom: 34px; right: 42px; font-size: 22px; color: var(--accent); transition: transform 180ms; }
   .lead:hover > :global(svg) { transform: translate(3px, -3px); }
   .motto:not([hidden]) { display: grid; align-items: center; }
-  .motto span { grid-area: 1 / 1; font-size: 17px; line-height: 1.8; color: var(--ink-700); transition: opacity var(--duration-quick) var(--ease-smooth-out); }
+  .motto span { grid-area: 1 / 1; font-size: 14px; line-height: 24px; color: var(--ink-700); transition: opacity var(--duration-quick) var(--ease-smooth-out); }
   .motto span[data-inactive] { opacity: 0; visibility: hidden; }
   .fold { position: absolute; right: 0; bottom: 0; width: 42px; height: 42px; cursor: pointer; }
   .fold::after {
@@ -870,8 +870,8 @@ const deferredSprites = await Promise.all(
   .record { position: relative; }
   .record :global(.float-note) { position: absolute; top: 0; left: 0; color: var(--ink-400); opacity: 0; pointer-events: none; }
   .record :global(.float-note svg) { display: block; width: 100%; height: 100%; }
-  .record-copy { display: grid; font-size: 16px; line-height: 1.5; font-weight: 500; }
-  .record-hint { font-size: 13px; font-weight: 400; color: var(--ink-600); }
+  .record-copy { display: grid; font-size: 13px; line-height: 18px; font-weight: 500; }
+  .record-hint { font-size: 12px; line-height: 17px; font-weight: 400; color: var(--ink-600); }
   .play-icon, .piano-toggle { display: grid; place-items: center; border-radius: 50%; flex: none; }
   .play-icon { width: 32px; height: 32px; border: 1px solid currentColor; }
   .piano-toggle { width: 40px; height: 40px; cursor: pointer; }
@@ -912,13 +912,13 @@ const deferredSprites = await Promise.all(
     left: var(--gutter);
     display: inline-flex;
     align-items: center;
-    gap: 10px;
-    height: 44px;
-    padding: 0 18px;
+    gap: 8px;
+    height: 36px;
+    padding: 0 14px;
     background: var(--stub);
     box-shadow: 0 1px 3px #56320b24;
     border-radius: 24px;
-    font-size: 15px;
+    font-size: 12px;
     font-weight: 500;
   }
   .cue :global(svg) { animation: nudge 1.8s ease-in-out infinite; }
@@ -949,21 +949,21 @@ const deferredSprites = await Promise.all(
     clip-path: polygon(27% 0, 100% 0, 0 100%);
     background: var(--paper);
   }
-  .contacts { display: flex; flex-wrap: wrap; width: 170px; gap: 0 6px; margin-top: 4px; font-size: 17px; }
+  .contacts { display: flex; flex-wrap: wrap; width: 170px; gap: 0 6px; margin-top: 4px; font-family: var(--font-mono); font-size: 12px; }
   .hello .cue { left: auto; right: calc(50% + 8vw); }
   .home-tools-head, .home-tools-head a, .home-tool-row { display: flex; align-items: center; }
   .home-tools-head { justify-content: space-between; gap: 10px; margin-bottom: 6px; }
-  .home-tools-head a { min-height: 44px; gap: 6px; font-size: 15px; color: var(--accent); white-space: nowrap; }
+  .home-tools-head a { min-height: 40px; gap: 5px; font-family: var(--font-mono); font-size: 11px; color: var(--accent); white-space: nowrap; }
   .home-tools-head a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .home-tools { margin-top: 24px; }
-  .home-tool-row { min-height: 58px; gap: 12px; padding: 10px 0; font-size: 17px; line-height: 1.5; }
+  .home-tool-row { min-height: 46px; gap: 12px; padding: 8px 0; font-size: 14px; line-height: 1.5; }
   .home-tool-row + .home-tool-row { border-top: 1px solid color-mix(in srgb, var(--ink-800) 13%, transparent); }
-  .home-tool-row > :global(svg) { flex: none; margin-left: auto; color: var(--ink-600); }
-  .home-tool-row img { width: 32px; height: 32px; border-radius: 7px; }
-  .home-tool-copy b { display: inline-block; min-width: 116px; font-size: 18px; font-weight: 500; }
-  .home-tool-copy small { font-size: 15px; color: var(--ink-600); }
-  .home-post-row { gap: 20px; min-height: 56px; align-items: center; }
-  .home-post-row time { font: 14px var(--font-mono); color: var(--ink-600); }
+  .home-tool-row > :global(svg) { flex: none; margin-left: auto; color: var(--ink-500); }
+  .home-tool-row img { width: 28px; height: 28px; border-radius: 6px; }
+  .home-tool-copy b { display: inline-block; min-width: 104px; font-size: 14px; font-weight: 500; }
+  .home-tool-copy small { font-size: 12px; color: var(--ink-500); }
+  .home-post-row { gap: 14px; min-height: 44px; align-items: center; }
+  .home-post-row time { font: 11px var(--font-mono); color: var(--ink-500); }
   .home-post-row > span { min-width: 0; text-wrap: pretty; overflow-wrap: anywhere; }
   .home-post-row > :global(svg) { align-self: center; }
   .home-tool-row:hover, .home-tool-row:hover > :global(svg), .cue:hover, .lead:hover strong { color: var(--accent); }
@@ -971,11 +971,10 @@ const deferredSprites = await Promise.all(
   @media (max-width: 75rem), (max-height: 48rem) {
     .hello { padding-block: 36px calc(36px + var(--floor)); }
     .sheet { padding: 24px; }
-    .home-tool-row { min-height: 46px; padding: 8px 0; font-size: 15px; }
+    .home-tool-row { min-height: 42px; padding: 7px 0; }
     .home-post-row { gap: 12px; }
     .home-tools { margin-top: 12px; }
-    .home-tool-copy b { font-size: 16px; min-width: 100px; }
-    .home-tool-copy small { font-size: 14px; }
+    .home-tool-copy b { min-width: 96px; }
     .hello h2 { font-size: 26px; }
     .bubble { padding: 14px 20px 10px; }
     home-story { --masthead-top: 5svh; }
@@ -983,10 +982,8 @@ const deferredSprites = await Promise.all(
   @media (max-width: 63.999rem) {
     .home-tool-copy b, .home-tool-copy small { display: block; }
     .room-copy { width: 40vw; }
-    .record-copy { font-size: 14px; }
-    .record-hint { font-size: 12px; }
     .hello .cue { display: none; }
-    .lead strong { font-size: 18px; }
+    .lead strong { font-size: 17px; }
   }
   .credits-copy { display: flex; flex-direction: column; gap: 12px; width: 40%; }
   home-story[data-rolling] :global(.roll) { animation-play-state: running; }
@@ -1045,40 +1042,40 @@ const deferredSprites = await Promise.all(
     }
     .note::before, .sheet::before { width: 72px; height: 20px; }
     .lead, .motto { min-height: 124px; padding: 17px 6% 16px 8%; }
-    .lead strong { margin-top: 6px; font-size: clamp(17px, 5.1vw, 22px); line-height: 1.4; }
-    .lead > :global(svg) { font-size: 22px; bottom: 26px; }
-    .meta { font-size: 13px; gap: 8px; }
-    .motto span { font-size: 15px; line-height: 1.75; }
+    .lead strong { margin-top: 6px; font-size: clamp(16px, 4.5vw, 19px); line-height: 1.45; }
+    .lead > :global(svg) { font-size: 20px; bottom: 26px; }
+    .meta { font-size: 10.5px; gap: 8px; }
+    .motto span { font-size: 14px; line-height: 1.7; }
     .room-actions { gap: 8px; justify-content: space-between; }
     .record { gap: 0; justify-content: space-between; background: var(--stub); border-radius: 6px; }
-    .record-copy { font-size: clamp(12px, 3.33vw, 14px); line-height: 1.15; text-wrap: balance; }
+    .record-copy { font-size: 12px; line-height: 1.25; text-wrap: balance; }
     .record-title:lang(zh) { white-space: nowrap; }
     .record-hint, .play-icon { display: none; }
     .piano-toggle { width: 38px; height: 44px; font-size: 14px; }
     .record-keys:not([hidden]) { top: auto; bottom: calc(100% + 6px); }
     .cue:lang(en) .cue-long { display: none; }
     .cue:lang(en) .cue-short { display: inline; }
-    .cue { bottom: calc(var(--floor) + var(--toolbar-h)); left: 16px; height: 40px; gap: 4px; padding: 0 12px; font-size: 13px; }
+    .cue { bottom: calc(var(--floor) + var(--toolbar-h)); left: 16px; height: 36px; gap: 4px; padding: 0 12px; font-size: 12px; }
     .hello { padding: 40px 16px calc(var(--floor) + var(--toolbar-h) + 6px); align-items: end; }
     .hello-copy { display: flex; flex-direction: column; gap: 32px; }
     .sheet { width: 100%; padding: 12px 18px; }
     .hello h2 { font-size: 23px; line-height: 1.25; }
     .home-tools-head { margin: 0; }
-    .home-tools-head a { min-height: 40px; font-size: 13px; }
+    .home-tools-head a { min-height: 36px; font-size: 11px; }
     .home-tools { margin-top: 10px; }
-    .home-tool-row { gap: 10px; padding: 5px 0; min-height: 47px; line-height: 1.35; }
+    .home-tool-row { gap: 10px; padding: 6px 0; min-height: 44px; line-height: 1.4; }
     .home-tool-row > :global(svg) { display: none; }
-    .home-tool-row img { width: 30px; height: 30px; }
+    .home-tool-row img { width: 26px; height: 26px; }
     .home-tool-copy b, .home-tool-copy small { display: block; }
-    .home-tool-copy b { font-size: 15px; }
-    .home-tool-copy small { font-size: 13px; }
+    .home-tool-copy b { font-size: 14px; }
+    .home-tool-copy small { font-size: 12px; }
     .home-post-row { padding: 8px 0; min-height: 42px; line-height: 1.5; align-items: baseline; gap: 12px; }
-    .home-post-row time { font-size: 12px; }
+    .home-post-row time { font-size: 11px; }
     .home-post-row > span { text-wrap: balance; }
     .home-post-row .phrase { display: inline-block; max-width: 100%; }
     .bubble { margin: 0 0 0 34%; padding: 10px 16px 5px; border-radius: 14px; rotate: -1deg; }
     .bubble::before { bottom: 36px; left: -18px; clip-path: polygon(50% 0,100% 50%,0 63%); }
-    .contacts { margin: 0; width: 148px; font-size: 15px; }
+    .contacts { margin: 0; width: 148px; font-size: 11px; }
     .season-chip { top: 8px; right: 12px; padding: 0 4px 0 8px; gap: 4px; }
     .season-chip .season-label { font-size: 0; }
     home-story[data-season] .season-label { gap: 0; }
@@ -1092,8 +1089,8 @@ const deferredSprites = await Promise.all(
     .room { padding-top: calc(var(--masthead-top) + var(--masthead-size) * 1.24 + 5px); }
     .note { margin: 17px 0 12px; }
     .lead { min-height: 100px; padding-block: 12px; }
-    .lead strong { margin-top: 2px; font-size: 17px; }
-    .cue { font-size: 13px; padding-inline: 12px; }
+    .lead strong { margin-top: 2px; font-size: 16px; }
+    .cue { font-size: 12px; padding-inline: 12px; }
     .cue-short { display: inline; }
     .cue-long { display: none; }
   }

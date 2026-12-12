@@ -17,10 +17,9 @@ const locale = localeFromPath(Astro.url.pathname);
 </p>
 
 <style>
-  p { margin: 0; font-size: clamp(16px, 1.53vw, 23px); line-height: 1.8; text-wrap: pretty; }
+  p { margin: 0; font-size: 17px; line-height: 2rem; color: var(--ink-800); text-wrap: pretty; }
   a { color: inherit; }
-  @media (min-width: 48rem) and (max-width: 63.999rem) { p { font-size: 15px; } }
-  @media (max-width: 47.999rem) {
-    p { font-size: clamp(14px, 4.1vw, 18px); line-height: 1.75; }
+  @media (max-width: 63.999rem) {
+    p { font-size: 15px; line-height: 1.75; }
   }
 </style>
