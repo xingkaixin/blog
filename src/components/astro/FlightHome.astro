@@ -1,11 +1,10 @@
 ---
-import chiangMaiImg from "@/assets/flight/chiang-mai.webp";
-import chongqingImg from "@/assets/flight/chongqing.webp";
-import harbinImg from "@/assets/flight/harbin.webp";
-import kamakuraImg from "@/assets/flight/kamakura.webp";
-import kyotoImg from "@/assets/flight/kyoto.webp";
-import planeImg from "@/assets/flight/plane.webp";
-import shanghaiImg from "@/assets/flight/shanghai.webp";
+import {
+  getPlaneImage,
+  getShanghaiSkyImage,
+  getTravelStopImage,
+  type TravelStopId,
+} from "@/lib/flight-images";
 import { resolveCover } from "@/lib/covers";
 import { localizedHref, type Locale } from "@/lib/i18n";
 import { chromeMessages } from "@/lib/messages/chrome";
@@ -41,17 +40,30 @@ const writingItems = recentPosts.slice(0, 4).map((post) => {
     tagsText: post.tags.slice(0, 2).join(" / "),
     href: postHref(post.slug, locale),
     coverSrc: cover.desktop,
-    coverAvif: cover.desktopAvif,
+    coverSrcSet: `${cover.mobile} 400w, ${cover.desktop} 800w`,
+    coverAvifSrcSet: `${cover.mobileAvif} 400w, ${cover.desktopAvif} 800w`,
+    coverWidth: cover.width,
+    coverHeight: cover.height,
     coverAlt: post.coverAlt || post.title,
   };
 });
 
+const [shanghaiSky, planeArt, travelStopImages] = await Promise.all([
+  getShanghaiSkyImage(),
+  getPlaneImage(),
+  Promise.all(
+    (["kamakura", "kyoto", "chongqing", "chiang-mai", "harbin"] as TravelStopId[]).map((id) =>
+      getTravelStopImage(id),
+    ),
+  ),
+]);
+
 const travelStops = [
-  { id: "kamakura", name: isEn ? "Kamakura" : "镰仓", date: "2024.09", image: kamakuraImg.src },
-  { id: "kyoto", name: isEn ? "Kyoto" : "京都", date: "2024.10", image: kyotoImg.src },
-  { id: "chongqing", name: isEn ? "Chongqing" : "重庆", date: "2024.03", image: chongqingImg.src },
-  { id: "chiang-mai", name: isEn ? "Chiang Mai" : "清迈", date: "2026.04", image: chiangMaiImg.src },
-  { id: "harbin", name: isEn ? "Harbin" : "哈尔滨", date: "2026.01", image: harbinImg.src },
+  { id: "kamakura", name: isEn ? "Kamakura" : "镰仓", date: "2024.09", image: travelStopImages[0]! },
+  { id: "kyoto", name: isEn ? "Kyoto" : "京都", date: "2024.10", image: travelStopImages[1]! },
+  { id: "chongqing", name: isEn ? "Chongqing" : "重庆", date: "2024.03", image: travelStopImages[2]! },
+  { id: "chiang-mai", name: isEn ? "Chiang Mai" : "清迈", date: "2026.04", image: travelStopImages[3]! },
+  { id: "harbin", name: isEn ? "Harbin" : "哈尔滨", date: "2026.01", image: travelStopImages[4]! },
 ];
 
 const firstPost = writingItems[0];
@@ -72,11 +84,19 @@ const firstPost = writingItems[0];
   <section id="home" class="fh-hero" aria-label={isEn ? "XingKaiXin’s Upside Down" : "行开心的颠倒世界"}>
     <div id="sky" class="fh-sky">
       <div id="land" class="fh-land">
-        <img
-          src={shanghaiImg.src}
-          alt={isEn ? "A summer sky over the Huangpu River" : "黄浦江两岸，外滩和陆家嘴的夏日晴空"}
-          fetchpriority="high"
-        />
+        <picture class="contents">
+          <source type="image/avif" srcset={shanghaiSky.avifSrcSet} sizes={shanghaiSky.sizes} />
+          <img
+            src={shanghaiSky.fallbackSrc}
+            srcset={shanghaiSky.webpSrcSet}
+            sizes={shanghaiSky.sizes}
+            width={shanghaiSky.width}
+            height={shanghaiSky.height}
+            alt={isEn ? "A summer sky over the Huangpu River" : "黄浦江两岸，外滩和陆家嘴的夏日晴空"}
+            fetchpriority="high"
+            decoding="async"
+          />
+        </picture>
         <div id="stars" class="fh-stars" aria-hidden="true"></div>
       </div>
       <div id="sunset" class="fh-sunset" aria-hidden="true"><i></i></div>
@@ -115,11 +135,19 @@ const firstPost = writingItems[0];
             aria-label={isEn ? "Do a barrel roll" : "让飞机翻个跟头"}
             title={isEn ? "Do a barrel roll" : "翻个跟头"}
           >
-            <img
-              fetchpriority="high"
-              src={planeImg.src}
-              alt={isEn ? "XingKaiXin flying a red propeller plane over Shanghai" : "开心戴着圆眼镜，驾驶红色螺旋桨飞机飞过上海"}
-            />
+            <picture class="contents">
+              <source type="image/avif" srcset={planeArt.avifSrcSet} sizes={planeArt.sizes} />
+              <img
+                fetchpriority="high"
+                decoding="async"
+                src={planeArt.fallbackSrc}
+                srcset={planeArt.webpSrcSet}
+                sizes={planeArt.sizes}
+                width={planeArt.width}
+                height={planeArt.height}
+                alt={isEn ? "XingKaiXin flying a red propeller plane over Shanghai" : "开心戴着圆眼镜，驾驶红色螺旋桨飞机飞过上海"}
+              />
+            </picture>
             <svg class="fh-prop" viewBox="0 0 100 100" aria-hidden="true">
               <path d="M50 1A49 49 0 0 1 98 48Q88 9 50 1M50 99A49 49 0 0 1 2 52Q12 91 50 99" />
             </svg>
@@ -222,15 +250,31 @@ const firstPost = writingItems[0];
               {
                 writingItems.map((item, idx) => (
                   <picture class:list={["fh-cover-slide", idx === 0 && "is-seen"]} data-cover-index={idx}>
-                    <source srcset={item.coverAvif} type="image/avif" />
-                    <img src={item.coverSrc} alt="" loading={idx === 0 ? "eager" : "lazy"} decoding="async" />
+                    <source
+                      srcset={idx === 0 ? item.coverAvifSrcSet : undefined}
+                      data-cover-avif={idx === 0 ? undefined : item.coverAvifSrcSet}
+                      sizes="(max-width: 760px) 90vw, 40vw"
+                      type="image/avif"
+                    />
+                    <img
+                      src={idx === 0 ? item.coverSrc : undefined}
+                      srcset={idx === 0 ? item.coverSrcSet : undefined}
+                      data-cover-src={idx === 0 ? undefined : item.coverSrc}
+                      data-cover-srcset={idx === 0 ? undefined : item.coverSrcSet}
+                      sizes="(max-width: 760px) 90vw, 40vw"
+                      width={item.coverWidth}
+                      height={item.coverHeight}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                    />
                   </picture>
                 ))
               }
             </div>
             <div class="fh-mailfoot">
               <span id="tags">{firstPost?.tagsText ?? ""}</span>
-              <img src="/logo.svg" alt="" width="36" height="36" />
+              <img src="/logo.svg" alt="" width="36" height="36" loading="lazy" decoding="async" />
             </div>
           </a>
         </div>
@@ -296,14 +340,21 @@ const firstPost = writingItems[0];
       <div id="backdrops" class="fh-backdrops" aria-hidden="true">
         {
           travelStops.map((stop, idx) => (
-            <img
-              src={stop.image}
-              alt=""
-              class:list={[idx === 0 && "is-current"]}
-              data-backdrop-index={idx}
-              loading="lazy"
-              decoding="async"
-            />
+            <picture class="contents">
+              <source type="image/avif" srcset={stop.image.avifSrcSet} sizes={stop.image.sizes} />
+              <img
+                src={stop.image.fallbackSrc}
+                srcset={stop.image.webpSrcSet}
+                sizes={stop.image.sizes}
+                width={stop.image.width}
+                height={stop.image.height}
+                alt=""
+                class:list={[idx === 0 && "is-current"]}
+                data-backdrop-index={idx}
+                loading="lazy"
+                decoding="async"
+              />
+            </picture>
           ))
         }
       </div>
@@ -328,7 +379,19 @@ const firstPost = writingItems[0];
               tabindex={idx === 0 ? 0 : -1}
               aria-label={isEn ? `View ${stop.name} photos` : `打开${stop.name}相册`}
             >
-              <img src={stop.image} alt="" loading="lazy" decoding="async" />
+              <picture class="contents">
+                <source type="image/avif" srcset={stop.image.avifSrcSet} sizes={stop.image.sizes} />
+                <img
+                  src={stop.image.fallbackSrc}
+                  srcset={stop.image.webpSrcSet}
+                  sizes={stop.image.sizes}
+                  width={stop.image.width}
+                  height={stop.image.height}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
               <span class="fh-print-caption">
                 <span>{stop.name} ↗</span>
                 <time>{stop.date}</time>
@@ -401,7 +464,7 @@ const firstPost = writingItems[0];
       </div>
 
       <div class="fh-return">
-        <span>© XingKaiXin</span>
+        <span><span class="font-[system-ui,sans-serif]">©</span> XingKaiXin</span>
         <div class="fh-return-meta">
           <a href={rssHref}>RSS</a>
           <button type="button" data-open-stamps>
@@ -1876,7 +1939,25 @@ const firstPost = writingItems[0];
         if (postdate) {postdate.textContent = row.dataset.postDate ?? "";}
         if (tagsEl) {tagsEl.textContent = row.dataset.postTags ?? "";}
         articleRows.forEach((el, j) => el.classList.toggle("is-selected", j === index));
-        covers.forEach((el, j) => el.classList.toggle("is-seen", j === index));
+        covers.forEach((el, j) => {
+          if (j === index) {
+            const source = el.querySelector<HTMLSourceElement>("source[data-cover-avif]");
+            if (source?.dataset.coverAvif) {
+              source.srcset = source.dataset.coverAvif;
+              delete source.dataset.coverAvif;
+            }
+            const img = el.querySelector<HTMLImageElement>("img[data-cover-src]");
+            if (img?.dataset.coverSrc) {
+              if (img.dataset.coverSrcset) {
+                img.srcset = img.dataset.coverSrcset;
+                delete img.dataset.coverSrcset;
+              }
+              img.src = img.dataset.coverSrc;
+              delete img.dataset.coverSrc;
+            }
+          }
+          el.classList.toggle("is-seen", j === index);
+        });
       };
       articleRows.forEach((row, i) => {
         row.addEventListener(

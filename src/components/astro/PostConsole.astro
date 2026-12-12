@@ -87,7 +87,9 @@ const items = posts.map((post) => {
             <img
               src={item.coverSrc}
               alt=""
-              loading={idx < 6 ? "eager" : "lazy"}
+              width="148"
+              height="99"
+              loading={idx < 3 ? "eager" : "lazy"}
               decoding="async"
             />
           </picture>
