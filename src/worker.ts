@@ -15,18 +15,59 @@ import {
 import { publicApiRoutes } from "./lib/public-api";
 import { siteConfig } from "./lib/site";
 
+declare const WORKER_BUILD_ID: string | undefined;
+
 type AssetFetcher = {
   fetch(request: Request): Promise<Response>;
 };
 
+type ExecutionContextLike = {
+  waitUntil(promise: Promise<unknown>): void;
+};
+
+type EdgeCache = {
+  match(request: Request): Promise<Response | undefined>;
+  put(request: Request, response: Response): Promise<void>;
+};
+
 const siteHost = new URL(siteConfig.url).host;
 const contentSignal = "ai-train=no, search=yes, ai-input=no";
+const htmlBrowserCacheControl = "public, max-age=60, must-revalidate";
+const edgeCacheControl = "public, max-age=86400";
+const workerBuildId = typeof WORKER_BUILD_ID === "string" ? WORKER_BUILD_ID : "dev";
 const homepageDiscoveryLinks = [
   `<${publicApiRoutes.catalog}>; rel="api-catalog"; type="application/linkset+json"`,
   `<${publicApiRoutes.openApi}>; rel="service-desc"; type="application/vnd.oai.openapi+json;version=3.1"`,
   `<${publicApiRoutes.docs}>; rel="service-doc"; type="text/html"`,
   `<${publicApiRoutes.llms}>; rel="describedby"; type="text/plain"`,
 ];
+
+function getEdgeCache(): EdgeCache | null {
+  if (typeof caches === "undefined") {
+    return null;
+  }
+  const storage = caches as unknown as { default?: EdgeCache };
+  return storage.default ?? null;
+}
+
+function edgeCacheKey(kind: "html" | "md", pathname: string): Request {
+  return new Request(`https://edge-cache.internal/${workerBuildId}/${kind}${pathname}`);
+}
+
+function normalizeEtag(etag: string): string {
+  return etag.trim().replace(/^W\//i, "");
+}
+
+function matchesIfNoneMatch(ifNoneMatch: string | null, etag: string | null): boolean {
+  if (!ifNoneMatch || !etag) {
+    return false;
+  }
+  if (ifNoneMatch.trim() === "*") {
+    return true;
+  }
+  const target = normalizeEtag(etag);
+  return ifNoneMatch.split(",").some((candidate) => normalizeEtag(candidate) === target);
+}
 
 function addVary(headers: Headers, ...fields: string[]) {
   const values =
@@ -106,7 +147,54 @@ function responseWithHeaders(request: Request, response: Response, headers: Head
   });
 }
 
-async function fetch(request: Request, env: { ASSETS: AssetFetcher }) {
+function storeInEdgeCache(
+  edgeCache: EdgeCache,
+  key: Request,
+  response: Response,
+  ctx?: ExecutionContextLike,
+) {
+  const existingCacheControl = response.headers.get("Cache-Control") ?? "";
+  if (
+    existingCacheControl.includes("no-store") ||
+    existingCacheControl.includes("private") ||
+    response.headers.has("Set-Cookie")
+  ) {
+    return;
+  }
+  // Cloudflare Cache API 拒绝缓存含 Vary: Cookie/Accept 等头的响应，仅保留 Accept-Encoding 并存入隔离键。
+  const cacheHeaders = new Headers(response.headers);
+  cacheHeaders.set("Vary", "Accept-Encoding");
+  cacheHeaders.set("Cache-Control", edgeCacheControl);
+  const entry = new Response(response.clone().body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers: cacheHeaders,
+  });
+  const write = edgeCache.put(key, entry).catch(() => {});
+  if (ctx) {
+    ctx.waitUntil(write);
+  }
+}
+
+function decorateHtmlResponse(request: Request, response: Response, pathname: string): Response {
+  const headers = new Headers(response.headers);
+  if (matchesIfNoneMatch(request.headers.get("If-None-Match"), headers.get("ETag"))) {
+    headers.set("Cache-Control", htmlBrowserCacheControl);
+    addVaryAccept(headers, pathname);
+    return new Response(null, { status: 304, headers });
+  }
+  const markdownUrl = new URL(markdownPathForPage(pathname), siteConfig.url);
+  if (!headers.get("X-Robots-Tag")?.includes("noindex")) {
+    headers.append("Link", `<${markdownUrl}>; rel="alternate"; type="text/markdown"`);
+  }
+  headers.set("Content-Signal", contentSignal);
+  headers.set("Cache-Control", htmlBrowserCacheControl);
+  addVaryAccept(headers, pathname);
+  addHomepageDiscoveryLinks(headers, pathname);
+  return responseWithHeaders(request, response, headers);
+}
+
+async function fetch(request: Request, env: { ASSETS: AssetFetcher }, ctx?: ExecutionContextLike) {
   const requestUrl = new URL(request.url);
   if (requestUrl.host !== siteHost) {
     return Response.redirect(
@@ -114,12 +202,24 @@ async function fetch(request: Request, env: { ASSETS: AssetFetcher }) {
       301,
     );
   }
-  if (
-    (request.method === "GET" || request.method === "HEAD") &&
-    prefersMarkdown(request.headers.get("Accept"))
-  ) {
+  const isRead = request.method === "GET" || request.method === "HEAD";
+  const edgeCache = isRead ? getEdgeCache() : null;
+
+  if (isRead && prefersMarkdown(request.headers.get("Accept"))) {
     const markdownUrl = new URL(requestUrl);
     markdownUrl.pathname = markdownPathForPage(markdownUrl.pathname);
+    const mdKey = edgeCache ? edgeCacheKey("md", requestUrl.pathname) : null;
+    const cachedMd = edgeCache && mdKey ? await edgeCache.match(mdKey) : undefined;
+    if (cachedMd) {
+      const headers = new Headers(cachedMd.headers);
+      headers.set("Cache-Control", "public, max-age=0, must-revalidate");
+      addVary(headers, "Accept");
+      if (matchesIfNoneMatch(request.headers.get("If-None-Match"), headers.get("ETag"))) {
+        return new Response(null, { status: 304, headers });
+      }
+      return responseWithHeaders(request, cachedMd, headers);
+    }
+
     const markdownResponse = await env.ASSETS.fetch(new Request(markdownUrl, request));
 
     if (markdownResponse.ok || markdownResponse.status === 304) {
@@ -136,18 +236,31 @@ async function fetch(request: Request, env: { ASSETS: AssetFetcher }) {
       headers.append("Link", canonicalLink(requestUrl.pathname));
       addVary(headers, "Accept");
       addHomepageDiscoveryLinks(headers, requestUrl.pathname);
-      return new Response(markdown, {
+      const out = new Response(markdown, {
         headers,
         status: markdownResponse.status,
         statusText: markdownResponse.statusText,
       });
+      if (edgeCache && mdKey && request.method === "GET" && markdownResponse.status === 200) {
+        storeInEdgeCache(edgeCache, mdKey, out, ctx);
+      }
+      return out;
     }
   }
 
-  if (request.method === "GET" || request.method === "HEAD") {
+  if (isRead) {
     const redirect = englishRedirect(request, requestUrl);
     if (redirect) {
       return redirect;
+    }
+  }
+
+  const isHtmlCandidate = isRead && !requestUrl.pathname.endsWith(".md");
+  const htmlKey = edgeCache && isHtmlCandidate ? edgeCacheKey("html", requestUrl.pathname) : null;
+  if (edgeCache && htmlKey) {
+    const cachedHtml = await edgeCache.match(htmlKey);
+    if (cachedHtml) {
+      return decorateHtmlResponse(request, cachedHtml, requestUrl.pathname);
     }
   }
 
@@ -169,15 +282,10 @@ async function fetch(request: Request, env: { ASSETS: AssetFetcher }) {
     return response;
   }
 
-  const markdownUrl = new URL(markdownPathForPage(requestUrl.pathname), siteConfig.url);
-  const headers = new Headers(response.headers);
-  if (!headers.get("X-Robots-Tag")?.includes("noindex")) {
-    headers.append("Link", `<${markdownUrl}>; rel="alternate"; type="text/markdown"`);
+  if (edgeCache && htmlKey && request.method === "GET" && response.status === 200) {
+    storeInEdgeCache(edgeCache, htmlKey, response, ctx);
   }
-  headers.set("Content-Signal", contentSignal);
-  addVaryAccept(headers, requestUrl.pathname);
-  addHomepageDiscoveryLinks(headers, requestUrl.pathname);
-  return responseWithHeaders(request, response, headers);
+  return decorateHtmlResponse(request, response, requestUrl.pathname);
 }
 
 export default { fetch };
