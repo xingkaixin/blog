@@ -3,19 +3,13 @@ import { localeFromPath } from "@/lib/i18n";
 import { chromeMessages } from "@/lib/messages/chrome";
 import { siteShortcuts } from "@/lib/site-shortcuts";
 
-type Props = { compact?: boolean };
-const { compact = false } = Astro.props;
-const locale = localeFromPath(Astro.url.pathname);
-const t = chromeMessages[locale];
+const t = chromeMessages[localeFromPath(Astro.url.pathname)];
 ---
 
 <button
   type="button"
   data-search-trigger
-  aria-label={compact ? t.searchLong : undefined}
-  class:list={[compact
-    ? "ml-auto flex size-10 shrink-0 cursor-pointer items-center justify-center gap-2 text-ink-700 hover:text-accent lg:ml-0 lg:w-auto lg:border-l lg:border-line lg:pl-7"
-    : "group flex h-9 min-w-0 flex-1 items-center gap-2 rounded-[8px] border border-line bg-paper px-2.5 text-left transition-[transform,border-color,background-color] hover:border-ink-300 hover:bg-ink-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 active:scale-[0.98] active:bg-ink-50 sm:px-3"]}
+  class="group flex h-9 min-w-0 flex-1 items-center gap-2 rounded-[8px] border border-line bg-paper px-2.5 text-left transition-[transform,border-color,background-color] hover:border-ink-300 hover:bg-ink-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 active:scale-[0.98] active:bg-ink-50 sm:px-3"
 >
   <svg
     aria-hidden="true"
@@ -24,21 +18,19 @@ const t = chromeMessages[locale];
     stroke="currentColor"
     stroke-width="2"
     stroke-linecap="round"
-    class={compact ? "size-5" : "h-3.5 w-3.5 shrink-0 text-ink-400"}
+    class="h-3.5 w-3.5 shrink-0 text-ink-400"
   >
     <circle cx="11" cy="11" r="8"></circle>
     <path d="m21 21-4.3-4.3"></path>
   </svg>
-  {compact ? (
-    <span class="hidden lg:inline">{locale === "en" ? "Search" : "搜索"}</span>
-  ) : (
-    <>
-      <span class="min-w-0 flex-1 truncate font-mono text-xs text-ink-400 sm:hidden">{t.searchShort}</span>
-      <span class="hidden min-w-0 flex-1 truncate font-mono text-xs text-ink-400 sm:block">{t.searchLong}</span>
-    </>
-  )}
+  <span class="min-w-0 flex-1 truncate font-mono text-xs text-ink-400 sm:hidden">
+    {t.searchShort}
+  </span>
+  <span class="hidden min-w-0 flex-1 truncate font-mono text-xs text-ink-400 sm:block">
+    {t.searchLong}
+  </span>
   <kbd
-    class:list={["hidden shrink-0 rounded-[4px] border border-ink-200 bg-surface px-1.5 py-0.5 font-mono font-normal", compact ? "text-xs text-ink-600 lg:pointer-fine:inline-flex" : "text-[10px] text-ink-400 sm:pointer-fine:inline-flex"]}
+    class="hidden shrink-0 rounded-[4px] border border-ink-200 bg-surface px-1.5 py-0.5 font-mono text-[10px] font-normal text-ink-400 sm:pointer-fine:inline-flex"
   >
     {siteShortcuts.search.hint}
   </kbd>
