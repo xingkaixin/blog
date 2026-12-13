@@ -12,7 +12,7 @@ const { id, title, closeLabel } = Astro.props;
       <X size={20} aria-hidden="true" />
     </button>
   </header>
-  <div class="sheet-body">
+  <div class="sheet-body" data-scroll-fade-y={id === "post-contents" ? "" : undefined}>
     <slot />
   </div>
 </dialog>
@@ -59,18 +59,26 @@ const { id, title, closeLabel } = Astro.props;
   .sheet-body {
     overflow-y: auto;
     overscroll-behavior: contain;
+    scroll-padding-block: 36px;
     padding: 0 24px calc(16px + env(safe-area-inset-bottom, 0px));
   }
   @media (prefers-reduced-motion: no-preference) {
     .post-sheet {
-      transition: translate 240ms var(--ease-drawer), opacity 180ms ease-out,
+      transition: translate 240ms var(--ease-drawer), opacity var(--sheet-fade, 180ms) ease-out,
         display 240ms allow-discrete, overlay 240ms allow-discrete;
     }
     .post-sheet::backdrop { transition: opacity 180ms ease-out, display 240ms allow-discrete, overlay 240ms allow-discrete; }
-    .post-sheet:not([open]) { translate: 0 25%; opacity: 0; }
+    #post-contents { --sheet-offset: 48px; --sheet-fade: 80ms; }
+    #post-contents[open] header { transition: opacity 110ms var(--ease-smooth-out) 24ms; }
+    #post-contents[open] .sheet-body {
+      transition: opacity 150ms var(--ease-smooth-out) 60ms, translate 150ms var(--ease-smooth-out) 60ms;
+    }
+    .post-sheet:not([open]) { translate: 0 var(--sheet-offset, 25%); opacity: 0; }
     .post-sheet:not([open])::backdrop { opacity: 0; }
     @starting-style {
-      .post-sheet[open] { translate: 0 25%; opacity: 0; }
+      .post-sheet[open] { translate: 0 var(--sheet-offset, 25%); opacity: 0; }
+      #post-contents[open] header { opacity: 0; }
+      #post-contents[open] .sheet-body { opacity: 0; translate: 0 6px; }
       .post-sheet[open]::backdrop { opacity: 0; }
     }
   }
@@ -91,7 +99,7 @@ const { id, title, closeLabel } = Astro.props;
       const sheet = document.getElementById(trigger.getAttribute("aria-controls") ?? "");
       if (sheet instanceof HTMLDialogElement) {
         sheet.showModal();
-        sheet.querySelector<HTMLElement>('[aria-current="location"]')?.scrollIntoView({ block: "nearest" });
+        sheet.querySelector<HTMLElement>('[aria-current="location"]')?.scrollIntoView({ block: "center", behavior: "instant" });
       }
     } else if (target.matches(".post-sheet") || target.closest(".post-sheet :is(a, [data-close-sheet], [data-highlight-jump])")) {
       closeSheet();

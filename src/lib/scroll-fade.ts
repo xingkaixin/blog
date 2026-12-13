@@ -156,10 +156,11 @@ export function mountScrollFades(root: ParentNode = document): () => void {
   const handles: ScrollFadeHandle[] = [];
 
   for (const track of root.querySelectorAll<HTMLElement>(
-    "[data-scroll-fade-x]:not([data-scroll-fade-managed])",
+    ":is([data-scroll-fade-x], [data-scroll-fade-y]):not([data-scroll-fade-managed])",
   )) {
     const shell = track.closest<HTMLElement>("[data-scroll-fade-shell]");
-    handles.push(attachScrollFade(track, { axis: "x", shell }));
+    const axis = track.hasAttribute("data-scroll-fade-y") ? "y" : "x";
+    handles.push(attachScrollFade(track, { axis, shell }));
   }
 
   return () => {
