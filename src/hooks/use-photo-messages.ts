@@ -1,4 +1,4 @@
-import { createContext, useContext } from "react";
+import { useContext, createContext } from "solid-js";
 import type { Locale } from "@/lib/i18n";
 import { photoMessages } from "@/lib/messages/photos";
 

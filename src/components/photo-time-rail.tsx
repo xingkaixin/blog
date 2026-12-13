@@ -1,11 +1,4 @@
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type KeyboardEvent,
-  type PointerEvent,
-} from "react";
+import { createMemo, onSettled, createEffect, createSignal } from "solid-js";
 import { usePhotoLocale, usePhotoMessages } from "@/hooks/use-photo-messages";
 import { formatCaptureMonth } from "@/lib/photo-captured-at";
 import type { PhotoPeriod } from "@/lib/photo-catalog";
@@ -49,22 +42,24 @@ function releasePointerCaptureSafely(element: HTMLElement, pointerId: number): v
   }
 }
 
-export function PhotoTimeRail({ periods, activeMonth, onSelect }: PhotoTimeRailProps) {
+export function PhotoTimeRail(props: PhotoTimeRailProps) {
   const t = usePhotoMessages();
   const locale = usePhotoLocale();
-  const railRef = useRef<HTMLDivElement>(null);
-  const markerRef = useRef<HTMLSpanElement>(null);
-  const labelPositionRef = useRef<HTMLSpanElement>(null);
-  const labelRef = useRef<HTMLSpanElement>(null);
-  const previewIndexRef = useRef(0);
-  const activePointerIdRef = useRef<number | null>(null);
-  const [scrolling, setScrolling] = useState(false);
-  const activeIndex = Math.max(
-    0,
-    periods.findIndex((period) => period.month === activeMonth),
+  let railRef: HTMLDivElement | null = null;
+  let markerRef: HTMLSpanElement | null = null;
+  let labelPositionRef: HTMLSpanElement | null = null;
+  let labelRef: HTMLSpanElement | null = null;
+  let previewIndexRef = 0;
+  let activePointerIdRef: number | null = null;
+  const [scrolling, setScrolling] = createSignal(false);
+  const activeIndex = createMemo(() =>
+    Math.max(
+      0,
+      props.periods.findIndex((period) => period.month === props.activeMonth),
+    ),
   );
 
-  useEffect(() => {
+  onSettled(() => {
     let timer = 0;
     const handleScroll = () => {
       setScrolling(true);
@@ -76,88 +71,83 @@ export function PhotoTimeRail({ periods, activeMonth, onSelect }: PhotoTimeRailP
       window.clearTimeout(timer);
       window.removeEventListener("scroll", handleScroll);
     };
-  }, []);
+  });
 
-  const positionIndicators = useCallback(
-    (ratio: number, targetIndex: number) => {
-      const rail = railRef.current;
-      const marker = markerRef.current;
-      const labelPosition = labelPositionRef.current;
-      const label = labelRef.current;
-      if (!rail || !marker || !labelPosition || !label || periods.length === 0) {
-        return;
-      }
-
-      const boundedIndex = Math.min(periods.length - 1, Math.max(0, targetIndex));
-      const boundedRatio = Math.min(1, Math.max(0, ratio));
-      const travel = Math.max(0, rail.clientHeight - marker.offsetHeight);
-      const markerY = boundedRatio * travel;
-      const labelY = boundedRatio * rail.clientHeight;
-
-      marker.style.transform = `translate3d(0, ${markerY}px, 0)`;
-      labelPosition.style.transform = `translate3d(0, ${labelY}px, 0)`;
-      label.textContent = formatCaptureMonth(periods[boundedIndex].month, locale);
-      previewIndexRef.current = boundedIndex;
-    },
-    [locale, periods],
-  );
-
-  const updateVisual = useCallback(
-    (index: number) => {
-      if (periods.length === 0) {
-        return;
-      }
-      const boundedIndex = Math.min(periods.length - 1, Math.max(0, index));
-      const ratio = periods.length === 1 ? 0 : boundedIndex / (periods.length - 1);
-      positionIndicators(ratio, boundedIndex);
-    },
-    [periods.length, positionIndicators],
-  );
-
-  useEffect(() => {
-    if (activePointerIdRef.current === null) {
-      updateVisual(activeIndex);
+  const positionIndicators = (ratio: number, targetIndex: number, periods = props.periods) => {
+    const rail = railRef;
+    const marker = markerRef;
+    const labelPosition = labelPositionRef;
+    const label = labelRef;
+    if (!rail || !marker || !labelPosition || !label || periods.length === 0) {
+      return;
     }
-  }, [activeIndex, updateVisual]);
 
-  useEffect(() => {
-    const rail = railRef.current;
+    const boundedIndex = Math.min(periods.length - 1, Math.max(0, targetIndex));
+    const boundedRatio = Math.min(1, Math.max(0, ratio));
+    const travel = Math.max(0, rail.clientHeight - marker.offsetHeight);
+    const markerY = boundedRatio * travel;
+    const labelY = boundedRatio * rail.clientHeight;
+
+    marker.style.transform = `translate3d(0, ${markerY}px, 0)`;
+    labelPosition.style.transform = `translate3d(0, ${labelY}px, 0)`;
+    label.textContent = formatCaptureMonth(periods[boundedIndex].month, locale);
+    previewIndexRef = boundedIndex;
+  };
+
+  const updateVisual = (index: number, periods = props.periods) => {
+    if (periods.length === 0) {
+      return;
+    }
+    const boundedIndex = Math.min(periods.length - 1, Math.max(0, index));
+    const ratio = periods.length === 1 ? 0 : boundedIndex / (periods.length - 1);
+    positionIndicators(ratio, boundedIndex, periods);
+  };
+
+  createEffect(
+    () => [activeIndex(), props.periods] as const,
+    ([index, periods]) => {
+      if (activePointerIdRef === null) {
+        updateVisual(index, periods);
+      }
+    },
+  );
+
+  onSettled(() => {
+    const rail = railRef;
     if (!rail || typeof ResizeObserver !== "function") {
       return undefined;
     }
     const observer = new ResizeObserver(() => {
-      if (activePointerIdRef.current === null) {
-        updateVisual(previewIndexRef.current);
+      if (activePointerIdRef === null) {
+        updateVisual(previewIndexRef);
       }
     });
     observer.observe(rail);
     return () => observer.disconnect();
-  }, [updateVisual]);
-
-  if (periods.length < 2) {
-    return null;
-  }
+  });
 
   const isPointerCaptured = (element: HTMLElement, pointerId: number): boolean =>
-    activePointerIdRef.current === pointerId ||
+    activePointerIdRef === pointerId ||
     (typeof element.hasPointerCapture === "function" && element.hasPointerCapture(pointerId));
 
-  const updateContinuouslyFromPointer = (event: PointerEvent<HTMLDivElement>) => {
+  const updateContinuouslyFromPointer = (
+    event: PointerEvent & { currentTarget: HTMLDivElement },
+  ) => {
     const ratio = pointerRatioFromElement(event.currentTarget, event.clientY);
-    const targetIndex = Math.round(ratio * (periods.length - 1));
+    const targetIndex = Math.round(ratio * (props.periods.length - 1));
     positionIndicators(ratio, targetIndex);
   };
 
-  const updateFromPointer = (event: PointerEvent<HTMLDivElement>) => {
-    updateVisual(periodIndexFromPointer(event.currentTarget, event.clientY, periods.length));
+  const updateFromPointer = (event: PointerEvent & { currentTarget: HTMLDivElement }) => {
+    updateVisual(periodIndexFromPointer(event.currentTarget, event.clientY, props.periods.length));
   };
 
-  const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
+  const handlePointerDown = (event: PointerEvent & { currentTarget: HTMLDivElement }) => {
     if (event.button !== 0) {
       return;
     }
     event.preventDefault();
-    activePointerIdRef.current = event.pointerId;
+    activePointerIdRef = event.pointerId;
     if (typeof event.currentTarget.setPointerCapture === "function") {
       try {
         event.currentTarget.setPointerCapture(event.pointerId);
@@ -169,7 +159,7 @@ export function PhotoTimeRail({ periods, activeMonth, onSelect }: PhotoTimeRailP
     updateContinuouslyFromPointer(event);
   };
 
-  const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
+  const handlePointerMove = (event: PointerEvent & { currentTarget: HTMLDivElement }) => {
     if (isPointerCaptured(event.currentTarget, event.pointerId)) {
       updateContinuouslyFromPointer(event);
     } else if (event.pointerType === "mouse") {
@@ -177,38 +167,42 @@ export function PhotoTimeRail({ periods, activeMonth, onSelect }: PhotoTimeRailP
     }
   };
 
-  const handlePointerLeave = (event: PointerEvent<HTMLDivElement>) => {
+  const handlePointerLeave = (event: PointerEvent & { currentTarget: HTMLDivElement }) => {
     if (!isPointerCaptured(event.currentTarget, event.pointerId)) {
-      updateVisual(activeIndex);
+      updateVisual(activeIndex());
     }
   };
 
-  const handlePointerUp = (event: PointerEvent<HTMLDivElement>) => {
+  const handlePointerUp = (event: PointerEvent & { currentTarget: HTMLDivElement }) => {
     if (!isPointerCaptured(event.currentTarget, event.pointerId)) {
       return;
     }
-    activePointerIdRef.current = null;
-    const targetIndex = periodIndexFromPointer(event.currentTarget, event.clientY, periods.length);
+    activePointerIdRef = null;
+    const targetIndex = periodIndexFromPointer(
+      event.currentTarget,
+      event.clientY,
+      props.periods.length,
+    );
     releasePointerCaptureSafely(event.currentTarget, event.pointerId);
     delete event.currentTarget.dataset.dragging;
     // Flush style so `transition-none` clears before snapping the thumb to the target tick.
     event.currentTarget.getBoundingClientRect();
     updateVisual(targetIndex);
-    onSelect(periods[targetIndex].month);
+    props.onSelect(props.periods[targetIndex].month);
   };
 
-  const handlePointerCancel = (event: PointerEvent<HTMLDivElement>) => {
-    if (activePointerIdRef.current === event.pointerId) {
-      activePointerIdRef.current = null;
+  const handlePointerCancel = (event: PointerEvent & { currentTarget: HTMLDivElement }) => {
+    if (activePointerIdRef === event.pointerId) {
+      activePointerIdRef = null;
     }
     releasePointerCaptureSafely(event.currentTarget, event.pointerId);
     delete event.currentTarget.dataset.dragging;
     event.currentTarget.getBoundingClientRect();
-    updateVisual(activeIndex);
+    updateVisual(activeIndex());
   };
 
-  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    let nextIndex = activeIndex;
+  const handleKeyDown = (event: KeyboardEvent & { currentTarget: HTMLDivElement }) => {
+    let nextIndex = activeIndex();
     if (event.key === "ArrowUp") {
       nextIndex -= 1;
     } else if (event.key === "ArrowDown") {
@@ -220,41 +214,45 @@ export function PhotoTimeRail({ periods, activeMonth, onSelect }: PhotoTimeRailP
     } else if (event.key === "Home") {
       nextIndex = 0;
     } else if (event.key === "End") {
-      nextIndex = periods.length - 1;
+      nextIndex = props.periods.length - 1;
     } else {
       return;
     }
 
     event.preventDefault();
-    const boundedIndex = Math.min(periods.length - 1, Math.max(0, nextIndex));
+    const boundedIndex = Math.min(props.periods.length - 1, Math.max(0, nextIndex));
     updateVisual(boundedIndex);
-    onSelect(periods[boundedIndex].month);
+    props.onSelect(props.periods[boundedIndex].month);
   };
 
   // 月份按新到旧排列；取反让 ArrowUp（更新的月份）对应更大的 aria-valuenow
-  const ariaValue = periods.length - 1 - activeIndex;
-  const yearMarkers = periods.filter(
-    (period, index) =>
-      index === 0 || periods[index - 1].month.slice(0, 4) !== period.month.slice(0, 4),
+  const ariaValue = createMemo(() => props.periods.length - 1 - activeIndex());
+  const yearMarkers = createMemo(() =>
+    props.periods.filter(
+      (period, index) =>
+        index === 0 || props.periods[index - 1].month.slice(0, 4) !== period.month.slice(0, 4),
+    ),
   );
 
   return (
     <aside
       aria-label={t.timeline}
-      className="pointer-events-none fixed bottom-6 right-1 top-24 z-10 flex w-8 justify-center md:right-3 md:w-12 lg:right-5"
+      class="pointer-events-none fixed bottom-6 right-1 top-24 z-10 flex w-8 justify-center md:right-3 md:w-12 lg:right-5"
     >
       <div
-        ref={railRef}
+        ref={(el) => {
+          railRef = el;
+        }}
         role="slider"
-        tabIndex={0}
+        tabindex={0}
         aria-label={t.jumpToMonth}
         aria-orientation="vertical"
         aria-valuemin={0}
-        aria-valuemax={periods.length - 1}
-        aria-valuenow={ariaValue}
-        aria-valuetext={formatCaptureMonth(periods[activeIndex].month, locale)}
-        data-revealed={scrolling ? "true" : undefined}
-        className="group pointer-events-auto invisible relative h-full w-7 cursor-ns-resize touch-none rounded-full opacity-0 transition-[opacity,visibility] duration-(--duration-fast) ease-(--ease-smooth-out) hover:visible hover:opacity-100 focus-visible:visible focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 data-[dragging=true]:visible data-[dragging=true]:opacity-100 data-[revealed=true]:visible data-[revealed=true]:opacity-100 pointer-coarse:pointer-events-none pointer-coarse:data-[dragging=true]:pointer-events-auto pointer-coarse:data-[revealed=true]:pointer-events-auto md:w-9"
+        aria-valuemax={props.periods.length - 1}
+        aria-valuenow={ariaValue()}
+        aria-valuetext={formatCaptureMonth(props.periods[activeIndex()].month, locale)}
+        data-revealed={scrolling() ? "true" : undefined}
+        class="group pointer-events-auto invisible relative h-full w-7 cursor-ns-resize touch-none rounded-full opacity-0 transition-[opacity,visibility] duration-(--duration-fast) ease-(--ease-smooth-out) hover:visible hover:opacity-100 focus-visible:visible focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 data-[dragging=true]:visible data-[dragging=true]:opacity-100 data-[revealed=true]:visible data-[revealed=true]:opacity-100 pointer-coarse:pointer-events-none pointer-coarse:data-[dragging=true]:pointer-events-auto pointer-coarse:data-[revealed=true]:pointer-events-auto md:w-9"
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
@@ -264,42 +262,46 @@ export function PhotoTimeRail({ periods, activeMonth, onSelect }: PhotoTimeRailP
       >
         <span
           aria-hidden="true"
-          className="absolute bottom-1 left-1/2 top-1 w-px -translate-x-1/2 bg-ink-300"
+          class="absolute bottom-1 left-1/2 top-1 w-px -translate-x-1/2 bg-ink-300"
         />
-        {periods.map((period, index) => (
+        {props.periods.map((_, index) => (
           <span
-            key={period.month}
             aria-hidden="true"
-            className="absolute left-1/2 h-px w-1.5 -translate-x-1/2 bg-ink-400"
-            style={{ top: `${(index / (periods.length - 1)) * 100}%` }}
+            class="absolute left-1/2 h-px w-1.5 -translate-x-1/2 bg-ink-400"
+            style={{ top: `${(index / (props.periods.length - 1)) * 100}%` }}
           />
         ))}
-        {yearMarkers.map((period) => {
-          const index = periods.indexOf(period);
+        {yearMarkers().map((period) => {
+          const index = props.periods.indexOf(period);
           return (
             <span
-              key={period.month}
               aria-hidden="true"
-              className="absolute right-6 hidden -translate-y-1/2 rounded-full border border-line bg-paper/90 px-1.5 py-0.5 font-mono text-[0.6rem] text-ink-500 shadow-sm backdrop-blur-sm md:block"
-              style={{ top: `${(index / (periods.length - 1)) * 100}%` }}
+              class="absolute right-6 hidden -translate-y-1/2 rounded-full border border-line bg-paper/90 px-1.5 py-0.5 font-mono text-[0.6rem] text-ink-500 shadow-sm backdrop-blur-sm md:block"
+              style={{ top: `${(index / (props.periods.length - 1)) * 100}%` }}
             >
               {period.month.slice(0, 4)}
             </span>
           );
         })}
         <span
-          ref={markerRef}
+          ref={(el) => {
+            markerRef = el;
+          }}
           aria-hidden="true"
-          className="absolute left-1/2 top-0 h-3 w-3 -translate-x-1/2 rounded-full border-2 border-paper bg-accent shadow-sm transition-transform duration-(--duration-quick) ease-(--ease-smooth-out) will-change-transform group-data-[dragging=true]:transition-none motion-reduce:transition-none"
+          class="absolute left-1/2 top-0 h-3 w-3 -translate-x-1/2 rounded-full border-2 border-paper bg-accent shadow-sm transition-transform duration-(--duration-quick) ease-(--ease-smooth-out) will-change-transform group-data-[dragging=true]:transition-none motion-reduce:transition-none"
         />
         <span
-          ref={labelPositionRef}
+          ref={(el) => {
+            labelPositionRef = el;
+          }}
           aria-hidden="true"
-          className="absolute right-full top-0 mr-2 opacity-0 transition-[transform,opacity] duration-(--duration-quick) ease-(--ease-smooth-out) group-focus-within:opacity-100 group-hover:opacity-100 group-data-[dragging=true]:opacity-100 group-data-[dragging=true]:transition-opacity group-data-[revealed=true]:opacity-100 motion-reduce:transition-opacity"
+          class="absolute right-full top-0 mr-2 opacity-0 transition-[transform,opacity] duration-(--duration-quick) ease-(--ease-smooth-out) group-focus-within:opacity-100 group-hover:opacity-100 group-data-[dragging=true]:opacity-100 group-data-[dragging=true]:transition-opacity group-data-[revealed=true]:opacity-100 motion-reduce:transition-opacity"
         >
           <span
-            ref={labelRef}
-            className="block -translate-y-1/2 whitespace-nowrap rounded-full border border-line bg-paper/95 px-2.5 py-1 font-mono text-[0.65rem] text-ink-700 shadow-sm backdrop-blur"
+            ref={(el) => {
+              labelRef = el;
+            }}
+            class="block -translate-y-1/2 whitespace-nowrap rounded-full border border-line bg-paper/95 px-2.5 py-1 font-mono text-[0.65rem] text-ink-700 shadow-sm backdrop-blur"
           />
         </span>
       </div>

@@ -1,5 +1,5 @@
 ---
-import { X } from "@phosphor-icons/react/ssr";
+import X from "@phosphor-icons/core/regular/x.svg";
 
 type Props = { id: string; title: string; closeLabel: string };
 const { id, title, closeLabel } = Astro.props;
@@ -9,7 +9,7 @@ const { id, title, closeLabel } = Astro.props;
   <header>
     <h2 id={`${id}-title`}>{title}</h2>
     <button type="button" aria-label={closeLabel} data-close-sheet>
-      <X size={20} aria-hidden="true" />
+      <X width={20} height={20} aria-hidden="true" />
     </button>
   </header>
   <div class="sheet-body" data-scroll-fade-y={id === "post-contents" ? "" : undefined}>

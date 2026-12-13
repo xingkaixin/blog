@@ -1,10 +1,9 @@
 // @vitest-environment happy-dom
 
-import { act } from "react";
+import { flush } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 beforeEach(() => {
-  globalThis.IS_REACT_ACT_ENVIRONMENT = true;
   vi.resetModules();
   vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("[]"));
   vi.spyOn(console, "error").mockImplementation(() => {});
@@ -12,8 +11,9 @@ beforeEach(() => {
     '<div data-search-root><div data-search-error role="alert" hidden>搜索暂时无法加载</div></div>';
 });
 
-afterEach(async () => {
-  await act(async () => document.dispatchEvent(new Event("astro:before-swap")));
+afterEach(() => {
+  document.dispatchEvent(new Event("astro:before-swap"));
+  flush();
   document.body.replaceChildren();
   vi.doUnmock("@/components/search-dialog-entry");
   vi.restoreAllMocks();
@@ -30,14 +30,14 @@ describe("search launcher recovery", () => {
     });
     const { openSearch } = await import("./search-launcher");
     const error = document.querySelector<HTMLElement>("[data-search-error]")!;
-    await act(async () => {
-      await expect(openSearch()).resolves.toBeUndefined();
-    });
+    await expect(openSearch()).resolves.toBeUndefined();
+    flush();
     expect(error.hidden).toBe(false);
 
     downloadFails = false;
-    await act(async () => openSearch());
-    expect(document.querySelectorAll('[role="dialog"]')).toHaveLength(1);
+    await openSearch();
+    flush();
+    expect(document.querySelectorAll("dialog[open]")).toHaveLength(1);
     expect(document.querySelector("[data-search-error]")).toBeNull();
   });
 });

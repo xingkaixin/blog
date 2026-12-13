@@ -1,5 +1,8 @@
 ---
-import { ArrowUpRight, Camera, CaretLeft, CaretRight } from "@phosphor-icons/react/ssr";
+import ArrowUpRight from "@phosphor-icons/core/regular/arrow-up-right.svg";
+import Camera from "@phosphor-icons/core/regular/camera.svg";
+import CaretLeft from "@phosphor-icons/core/regular/caret-left.svg";
+import CaretRight from "@phosphor-icons/core/regular/caret-right.svg";
 import { localeFromPath } from "@/lib/i18n";
 import { homeMessages } from "@/lib/messages/home";
 
@@ -32,16 +35,16 @@ const formattedKm = (km: number) => km.toLocaleString(locale === "en" ? "en-US" 
   data-scenes={JSON.stringify(scenes)}
 >
   <button type="button" class="ticket-route-btn" data-previous aria-label={t.travel.previous}>
-    <CaretLeft size={16} aria-hidden="true" />
+    <CaretLeft width={16} height={16} aria-hidden="true" />
   </button>
   <a class="ticket-link" data-ticket-link href={first.albumHref} title={`${t.travel.routePrefix} ${first.name} · ${formattedKm(first.km)} km · 1/${scenes.length}`}>
-    <Camera size={17} aria-hidden="true" />
+    <Camera width={17} height={17} aria-hidden="true" />
     <b data-ticket-route>{first.name}</b>
     <span>{t.travel.openRoll}</span>
-    <ArrowUpRight size={14} aria-hidden="true" />
+    <ArrowUpRight width={14} height={14} aria-hidden="true" />
   </a>
   <button type="button" class="ticket-route-btn" aria-label={t.travel.windowAction}>
-    <CaretRight size={16} aria-hidden="true" />
+    <CaretRight width={16} height={16} aria-hidden="true" />
   </button>
 </travel-window>
 

@@ -1,9 +1,10 @@
-import { CaretLeftIcon } from "@phosphor-icons/react/dist/csr/CaretLeft";
-import { CaretRightIcon } from "@phosphor-icons/react/dist/csr/CaretRight";
-import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import CaretLeftSvg from "@phosphor-icons/core/regular/caret-left.svg?raw";
+import CaretRightSvg from "@phosphor-icons/core/regular/caret-right.svg?raw";
+import { createMemo, createEffect, createSignal } from "solid-js";
 import { PhotoArchiveHeader } from "@/components/photo-overview";
 import { PhotoPeriodSection } from "@/components/photo-period";
 import { PhotoTimeRail } from "@/components/photo-time-rail";
+import { Icon } from "@/components/ui/icon";
 import { usePhotoMessages } from "@/hooks/use-photo-messages";
 import { photoBackgroundStyle } from "@/lib/photo-background";
 import type { PhotoMonthCatalog, PhotoPeriod, PhotoRecord } from "@/lib/photo-catalog";
@@ -22,7 +23,7 @@ type PhotoTimelineProps = {
   monthCatalogs: Record<string, PhotoMonthCatalog>;
   monthErrors: Record<string, string>;
   activeMonth: string;
-  wallRef: RefObject<HTMLDivElement | null>;
+  wallRef: { current: HTMLDivElement | null };
   previousView?: "overview" | "timeline" | null;
   showRail?: boolean;
   isLeaving?: boolean;
@@ -34,214 +35,205 @@ type PhotoTimelineProps = {
   onJumpMonth: (month: string) => void;
 };
 
-export function PhotoTimeline({
-  baseUrl,
-  model,
-  monthCatalogs,
-  monthErrors,
-  activeMonth,
-  wallRef,
-  previousView = null,
-  showRail = true,
-  isLeaving = false,
-  onReturn,
-  onSelectAlbum,
-  onLoadMonth,
-  onRetryMonth,
-  onOpenPhoto,
-  onJumpMonth,
-}: PhotoTimelineProps) {
+export function PhotoTimeline(props: PhotoTimelineProps) {
   const t = usePhotoMessages();
-  const [containerWidth, setContainerWidth] = useState(0);
-  const {
-    selectedAlbumId,
-    selectedAlbum,
-    albums,
-    visiblePeriods,
-    allPhotoCount,
-    totalPhotoCount,
-    timelineRange,
-  } = model;
-  const albumTitles = new Map(albums.map((album) => [album.id, album.title]));
-  const selectedRoll = albums.findIndex((album) => album.id === selectedAlbumId) + 1;
-  const albumShellRef = useRef<HTMLDivElement | null>(null);
+  const [containerWidth, setContainerWidth] = createSignal(0);
+
+  const albumTitles = createMemo(
+    () => new Map(props.model.albums.map((album) => [album.id, album.title])),
+  );
+  const selectedRoll = createMemo(
+    () => props.model.albums.findIndex((album) => album.id === props.model.selectedAlbumId) + 1,
+  );
+  let albumShellRef: HTMLDivElement | null = null;
   const {
     trackRef: albumTrackRef,
     pillRef: albumPillRef,
     registerButton: registerAlbumChip,
     ready: albumPillReady,
-  } = useSlidingPill<string>(selectedAlbumId ?? ALL_ALBUMS_KEY, {
-    enabled: !isLeaving,
+  } = useSlidingPill<string>(() => props.model.selectedAlbumId ?? ALL_ALBUMS_KEY, {
+    enabled: !(props.isLeaving ?? false),
   });
 
-  useEffect(() => {
-    const track = albumTrackRef.current;
-    if (!track) {
-      return undefined;
-    }
-    const handle = attachScrollFade(track, { axis: "x", shell: albumShellRef.current });
-    return () => handle.destroy();
-  }, [albumTrackRef, albums.length]);
-
-  useEffect(() => {
-    const track = albumTrackRef.current;
-    const pressed = track?.querySelector<HTMLElement>('[aria-pressed="true"]');
-    if (track && pressed) {
-      keepItemClearOfFade(track, pressed);
-    }
-  }, [albumTrackRef, selectedAlbumId]);
-
-  useLayoutEffect(() => {
-    const wall = wallRef.current;
-    if (!wall) {
-      return undefined;
-    }
-
-    const updateWidth = (width: number) => {
-      const roundedWidth = Math.round(width);
-      setContainerWidth((current) =>
-        Math.abs(current - roundedWidth) >= 2 ? roundedWidth : current,
-      );
-    };
-
-    const style = window.getComputedStyle(wall);
-    updateWidth(
-      wall.clientWidth -
-        (parseFloat(style.paddingLeft) || 0) -
-        (parseFloat(style.paddingRight) || 0),
-    );
-    const observer = new ResizeObserver((entries) => {
-      const width = entries[0]?.contentRect.width;
-      if (width !== undefined) {
-        updateWidth(width);
+  createEffect(
+    () => [props.model.albums.length],
+    () => {
+      const track = albumTrackRef.current;
+      if (!track) {
+        return undefined;
       }
-    });
-    observer.observe(wall);
-    return () => observer.disconnect();
-  }, [wallRef]);
+      const handle = attachScrollFade(track, { axis: "x", shell: albumShellRef });
+      return () => handle.destroy();
+    },
+  );
+
+  createEffect(
+    () => [props.model.selectedAlbumId],
+    () => {
+      const track = albumTrackRef.current;
+      const pressed = track?.querySelector<HTMLElement>('[aria-pressed="true"]');
+      if (track && pressed) {
+        keepItemClearOfFade(track, pressed);
+      }
+    },
+  );
+
+  createEffect(
+    () => [props.wallRef],
+    () => {
+      const wall = props.wallRef.current;
+      if (!wall) {
+        return undefined;
+      }
+
+      const updateWidth = (width: number) => {
+        const roundedWidth = Math.round(width);
+        setContainerWidth((current) =>
+          Math.abs(current - roundedWidth) >= 2 ? roundedWidth : current,
+        );
+      };
+
+      const style = window.getComputedStyle(wall);
+      updateWidth(
+        wall.clientWidth -
+          (parseFloat(style.paddingLeft) || 0) -
+          (parseFloat(style.paddingRight) || 0),
+      );
+      const observer = new ResizeObserver((entries) => {
+        const width = entries[0]?.contentRect.width;
+        if (width !== undefined) {
+          updateWidth(width);
+        }
+      });
+      observer.observe(wall);
+      return () => observer.disconnect();
+    },
+  );
 
   return (
     <>
-      <div className="mx-auto max-w-340 px-4 pt-4 sm:px-6 sm:pt-10 lg:px-10">
-        {selectedAlbum ? (
+      <div class="mx-auto max-w-340 px-4 pt-4 sm:px-6 sm:pt-10 lg:px-10">
+        {props.model.selectedAlbum ? (
           <>
-            <nav
-              aria-label={t.breadcrumb}
-              className="flex items-center gap-2.5 text-sm text-ink-500"
-            >
+            <nav aria-label={t.breadcrumb} class="flex items-center gap-2.5 text-sm text-ink-500">
               <button
                 type="button"
-                onClick={onReturn}
-                className="inline-flex min-h-11 items-center rounded-[6px] transition-colors hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
+                onClick={props.onReturn}
+                class="inline-flex min-h-11 items-center rounded-[6px] transition-colors hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
               >
                 {t.backToRolls}
               </button>
-              <span aria-hidden="true" className="text-ink-300">
+              <span aria-hidden="true" class="text-ink-300">
                 /
               </span>
-              <span className="text-ink-800">{selectedAlbum.title}</span>
+              <span class="text-ink-800">{props.model.selectedAlbum.title}</span>
             </nav>
-            <header className="relative mt-2 flex h-[200px] flex-col items-center justify-center gap-3 overflow-hidden rounded-[8px] border border-line bg-surface px-4 text-center sm:mt-4 sm:h-[320px]">
+            <header class="relative mt-2 flex h-[200px] flex-col items-center justify-center gap-3 overflow-hidden rounded-[8px] border border-line bg-surface px-4 text-center sm:mt-4 sm:h-[320px]">
               <span
                 aria-hidden="true"
-                className="photo-sketch"
+                class="photo-sketch"
                 style={{
-                  ...photoBackgroundStyle(selectedAlbum.id),
-                  backgroundPosition: "center 70%",
+                  ...photoBackgroundStyle(props.model.selectedAlbum.id),
+                  "background-position": "center 70%",
                 }}
               />
-              <p className="relative font-mono text-[11px] tracking-[0.18em] text-film">
-                ROLL {String(selectedRoll).padStart(2, "0")}
+              <p class="relative font-mono text-[11px] tracking-[0.18em] text-film">
+                ROLL {String(selectedRoll()).padStart(2, "0")}
               </p>
-              <h2 className="relative font-serif text-[48px] font-black leading-none text-ink-800 sm:text-[72px]">
-                {selectedAlbum.title}
+              <h2 class="relative font-serif text-[48px] font-black leading-none text-ink-800 sm:text-[72px]">
+                {props.model.selectedAlbum.title}
               </h2>
-              <p className="relative font-mono text-xs tracking-[0.12em] text-ink-600">
-                {timelineRange && `${timelineRange} · `}
-                {t.photos(totalPhotoCount)}
+              <p class="relative font-mono text-xs tracking-[0.12em] text-ink-600">
+                {props.model.timelineRange && `${props.model.timelineRange} · `}
+                {t.photos(props.model.totalPhotoCount)}
               </p>
             </header>
           </>
         ) : (
           <PhotoArchiveHeader
             title={t.allPhotos}
-            detail={`${t.photos(totalPhotoCount)}${timelineRange ? ` · ${timelineRange}` : ""}`}
+            detail={`${t.photos(props.model.totalPhotoCount)}${props.model.timelineRange ? ` · ${props.model.timelineRange}` : ""}`}
             view="timeline"
-            previousView={previousView}
-            pillAnimationsEnabled={!isLeaving}
-            onSwitchView={onReturn}
+            previousView={props.previousView ?? null}
+            pillAnimationsEnabled={!(props.isLeaving ?? false)}
+            onSwitchView={props.onReturn}
           />
         )}
 
-        {albums.length > 0 && (
-          <div className="sticky top-[calc(var(--flight-bar)+env(safe-area-inset-top,0px))] z-10 -mx-4 mt-8 flex items-center gap-4 border-y border-line bg-paper/95 py-3 pl-4 backdrop-blur sm:-mx-6 sm:pl-6 lg:-mx-10 lg:pl-10">
+        {props.model.albums.length > 0 && (
+          <div class="sticky top-[calc(var(--flight-bar)+env(safe-area-inset-top,0px))] z-10 -mx-4 mt-8 flex items-center gap-4 border-y border-line bg-paper/95 py-3 pl-4 backdrop-blur sm:-mx-6 sm:pl-6 lg:-mx-10 lg:pl-10">
             <div
-              ref={albumShellRef}
+              ref={(el) => {
+                albumShellRef = el;
+              }}
               data-scroll-fade-shell
-              className="scroll-fade-shell min-w-0 flex-1 pr-4 sm:pr-6 lg:pr-10"
+              class="scroll-fade-shell min-w-0 flex-1 pr-4 sm:pr-6 lg:pr-10"
             >
               <button
                 type="button"
                 data-scroll-fade-prev
                 aria-label={t.scrollLeft}
-                className="scroll-fade-arrow scroll-fade-arrow-prev"
+                class="scroll-fade-arrow scroll-fade-arrow-prev"
               >
-                <CaretLeftIcon aria-hidden="true" className="h-3.5 w-3.5" />
+                <Icon svg={CaretLeftSvg} class="h-3.5 w-3.5" />
               </button>
               <div
-                ref={albumTrackRef}
+                ref={(el) => {
+                  albumTrackRef.current = el;
+                }}
                 role="group"
                 aria-label={t.filterCitiesLabel}
                 data-scroll-fade-x
                 data-scroll-fade-managed
-                className="relative isolate flex min-w-0 flex-1 gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                class="relative isolate flex min-w-0 flex-1 gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
               >
                 <span
-                  ref={albumPillRef}
+                  ref={(el) => {
+                    albumPillRef.current = el;
+                  }}
                   aria-hidden="true"
-                  className="sliding-pill absolute left-0 top-0 z-10 origin-center rounded-full bg-ink-800 opacity-0"
+                  class="sliding-pill absolute left-0 top-0 z-10 origin-center rounded-full bg-ink-800 opacity-0"
                 />
                 <button
                   ref={registerAlbumChip(ALL_ALBUMS_KEY)}
                   type="button"
-                  aria-pressed={selectedAlbumId === null}
-                  onClick={() => onSelectAlbum(null)}
-                  className={cn(
+                  aria-pressed={props.model.selectedAlbumId === null ? "true" : "false"}
+                  onClick={() => props.onSelectAlbum(null)}
+                  class={cn(
                     ALBUM_CHIP_CLASS_NAME,
-                    albumPillReady
+                    albumPillReady()
                       ? "aria-pressed:border-transparent aria-pressed:bg-transparent"
                       : "aria-pressed:border-ink-800 aria-pressed:bg-ink-800",
                   )}
                 >
-                  <span className="relative z-20">{t.all}</span>
+                  <span class="relative z-20">{t.all}</span>
                   <span
-                    className={cn(
+                    class={cn(
                       "relative z-20 font-mono text-[11px] transition-colors",
-                      selectedAlbumId === null ? "text-ink-300" : "text-ink-500",
+                      props.model.selectedAlbumId === null ? "text-ink-300" : "text-ink-500",
                     )}
                   >
-                    {allPhotoCount}
+                    {props.model.allPhotoCount}
                   </span>
                 </button>
-                {albums.map((album) => {
-                  const pressed = selectedAlbumId === album.id;
+                {props.model.albums.map((album) => {
+                  const pressed = props.model.selectedAlbumId === album.id;
                   return (
                     <button
-                      key={album.id}
                       ref={registerAlbumChip(album.id)}
                       type="button"
-                      aria-pressed={pressed}
-                      onClick={() => onSelectAlbum(album.id)}
-                      className={cn(
+                      aria-pressed={pressed ? "true" : "false"}
+                      onClick={() => props.onSelectAlbum(album.id)}
+                      class={cn(
                         ALBUM_CHIP_CLASS_NAME,
-                        albumPillReady
+                        albumPillReady()
                           ? "aria-pressed:border-transparent aria-pressed:bg-transparent"
                           : "aria-pressed:border-ink-800 aria-pressed:bg-ink-800",
                       )}
                     >
-                      <span className="relative z-20">{album.title}</span>
+                      <span class="relative z-20">{album.title}</span>
                       <span
-                        className={cn(
+                        class={cn(
                           "relative z-20 font-mono text-[11px] transition-colors",
                           pressed ? "text-ink-300" : "text-ink-500",
                         )}
@@ -256,50 +248,54 @@ export function PhotoTimeline({
                 type="button"
                 data-scroll-fade-next
                 aria-label={t.scrollRight}
-                className="scroll-fade-arrow scroll-fade-arrow-next right-4 sm:right-6 lg:right-10"
+                class="scroll-fade-arrow scroll-fade-arrow-next right-4 sm:right-6 lg:right-10"
               >
-                <CaretRightIcon aria-hidden="true" className="h-3.5 w-3.5" />
+                <Icon svg={CaretRightSvg} class="h-3.5 w-3.5" />
               </button>
             </div>
           </div>
         )}
 
         <div
-          ref={wallRef}
-          className={cn("min-w-0 py-8 sm:py-10", visiblePeriods.length > 1 && "pr-6 md:pr-12")}
+          ref={(el) => {
+            props.wallRef.current = el;
+          }}
+          class={cn(
+            "min-w-0 py-8 sm:py-10",
+            props.model.visiblePeriods.length > 1 && "pr-6 md:pr-12",
+          )}
         >
-          {visiblePeriods.length === 0 ? (
-            <div className="flex min-h-56 flex-col items-center justify-center gap-2.5 rounded-[10px] border border-dashed border-ink-200 px-6 text-center">
-              <h2 className="text-[17px] font-medium text-ink-800">
-                {selectedAlbumId ? t.emptyAlbum : t.empty}
+          {props.model.visiblePeriods.length === 0 ? (
+            <div class="flex min-h-56 flex-col items-center justify-center gap-2.5 rounded-[10px] border border-dashed border-ink-200 px-6 text-center">
+              <h2 class="text-[17px] font-medium text-ink-800">
+                {props.model.selectedAlbumId ? t.emptyAlbum : t.empty}
               </h2>
-              <p className="text-[13px] text-ink-500">{t.emptyHint}</p>
-              {selectedAlbumId && (
+              <p class="text-[13px] text-ink-500">{t.emptyHint}</p>
+              {props.model.selectedAlbumId && (
                 <button
                   type="button"
-                  onClick={onReturn}
-                  className="mt-1 min-h-10 rounded-[6px] text-[13px] font-medium text-ink-800 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
+                  onClick={props.onReturn}
+                  class="mt-1 min-h-10 rounded-[6px] text-[13px] font-medium text-ink-800 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
                 >
                   {t.backToWall}
                 </button>
               )}
             </div>
           ) : (
-            <div className="space-y-12 md:space-y-16">
-              {visiblePeriods.map((period, indexInList) => (
+            <div class="space-y-12 md:space-y-16">
+              {props.model.visiblePeriods.map((period, indexInList) => (
                 <PhotoPeriodSection
-                  key={period.month}
-                  baseUrl={baseUrl}
+                  baseUrl={props.baseUrl}
                   period={period}
-                  cities={periodCities(period, albumTitles)}
-                  monthCatalog={monthCatalogs[period.month]}
-                  albumId={selectedAlbumId}
-                  error={monthErrors[period.month]}
+                  cities={periodCities(period, albumTitles())}
+                  monthCatalog={props.monthCatalogs[period.month]}
+                  albumId={props.model.selectedAlbumId}
+                  error={props.monthErrors[period.month]}
                   eager={indexInList === 0}
-                  containerWidth={containerWidth}
-                  onVisible={onLoadMonth}
-                  onRetry={onRetryMonth}
-                  onOpenPhoto={onOpenPhoto}
+                  containerWidth={containerWidth()}
+                  onVisible={props.onLoadMonth}
+                  onRetry={props.onRetryMonth}
+                  onOpenPhoto={props.onOpenPhoto}
                 />
               ))}
             </div>
@@ -307,8 +303,12 @@ export function PhotoTimeline({
         </div>
       </div>
 
-      {showRail && visiblePeriods.length > 1 && (
-        <PhotoTimeRail periods={visiblePeriods} activeMonth={activeMonth} onSelect={onJumpMonth} />
+      {(props.showRail ?? true) && props.model.visiblePeriods.length > 1 && (
+        <PhotoTimeRail
+          periods={props.model.visiblePeriods}
+          activeMonth={props.activeMonth}
+          onSelect={props.onJumpMonth}
+        />
       )}
     </>
   );

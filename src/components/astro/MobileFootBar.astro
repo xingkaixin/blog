@@ -1,8 +1,18 @@
 ---
-import {
-  ArrowLineUp, CaretRight, DotsThree, FileText, House, Images, Info,
-  ListBullets, MoonStars, Rocket, RssSimple, Shuffle, Stamp, Sun,
-} from "@phosphor-icons/react/ssr";
+import ArrowLineUp from "@phosphor-icons/core/regular/arrow-line-up.svg";
+import CaretRight from "@phosphor-icons/core/regular/caret-right.svg";
+import DotsThree from "@phosphor-icons/core/bold/dots-three-bold.svg";
+import FileText from "@phosphor-icons/core/regular/file-text.svg";
+import House from "@phosphor-icons/core/regular/house.svg";
+import Images from "@phosphor-icons/core/regular/images.svg";
+import Info from "@phosphor-icons/core/regular/info.svg";
+import ListBullets from "@phosphor-icons/core/regular/list-bullets.svg";
+import MoonStars from "@phosphor-icons/core/regular/moon-stars.svg";
+import Rocket from "@phosphor-icons/core/regular/rocket.svg";
+import RssSimple from "@phosphor-icons/core/regular/rss-simple.svg";
+import Shuffle from "@phosphor-icons/core/regular/shuffle.svg";
+import Stamp from "@phosphor-icons/core/regular/stamp.svg";
+import Sun from "@phosphor-icons/core/regular/sun.svg";
 import PostSheet from "@/components/astro/PostSheet.astro";
 import { localizedHref, type Locale } from "@/lib/i18n";
 import { normalizeSitePath } from "@/lib/site-navigation";
@@ -27,25 +37,25 @@ const routes = [
 
 <div data-mobile-foot-bar class="post-dock">
   <nav aria-label={t.mobileNav}>
-    <a href={home}><House size={22} aria-hidden="true" />{en ? "Home" : "首页"}</a>
+    <a href={home}><House width={22} height={22} aria-hidden="true" />{en ? "Home" : "首页"}</a>
     <a href={posts} data-posts-link aria-current={currentPath === normalizeSitePath(posts) ? "page" : "true"}>
-      <FileText size={22} aria-hidden="true" />{en ? "Posts" : "文章"}
+      <FileText width={22} height={22} aria-hidden="true" />{en ? "Posts" : "文章"}
     </a>
     <button type="button" data-open-sheet aria-haspopup="dialog" aria-controls="post-more">
-      <DotsThree size={22} weight="bold" aria-hidden="true" />{more}
+      <DotsThree width={22} height={22} aria-hidden="true" />{more}
     </button>
   </nav>
   <div class="context">
     {kind === "archive" ? (
       <button type="button" data-archive-random>
-        <Shuffle size={22} aria-hidden="true" />{en ? "Random" : "随机读"}
+        <Shuffle width={22} height={22} aria-hidden="true" />{en ? "Random" : "随机读"}
       </button>
     ) : (
       <>
         {kind === "reader" && (
           <>
             <button type="button" data-open-sheet data-foot-toc aria-haspopup="dialog" aria-controls="post-contents" aria-label={t.footBar.openToc}>
-              <ListBullets size={22} aria-hidden="true" />{en ? "Contents" : "目录"}
+              <ListBullets width={22} height={22} aria-hidden="true" />{en ? "Contents" : "目录"}
             </button>
             <svg class="progress-ring" data-reading-ring viewBox="0 0 60 60" aria-hidden="true">
               <circle cx="30" cy="30" r="29" />
@@ -54,7 +64,7 @@ const routes = [
           </>
         )}
         <button type="button" data-back-to-top>
-          <ArrowLineUp size={22} aria-hidden="true" />{en ? "Top" : "回顶部"}
+          <ArrowLineUp width={22} height={22} aria-hidden="true" />{en ? "Top" : "回顶部"}
         </button>
       </>
     )}
@@ -64,20 +74,20 @@ const routes = [
 <PostSheet id="post-more" title={more} closeLabel={t.closeTools}>
   <nav class="more-links" aria-label={more}>
     {routes.map(({href, label, Icon}) => (
-      <a href={href}><Icon size={25} aria-hidden="true" />{label}</a>
+      <a href={href}><Icon width={25} height={25} aria-hidden="true" />{label}</a>
     ))}
   </nav>
   <button type="button" class="more-row" data-close-sheet data-open-stamps>
-    <Stamp size={22} aria-hidden="true" />{t.stamps.title}<CaretRight size={18} aria-hidden="true" />
+    <Stamp width={22} height={22} aria-hidden="true" />{t.stamps.title}<CaretRight width={18} height={18} aria-hidden="true" />
   </button>
   <button type="button" class="more-row" data-close-sheet data-theme-toggle>
     <span class="flex items-center gap-3.5 dark:hidden">
-      <MoonStars size={22} aria-hidden="true" />{en ? "Dark mode" : "切换到深色"}
+      <MoonStars width={22} height={22} aria-hidden="true" />{en ? "Dark mode" : "切换到深色"}
     </span>
     <span class="hidden items-center gap-3.5 dark:flex">
-      <Sun size={22} aria-hidden="true" />{en ? "Light mode" : "切换到浅色"}
+      <Sun width={22} height={22} aria-hidden="true" />{en ? "Light mode" : "切换到浅色"}
     </span>
-    <CaretRight size={18} aria-hidden="true" />
+    <CaretRight width={18} height={18} aria-hidden="true" />
   </button>
 </PostSheet>
 

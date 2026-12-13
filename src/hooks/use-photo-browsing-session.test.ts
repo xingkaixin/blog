@@ -2,8 +2,7 @@
 
 import { fileURLToPath } from "node:url";
 import type { BuildConfig } from "bun";
-import { act } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import { createRoot, createSignal, flush, merge } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type {
   PhotoCatalogIndex,
@@ -12,10 +11,6 @@ import type {
   PhotoRecord,
 } from "@/lib/photo-catalog";
 import { usePhotoBrowsingSession } from "./use-photo-browsing-session";
-
-declare global {
-  var IS_REACT_ACT_ENVIRONMENT: boolean;
-}
 
 const photo: PhotoRecord = {
   id: "0123456789abcdef0123456789abcdef",
@@ -45,31 +40,32 @@ const index: PhotoCatalogIndex = {
 type BrowsingOptions = Parameters<typeof usePhotoBrowsingSession>[0];
 type BrowsingSession = ReturnType<typeof usePhotoBrowsingSession>;
 
-let root: Root;
-let container: HTMLDivElement;
+let dispose: () => void;
 let session: BrowsingSession;
+let update: ((value: BrowsingOptions) => void) | undefined;
 
-function Harness(options: BrowsingOptions) {
-  session = usePhotoBrowsingSession(options);
-  return null;
-}
-
-async function renderSession(options: BrowsingOptions) {
-  await act(async () => root.render(<Harness {...options} />));
+function renderSession(options: BrowsingOptions) {
+  if (update) {
+    update(options);
+  } else {
+    dispose = createRoot((dispose) => {
+      const [current, set] = createSignal(options);
+      update = set;
+      session = usePhotoBrowsingSession(merge(current));
+      return dispose;
+    });
+  }
+  flush();
 }
 
 beforeEach(() => {
-  globalThis.IS_REACT_ACT_ENVIRONMENT = true;
   window.history.replaceState({}, "", "/photos/");
   vi.spyOn(window, "scrollTo").mockImplementation(() => undefined);
-  container = document.createElement("div");
-  document.body.append(container);
-  root = createRoot(container);
 });
 
-afterEach(async () => {
-  await act(async () => root.unmount());
-  container.remove();
+afterEach(() => {
+  dispose();
+  update = undefined;
   vi.restoreAllMocks();
 });
 
@@ -108,13 +104,15 @@ describe("usePhotoBrowsingSession", () => {
       resolvePhoto: async (photoId) => sparseMonths[sparseIndex.photoMonths[photoId]].photos[0],
     };
 
-    await renderSession(options);
-    await act(async () => session.openTimeline("trip"));
-    await act(async () => session.openPhoto(selected));
+    renderSession(options);
+    session.openTimeline("trip");
+    flush();
+    session.openPhoto(selected);
+    flush();
 
     const requestedMonths = requestMonth.mock.calls.map(([period]) => period.month);
     expect(requestedMonths).toEqual(["2026-08", "2026-04"]);
-    expect(session.navigation).toEqual({
+    expect(session.navigation()).toEqual({
       previous: undefined,
       next: undefined,
       position: 2,
@@ -123,21 +121,22 @@ describe("usePhotoBrowsingSession", () => {
       status: "loading",
     });
 
-    await renderSession({ ...options, months: sparseMonths });
-    expect(session.navigation).toMatchObject({
+    renderSession({ ...options, months: sparseMonths });
+    expect(session.navigation()).toMatchObject({
       previous: sparseMonths["2026-08"].photos[0],
       next: sparseMonths["2026-04"].photos[0],
       status: "ready",
     });
-    await act(async () => session.selectPhoto(session.navigation!.next!));
-    expect(session.navigation).toMatchObject({ position: 3, total: 3, next: undefined });
+    session.selectPhoto(session.navigation()!.next!);
+    flush();
+    expect(session.navigation()).toMatchObject({ position: 3, total: 3, next: undefined });
     expect(window.location.hash).toContain(`photo=${sparseMonths["2026-04"].photos[0].id}`);
   });
 
   it("coordinates view, selection, URL, and adjacent loading", async () => {
     const requestMonth = vi.fn(async () => undefined);
 
-    await renderSession({
+    renderSession({
       index,
       months: { "2026-04": months["2026-04"] },
       monthErrors: {},
@@ -145,20 +144,23 @@ describe("usePhotoBrowsingSession", () => {
       retryMonth: vi.fn(),
       resolvePhoto: vi.fn().mockResolvedValue(photo),
     });
-    await act(async () => session.openTimeline("trip"));
-    expect(session.view).toEqual({ mode: "timeline", albumId: "trip" });
+    session.openTimeline("trip");
+    flush();
+    expect(session.view()).toEqual({ mode: "timeline", albumId: "trip" });
     expect(window.location.hash).toBe("#album=trip");
 
-    await act(async () => session.openPhoto(photo));
-    expect(session.selectedPhoto).toEqual(photo);
+    session.openPhoto(photo);
+    flush();
+    expect(session.selectedPhoto()).toEqual(photo);
     expect(window.location.hash).toBe(`#album=trip&photo=${photo.id}`);
     expect(requestMonth).toHaveBeenCalledWith(periods[0]);
     expect(requestMonth).toHaveBeenCalledWith(periods[2]);
 
-    await act(async () => session.returnToOverview());
-    expect(session.view).toEqual({ mode: "overview" });
-    expect(session.selectedPhoto).toBeNull();
-    expect(session.displayPhoto).toEqual(photo);
+    session.returnToOverview();
+    flush();
+    expect(session.view()).toEqual({ mode: "overview" });
+    expect(session.selectedPhoto()).toBeNull();
+    expect(session.displayPhoto()).toEqual(photo);
     expect(window.location.hash).toBe("");
   });
 
@@ -176,33 +178,34 @@ describe("usePhotoBrowsingSession", () => {
         retryMonth: vi.fn(),
         resolvePhoto: vi.fn().mockResolvedValue(photo),
       };
-      await renderSession(options);
-      await act(async () => session.openTimeline("trip"));
-      await act(async () => session.openPhoto(photo));
+      renderSession(options);
+      session.openTimeline("trip");
+      flush();
+      session.openPhoto(photo);
+      flush();
       await travel(() => session.closePhoto(), "#album=trip");
       expect(fetchPage).not.toHaveBeenCalled();
-      expect(session.selectedPhoto).toBeNull();
-      expect(session.view).toEqual({ mode: "timeline", albumId: "trip" });
+      expect(session.selectedPhoto()).toBeNull();
+      expect(session.view()).toEqual({ mode: "timeline", albumId: "trip" });
 
       await travel(() => history.forward(), `#album=trip&photo=${photo.id}`);
-      expect(session.selectedPhoto).toEqual(photo);
-      await renderSession({ ...options, index: null });
+      await vi.waitFor(() => expect(session.selectedPhoto()).toEqual(photo));
+      renderSession({ ...options, index: null });
       await travel(() => history.back(), "#album=trip");
-      await renderSession(options);
-      expect(session.view).toEqual({ mode: "timeline", albumId: "trip" });
+      renderSession(options);
+      expect(session.view()).toEqual({ mode: "timeline", albumId: "trip" });
       await travel(() => history.back(), "");
-      expect(session.view).toEqual({ mode: "overview" });
+      expect(session.view()).toEqual({ mode: "overview" });
       expect(fetchPage).not.toHaveBeenCalled();
 
-      await act(async () => {
-        history.back();
-        await vi.waitFor(() => expect(window.location.pathname).toBe("/about/"));
-      });
+      history.back();
+      await vi.waitFor(() => expect(window.location.pathname).toBe("/about/"));
+      flush();
       expect(fetchPage).toHaveBeenCalledTimes(1);
       expect(fetchPage.mock.calls[0][0]).toBe(`${window.location.origin}/about/`);
-      expect(session.view).toEqual({ mode: "overview" });
+      expect(session.view()).toEqual({ mode: "overview" });
 
-      await act(async () => root.render(null));
+      dispose();
       fetchPage.mockClear();
       window.history.replaceState({ index: 1, scrollX: 0, scrollY: 0 }, "", "/photos/");
       window.dispatchEvent(new PopStateEvent("popstate", { state: history.state }));
@@ -235,16 +238,6 @@ describe("usePhotoBrowsingSession", () => {
     window.history.pushState({ index: 1, scrollX: 0, scrollY: 0 }, "", "/photos/#album=trip");
     const removeRouter = await installAstroRouter();
     const fetchPage = vi.spyOn(window, "fetch").mockImplementation(() => new Promise(() => {}));
-    const observedViews: BrowsingSession["view"][] = [];
-
-    function ObservedHarness(options: BrowsingOptions) {
-      session = usePhotoBrowsingSession(options);
-      if (options.index) {
-        observedViews.push(session.view);
-      }
-      return null;
-    }
-
     try {
       const options: BrowsingOptions = {
         index,
@@ -254,23 +247,23 @@ describe("usePhotoBrowsingSession", () => {
         retryMonth: vi.fn(),
         resolvePhoto: vi.fn().mockResolvedValue(photo),
       };
-      await act(async () => root.render(<ObservedHarness {...options} index={null} />));
-      await act(async () => root.render(<ObservedHarness {...options} />));
-      expect(observedViews[0]).toEqual({ mode: "timeline", albumId: "trip" });
+      renderSession({ ...options, index: null });
+      renderSession(options);
+      expect(session.view()).toEqual({ mode: "timeline", albumId: "trip" });
 
-      await act(async () => session.openPhoto(photo));
+      session.openPhoto(photo);
+      flush();
       await travel(() => session.closePhoto(), "#album=trip");
       expect(fetchPage).not.toHaveBeenCalled();
-      expect(session.selectedPhoto).toBeNull();
+      expect(session.selectedPhoto()).toBeNull();
 
-      await act(async () => {
-        history.back();
-        await vi.waitFor(() => expect(window.location.pathname).toBe("/about/"));
-      });
+      history.back();
+      await vi.waitFor(() => expect(window.location.pathname).toBe("/about/"));
+      flush();
       expect(fetchPage).toHaveBeenCalledTimes(1);
       expect(fetchPage.mock.calls[0][0]).toBe(`${window.location.origin}/about/`);
 
-      await act(async () => root.render(null));
+      dispose();
       expect(samePageController.consume).toBeNull();
     } finally {
       removeRouter();
@@ -281,10 +274,9 @@ describe("usePhotoBrowsingSession", () => {
 });
 
 async function travel(action: () => void, hash: string) {
-  await act(async () => {
-    action();
-    await vi.waitFor(() => expect(window.location.hash).toBe(hash));
-  });
+  action();
+  await vi.waitFor(() => expect(window.location.hash).toBe(hash));
+  flush();
 }
 
 async function installAstroRouter(): Promise<() => void> {

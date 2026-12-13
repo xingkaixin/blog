@@ -1,49 +1,123 @@
-import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
-import type { ComponentProps, CSSProperties } from "react";
+import type { JSX } from "@solidjs/web";
+import { createEffect, createSignal, onSettled, Show } from "solid-js";
 import { cn } from "@/lib/utils";
 
-export const Dialog = DialogPrimitive.Root;
-
-type DialogContentProps = ComponentProps<typeof DialogPrimitive.Popup> & {
-  title?: string;
-  description?: string;
-  backdropClassName?: string;
-  backdropStyle?: CSSProperties;
+type DialogProps = {
+  open: boolean;
+  title: string;
+  description: string;
+  class: string;
+  style: JSX.CSSProperties;
+  backdropClassName: string;
+  popupRef: (element: HTMLDivElement | null) => void;
+  onDismiss: (reason: "outside" | "escape") => void;
+  onCloseComplete?: () => void;
+  finalFocus: () => HTMLElement | null | undefined;
+  onKeyDown?: JSX.EventHandler<HTMLDivElement, KeyboardEvent>;
+  searchSource?: "pointer" | "keyboard";
+  children: JSX.Element;
 };
 
-export function DialogContent({
-  className,
-  children,
-  title,
-  description,
-  backdropClassName,
-  backdropStyle,
-  ...props
-}: DialogContentProps) {
+export function Dialog(props: DialogProps) {
+  let dialog!: HTMLDialogElement;
+  let popup!: HTMLDivElement;
+  let backdrop!: HTMLDivElement;
+  const [mounted, setMounted] = createSignal(false);
+
+  createEffect(
+    () => props.open,
+    (open) => {
+      if (open) {
+        setMounted(true);
+        return;
+      }
+      if (!dialog?.open) {
+        return;
+      }
+      popup.setAttribute("data-ending-style", "");
+      backdrop.setAttribute("data-ending-style", "");
+      const finish = () => {
+        if (props.open || !dialog.open) {
+          return;
+        }
+        const target = props.finalFocus();
+        dialog.close();
+        target?.focus({ preventScroll: true });
+        props.popupRef(null);
+        setMounted(false);
+        props.onCloseComplete?.();
+      };
+      const animations =
+        dialog
+          .getAnimations?.({ subtree: true })
+          .filter((a) => a.effect?.getTiming().iterations !== Infinity) ?? [];
+      if (animations.length) {
+        void Promise.allSettled(animations.map((a) => a.finished)).then(finish);
+      } else {
+        finish();
+      }
+    },
+  );
+
+  createEffect(
+    () => mounted() && props.open,
+    (open) => {
+      if (!open) {
+        return undefined;
+      }
+      popup.removeAttribute("data-ending-style");
+      backdrop.removeAttribute("data-ending-style");
+      popup.setAttribute("data-starting-style", "");
+      backdrop.setAttribute("data-starting-style", "");
+      dialog.showModal();
+      props.popupRef(popup);
+      const frame = requestAnimationFrame(() => {
+        popup.getBoundingClientRect();
+        popup.removeAttribute("data-starting-style");
+        backdrop.removeAttribute("data-starting-style");
+      });
+      return () => cancelAnimationFrame(frame);
+    },
+  );
+
+  onSettled(() => () => dialog?.close());
   return (
-    <DialogPrimitive.Portal>
-      <DialogPrimitive.Backdrop
-        style={backdropStyle}
-        className={cn(
-          "dialog-backdrop fixed inset-0 z-40 bg-black/40 backdrop-blur-sm",
-          backdropClassName,
-        )}
-      />
-      <DialogPrimitive.Popup
-        className={cn(
-          "dialog-popup fixed left-1/2 top-1/2 z-50 max-h-[min(88dvh,780px)] w-[min(92vw,840px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto overscroll-contain rounded-[16px] border border-line bg-surface p-5 shadow-[0_30px_80px_-42px_rgba(0,0,0,0.5)]",
-          className,
-        )}
-        {...props}
+    <Show when={mounted()}>
+      <dialog
+        ref={(el) => {
+          dialog = el;
+        }}
+        class="site-dialog fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-visible border-0 bg-transparent p-0 text-inherit backdrop:bg-transparent"
+        aria-label={props.title}
+        aria-description={props.description}
+        onCancel={(event) => {
+          event.preventDefault();
+          props.onDismiss("escape");
+        }}
       >
-        {title && <DialogPrimitive.Title className="sr-only">{title}</DialogPrimitive.Title>}
-        {description && (
-          <DialogPrimitive.Description className="sr-only">
-            {description}
-          </DialogPrimitive.Description>
-        )}
-        {children}
-      </DialogPrimitive.Popup>
-    </DialogPrimitive.Portal>
+        <div
+          ref={(el) => {
+            backdrop = el;
+          }}
+          class={cn(
+            "dialog-backdrop fixed inset-0 z-40 bg-black/40 backdrop-blur-sm",
+            props.backdropClassName,
+          )}
+          onClick={() => props.onDismiss("outside")}
+        />
+        <div
+          ref={(el) => {
+            popup = el;
+          }}
+          class={cn("dialog-popup z-50 overscroll-contain", props.class)}
+          style={props.style}
+          data-command-palette={props.searchSource ? "" : undefined}
+          data-search-source={props.searchSource}
+          onKeyDown={props.onKeyDown}
+        >
+          {props.children}
+        </div>
+      </dialog>
+    </Show>
   );
 }
