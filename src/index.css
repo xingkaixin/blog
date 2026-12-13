@@ -1053,31 +1053,49 @@ html[data-nav-kind="sibling"]::view-transition-new(page-content) {
   animation: page-fade-in 180ms var(--ease-smooth-out) both;
 }
 
-html[data-nav-kind="post-shared"]::view-transition-group(page-content),
-::view-transition-group(post-title),
+[data-shared-cover] {
+  view-transition-name: post-cover;
+}
+
+html[data-nav-kind="post-shared"] {
+  --cover-duration: 280ms;
+}
+
+/* 列表的页头覆盖在插画上，正文的页头占位。让整页淡切，避免 main 上下滑动。 */
+html[data-nav-kind="post-shared"] #main-content {
+  view-transition-name: none;
+}
+
 ::view-transition-group(post-cover) {
-  animation-duration: 280ms;
-  animation-timing-function: var(--ease-smooth-out);
+  animation-duration: var(--cover-duration);
+  animation-timing-function: cubic-bezier(0.36, 0.08, 0.16, 1);
 }
 
-html[data-nav-kind="post-shared"]::view-transition-old(page-content) {
-  animation: page-fade-out 280ms var(--ease-smooth-out) both;
+html[data-nav-kind="post-shared"]::view-transition-old(root) {
+  animation: page-fade-out calc(var(--cover-duration) * 0.55) var(--ease-smooth-out) both;
 }
 
-html[data-nav-kind="post-shared"]::view-transition-new(page-content) {
-  animation: page-fade-in 280ms var(--ease-smooth-out) both;
+html[data-nav-kind="post-shared"]::view-transition-new(root) {
+  animation: page-fade-in calc(var(--cover-duration) * 0.8) var(--ease-smooth-out)
+    calc(var(--cover-duration) * 0.2) both;
+}
+
+::view-transition-image-pair(post-cover) {
+  overflow: clip;
+  border-radius: 8px;
 }
 
 ::view-transition-old(post-cover),
 ::view-transition-new(post-cover) {
+  background: white;
   height: 100%;
-  object-fit: cover;
-  overflow: clip;
+  object-fit: contain;
 }
 
-[data-post-cover-reveal],
-html[data-nav-kind="post-shared"]::view-transition-new(post-cover):only-child {
-  animation: page-fade-in 280ms var(--ease-smooth-out) both;
+/* 缩略图自带白边，裁掉过渡中的多余留白，让插画和正文封面对齐。 */
+html:has([data-post-cover][data-shared-cover])::view-transition-old(post-cover),
+html:has([data-post-thumb][data-shared-cover])::view-transition-new(post-cover) {
+  object-fit: cover;
 }
 
 ::view-transition-group(nav-active-pill) {
@@ -1108,14 +1126,8 @@ html[data-darkroom-transition]::view-transition-new(root) {
     animation-duration: 120ms;
   }
 
-  html[data-nav-kind="post-shared"]::view-transition-group(page-content),
-  html[data-nav-kind="post-shared"]::view-transition-old(page-content),
-  html[data-nav-kind="post-shared"]::view-transition-new(page-content),
-  ::view-transition-group(post-title),
-  ::view-transition-group(post-cover),
-  [data-post-cover-reveal],
-  html[data-nav-kind="post-shared"]::view-transition-new(post-cover):only-child {
-    animation-duration: 200ms;
+  html[data-nav-kind="post-shared"] {
+    --cover-duration: 200ms;
   }
 
   html[data-darkroom-transition]::view-transition-group(root),
@@ -1131,8 +1143,7 @@ html[data-darkroom-transition]::view-transition-new(root) {
     [data-astro-transition-scope],
     [data-astro-transition-persist],
     [data-nav-active-pill],
-    [data-post-title],
-    [data-post-cover],
+    [data-shared-cover],
     .nav-active-pill,
     .post-title,
     .post-cover,
@@ -1266,16 +1277,12 @@ html[data-darkroom-transition]::view-transition-new(root) {
   }
 
   html[data-nav-kind="sibling"]::view-transition-group(page-content),
-  html[data-nav-kind="post-shared"]::view-transition-group(page-content),
-  ::view-transition-group(post-title),
   ::view-transition-group(post-cover),
   ::view-transition-group(nav-active-pill) {
     animation: none;
   }
 
   html[data-nav-kind="sibling"]::view-transition-old(page-content),
-  html[data-nav-kind="post-shared"]::view-transition-old(page-content),
-  ::view-transition-old(post-title),
   ::view-transition-old(post-cover),
   ::view-transition-old(nav-active-pill),
   html[data-darkroom-transition]::view-transition-old(root) {
@@ -1283,13 +1290,9 @@ html[data-darkroom-transition]::view-transition-new(root) {
   }
 
   html[data-nav-kind="sibling"]::view-transition-new(page-content),
-  html[data-nav-kind="post-shared"]::view-transition-new(page-content),
-  ::view-transition-new(post-title),
   ::view-transition-new(post-cover),
   ::view-transition-new(nav-active-pill),
-  html[data-darkroom-transition]::view-transition-new(root),
-  [data-post-cover-reveal],
-  html[data-nav-kind="post-shared"]::view-transition-new(post-cover):only-child {
+  html[data-darkroom-transition]::view-transition-new(root) {
     animation: page-fade-in var(--duration-quick) var(--ease-smooth-out) both;
   }
 
