@@ -221,7 +221,7 @@ export function PhotoTimeline(props: PhotoTimelineProps) {
                     const pressed = () => props.model.selectedAlbumId === album().id;
                     return (
                       <button
-                        ref={registerAlbumChip(album().id)}
+                        ref={(button) => registerAlbumChip(album().id)(button)}
                         type="button"
                         aria-pressed={pressed() ? "true" : "false"}
                         onClick={() => props.onSelectAlbum(album().id)}
