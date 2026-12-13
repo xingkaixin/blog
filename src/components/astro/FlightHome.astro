@@ -110,18 +110,35 @@ const firstPost = writingItems[0];
 
       <div id="title" class="fh-title">
         <div class="fh-poster">
-          <h1>
+          <h1 aria-label={isEn ? "XingKaiXin’s Upside Down" : "行开心的颠倒世界"}>
             <span class="fh-prefix">
               {isEn ? "XingKaiXin’s" : "行开心的"}
               <svg class="fh-tips" viewBox="0 0 100 95" aria-hidden="true">
                 <path d="M17 53Q19 28 34 2Q43 0 46 11L24 56ZM43 62Q70 30 88 31Q97 32 95 43L49 68ZM54 82Q77 75 89 84Q91 91 85 94L54 88Z" />
               </svg>
             </span>
-            <span class="fh-main-title">{isEn ? "Upside Down" : "颠倒世界"}</span>
+            <span class="fh-main-title">{isEn && "Upside "}{[...(isEn ? "Down" : "颠倒世界")].map((glyph) => (
+              <span class="fh-glyph">{glyph}{glyph === "界" && (
+                <span class="fh-parts" aria-hidden="true">
+                  <svg class="fh-cap" viewBox="0 0 800 1050">
+                    <path transform="translate(0 915) scale(1 -1)" d="M153 441L197 862H657Q699 862 713.5 838.5Q728 815 725 784L689 441ZM261 686H408L418 778H271ZM488 686H632L642 778H498ZM245 525H391L400 614H254ZM471 525H615L625 614H480Z" />
+                  </svg>
+                  <svg class="fh-legs" viewBox="0 0 800 1050">
+                    <path transform="translate(0 915) scale(1 -1)" d="M353 319 347 270Q342 228 330.5 182Q319 136 294.5 89Q270 42 225 -3Q180 -48 108 -88L64 -12Q126 23 162.5 57.5Q199 92 218.5 127Q238 162 246.5 198Q255 234 260 270L263 289Q186 226 79 180L44 259Q138 299 197.5 343Q257 387 296 441H393Q354 373 297 319ZM550 441Q578 385 632 337Q686 289 756 258L719 182Q670 206 631 233.5Q592 261 562 291L531 -80H441L476 319H535Q511 348 492.5 378.5Q474 409 460 441Z" />
+                  </svg>
+                </span>
+              )}</span>
+            ))}</span>
           </h1>
           <svg class="fh-brush" viewBox="0 0 520 48" aria-hidden="true">
             <path d="M4 29 Q190 -4 495 14 L510 22 Q254 6 29 38 L2 37 L10 34Z M142 34 Q312 10 508 25 L516 29 Q279 21 139 40Z" />
           </svg>
+          <button
+            type="button"
+            class="fh-replay"
+            aria-label={isEn ? "Play a random title animation" : "随机播放标题动效"}
+            hidden
+          ></button>
         </div>
         <p>{isEn ? "I write code in Shanghai and take my camera everywhere." : "在上海写代码，也带着相机到处跑。"}</p>
       </div>
@@ -662,10 +679,68 @@ const firstPost = writingItems[0];
     -webkit-text-stroke: 0;
   }
 
-  .fh-title h1 span {
+  .fh-title h1 > span {
     display: block;
     width: max-content;
     position: relative;
+  }
+
+  .fh-glyph {
+    position: relative;
+    display: inline-block;
+  }
+
+  .fh-replay,
+  .fh-parts {
+    position: absolute;
+    inset: 0;
+  }
+
+  .fh-replay {
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+    background: none;
+    border: 0;
+  }
+
+  .fh-replay:focus-visible {
+    outline: 3px solid var(--flight-gold);
+    outline-offset: 6px;
+  }
+
+  /* 只在抛接时替换为得意黑的两段轮廓，避免不同字号下裁到相邻笔画。 */
+  .fh-parts {
+    display: none;
+    filter: drop-shadow(0.018em 0.04em 0 #074793) drop-shadow(0.012em 0.025em 0 #0035804d);
+  }
+
+  .fh-parts svg {
+    position: absolute;
+    inset: 0;
+    width: 0.8em;
+    overflow: visible;
+    fill: #fffef4;
+    stroke: #fffef4;
+    stroke-width: 19;
+    stroke-linejoin: round;
+  }
+
+  .fh-glyph[data-split] {
+    color: transparent;
+    text-shadow: none;
+  }
+
+  .fh-glyph[data-split] .fh-parts {
+    display: block;
+  }
+
+  .fh-cap {
+    transform-origin: 54% 23%;
+  }
+
+  .fh-legs {
+    transform-origin: 50% 94%;
   }
 
   .fh-prefix {
@@ -688,9 +763,11 @@ const firstPost = writingItems[0];
     top: -0.16em;
     fill: var(--flight-gold);
     transform: rotate(3deg);
+    transform-origin: 10% 86%;
   }
 
   .fh-brush {
+    transform-origin: 50% 40%;
     width: 101%;
     position: absolute;
     left: -2%;
@@ -1845,6 +1922,7 @@ const firstPost = writingItems[0];
 </style>
 
 <script>
+  import { bindFlightTitle } from "@/lib/flight-title-motion";
   import { THEME_TOGGLE_EVENT } from "@/lib/site-events";
   import { collectStamp } from "@/lib/stamps";
 
@@ -1904,6 +1982,10 @@ const firstPost = writingItems[0];
 
       if (!sky || !home || !land || !fly || !rig || !pilot || !fin) {
         return;
+      }
+
+      if (title) {
+        bindFlightTitle(title, this.dataset.locale === "en", reduce, signal);
       }
 
       // Generate deterministic-feeling starfield once
@@ -2179,6 +2261,7 @@ const firstPost = writingItems[0];
           if (title) {
             title.style.transform = `translateY(${-95 * fade}px) rotate(${-12 * fade}deg)`;
             title.style.opacity = String(1 - fade);
+            title.inert = fade === 1;
           }
           if (trail) {trail.style.opacity = String(0.74 * (1 - fade));}
           if (sunsetSun) {sunsetSun.style.opacity = String(1 - fade);}
