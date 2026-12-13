@@ -1,12 +1,12 @@
-import { useEffect, useState } from "react";
+import { createEffect, createSignal } from "solid-js";
 
 // iOS 键盘只缩小视觉视口，fixed 元素仍贴着布局视口底部，两者的差就是被键盘盖住的高度。
-export function useKeyboardInset(active: boolean): number {
-  const [inset, setInset] = useState(0);
+export function useKeyboardInset(active: () => boolean) {
+  const [inset, setInset] = createSignal(0);
 
-  useEffect(() => {
+  createEffect(active, (isActive) => {
     const viewport = window.visualViewport;
-    if (!active || !viewport) {
+    if (!isActive || !viewport) {
       setInset(0);
       return undefined;
     }
@@ -22,7 +22,7 @@ export function useKeyboardInset(active: boolean): number {
       viewport.removeEventListener("scroll", update);
       setInset(0);
     };
-  }, [active]);
+  });
 
   return inset;
 }

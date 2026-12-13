@@ -1826,3 +1826,6 @@ html[data-darkroom-transition]::view-transition-new(root) {
     }
   }
 }
+html:has(.site-dialog[open]) {
+  overflow: hidden;
+}

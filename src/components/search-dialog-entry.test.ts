@@ -1,22 +1,21 @@
 // @vitest-environment happy-dom
 
-import { act } from "react";
+import { flush } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resetSearchCache } from "@/lib/search";
-// Preloaded so the shortcut's dynamic import settles inside act().
 import "@/lib/search-launcher";
 import { installSiteShortcuts } from "@/lib/site-shortcuts";
 import { openSearchDialog } from "./search-dialog-entry";
 
 beforeEach(async () => {
-  globalThis.IS_REACT_ACT_ENVIRONMENT = true;
   resetSearchCache();
   vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("[]"));
   await import("./search-panel");
 });
 
-afterEach(async () => {
-  await act(async () => document.dispatchEvent(new Event("astro:before-swap")));
+afterEach(() => {
+  document.dispatchEvent(new Event("astro:before-swap"));
+  flush();
   document.body.replaceChildren();
   vi.restoreAllMocks();
 });
@@ -28,10 +27,9 @@ describe("search dialog entry", () => {
     document.body.append(container);
     const uninstall = installSiteShortcuts(window);
     try {
-      await act(async () => {
-        window.dispatchEvent(new KeyboardEvent("keydown", { key: "k", metaKey: true }));
-      });
-      expect(document.querySelector('[role="dialog"]')).not.toBeNull();
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "k", metaKey: true }));
+      flush();
+      await vi.waitFor(() => expect(document.querySelector("dialog[open]")).not.toBeNull());
     } finally {
       uninstall();
     }
@@ -55,15 +53,17 @@ describe("search dialog entry", () => {
       );
       const container = document.createElement("div");
       document.body.append(container);
-      await act(async () => openSearchDialog(container));
+      openSearchDialog(container);
+      flush();
+      await vi.waitFor(() => expect(document.querySelector("dialog[open]")).not.toBeNull());
       const input = document.querySelector<HTMLInputElement>('input[aria-label="搜索与命令"]')!;
-      await act(async () => {
-        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(
-          input,
-          "测试",
-        );
-        input.dispatchEvent(new InputEvent("input", { bubbles: true, isComposing: true }));
-      });
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(
+        input,
+        "测试",
+      );
+      input.dispatchEvent(new InputEvent("input", { bubbles: true, isComposing: true }));
+      flush();
+      await vi.waitFor(() => expect(document.getElementById("post-second")).not.toBeNull());
       const click = vi.fn((event: MouseEvent) => event.preventDefault());
       const results = document.querySelector<HTMLElement>("#command-palette-results")!;
       results.addEventListener("click", click);
@@ -78,37 +78,36 @@ describe("search dialog entry", () => {
           }),
       );
       for (const event of keys) {
-        await act(async () => input.dispatchEvent(event));
+        input.dispatchEvent(event);
+        flush();
       }
       expect(keys.every((event) => !event.defaultPrevented)).toBe(true);
       expect(input.getAttribute("aria-activedescendant")).toBe(initialSelection);
       expect(click).not.toHaveBeenCalled();
-      expect(document.querySelector('[role="dialog"]')).not.toBeNull();
+      expect(document.querySelector("dialog[open]")).not.toBeNull();
 
-      await act(async () =>
-        input.dispatchEvent(
-          new KeyboardEvent("keydown", {
-            key: "ArrowDown",
-            bubbles: true,
-            cancelable: true,
-          }),
-        ),
+      input.dispatchEvent(
+        new KeyboardEvent("keydown", {
+          key: "ArrowDown",
+          bubbles: true,
+          cancelable: true,
+        }),
       );
+      flush();
       expect(input.getAttribute("aria-activedescendant")).toBe("post-second");
-      await act(async () =>
-        input.dispatchEvent(
-          new KeyboardEvent("keydown", {
-            key: "Enter",
-            bubbles: true,
-            cancelable: true,
-          }),
-        ),
+      input.dispatchEvent(
+        new KeyboardEvent("keydown", {
+          key: "Enter",
+          bubbles: true,
+          cancelable: true,
+        }),
       );
+      flush();
       expect(click).toHaveBeenCalledTimes(1);
       expect(
         (click.mock.calls[0][0].target as HTMLElement).closest("a")?.getAttribute("href"),
       ).toBe("/posts/second/");
-      expect(document.querySelector('[role="dialog"]')).toBeNull();
+      expect(document.querySelector("dialog[open]")).toBeNull();
     },
   );
 });

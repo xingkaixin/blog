@@ -1,12 +1,5 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  type ReactNode,
-} from "react";
+import type { JSX } from "@solidjs/web";
+import { onSettled, useContext, createContext } from "solid-js";
 
 export type PhotoThumbnailRegistry = {
   register: (photoId: string, element: HTMLElement) => () => void;
@@ -56,100 +49,73 @@ function queryFallbackThumbnails(photoId: string): HTMLElement[] {
   return [...document.querySelectorAll<HTMLElement>(`[data-photo-id="${cssEscape(photoId)}"]`)];
 }
 
-export function PhotoThumbnailRegistryProvider({
-  active = true,
-  children,
-}: {
-  active?: boolean;
-  children: ReactNode;
-}) {
-  const tilesRef = useRef(new Map<string, Set<HTMLElement>>());
-  const registry = useMemo<PhotoThumbnailRegistry>(() => {
-    if (!active) {
-      return NOOP_REGISTRY;
-    }
-    return {
-      register: (photoId, element) => {
-        let bucket = tilesRef.current.get(photoId);
-        if (!bucket) {
-          bucket = new Set();
-          tilesRef.current.set(photoId, bucket);
+export function PhotoThumbnailRegistryProvider(props: { active?: boolean; children: JSX.Element }) {
+  const tiles = new Map<string, Set<HTMLElement>>();
+  const registry: PhotoThumbnailRegistry = {
+    register: (photoId, element) => {
+      let bucket = tiles.get(photoId);
+      if (!bucket) {
+        bucket = new Set();
+        tiles.set(photoId, bucket);
+      }
+      bucket.add(element);
+      return () => {
+        const current = tiles.get(photoId);
+        if (!current) {
+          return;
         }
-        bucket.add(element);
-        return () => {
-          const current = tilesRef.current.get(photoId);
-          if (!current) {
-            return;
-          }
-          current.delete(element);
-          if (current.size === 0) {
-            tilesRef.current.delete(photoId);
-          }
-        };
-      },
-      findVisible: (photoId) => {
-        const candidates = tilesRef.current.get(photoId);
-        if (candidates) {
-          for (const candidate of candidates) {
-            if (isThumbnailVisible(candidate)) {
-              return candidate;
-            }
-          }
+        current.delete(element);
+        if (current.size === 0) {
+          tiles.delete(photoId);
         }
-        for (const candidate of queryFallbackThumbnails(photoId)) {
+      };
+    },
+    findVisible: (photoId) => {
+      const candidates = tiles.get(photoId);
+      if (candidates) {
+        for (const candidate of candidates) {
           if (isThumbnailVisible(candidate)) {
             return candidate;
           }
         }
-        return null;
-      },
-      findAny: (photoId) => {
-        const candidates = tilesRef.current.get(photoId);
-        if (candidates) {
-          for (const candidate of candidates) {
-            if (candidate.isConnected && !candidate.closest("[inert]")) {
-              return candidate;
-            }
-          }
+      }
+      for (const candidate of queryFallbackThumbnails(photoId)) {
+        if (isThumbnailVisible(candidate)) {
+          return candidate;
         }
-        for (const candidate of queryFallbackThumbnails(photoId)) {
+      }
+      return null;
+    },
+    findAny: (photoId) => {
+      const candidates = tiles.get(photoId);
+      if (candidates) {
+        for (const candidate of candidates) {
           if (candidate.isConnected && !candidate.closest("[inert]")) {
             return candidate;
           }
         }
-        return null;
-      },
-    };
-  }, [active]);
+      }
+      for (const candidate of queryFallbackThumbnails(photoId)) {
+        if (candidate.isConnected && !candidate.closest("[inert]")) {
+          return candidate;
+        }
+      }
+      return null;
+    },
+  };
 
-  return <PhotoThumbnailRegistryContext value={registry}>{children}</PhotoThumbnailRegistryContext>;
+  return (
+    <PhotoThumbnailRegistryContext value={props.active === false ? NOOP_REGISTRY : registry}>
+      {props.children}
+    </PhotoThumbnailRegistryContext>
+  );
 }
 
 export function useRegisterPhotoThumbnail(photoId: string | undefined) {
   const registry = useContext(PhotoThumbnailRegistryContext);
-  const cleanupRef = useRef<(() => void) | null>(null);
-
-  const setRef = useCallback(
-    (node: HTMLElement | null) => {
-      if (cleanupRef.current) {
-        cleanupRef.current();
-        cleanupRef.current = null;
-      }
-      if (node && photoId) {
-        cleanupRef.current = registry.register(photoId, node);
-      }
-    },
-    [photoId, registry],
-  );
-
-  useLayoutEffect(() => {
-    return () => {
-      if (cleanupRef.current) {
-        cleanupRef.current();
-        cleanupRef.current = null;
-      }
-    };
-  }, [setRef]);
-
-  return setRef;
+  let element: HTMLElement;
+  onSettled(() => (photoId ? registry.register(photoId, element) : undefined));
+  return (node: HTMLElement) => {
+    element = node;
+  };
 }

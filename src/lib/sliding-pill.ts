@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { onSettled, createEffect, createSignal } from "solid-js";
 import {
   createDualEdgePill,
   getCssEasing,
@@ -17,44 +17,40 @@ type UseSlidingPillOptions<K extends string> = {
 };
 
 export function useSlidingPill<K extends string>(
-  activeKey: K | null,
+  activeKey: () => K | null,
   options?: UseSlidingPillOptions<K>,
 ) {
   const enabled = options?.enabled ?? true;
   const initialKey = options?.initialKey ?? null;
-  const trackRef = useRef<HTMLDivElement>(null);
-  const pillRef = useRef<HTMLSpanElement>(null);
-  const buttonsRef = useRef(new Map<K, HTMLButtonElement>());
-  const refCallbacksRef = useRef(new Map<K, (node: HTMLButtonElement | null) => void>());
-  const activeKeyRef = useRef(activeKey);
-  const controllerRef = useRef<DualEdgePillController | null>(null);
-  const controllerPillRef = useRef<HTMLSpanElement | null>(null);
-  const initializedRef = useRef(false);
-  const [ready, setReady] = useState(false);
+  const trackRef = { current: null as HTMLDivElement | null };
+  const pillRef = { current: null as HTMLSpanElement | null };
+  const buttons = new Map<K, HTMLButtonElement>();
 
-  activeKeyRef.current = activeKey;
+  let controllerRef: DualEdgePillController | null = null;
+  let controllerPillRef: HTMLSpanElement | null = null;
+  let initializedRef = false;
+  const [ready, setReady] = createSignal(false);
 
-  const destroyController = useCallback(() => {
-    controllerRef.current?.destroy();
-    controllerRef.current = null;
-    controllerPillRef.current = null;
-  }, []);
+  const destroyController = () => {
+    controllerRef?.destroy();
+    controllerRef = null;
+    controllerPillRef = null;
+  };
 
-  const syncPill = useCallback((animate: boolean, overrideStartKey?: K | null) => {
+  const syncPill = (key: K | null, animate: boolean, overrideStartKey?: K | null) => {
     const track = trackRef.current;
     const pill = pillRef.current;
     if (!track || !pill) {
       return;
     }
 
-    if (controllerPillRef.current !== pill) {
-      controllerRef.current?.destroy();
-      controllerRef.current = createDualEdgePill(pill);
-      controllerPillRef.current = pill;
+    if (controllerPillRef !== pill) {
+      controllerRef?.destroy();
+      controllerRef = createDualEdgePill(pill);
+      controllerPillRef = pill;
     }
 
-    const key = activeKeyRef.current;
-    const activeButton = key !== null ? (buttonsRef.current.get(key) ?? null) : null;
+    const activeButton = key !== null ? (buttons.get(key) ?? null) : null;
     const nextBox = activeButton ? measurePillBox(activeButton, track) : null;
     const trackRect = track.getBoundingClientRect();
     if (trackRect.width > 0 && trackRect.height > 0) {
@@ -63,55 +59,43 @@ export function useSlidingPill<K extends string>(
 
     let overrideStartBox: PillBox | null | undefined;
     if (overrideStartKey !== undefined && overrideStartKey !== null && overrideStartKey !== key) {
-      const startButton = buttonsRef.current.get(overrideStartKey) ?? null;
+      const startButton = buttons.get(overrideStartKey) ?? null;
       overrideStartBox = startButton ? measurePillBox(startButton, track) : null;
     }
 
-    controllerRef.current?.sync(nextBox, animate, overrideStartBox);
-  }, []);
+    controllerRef?.sync(nextBox, animate, overrideStartBox);
+  };
 
-  useLayoutEffect(() => {
-    if (!initializedRef.current) {
-      initializedRef.current = true;
-      const shouldAnimateInitial = enabled && initialKey !== null && initialKey !== activeKey;
-      syncPill(shouldAnimateInitial, shouldAnimateInitial ? initialKey : undefined);
+  createEffect(activeKey, (key) => {
+    if (!initializedRef) {
+      initializedRef = true;
+      const shouldAnimateInitial = enabled && initialKey !== null && initialKey !== key;
+      syncPill(key, shouldAnimateInitial, shouldAnimateInitial ? initialKey : undefined);
       return;
     }
-    syncPill(enabled);
-  }, [activeKey, enabled, initialKey, syncPill]);
+    syncPill(key, enabled);
+  });
 
-  useEffect(() => {
+  onSettled(() => {
     const track = trackRef.current;
     if (!track || typeof ResizeObserver !== "function") {
       return destroyController;
     }
     const observer = new ResizeObserver(() => {
-      syncPill(false);
+      syncPill(activeKey(), false);
     });
     observer.observe(track);
-    for (const button of buttonsRef.current.values()) {
+    for (const button of buttons.values()) {
       observer.observe(button);
     }
     return () => {
       observer.disconnect();
       destroyController();
     };
-  }, [destroyController, syncPill]);
+  });
 
-  const registerButton = useCallback((key: K) => {
-    let callback = refCallbacksRef.current.get(key);
-    if (!callback) {
-      callback = (node: HTMLButtonElement | null) => {
-        if (node) {
-          buttonsRef.current.set(key, node);
-        } else {
-          buttonsRef.current.delete(key);
-        }
-      };
-      refCallbacksRef.current.set(key, callback);
-    }
-    return callback;
-  }, []);
-
+  const registerButton = (key: K) => (node: HTMLButtonElement) => {
+    buttons.set(key, node);
+  };
   return { trackRef, pillRef, registerButton, ready };
 }

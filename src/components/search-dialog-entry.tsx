@@ -1,10 +1,10 @@
-import { createRoot, type Root } from "react-dom/client";
+import { render } from "@solidjs/web";
 import { SearchDialog, type OpenSearchOptions } from "@/components/search-dialog";
 import { OPEN_SEARCH_EVENT } from "@/lib/site-events";
 
 export type { OpenSearchOptions };
 
-const roots = new WeakMap<HTMLElement, Root>();
+const roots = new WeakSet<HTMLElement>();
 
 export function openSearchDialog(container: HTMLElement, options?: OpenSearchOptions): void {
   if (!container.isConnected) {
@@ -16,28 +16,30 @@ export function openSearchDialog(container: HTMLElement, options?: OpenSearchOpt
     triggerElement: options?.triggerElement ?? null,
   };
 
-  const existing = roots.get(container);
-  if (existing) {
+  if (roots.has(container)) {
     window.dispatchEvent(
       new CustomEvent<Required<OpenSearchOptions>>(OPEN_SEARCH_EVENT, { detail: normalized }),
     );
     return;
   }
 
-  const root = createRoot(container);
-  roots.set(container, root);
+  container.replaceChildren();
+  const dispose = render(
+    () => (
+      <SearchDialog
+        initialSource={normalized.source}
+        initialTriggerElement={normalized.triggerElement}
+      />
+    ),
+    container,
+  );
+  roots.add(container);
   document.addEventListener(
     "astro:before-swap",
     () => {
-      root.unmount();
+      dispose();
       roots.delete(container);
     },
     { once: true },
-  );
-  root.render(
-    <SearchDialog
-      initialSource={normalized.source}
-      initialTriggerElement={normalized.triggerElement}
-    />,
   );
 }
