@@ -1,6 +1,6 @@
 import CaretLeftSvg from "@phosphor-icons/core/regular/caret-left.svg?raw";
 import CaretRightSvg from "@phosphor-icons/core/regular/caret-right.svg?raw";
-import { createMemo, createEffect, createSignal } from "solid-js";
+import { For, createMemo, createEffect, createSignal } from "solid-js";
 import { PhotoArchiveHeader } from "@/components/photo-overview";
 import { PhotoPeriodSection } from "@/components/photo-period";
 import { PhotoTimeRail } from "@/components/photo-time-rail";
@@ -216,33 +216,35 @@ export function PhotoTimeline(props: PhotoTimelineProps) {
                     {props.model.allPhotoCount}
                   </span>
                 </button>
-                {props.model.albums.map((album) => {
-                  const pressed = props.model.selectedAlbumId === album.id;
-                  return (
-                    <button
-                      ref={registerAlbumChip(album.id)}
-                      type="button"
-                      aria-pressed={pressed ? "true" : "false"}
-                      onClick={() => props.onSelectAlbum(album.id)}
-                      class={cn(
-                        ALBUM_CHIP_CLASS_NAME,
-                        albumPillReady()
-                          ? "aria-pressed:border-transparent aria-pressed:bg-transparent"
-                          : "aria-pressed:border-ink-800 aria-pressed:bg-ink-800",
-                      )}
-                    >
-                      <span class="relative z-20">{album.title}</span>
-                      <span
+                <For each={props.model.albums} keyed={(album) => album.id}>
+                  {(album) => {
+                    const pressed = () => props.model.selectedAlbumId === album().id;
+                    return (
+                      <button
+                        ref={registerAlbumChip(album().id)}
+                        type="button"
+                        aria-pressed={pressed() ? "true" : "false"}
+                        onClick={() => props.onSelectAlbum(album().id)}
                         class={cn(
-                          "relative z-20 font-mono text-[11px] transition-colors",
-                          pressed ? "text-ink-300" : "text-ink-500",
+                          ALBUM_CHIP_CLASS_NAME,
+                          albumPillReady()
+                            ? "aria-pressed:border-transparent aria-pressed:bg-transparent"
+                            : "aria-pressed:border-ink-800 aria-pressed:bg-ink-800",
                         )}
                       >
-                        {album.count}
-                      </span>
-                    </button>
-                  );
-                })}
+                        <span class="relative z-20">{album().title}</span>
+                        <span
+                          class={cn(
+                            "relative z-20 font-mono text-[11px] transition-colors",
+                            pressed() ? "text-ink-300" : "text-ink-500",
+                          )}
+                        >
+                          {album().count}
+                        </span>
+                      </button>
+                    );
+                  }}
+                </For>
               </div>
               <button
                 type="button"

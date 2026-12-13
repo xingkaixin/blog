@@ -4,6 +4,7 @@ import XSvg from "@phosphor-icons/core/regular/x.svg?raw";
 import type { JSX } from "@solidjs/web";
 import {
   untrack,
+  For,
   Show,
   createMemo,
   onSettled,
@@ -1029,42 +1030,49 @@ export function PhotoLightbox(props: PhotoLightboxProps) {
         </span>
         {props.navigation.strip.length > 1 && (
           <nav aria-label={t.sameMonth} class="hidden gap-2 sm:flex">
-            {props.navigation.strip.map((frame) => (
-              <button
-                type="button"
-                aria-label={t.viewPhoto(formatPhotoCapturedAt(frame.capturedAt, locale))}
-                aria-current={frame.id === props.photo.id ? "true" : undefined}
-                onClick={() => {
-                  if (frame.id !== props.photo.id) {
-                    props.onSelect(frame);
-                  }
-                }}
-                class="relative h-12 w-12 opacity-50 transition-opacity hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent aria-current:opacity-100"
-              >
-                <picture class="block h-full w-full">
-                  {photoHasAvifWidth(frame, PHOTO_THUMBNAIL_WIDTH) && (
-                    <source
-                      srcset={photoVariantUrl(props.baseUrl, frame, PHOTO_THUMBNAIL_WIDTH, "avif")}
-                      type="image/avif"
+            <For each={props.navigation.strip} keyed={(frame) => frame.id}>
+              {(frame) => (
+                <button
+                  type="button"
+                  aria-label={t.viewPhoto(formatPhotoCapturedAt(frame().capturedAt, locale))}
+                  aria-current={frame().id === props.photo.id ? "true" : undefined}
+                  onClick={() => {
+                    if (frame().id !== props.photo.id) {
+                      props.onSelect(frame());
+                    }
+                  }}
+                  class="relative h-12 w-12 opacity-50 transition-opacity hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent aria-current:opacity-100"
+                >
+                  <picture class="block h-full w-full">
+                    {photoHasAvifWidth(frame(), PHOTO_THUMBNAIL_WIDTH) && (
+                      <source
+                        srcset={photoVariantUrl(
+                          props.baseUrl,
+                          frame(),
+                          PHOTO_THUMBNAIL_WIDTH,
+                          "avif",
+                        )}
+                        type="image/avif"
+                      />
+                    )}
+                    <img
+                      src={photoVariantUrl(props.baseUrl, frame(), PHOTO_THUMBNAIL_WIDTH)}
+                      alt=""
+                      decoding="async"
+                      draggable={false}
+                      class="h-full w-full select-none object-cover"
+                      style={{ "background-color": frame().placeholderColor }}
+                    />
+                  </picture>
+                  {frame().id === props.photo.id && (
+                    <span
+                      aria-hidden="true"
+                      class="absolute -inset-1.5 -rotate-2 rounded-[3px] border-2 border-accent"
                     />
                   )}
-                  <img
-                    src={photoVariantUrl(props.baseUrl, frame, PHOTO_THUMBNAIL_WIDTH)}
-                    alt=""
-                    decoding="async"
-                    draggable={false}
-                    class="h-full w-full select-none object-cover"
-                    style={{ "background-color": frame.placeholderColor }}
-                  />
-                </picture>
-                {frame.id === props.photo.id && (
-                  <span
-                    aria-hidden="true"
-                    class="absolute -inset-1.5 -rotate-2 rounded-[3px] border-2 border-accent"
-                  />
-                )}
-              </button>
-            ))}
+                </button>
+              )}
+            </For>
           </nav>
         )}
         {props.navigation.status === "loading" ? (

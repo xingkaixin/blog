@@ -31,13 +31,13 @@ export function Dialog(props: DialogProps) {
         setMounted(true);
         return;
       }
-      if (!dialog?.open) {
+      if (!mounted()) {
         return;
       }
       popup.setAttribute("data-ending-style", "");
       backdrop.setAttribute("data-ending-style", "");
       const finish = () => {
-        if (props.open || !dialog.open) {
+        if (props.open || !mounted()) {
           return;
         }
         const target = props.finalFocus();

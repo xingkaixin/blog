@@ -698,8 +698,6 @@ export function HolidayLogoGallery(props: { initialToday: string }) {
     const interactive = mode === "day";
     const isNight = mode === "night";
     const tab = interactive ? 0 : -1;
-    const topNodes = nodes().slice(0, 12);
-    const bottomNodes = nodes().slice(12);
 
     const renderNodeBtn = (node: LogoNode) => (
       <button
@@ -1052,8 +1050,8 @@ export function HolidayLogoGallery(props: { initialToday: string }) {
           </div>
 
           <aside data-logo-col="right" aria-label={interactive ? "二十四星位索引" : undefined}>
-            <div data-constellation-half>{topNodes.map(renderNodeBtn)}</div>
-            <div data-constellation-half>{bottomNodes.map(renderNodeBtn)}</div>
+            <div data-constellation-half>{nodes().slice(0, 12).map(renderNodeBtn)}</div>
+            <div data-constellation-half>{nodes().slice(12).map(renderNodeBtn)}</div>
           </aside>
         </div>
       </section>

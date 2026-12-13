@@ -1,7 +1,7 @@
 import CaretLeftSvg from "@phosphor-icons/core/regular/caret-left.svg?raw";
 import CaretRightSvg from "@phosphor-icons/core/regular/caret-right.svg?raw";
 import ShuffleSvg from "@phosphor-icons/core/regular/shuffle.svg?raw";
-import { untrack, createMemo, createEffect } from "solid-js";
+import { For, Show, untrack, createMemo, createEffect } from "solid-js";
 import { useRegisterPhotoThumbnail } from "@/components/photo-thumbnail-registry";
 import { Icon } from "@/components/ui/icon";
 import { usePhotoLocale, usePhotoMessages } from "@/hooks/use-photo-messages";
@@ -70,14 +70,16 @@ export function PhotoOverview(props: PhotoOverviewProps) {
             {t.cityRolls}
           </h2>
           <div class="grid gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
-            {rollCards().map((item, index) => (
-              <AlbumCard
-                baseUrl={props.baseUrl}
-                item={item}
-                eager={index < 3}
-                onOpen={() => props.onOpenAlbum(item.id)}
-              />
-            ))}
+            <For each={rollCards()} keyed={(item) => item.id}>
+              {(item, index) => (
+                <AlbumCard
+                  baseUrl={props.baseUrl}
+                  item={item()}
+                  eager={index() < 3}
+                  onOpen={() => props.onOpenAlbum(item().id)}
+                />
+              )}
+            </For>
           </div>
         </section>
       )}
@@ -88,28 +90,30 @@ export function PhotoOverview(props: PhotoOverviewProps) {
             {t.otherRolls(rollLabels().length)}
           </h2>
           <ul class="mt-4 grid gap-x-8 border-t border-line sm:grid-cols-2 lg:grid-cols-4">
-            {rollLabels().map((item) => (
-              <li class="border-b border-line">
-                <button
-                  type="button"
-                  onClick={() => props.onOpenAlbum(item.id)}
-                  aria-label={t.openAlbum(item.title, item.count)}
-                  class={cn(
-                    "group flex min-h-13 w-full items-baseline gap-3 py-3.5 text-left",
-                    FOCUS_RING_CLASS_NAME,
-                  )}
-                >
-                  <RollNumber roll={item.roll} class="w-6" />
-                  <span class="text-base font-medium text-ink-800 transition-colors group-hover:text-accent">
-                    {item.title}
-                  </span>
-                  <span aria-hidden="true" class="flex-1 border-b border-dotted border-ink-300" />
-                  <span class="font-mono text-xs text-ink-500">
-                    {item.latestMonth} · {item.count}
-                  </span>
-                </button>
-              </li>
-            ))}
+            <For each={rollLabels()} keyed={(item) => item.id}>
+              {(item) => (
+                <li class="border-b border-line">
+                  <button
+                    type="button"
+                    onClick={() => props.onOpenAlbum(item().id)}
+                    aria-label={t.openAlbum(item().title, item().count)}
+                    class={cn(
+                      "group flex min-h-13 w-full items-baseline gap-3 py-3.5 text-left",
+                      FOCUS_RING_CLASS_NAME,
+                    )}
+                  >
+                    <RollNumber roll={item().roll} class="w-6" />
+                    <span class="text-base font-medium text-ink-800 transition-colors group-hover:text-accent">
+                      {item().title}
+                    </span>
+                    <span aria-hidden="true" class="flex-1 border-b border-dotted border-ink-300" />
+                    <span class="font-mono text-xs text-ink-500">
+                      {item().latestMonth} · {item().count}
+                    </span>
+                  </button>
+                </li>
+              )}
+            </For>
           </ul>
         </section>
       )}
@@ -302,7 +306,6 @@ function AlbumCard(props: {
   onOpen: () => void;
 }) {
   const t = usePhotoMessages();
-  const cover = props.item.status === "ready" ? props.item.photos[0] : undefined;
 
   return (
     <button
@@ -313,13 +316,21 @@ function AlbumCard(props: {
     >
       <span class="block aspect-[1.48] w-full overflow-hidden rounded-[6px] bg-line">
         <span class="block h-full w-full transition-transform duration-500 ease-(--ease-smooth-out) group-hover:scale-[1.06]">
-          <FilmFrame
-            baseUrl={props.baseUrl}
-            photo={cover}
-            loading={props.item.status === "loading"}
-            eager={props.eager}
-            registerThumbnail
-          />
+          <Show
+            when={props.item.photos[0]}
+            keyed
+            fallback={
+              <span
+                aria-hidden="true"
+                class={cn(
+                  "block h-full w-full bg-ink-100",
+                  props.item.status === "loading" && "animate-pulse motion-reduce:animate-none",
+                )}
+              />
+            }
+          >
+            {(photo) => <FilmFrame baseUrl={props.baseUrl} photo={photo} eager={props.eager} />}
+          </Show>
         </span>
       </span>
       <span class="mt-3 flex items-baseline justify-between gap-3">
@@ -332,27 +343,8 @@ function AlbumCard(props: {
   );
 }
 
-function FilmFrame(props: {
-  baseUrl: string;
-  photo: PhotoRecord | undefined;
-  loading: boolean;
-  eager: boolean;
-  registerThumbnail?: boolean;
-}) {
-  const thumbnailRef = useRegisterPhotoThumbnail(
-    (props.registerThumbnail ?? false) ? props.photo?.id : undefined,
-  );
-  if (!props.photo) {
-    return (
-      <span
-        aria-hidden="true"
-        class={cn(
-          "block h-full w-full bg-ink-100",
-          props.loading && "animate-pulse motion-reduce:animate-none",
-        )}
-      />
-    );
-  }
+function FilmFrame(props: { baseUrl: string; photo: PhotoRecord; eager: boolean }) {
+  const thumbnailRef = useRegisterPhotoThumbnail(props.photo.id);
   const avifSrc = photoHasAvifWidth(props.photo, PHOTO_THUMBNAIL_WIDTH)
     ? photoVariantUrl(props.baseUrl, props.photo, PHOTO_THUMBNAIL_WIDTH, "avif")
     : undefined;
@@ -368,7 +360,7 @@ function FilmFrame(props: {
         loading={props.eager ? "eager" : "lazy"}
         fetchpriority={props.eager ? "high" : "auto"}
         decoding="async"
-        data-photo-id={(props.registerThumbnail ?? false) ? props.photo.id : undefined}
+        data-photo-id={props.photo.id}
         class="block h-full w-full object-cover"
         style={{ "background-color": props.photo.placeholderColor }}
       />

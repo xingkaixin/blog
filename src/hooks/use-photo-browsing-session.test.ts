@@ -164,6 +164,25 @@ describe("usePhotoBrowsingSession", () => {
     expect(window.location.hash).toBe("");
   });
 
+  it("resolves the open photo again when a stale month triggers a catalog refresh", async () => {
+    const updated = { ...photo, width: 1200 };
+    const options = {
+      index,
+      months,
+      monthErrors: {},
+      requestMonth: vi.fn(),
+      retryMonth: vi.fn(),
+      resolvePhoto: vi.fn().mockResolvedValue(updated),
+    };
+    renderSession(options);
+    session.openPhoto(photo);
+    flush();
+    expect(session.selectedPhoto()).toEqual(photo);
+
+    renderSession({ ...options, index: { ...index } });
+    await vi.waitFor(() => expect(session.selectedPhoto()).toEqual(updated));
+  });
+
   it("keeps same-page history in the session while Astro handles cross-page history", async () => {
     window.history.replaceState({ index: 0, scrollX: 0, scrollY: 0 }, "", "/about/");
     window.history.pushState({ index: 1, scrollX: 0, scrollY: 0 }, "", "/photos/");

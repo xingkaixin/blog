@@ -47,8 +47,8 @@ export function usePhotoBrowsingSession(props: UsePhotoBrowsingSessionOptions) {
     select,
     dismiss,
   } = usePhotoSelection({
-    get catalogReady() {
-      return props.index !== null;
+    get catalog() {
+      return props.index;
     },
     get photoId() {
       return location()?.photoId;

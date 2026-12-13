@@ -1,5 +1,5 @@
 import { untrack, createMemo, createEffect, createSignal } from "solid-js";
-import type { PhotoRecord } from "@/lib/photo-catalog";
+import type { PhotoCatalogIndex, PhotoRecord } from "@/lib/photo-catalog";
 import { resolvePhotoSelection } from "@/lib/photo-catalog-browser";
 
 export type PhotoSelectionState =
@@ -9,7 +9,7 @@ export type PhotoSelectionState =
   | { status: "error"; photoId: string; message: string };
 
 type UsePhotoSelectionOptions = {
-  catalogReady: boolean;
+  catalog: PhotoCatalogIndex | null;
   photoId: string | null | undefined;
   resolvePhoto: (photoId: string) => Promise<PhotoRecord | null>;
   onMissing: () => void;
@@ -19,7 +19,7 @@ export function usePhotoSelection(props: UsePhotoSelectionOptions) {
   const [state, setState] = createSignal<PhotoSelectionState>({ status: "idle" });
   const [retryCount, setRetryCount] = createSignal(0);
   let lastPhotoRef: PhotoRecord | null = null;
-  let selectionResolverRef: typeof props.resolvePhoto | null = null;
+  let selectionCatalog: PhotoCatalogIndex | null = null;
   let resolutionGenerationRef = 0;
   const selectedPhoto = createMemo(() => {
     const value = state();
@@ -28,14 +28,14 @@ export function usePhotoSelection(props: UsePhotoSelectionOptions) {
 
   createEffect(
     () => ({
-      ready: props.catalogReady,
+      catalog: props.catalog,
       onMissing: props.onMissing,
       photoId: props.photoId,
       resolvePhoto: props.resolvePhoto,
       retry: retryCount(),
     }),
-    ({ ready, onMissing, photoId, resolvePhoto }) => {
-      if (!ready) {
+    ({ catalog, onMissing, photoId, resolvePhoto }) => {
+      if (!catalog) {
         setState({ status: "idle" });
         return undefined;
       }
@@ -47,8 +47,7 @@ export function usePhotoSelection(props: UsePhotoSelectionOptions) {
         return undefined;
       }
 
-      // 解析器绑定当前 Catalog，旧 Catalog 的选中结果不能跳过重新定位。
-      if (selectionResolverRef === resolvePhoto && untrack(selectedPhoto)?.id === photoId) {
+      if (selectionCatalog === catalog && untrack(selectedPhoto)?.id === photoId) {
         return undefined;
       }
 
@@ -71,7 +70,7 @@ export function usePhotoSelection(props: UsePhotoSelectionOptions) {
           return;
         }
         lastPhotoRef = result.photo;
-        selectionResolverRef = resolvePhoto;
+        selectionCatalog = catalog;
         setState({ status: "ready", photo: result.photo });
       });
 
@@ -86,7 +85,7 @@ export function usePhotoSelection(props: UsePhotoSelectionOptions) {
   const select = (photo: PhotoRecord) => {
     resolutionGenerationRef += 1;
     lastPhotoRef = photo;
-    selectionResolverRef = props.resolvePhoto;
+    selectionCatalog = props.catalog;
     setState({ status: "ready", photo });
   };
 
