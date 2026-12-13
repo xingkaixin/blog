@@ -562,6 +562,17 @@
         "deb4bb00df7113631a99e64127b37d258baddba81f0dbfcc2d5dd7afe12c0188"
       ]
     },
+    "ai-pdf-reading-structure.png": {
+      "fingerprint": "cbc6f12b40742de9615b3ada7c99a9a8ed8933e7994b5c5944849dcd5545b640",
+      "outputFingerprints": [
+        "2c9c487e22c798814bbca54cbf259d3b0d24025a2b00d6046f55428d6d019602",
+        "cac17ff9fa6d94956a35b702f9b9842f3c38e536446c7183d5c9e28408aae98f",
+        "d2093533138207522e705176f836a05ce791c7e176806b0f2eae553b99df8cd6",
+        "ffc0c4cd1ec4907da9c0c1c74b8891fc56cd6414817e3f114bdaec4610a24ea3",
+        "1f48ef3d35e6e3e79483c5cfbd523066ac74c514b9fa06f41a244b44c531230a",
+        "ed76369c5df4a000e4bf111dd000b3ce0f9058551cef6ba572e66fb33f9ddab8"
+      ]
+    },
     "ai-products-revenue-odds.png": {
       "fingerprint": "56ca9f4b99e994344030f953976444376578ef0195837047fc118aab34b99feb",
       "outputFingerprints": [
