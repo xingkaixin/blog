@@ -1,5 +1,6 @@
 ---
-import { ArrowLeft, ArrowRight } from "@phosphor-icons/react/ssr";
+import ArrowLeft from "@phosphor-icons/core/regular/arrow-left.svg";
+import ArrowRight from "@phosphor-icons/core/regular/arrow-right.svg";
 import { render } from "astro:content";
 import AgentView from "@/components/astro/AgentView.astro";
 import Breadcrumb from "@/components/astro/Breadcrumb.astro";
@@ -299,13 +300,13 @@ const meta = {
         <nav aria-label={t.adjacent} class="flex flex-col divide-y divide-line border-y border-line sm:flex-row sm:gap-8 sm:divide-y-0 print:hidden">
           <a href={prevPost.href} class="flex flex-1 flex-col gap-1.5 py-4 font-semibold text-ink-800 hover:text-accent sm:py-5">
             <span class="flex items-center gap-1.5 text-[13px] font-medium text-ink-500">
-              <ArrowLeft size={16} aria-hidden="true" />{t.previous}
+              <ArrowLeft width={16} height={16} aria-hidden="true" />{t.previous}
             </span>
             {prevPost.title}
           </a>
           <a href={nextPost.href} class="flex flex-1 flex-col gap-1.5 py-4 font-semibold text-ink-800 hover:text-accent sm:items-end sm:py-5 sm:text-right">
             <span class="flex items-center gap-1.5 text-[13px] font-medium text-ink-500">
-              {t.next}<ArrowRight size={16} aria-hidden="true" />
+              {t.next}<ArrowRight width={16} height={16} aria-hidden="true" />
             </span>
             {nextPost.title}
           </a>

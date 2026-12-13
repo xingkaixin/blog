@@ -589,7 +589,7 @@ function installScreensaver() {
   function isBusy(): boolean {
     return (
       matchMedia("(prefers-reduced-motion: reduce)").matches ||
-      document.querySelector('[role="dialog"]') !== null ||
+      document.querySelector('dialog[open], [role="dialog"]') !== null ||
       [...document.querySelectorAll("audio")].some((audio) => !audio.paused) ||
       document.activeElement?.matches("input, textarea, select, [contenteditable]") === true ||
       document.getSelection()?.isCollapsed === false

@@ -1,4 +1,3 @@
-import type { KeyboardEvent, PointerEvent, Ref } from "react";
 import type { LogoNode, LogoNodeId } from "@/lib/logo-orrery";
 
 const DAY_TICK_PATHS: ReadonlyArray<{ kind: "major" | "mid" | "minor"; d: string }> = (() => {
@@ -38,37 +37,27 @@ const MONTH_MARKS = (() => {
   });
 })();
 
-export function HolidayLogoDial({
-  nodes,
-  selectedId,
-  initialAngle,
-  interactive,
-  wheelRef,
-  onDialPointerDown,
-  onDialPointerMove,
-  onDialPointerEnd,
-  onStep,
-  onSelect,
-}: {
+export function HolidayLogoDial(props: {
   nodes: LogoNode[];
   selectedId: LogoNodeId;
   initialAngle: number;
   interactive: boolean;
-  wheelRef: Ref<HTMLDivElement>;
-  onDialPointerDown: (event: PointerEvent<HTMLDivElement>) => void;
-  onDialPointerMove: (event: PointerEvent<HTMLDivElement>) => void;
-  onDialPointerEnd: (event: PointerEvent<HTMLDivElement>) => void;
+  wheelRef: (node: HTMLDivElement) => void;
+  onDialPointerDown: (event: PointerEvent & { currentTarget: HTMLDivElement }) => void;
+  onDialPointerMove: (event: PointerEvent & { currentTarget: HTMLDivElement }) => void;
+  onDialPointerEnd: (event: PointerEvent & { currentTarget: HTMLDivElement }) => void;
   onStep: (delta: number) => void;
   onSelect: (id: LogoNodeId) => void;
 }) {
-  const selectedIndex = Math.max(
-    0,
-    nodes.findIndex((node) => node.id === selectedId),
-  );
-  const current = nodes[selectedIndex] ?? nodes[0];
+  const selectedIndex = () =>
+    Math.max(
+      0,
+      props.nodes.findIndex((node) => node.id === props.selectedId),
+    );
+  const current = () => props.nodes[selectedIndex()] ?? props.nodes[0];
 
-  function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    if (!interactive) {
+  function handleKeyDown(event: KeyboardEvent & { currentTarget: HTMLDivElement }) {
+    if (!props.interactive) {
       return;
     }
     const offsets: Record<string, number> = {
@@ -79,17 +68,17 @@ export function HolidayLogoDial({
     };
     if (event.key in offsets) {
       event.preventDefault();
-      onStep(offsets[event.key]);
+      props.onStep(offsets[event.key]);
       return;
     }
     if (event.key === "Home") {
       event.preventDefault();
-      onSelect(nodes[0].id);
+      props.onSelect(props.nodes[0].id);
       return;
     }
     if (event.key === "End") {
       event.preventDefault();
-      onSelect(nodes[nodes.length - 1].id);
+      props.onSelect(props.nodes[props.nodes.length - 1].id);
     }
   }
 
@@ -104,60 +93,58 @@ export function HolidayLogoDial({
       </svg>
 
       <div
-        ref={wheelRef}
+        ref={props.wheelRef}
         data-logo-wheel
-        style={{ transform: `rotate(${initialAngle.toFixed(3)}deg)` }}
-        role={interactive ? "slider" : undefined}
-        tabIndex={interactive ? 0 : -1}
-        aria-label={interactive ? "365 日岁时星盘" : undefined}
-        aria-valuemin={interactive ? 1 : undefined}
-        aria-valuemax={interactive ? nodes.length : undefined}
-        aria-valuenow={interactive ? selectedIndex + 1 : undefined}
-        aria-valuetext={interactive ? `${current.name}，${current.date}` : undefined}
-        onPointerDown={onDialPointerDown}
-        onPointerMove={onDialPointerMove}
-        onPointerUp={onDialPointerEnd}
-        onPointerCancel={onDialPointerEnd}
-        onLostPointerCapture={onDialPointerEnd}
+        style={{ transform: `rotate(${props.initialAngle.toFixed(3)}deg)` }}
+        role={props.interactive ? "slider" : undefined}
+        tabindex={props.interactive ? 0 : -1}
+        aria-label={props.interactive ? "365 日岁时星盘" : undefined}
+        aria-valuemin={props.interactive ? 1 : undefined}
+        aria-valuemax={props.interactive ? props.nodes.length : undefined}
+        aria-valuenow={props.interactive ? selectedIndex() + 1 : undefined}
+        aria-valuetext={props.interactive ? `${current().name}，${current().date}` : undefined}
+        onPointerDown={props.onDialPointerDown}
+        onPointerMove={props.onDialPointerMove}
+        onPointerUp={props.onDialPointerEnd}
+        onPointerCancel={props.onDialPointerEnd}
+        onLostPointerCapture={props.onDialPointerEnd}
         onKeyDown={handleKeyDown}
       >
         <svg viewBox="0 0 562 562" fill="none" aria-hidden="true">
           <circle data-wheel-track="outer" cx="281" cy="281" r="262" />
           <circle data-wheel-track="inner" cx="281" cy="281" r="218" />
           {DAY_TICK_PATHS.map(({ kind, d }) => (
-            <path key={kind} data-wheel-tick={kind} d={d} />
+            <path data-wheel-tick={kind} d={d} />
           ))}
           {MONTH_MARKS.map(({ label, deg }) => (
             <text
-              key={label}
               data-wheel-month
               x="281"
               y="45"
-              textAnchor="middle"
+              text-anchor="middle"
               transform={`rotate(${deg.toFixed(2)} 281 281)`}
             >
               {label}
             </text>
           ))}
-          {nodes.map((node) => {
+          {props.nodes.map((node) => {
             const deg = node.fraction * 360;
-            const active = node.id === selectedId;
+            const active = () => node.id === props.selectedId;
             return (
               <g
-                key={node.id}
                 data-wheel-star
                 data-logo-group={node.group}
-                data-active={active ? "true" : undefined}
+                data-active={active() ? "true" : undefined}
                 transform={`rotate(${deg.toFixed(2)} 281 281)`}
               >
-                {(node.group === "personal" || node.group === "seal" || active) && (
-                  <circle data-star-halo cx="281" cy="64" r={active ? 9.5 : 8} />
+                {(node.group === "personal" || node.group === "seal" || active()) && (
+                  <circle data-star-halo cx="281" cy="64" r={active() ? 9.5 : 8} />
                 )}
                 <circle
                   data-star-dot
                   cx="281"
                   cy="64"
-                  r={active ? 5.8 : node.group === "personal" ? 4.8 : 4}
+                  r={active() ? 5.8 : node.group === "personal" ? 4.8 : 4}
                 />
               </g>
             );

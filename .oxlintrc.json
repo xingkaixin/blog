@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["unicorn", "typescript", "oxc", "react"],
+  "plugins": ["unicorn", "typescript", "oxc"],
   "jsPlugins": ["@shadcn/lint"],
   "categories": {
     "correctness": "error",
@@ -24,12 +24,7 @@
     "typescript/no-extraneous-class": "off",
     "typescript/no-unsafe-type-assertion": "off",
     "unicorn/consistent-function-scoping": "off",
-    "unicorn/require-post-message-target-origin": "off",
-    "react/exhaustive-effect-dependencies": "off",
-    "react/globals": "off",
-    "react/refs": "off",
-    "react/set-state-in-effect": "off",
-    "react/react-in-jsx-scope": "off"
+    "unicorn/require-post-message-target-origin": "off"
   },
   "overrides": [
     {

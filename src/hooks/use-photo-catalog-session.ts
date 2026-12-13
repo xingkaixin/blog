@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { untrack, createMemo, onSettled, createSignal } from "solid-js";
 import type {
   PhotoCatalogIndex,
   PhotoMonthCatalog,
@@ -24,27 +24,27 @@ function readableError(error: unknown): string {
 }
 
 export function usePhotoCatalogSession(baseUrl: string) {
-  const browser = useMemo(() => new PhotoCatalogBrowser(baseUrl), [baseUrl]);
-  const [state, setState] = useState<PhotoCatalogSessionState>({ status: "loading" });
-  const [months, setMonths] = useState<MonthCatalogs>({});
-  const [monthErrors, setMonthErrors] = useState<MonthErrors>({});
-  const monthsRef = useRef<MonthCatalogs>({});
-  const pendingRef = useRef(new Map<string, Promise<PhotoMonthCatalog>>());
-  const requestControllerRef = useRef<AbortController | null>(null);
+  const browser = new PhotoCatalogBrowser(baseUrl);
+  const [state, setState] = createSignal<PhotoCatalogSessionState>({ status: "loading" });
+  const [months, setMonths] = createSignal<MonthCatalogs>({});
+  const [monthErrors, setMonthErrors] = createSignal<MonthErrors>({});
+  let monthsRef: MonthCatalogs = {};
+  const pendingRef = new Map<string, Promise<PhotoMonthCatalog>>();
+  let requestControllerRef: AbortController | null = null;
 
-  const reset = useCallback(() => {
-    requestControllerRef.current?.abort();
-    pendingRef.current.clear();
+  const reset = () => {
+    requestControllerRef?.abort();
+    pendingRef.clear();
     const controller = new AbortController();
     const emptyMonths: MonthCatalogs = {};
-    requestControllerRef.current = controller;
-    monthsRef.current = emptyMonths;
+    requestControllerRef = controller;
+    monthsRef = emptyMonths;
     setMonths(emptyMonths);
     setMonthErrors({});
     return controller;
-  }, []);
+  };
 
-  const reload = useCallback(async () => {
+  const reload = async () => {
     const controller = reset();
     setState({ status: "loading" });
 
@@ -60,113 +60,106 @@ export function usePhotoCatalogSession(baseUrl: string) {
       console.error("加载照片 Catalog 失败", error);
       setState({ status: "error", message: readableError(error) });
     }
-  }, [browser, reset]);
+  };
 
-  useEffect(() => {
+  onSettled(() => {
     void reload();
-    return () => requestControllerRef.current?.abort();
-  }, [reload]);
+    return () => requestControllerRef?.abort();
+  });
 
-  const index = state.status === "ready" ? state.index : null;
-  const loadMonth = useCallback(
-    (period: PhotoPeriod): Promise<PhotoMonthCatalog> => {
-      const loaded = monthsRef.current[period.month];
-      if (loaded) {
-        return Promise.resolve(loaded);
-      }
-      const pending = pendingRef.current.get(period.path);
-      if (pending) {
-        return pending;
-      }
-      const request = (async () => {
-        const controller = requestControllerRef.current;
-        try {
-          if (!index || !controller) {
-            throw new Error("照片主 Catalog 尚未加载");
-          }
-          const month = await browser.loadMonth(index, period, controller.signal);
-          if (controller.signal.aborted) {
-            return month;
-          }
-          const nextMonths = { ...monthsRef.current, [period.month]: month };
-          monthsRef.current = nextMonths;
-          setMonths(nextMonths);
-          setMonthErrors((current) => {
-            if (!(period.month in current)) {
-              return current;
-            }
-            const next = { ...current };
-            delete next[period.month];
-            return next;
-          });
+  const index = createMemo(() => {
+    const current = state();
+    return current.status === "ready" ? current.index : null;
+  });
+  const loadMonth = (period: PhotoPeriod): Promise<PhotoMonthCatalog> => {
+    const loaded = monthsRef[period.month];
+    if (loaded) {
+      return Promise.resolve(loaded);
+    }
+    const pending = pendingRef.get(period.path);
+    if (pending) {
+      return pending;
+    }
+    const request = (async () => {
+      const controller = requestControllerRef;
+      try {
+        const catalog = untrack(index);
+        if (!catalog || !controller) {
+          throw new Error("照片主 Catalog 尚未加载");
+        }
+        const month = await browser.loadMonth(catalog, period, controller.signal);
+        if (controller.signal.aborted) {
           return month;
-        } catch (error) {
-          if (
-            error instanceof PhotoCatalogNotFoundError &&
-            controller &&
-            !controller.signal.aborted
-          ) {
-            try {
-              const latest = await browser.loadIndex(controller.signal);
-              const replacement = latest.periods.find((item) => item.month === period.month);
-              if (!controller.signal.aborted && replacement?.path !== period.path) {
-                reset();
-                setState({ status: "ready", index: latest });
-              }
-            } catch (refreshError) {
-              if (!controller.signal.aborted) {
-                console.error("刷新照片 Catalog 失败", refreshError);
-              }
+        }
+        const nextMonths = { ...monthsRef, [period.month]: month };
+        monthsRef = nextMonths;
+        setMonths(nextMonths);
+        setMonthErrors((current) => {
+          if (!(period.month in current)) {
+            return current;
+          }
+          const next = { ...current };
+          delete next[period.month];
+          return next;
+        });
+        return month;
+      } catch (error) {
+        if (
+          error instanceof PhotoCatalogNotFoundError &&
+          controller &&
+          !controller.signal.aborted
+        ) {
+          try {
+            const latest = await browser.loadIndex(controller.signal);
+            const replacement = latest.periods.find((item) => item.month === period.month);
+            if (!controller.signal.aborted && replacement?.path !== period.path) {
+              reset();
+              setState({ status: "ready", index: latest });
+            }
+          } catch (refreshError) {
+            if (!controller.signal.aborted) {
+              console.error("刷新照片 Catalog 失败", refreshError);
             }
           }
-          if (controller && !controller.signal.aborted) {
-            console.error(`加载照片月份 ${period.month} 失败`, error);
-            setMonthErrors((current) => ({
-              ...current,
-              [period.month]: readableError(error),
-            }));
-          }
-          throw error;
         }
-      })().finally(() => {
-        if (pendingRef.current.get(period.path) === request) {
-          pendingRef.current.delete(period.path);
+        if (controller && !controller.signal.aborted) {
+          console.error(`加载照片月份 ${period.month} 失败`, error);
+          setMonthErrors((current) => ({
+            ...current,
+            [period.month]: readableError(error),
+          }));
         }
-      });
-      pendingRef.current.set(period.path, request);
-      return request;
-    },
-    [browser, index, reset],
-  );
-
-  const requestMonth = useCallback(
-    (period: PhotoPeriod) => {
-      void loadMonth(period).catch(() => undefined);
-    },
-    [loadMonth],
-  );
-
-  const retryMonth = useCallback(
-    (period: PhotoPeriod) => {
-      setMonthErrors((current) => {
-        const next = { ...current };
-        delete next[period.month];
-        return next;
-      });
-      requestMonth(period);
-    },
-    [requestMonth],
-  );
-
-  const resolvePhoto = useCallback(
-    (photoId: string): Promise<PhotoRecord | null> => {
-      if (!index) {
-        return Promise.reject(new Error("照片主 Catalog 尚未加载"));
+        throw error;
       }
-      return resolveCatalogPhoto(index, photoId, loadMonth);
-    },
-    [index, loadMonth],
-  );
+    })().finally(() => {
+      if (pendingRef.get(period.path) === request) {
+        pendingRef.delete(period.path);
+      }
+    });
+    pendingRef.set(period.path, request);
+    return request;
+  };
+
+  const requestMonth = (period: PhotoPeriod) => {
+    void loadMonth(period).catch(() => undefined);
+  };
+
+  const retryMonth = (period: PhotoPeriod) => {
+    setMonthErrors((current) => {
+      const next = { ...current };
+      delete next[period.month];
+      return next;
+    });
+    requestMonth(period);
+  };
+
+  const resolvePhoto = (photoId: string): Promise<PhotoRecord | null> => {
+    const catalog = untrack(index);
+    if (!catalog) {
+      return Promise.reject(new Error("照片主 Catalog 尚未加载"));
+    }
+    return resolveCatalogPhoto(catalog, photoId, loadMonth);
+  };
 
   return {
     state,

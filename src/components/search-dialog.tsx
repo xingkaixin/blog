@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState } from "react";
+import { onSettled, createSignal } from "solid-js";
 import { SearchPanel, type SearchOpenSource } from "@/components/search-panel";
 import { OPEN_SEARCH_EVENT } from "@/lib/site-events";
 
@@ -12,19 +12,14 @@ type SearchDialogProps = {
   initialTriggerElement?: HTMLElement | null;
 };
 
-export function SearchDialog({
-  initialSource = "keyboard",
-  initialTriggerElement = null,
-}: SearchDialogProps) {
-  const [open, setOpen] = useState(false);
-  const [source, setSource] = useState<SearchOpenSource>(initialSource);
-  const [triggerElement, setTriggerElement] = useState<HTMLElement | null>(initialTriggerElement);
+export function SearchDialog(props: SearchDialogProps) {
+  const [open, setOpen] = createSignal(true);
+  const [source, setSource] = createSignal<SearchOpenSource>(props.initialSource ?? "keyboard");
+  const [triggerElement, setTriggerElement] = createSignal<HTMLElement | null>(
+    props.initialTriggerElement ?? null,
+  );
 
-  useLayoutEffect(() => {
-    setOpen(true);
-  }, []);
-
-  useEffect(() => {
+  onSettled(() => {
     const handleOpen = (event: Event) => {
       const detail =
         event instanceof CustomEvent ? (event.detail as OpenSearchOptions | undefined) : undefined;
@@ -34,15 +29,15 @@ export function SearchDialog({
     };
     window.addEventListener(OPEN_SEARCH_EVENT, handleOpen);
     return () => window.removeEventListener(OPEN_SEARCH_EVENT, handleOpen);
-  }, []);
+  });
 
   return (
     <SearchPanel
-      open={open}
+      open={open()}
       onOpenChange={setOpen}
-      source={source}
+      source={source()}
       onSourceChange={setSource}
-      triggerElement={triggerElement}
+      triggerElement={triggerElement()}
     />
   );
 }

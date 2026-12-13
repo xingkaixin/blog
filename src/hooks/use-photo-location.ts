@@ -1,12 +1,4 @@
-import {
-  useCallback,
-  useEffect,
-  useEffectEvent,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { createMemo, onSettled, createEffect, createSignal } from "solid-js";
 import type { PhotoCatalogIndex } from "@/lib/photo-catalog";
 import {
   applyPhotoNavigation,
@@ -21,42 +13,41 @@ type SamePagePopStateWindow = Window & {
   };
 };
 
-export function usePhotoLocation(index: PhotoCatalogIndex | null) {
-  const [location, setLocation] = useState<PhotoLocation | null>(null);
-  const pendingScroll = useRef<ScrollToOptions | null>(null);
-  const suppressNextRestore = useRef(false);
-  const resolvedLocation = useMemo(
-    () =>
-      index
-        ? (location ??
-          (typeof window !== "undefined" ? readPhotoLocation(window.location.href, index) : null))
-        : null,
-    [index, location],
-  );
+export function usePhotoLocation(index: () => PhotoCatalogIndex | null) {
+  const [location, setLocation] = createSignal<PhotoLocation | null>(null);
+  let pendingScroll: ScrollToOptions | null = null;
+  let suppressNextRestore = false;
+  const resolvedLocation = createMemo(() => {
+    const catalog = index();
+    return catalog
+      ? (location() ??
+          (typeof window !== "undefined" ? readPhotoLocation(window.location.href, catalog) : null))
+      : null;
+  });
 
-  const syncFromUrl = useEffectEvent(() => {
-    if (!index) {
+  const syncFromUrl = (catalog = index()) => {
+    if (!catalog) {
       setLocation(null);
       return;
     }
-    const nextLocation = readPhotoLocation(window.location.href, index);
+    const nextLocation = readPhotoLocation(window.location.href, catalog);
     if (nextLocation.href !== window.location.href) {
       history.replaceState(history.state, "", nextLocation.href);
     }
     setLocation(keepUnchanged(nextLocation));
-  });
+  };
 
-  useEffect(() => {
+  onSettled(() => {
     const pathname = window.location.pathname;
     const syncHistory = (event: PopStateEvent): boolean => {
-      pendingScroll.current = null;
-      const suppressRestore = suppressNextRestore.current;
-      suppressNextRestore.current = false;
+      pendingScroll = null;
+      const suppressRestore = suppressNextRestore;
+      suppressNextRestore = false;
       if (window.location.pathname !== pathname) {
         return false;
       }
       if (!suppressRestore) {
-        pendingScroll.current = {
+        pendingScroll = {
           left: event.state?.scrollX ?? 0,
           top: event.state?.scrollY ?? 0,
           behavior: "instant",
@@ -95,57 +86,56 @@ export function usePhotoLocation(index: PhotoCatalogIndex | null) {
       window.removeEventListener("popstate", handlePopState, true);
       window.removeEventListener("hashchange", syncHash);
     };
-  }, []);
+  });
 
-  useEffect(() => {
-    syncFromUrl();
-  }, [index]);
+  createEffect(index, syncFromUrl);
 
-  useLayoutEffect(() => {
-    if (!resolvedLocation || !pendingScroll.current) {
+  createEffect(resolvedLocation, (current) => {
+    if (!current || !pendingScroll) {
       return undefined;
     }
     // 等新视图完成布局，避免旧总览的高度截断相册的滚动位置。
     const frame = window.requestAnimationFrame(() => {
-      const position = pendingScroll.current;
-      pendingScroll.current = null;
-      if (position && window.location.href === resolvedLocation.href) {
+      const position = pendingScroll;
+      pendingScroll = null;
+      if (position && window.location.href === current.href) {
         window.scrollTo(position);
       }
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [resolvedLocation]);
+  });
 
-  const navigate = useCallback(
-    (plan: PhotoNavigationPlan, scroll: "top" | "preserve" | "manual" = "preserve") => {
-      if (!index) {
-        return;
-      }
-      pendingScroll.current = null;
-      const position = { scrollX: window.scrollX, scrollY: window.scrollY };
-      history.replaceState({ ...history.state, ...position }, "");
-      if (plan.history === "back") {
-        suppressNextRestore.current = scroll === "manual";
-        applyPhotoNavigation(plan, history);
-        return;
-      }
-      applyPhotoNavigation(
-        {
-          ...plan,
-          state: {
-            ...plan.state,
-            ...(scroll === "top" ? { scrollX: 0, scrollY: 0 } : position),
-          },
+  const navigate = (
+    plan: PhotoNavigationPlan,
+    scroll: "top" | "preserve" | "manual" = "preserve",
+  ) => {
+    const catalog = index();
+    if (!catalog) {
+      return;
+    }
+    pendingScroll = null;
+    const position = { scrollX: window.scrollX, scrollY: window.scrollY };
+    history.replaceState({ ...history.state, ...position }, "");
+    if (plan.history === "back") {
+      suppressNextRestore = scroll === "manual";
+      applyPhotoNavigation(plan, history);
+      return;
+    }
+    applyPhotoNavigation(
+      {
+        ...plan,
+        state: {
+          ...plan.state,
+          ...(scroll === "top" ? { scrollX: 0, scrollY: 0 } : position),
         },
-        history,
-      );
-      setLocation(keepUnchanged(readPhotoLocation(plan.href, index)));
-      if (scroll === "top") {
-        window.scrollTo({ left: 0, top: 0, behavior: "instant" });
-      }
-    },
-    [index],
-  );
+      },
+      history,
+    );
+    setLocation(keepUnchanged(readPhotoLocation(plan.href, catalog)));
+    if (scroll === "top") {
+      window.scrollTo({ left: 0, top: 0, behavior: "instant" });
+    }
+  };
 
   return { location: resolvedLocation, navigate };
 }

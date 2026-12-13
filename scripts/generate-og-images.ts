@@ -306,7 +306,7 @@ function siteLayout(artSrc: string, locale: Locale) {
 
 async function renderToFile(layout: VNode, output: string) {
   fs.mkdirSync(path.dirname(output), { recursive: true });
-  const svg = await satori(layout as unknown as Parameters<typeof satori>[0], {
+  const svg = await satori(layout, {
     width: WIDTH,
     height: HEIGHT,
     fonts: fonts(),

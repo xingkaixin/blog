@@ -1,10 +1,11 @@
-import { ArrowsOutLineVerticalIcon } from "@phosphor-icons/react/dist/csr/ArrowsOutLineVertical";
-import { ArrowUpRightIcon } from "@phosphor-icons/react/dist/csr/ArrowUpRight";
-import { ClockCounterClockwiseIcon } from "@phosphor-icons/react/dist/csr/ClockCounterClockwise";
-import { FlaskIcon } from "@phosphor-icons/react/dist/csr/Flask";
-import { ShuffleIcon } from "@phosphor-icons/react/dist/csr/Shuffle";
-import { useEffect, useMemo, useRef, useState } from "react";
+import ArrowUpRightSvg from "@phosphor-icons/core/regular/arrow-up-right.svg?raw";
+import ArrowsOutLineVerticalSvg from "@phosphor-icons/core/regular/arrows-out-line-vertical.svg?raw";
+import ClockCounterClockwiseSvg from "@phosphor-icons/core/regular/clock-counter-clockwise.svg?raw";
+import FlaskSvg from "@phosphor-icons/core/regular/flask.svg?raw";
+import ShuffleSvg from "@phosphor-icons/core/regular/shuffle.svg?raw";
+import { createMemo, onSettled, createEffect, createSignal } from "solid-js";
 import { Button } from "@/components/ui/button";
+import { Icon } from "@/components/ui/icon";
 import {
   getThemeGravityY,
   mountGravityWorld,
@@ -97,30 +98,30 @@ function buildInitialSpecs(
   });
 }
 
-function SealChars({ seal }: { seal: string }) {
+function SealChars(props: { seal: string }) {
   return (
-    <span className="grid grid-cols-2 gap-x-0.5 text-center font-serif text-[12px] leading-[13px] font-semibold">
-      <span>{seal.charAt(2)}</span>
-      <span>{seal.charAt(0)}</span>
-      <span>{seal.charAt(3)}</span>
-      <span>{seal.charAt(1)}</span>
+    <span class="grid grid-cols-2 gap-x-0.5 text-center font-serif text-[12px] leading-[13px] font-semibold">
+      <span>{props.seal.charAt(2)}</span>
+      <span>{props.seal.charAt(0)}</span>
+      <span>{props.seal.charAt(3)}</span>
+      <span>{props.seal.charAt(1)}</span>
     </span>
   );
 }
 
-export function GravityDesk({ photoCards }: { photoCards: readonly DeskPhotoCard[] }) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const worldRef = useRef<GravityWorldHandle | null>(null);
-  const pointerDownRef = useRef<{ x: number; y: number; index: number } | null>(null);
+export function GravityDesk(props: { photoCards: readonly DeskPhotoCard[] }) {
+  let containerRef: HTMLDivElement | null = null;
+  let itemRefs: (HTMLButtonElement | null)[] = [];
+  let worldRef: GravityWorldHandle | null = null;
+  let pointerDownRef: { x: number; y: number; index: number } | null = null;
 
-  const [ready, setReady] = useState(false);
-  const [inverted, setInverted] = useState(false);
-  const [draggingIndex, setDraggingIndex] = useState<number | null>(null);
-  const [collectedStamps, setCollectedStamps] = useState<Partial<Record<StampId, string>>>({});
-  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const [ready, setReady] = createSignal(false);
+  const [inverted, setInverted] = createSignal(false);
+  const [draggingIndex, setDraggingIndex] = createSignal<number | null>(null);
+  const [collectedStamps, setCollectedStamps] = createSignal<Partial<Record<StampId, string>>>({});
+  const [selectedIndex, setSelectedIndex] = createSignal<number | null>(null);
 
-  const items = useMemo<DeskItem[]>(() => {
+  const items = createMemo<DeskItem[]>(() => {
     const uniqueProjects = projects.filter(
       (project, index, list) =>
         list.findIndex((candidate) => candidate.logo === project.logo) === index,
@@ -136,7 +137,7 @@ export function GravityDesk({ photoCards }: { photoCards: readonly DeskPhotoCard
         height: 58,
       };
     });
-    const polaroids: DeskItem[] = photoCards.map((card) => ({
+    const polaroids: DeskItem[] = props.photoCards.map((card) => ({
       kind: "polaroid",
       key: `photo-${card.id}`,
       label: card.label,
@@ -163,128 +164,133 @@ export function GravityDesk({ photoCards }: { photoCards: readonly DeskPhotoCard
       height: 44,
     }));
     return [...polaroids, ...sealItems, ...slips, ...stickers];
-  }, [photoCards]);
+  });
 
-  useEffect(() => {
+  onSettled(() => {
     const syncStamps = () => setCollectedStamps(readStamps());
     syncStamps();
     window.addEventListener(STAMP_COLLECTED_EVENT, syncStamps);
     return () => window.removeEventListener(STAMP_COLLECTED_EVENT, syncStamps);
-  }, []);
+  });
 
-  useEffect(() => {
-    const container = containerRef.current;
+  createEffect(items, (list) => {
+    const container = containerRef;
     if (!container) {
       return undefined;
     }
     const { width, height } = container.getBoundingClientRect();
     const isDark = getThemeGravityY(document.documentElement.dataset.theme) < 0;
-    const specs = buildInitialSpecs(items, width, height, isDark);
+    const specs = buildInitialSpecs(list, width, height, isDark);
 
     const world = mountGravityWorld({
       container,
       specs,
-      getElement: (index) => itemRefs.current[index] ?? null,
+      getElement: (index) => itemRefs[index] ?? null,
       onGravityChange: (gravityY) => setInverted(gravityY < 0),
       onDraggingChange: setDraggingIndex,
     });
-    worldRef.current = world;
+    worldRef = world;
     setReady(true);
 
     return () => {
-      worldRef.current = null;
+      worldRef = null;
       world.destroy();
     };
-  }, [items]);
+  });
 
-  const selectedItem = selectedIndex === null ? null : (items[selectedIndex] ?? null);
+  const selectedItem = createMemo(() => {
+    const index = selectedIndex();
+    return index === null ? null : items()[index];
+  });
 
   const handleReset = () => {
-    const container = containerRef.current;
-    if (!container || !worldRef.current) {
+    const container = containerRef;
+    if (!container || !worldRef) {
       return;
     }
     const { width, height } = container.getBoundingClientRect();
-    worldRef.current.reset(buildInitialSpecs(items, width, height, inverted));
+    worldRef.reset(buildInitialSpecs(items(), width, height, inverted()));
     setSelectedIndex(null);
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-5 px-5 py-8 sm:px-8 sm:py-10">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div className="space-y-1.5">
-          <div className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-ink-400">
-            <FlaskIcon aria-hidden="true" className="h-3.5 w-3.5 text-accent" />
+    <div class="mx-auto flex w-full max-w-[1120px] flex-col gap-5 px-5 py-8 sm:px-8 sm:py-10">
+      <header class="flex flex-wrap items-end justify-between gap-4">
+        <div class="space-y-1.5">
+          <div class="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-ink-400">
+            <Icon svg={FlaskSvg} class="h-3.5 w-3.5 text-accent" />
             <span>LAB · GRAVITY DESK</span>
           </div>
-          <h1 className="font-sans text-[28px] font-medium leading-[1.15] tracking-[-0.04em] text-ink-800 sm:text-[34px]">
+          <h1 class="font-sans text-[28px] font-medium leading-[1.15] tracking-[-0.04em] text-ink-800 sm:text-[34px]">
             颠倒引力桌
           </h1>
-          <p className="max-w-xl text-sm text-ink-500">
+          <p class="max-w-xl text-sm text-ink-500">
             桌面上的项目贴纸、拍立得、朱印和字条都会响应真实碰撞。按{" "}
-            <kbd className="rounded-[4px] border border-line bg-surface px-1.5 py-0.5 font-mono text-[11px] text-ink-700">
+            <kbd class="rounded-[4px] border border-line bg-surface px-1.5 py-0.5 font-mono text-[11px] text-ink-700">
               ⌘J
             </kbd>{" "}
             或切换昼夜，整张桌子会倒转吸附到天花板。
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
           <Button
             type="button"
             variant="secondary"
             onClick={() => window.dispatchEvent(new Event(THEME_TOGGLE_EVENT))}
           >
-            <ArrowsOutLineVerticalIcon aria-hidden="true" className="h-4 w-4 text-accent" />
-            <span>{inverted ? "恢复正立 · ⌘J" : "倒转重力 · ⌘J"}</span>
+            <Icon svg={ArrowsOutLineVerticalSvg} class="h-4 w-4 text-accent" />
+            <span>{inverted() ? "恢复正立 · ⌘J" : "倒转重力 · ⌘J"}</span>
           </Button>
-          <Button type="button" variant="secondary" onClick={() => worldRef.current?.shake()}>
-            <ShuffleIcon aria-hidden="true" className="h-4 w-4" />
+          <Button type="button" variant="secondary" onClick={() => worldRef?.shake()}>
+            <Icon svg={ShuffleSvg} class="h-4 w-4" />
             <span>摇晃桌面</span>
           </Button>
           <Button type="button" variant="ghost" onClick={handleReset}>
-            <ClockCounterClockwiseIcon aria-hidden="true" className="h-4 w-4" />
+            <Icon svg={ClockCounterClockwiseSvg} class="h-4 w-4" />
             <span>复位</span>
           </Button>
         </div>
       </header>
 
-      <div className="relative overflow-hidden rounded-xl border border-line bg-ink-50 shadow-[var(--shadow-card)]">
+      <div class="relative overflow-hidden rounded-xl border border-line bg-ink-50 shadow-[var(--shadow-card)]">
         <div
-          ref={containerRef}
-          data-ready={ready ? "" : undefined}
-          style={{
-            backgroundImage:
-              "radial-gradient(color-mix(in srgb, var(--ink-800) 9%, transparent) 1px, transparent 1.3px)",
-            backgroundSize: "20px 20px",
+          ref={(el) => {
+            containerRef = el;
           }}
-          className="relative h-[min(68vh,580px)] min-h-[420px] w-full select-none overflow-hidden"
+          data-ready={ready() ? "" : undefined}
+          style={{
+            "background-image":
+              "radial-gradient(color-mix(in srgb, var(--ink-800) 9%, transparent) 1px, transparent 1.3px)",
+            "background-size": "20px 20px",
+          }}
+          class="relative h-[min(68vh,580px)] min-h-[420px] w-full select-none overflow-hidden"
         >
-          <div className="pointer-events-none absolute inset-x-0 top-3 flex justify-between px-4 font-mono text-[10px] tracking-[0.1em] text-ink-400">
-            <span>{inverted ? "↑ CEILING LOCKED · -1.6G" : "DESK SURFACE · 320MM × 180MM"}</span>
-            <span>{inverted ? "DARK SIDE B" : "↓ FLOOR · +1.6G"}</span>
+          <div class="pointer-events-none absolute inset-x-0 top-3 flex justify-between px-4 font-mono text-[10px] tracking-[0.1em] text-ink-400">
+            <span>{inverted() ? "↑ CEILING LOCKED · -1.6G" : "DESK SURFACE · 320MM × 180MM"}</span>
+            <span>{inverted() ? "DARK SIDE B" : "↓ FLOOR · +1.6G"}</span>
           </div>
 
-          {items.map((item, index) => {
-            const isDragging = draggingIndex === index;
-            const isSelected = selectedIndex === index;
+          {items().map((item, index) => {
+            const isDragging = () => draggingIndex() === index;
+            const isSelected = () => selectedIndex() === index;
             return (
               <button
                 type="button"
-                key={item.key}
+
                 ref={(el) => {
-                  itemRefs.current[index] = el;
+                  itemRefs[index] = el;
                 }}
                 onPointerDown={(event) => {
                   if (!event.isPrimary) {
                     return;
                   }
-                  pointerDownRef.current = { x: event.clientX, y: event.clientY, index };
-                  worldRef.current?.grab(event, index);
+                  pointerDownRef = { x: event.clientX, y: event.clientY, index };
+                  worldRef?.grab(event, index);
                 }}
                 onClick={(event) => {
-                  const down = pointerDownRef.current;
-                  pointerDownRef.current = null;
+                  const down = pointerDownRef;
+                  pointerDownRef = null;
                   if (
                     event.detail === 0 ||
                     (down &&
@@ -294,21 +300,21 @@ export function GravityDesk({ photoCards }: { photoCards: readonly DeskPhotoCard
                     setSelectedIndex(index);
                   }
                 }}
-                style={{ width: item.width, height: item.height }}
-                className={cn(
+                style={{ width: `${item.width}px`, height: `${item.height}px` }}
+                class={cn(
                   "absolute left-0 top-0 cursor-grab touch-none will-change-transform active:cursor-grabbing transition-opacity duration-200",
-                  !ready && "opacity-0",
-                  isDragging && "z-20",
-                  !isDragging && isSelected && "z-10",
+                  !ready() && "opacity-0",
+                  isDragging() && "z-20",
+                  !isDragging() && isSelected() && "z-10",
                 )}
               >
                 {item.kind === "polaroid" && (
                   <span
-                    className={cn(
+                    class={cn(
                       "flex h-full w-full flex-col rounded-[4px] border bg-surface p-1.5 pb-2.5 shadow-[var(--shadow-card)] transition-transform duration-150",
-                      isDragging
+                      isDragging()
                         ? "scale-105 border-accent/60"
-                        : isSelected
+                        : isSelected()
                           ? "border-accent"
                           : "border-line",
                     )}
@@ -319,9 +325,9 @@ export function GravityDesk({ photoCards }: { photoCards: readonly DeskPhotoCard
                       loading="lazy"
                       decoding="async"
                       draggable={false}
-                      className="aspect-[4/3] w-full rounded-[2px] object-cover"
+                      class="aspect-[4/3] w-full rounded-[2px] object-cover"
                     />
-                    <span className="mt-2 block text-center font-mono text-[10px] tracking-[0.14em] text-ink-600">
+                    <span class="mt-2 block text-center font-mono text-[10px] tracking-[0.14em] text-ink-600">
                       {item.label}
                     </span>
                   </span>
@@ -329,12 +335,12 @@ export function GravityDesk({ photoCards }: { photoCards: readonly DeskPhotoCard
 
                 {item.kind === "seal" && (
                   <span
-                    className={cn(
+                    class={cn(
                       "flex h-full w-full items-center justify-center rounded-[6px] border-2 shadow-[var(--shadow-card)] transition-transform duration-150",
-                      collectedStamps[item.id]
+                      collectedStamps()[item.id]
                         ? "border-accent bg-accent-soft text-accent"
                         : "border-dashed border-ink-300 bg-surface/90 text-ink-400",
-                      isDragging && "scale-110",
+                      isDragging() && "scale-110",
                     )}
                   >
                     <SealChars seal={item.seal} />
@@ -343,17 +349,17 @@ export function GravityDesk({ photoCards }: { photoCards: readonly DeskPhotoCard
 
                 {item.kind === "slip" && (
                   <span
-                    className={cn(
+                    class={cn(
                       "flex h-full w-full items-center justify-between gap-2 rounded-[4px] border bg-surface px-2.5 py-1.5 shadow-[var(--shadow-card)] transition-transform duration-150",
-                      isDragging
+                      isDragging()
                         ? "scale-105 border-accent/60"
-                        : isSelected
+                        : isSelected()
                           ? "border-accent"
                           : "border-line",
                     )}
                   >
-                    <span className="truncate text-xs font-medium text-ink-700">{item.text}</span>
-                    <span className="shrink-0 font-mono text-[9px] tracking-[0.08em] text-ink-400">
+                    <span class="truncate text-xs font-medium text-ink-700">{item.text}</span>
+                    <span class="shrink-0 font-mono text-[9px] tracking-[0.08em] text-ink-400">
                       {item.tag}
                     </span>
                   </span>
@@ -367,9 +373,9 @@ export function GravityDesk({ photoCards }: { photoCards: readonly DeskPhotoCard
                     decoding="async"
                     draggable={false}
                     style={{ filter: STICKER_FILTER }}
-                    className={cn(
+                    class={cn(
                       "h-full w-full select-none rounded-[22%] object-contain transition-transform duration-150",
-                      isDragging && "scale-112",
+                      isDragging() && "scale-112",
                     )}
                   />
                 )}
@@ -378,30 +384,37 @@ export function GravityDesk({ photoCards }: { photoCards: readonly DeskPhotoCard
           })}
         </div>
 
-        <div className="flex min-h-11 flex-wrap items-center justify-between gap-3 border-t border-line bg-surface px-4 py-2 text-xs text-ink-500">
-          <span>
-            {selectedItem
-              ? selectedItem.kind === "polaroid"
-                ? `相册拍立得 · ${selectedItem.label}`
-                : selectedItem.kind === "sticker"
-                  ? `自制工具 · ${selectedItem.name}`
-                  : selectedItem.kind === "seal"
-                    ? `${selectedItem.seal} · ${collectedStamps[selectedItem.id] ? `已收于 ${collectedStamps[selectedItem.id]}` : "未盖章"}`
-                    : selectedItem.text
-              : "拖拽任意物件抛掷、叠放；点击物件可查看名称与传送门。"}
-          </span>
-
-          {(selectedItem?.kind === "polaroid" || selectedItem?.kind === "sticker") && (
-            <a
-              href={selectedItem.href}
-              target={selectedItem.kind === "sticker" ? "_blank" : undefined}
-              rel={selectedItem.kind === "sticker" ? "noopener noreferrer" : undefined}
-              className="inline-flex items-center gap-1 font-mono text-[11px] font-medium text-accent underline underline-offset-4 hover:opacity-80 focus-visible:rounded-[4px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
-            >
-              <span>{selectedItem.kind === "polaroid" ? "进入暗房相册" : "打开项目"}</span>
-              <ArrowUpRightIcon aria-hidden="true" className="h-3 w-3" />
-            </a>
-          )}
+        <div class="flex min-h-11 flex-wrap items-center justify-between gap-3 border-t border-line bg-surface px-4 py-2 text-xs text-ink-500">
+          {() => {
+            const item = selectedItem();
+            return (
+              <>
+                {" "}
+                <span>
+                  {item
+                    ? item.kind === "polaroid"
+                      ? `相册拍立得 · ${item.label}`
+                      : item.kind === "sticker"
+                        ? `自制工具 · ${item.name}`
+                        : item.kind === "seal"
+                          ? `${item.seal} · ${collectedStamps()[item.id] ? `已收于 ${collectedStamps()[item.id]}` : "未盖章"}`
+                          : item.text
+                    : "拖拽任意物件抛掷、叠放；点击物件可查看名称与传送门。"}
+                </span>
+                {(item?.kind === "polaroid" || item?.kind === "sticker") && (
+                  <a
+                    href={item.href}
+                    target={item.kind === "sticker" ? "_blank" : undefined}
+                    rel={item.kind === "sticker" ? "noopener noreferrer" : undefined}
+                    class="inline-flex items-center gap-1 font-mono text-[11px] font-medium text-accent underline underline-offset-4 hover:opacity-80 focus-visible:rounded-[4px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
+                  >
+                    <span>{item.kind === "polaroid" ? "进入暗房相册" : "打开项目"}</span>
+                    <Icon svg={ArrowUpRightSvg} class="h-3 w-3" />
+                  </a>
+                )}
+              </>
+            );
+          }}{" "}
         </div>
       </div>
     </div>

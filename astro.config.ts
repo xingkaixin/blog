@@ -2,7 +2,7 @@ import { readdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { unified } from "@astrojs/markdown-remark";
-import react from "@astrojs/react";
+import solid from "@astrojs/solid-js";
 import { agentMarkdown } from "@iannuttall/seo-graph-astro";
 import tailwindcss from "@tailwindcss/vite";
 import type { AstroIntegration } from "astro";
@@ -68,7 +68,7 @@ export default defineConfig({
     defaultStrategy: "hover",
   },
   integrations: [
-    react(),
+    solid(),
     agentMarkdown({
       cloudflareHeaders: false,
       llmsTxt: { title: siteConfig.title, summary: siteConfig.description },
@@ -111,11 +111,6 @@ export default defineConfig({
                         name: "astro-router",
                         test: /astro\/dist\/(?:transitions|prefetch)/,
                         priority: 15,
-                      },
-                      {
-                        name: "react-vendor",
-                        test: /node_modules\/(?:react|react-dom|scheduler)\//,
-                        priority: 10,
                       },
                     ],
                   },

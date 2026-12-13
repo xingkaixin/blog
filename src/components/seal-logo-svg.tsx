@@ -1,11 +1,6 @@
 import type { DayPart } from "@/lib/day-part";
 
-export function SealLogoSvg({
-  dayPart,
-  inverted = false,
-  motion = true,
-  label = "方印本尊 Logo",
-}: {
+export function SealLogoSvg(props: {
   dayPart: DayPart;
   inverted?: boolean;
   motion?: boolean;
@@ -14,11 +9,17 @@ export function SealLogoSvg({
   return (
     <span
       data-seal-root
-      data-day-part={dayPart}
-      data-seal-inverted={inverted ? "true" : undefined}
-      data-seal-motion={motion ? "true" : "false"}
+      data-day-part={props.dayPart}
+      data-seal-inverted={(props.inverted ?? false) ? "true" : undefined}
+      data-seal-motion={(props.motion ?? true) ? "true" : "false"}
     >
-      <svg data-seal-svg viewBox="0 0 200 200" fill="currentColor" role="img" aria-label={label}>
+      <svg
+        data-seal-svg
+        viewBox="0 0 200 200"
+        fill="currentColor"
+        role="img"
+        aria-label={props.label ?? "方印本尊 Logo"}
+      >
         <g data-seal-body>
           <path d="m182.4 5.67h-164.8c-7.59 0-12.25 7.02-12.25 12.75v163.2c0 7.53 5.56 13.42 12.25 13.42h164.8c7.4 0 12.25-7.17 12.25-13.42v-163.2c0-7.04-5.61-12.75-12.25-12.75zm1.25 175c0 2.1-1.21 2.95-2.8 2.95h-162.4c-2.1 0-2.85-1.27-2.85-2.95v-161.8c0-2.1 0.95-2.8 2.85-2.8h162.4c1.74 0 2.8 1.1 2.8 2.8v161.8z" />
           <path d="m113.4 104.9h-42v-37.81c0-8.37 2.87-11.22 12.57-11.22 5.3 0 8.98 0.38 13.56 0.82 0.98 0.1 1.41-0.72 0.97-1.67l-4.02-11.51c-0.38-1.02-1.03-1.28-2.08-1.41-2.6-0.32-5.24-0.32-8.56-0.32-17.88 0-27.58 4.97-27.58 24.6v38.52h-13.46c-1.18 0-1.76 0.82-1.76 1.9v9.25c0 1.14 0.58 1.72 1.76 1.72h70.6c1.17 0 1.68-0.71 1.68-1.72v-9.44c0-1.08-0.64-1.71-1.68-1.71z" />

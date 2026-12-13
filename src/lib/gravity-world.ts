@@ -1,5 +1,4 @@
 import Matter from "matter-js";
-import type * as React from "react";
 
 const { Bodies, Body, Composite, Constraint, Engine, Events, Sleeping, Vector } = Matter;
 
@@ -38,7 +37,7 @@ export type GravityBodySpec = {
 };
 
 export type GravityWorldHandle = {
-  grab: (event: PointerEvent | React.PointerEvent, index: number) => void;
+  grab: (event: PointerEvent, index: number) => void;
   shake: () => void;
   reset: (positions: readonly { x: number; y: number; angle?: number }[]) => void;
   destroy: () => void;
@@ -195,12 +194,12 @@ export function mountGravityWorld({
     frame = requestAnimationFrame(tick);
   };
 
-  const toWorld = (event: PointerEvent | React.PointerEvent) => {
+  const toWorld = (event: PointerEvent) => {
     const rect = container.getBoundingClientRect();
     return Vector.create(event.clientX - rect.left, event.clientY - rect.top);
   };
 
-  const grab = (event: PointerEvent | React.PointerEvent, index: number) => {
+  const grab = (event: PointerEvent, index: number) => {
     const item = items[index];
     if (drag || !item) {
       return;

@@ -1,14 +1,9 @@
 // @vitest-environment happy-dom
 
-import { act } from "react";
-import { createRoot, type Root } from "react-dom/client";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { createRoot, flush } from "solid-js";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { PhotoCatalogIndex, PhotoMonthCatalog, PhotoPeriod } from "@/lib/photo-catalog";
 import { usePhotoCatalogSession } from "./use-photo-catalog-session";
-
-declare global {
-  var IS_REACT_ACT_ENVIRONMENT: boolean;
-}
 
 const firstPhotoId = "11111111111111111111111111111111";
 const secondPhotoId = "22222222222222222222222222222222";
@@ -40,25 +35,11 @@ const months = periods.map((item, itemIndex): PhotoMonthCatalog => ({
 
 type Session = ReturnType<typeof usePhotoCatalogSession>;
 
-let root: Root;
-let container: HTMLDivElement;
+let dispose: () => void;
 let session: Session;
 
-function Harness() {
-  session = usePhotoCatalogSession("https://photos.example.com");
-  return null;
-}
-
-beforeEach(() => {
-  globalThis.IS_REACT_ACT_ENVIRONMENT = true;
-  container = document.createElement("div");
-  document.body.append(container);
-  root = createRoot(container);
-});
-
-afterEach(async () => {
-  await act(async () => root.unmount());
-  container.remove();
+afterEach(() => {
+  dispose();
   vi.restoreAllMocks();
 });
 
@@ -78,14 +59,12 @@ describe("usePhotoCatalogSession", () => {
     });
 
     await renderSession();
-    await act(async () => {
-      await session.resolvePhoto(firstPhotoId).catch(() => undefined);
-    });
-    expect(session.index).toEqual(latest);
-    expect(session.monthErrors).toEqual({});
-    await act(async () => {
-      await expect(session.resolvePhoto(firstPhotoId)).resolves.toEqual(months[0].photos[0]);
-    });
+    await session.resolvePhoto(firstPhotoId).catch(() => undefined);
+    flush();
+    expect(session.index()).toEqual(latest);
+    expect(session.monthErrors()).toEqual({});
+    await expect(session.resolvePhoto(firstPhotoId)).resolves.toEqual(months[0].photos[0]);
+    flush();
     expect(indexLoads).toBe(2);
   });
 
@@ -103,17 +82,20 @@ describe("usePhotoCatalogSession", () => {
       return jsonResponse(undefined);
     });
     await renderSession();
-    await act(async () => {
-      await session.resolvePhoto(firstPhotoId).catch(() => undefined);
-    });
-    expect(session.index).toEqual(latest);
+    await session.resolvePhoto(firstPhotoId).catch(() => undefined);
+    flush();
+    expect(session.index()).toEqual(latest);
     await expect(session.resolvePhoto(firstPhotoId)).resolves.toBeNull();
   });
 });
 
 async function renderSession() {
-  await act(async () => root.render(<Harness />));
-  expect(session.state.status).toBe("ready");
+  dispose = createRoot((dispose) => {
+    session = usePhotoCatalogSession("https://photos.example.com");
+    return dispose;
+  });
+  flush();
+  await vi.waitFor(() => expect(session.state().status).toBe("ready"));
 }
 
 function period(month: string, photoId: string): PhotoPeriod {

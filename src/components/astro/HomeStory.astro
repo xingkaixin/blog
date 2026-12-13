@@ -1,5 +1,11 @@
 ---
-import { ArrowDown, ArrowRight, ArrowUp, ArrowUpRight, Pause, PianoKeys, Play } from "@phosphor-icons/react/ssr";
+import ArrowDown from "@phosphor-icons/core/regular/arrow-down.svg";
+import ArrowRight from "@phosphor-icons/core/regular/arrow-right.svg";
+import ArrowUp from "@phosphor-icons/core/regular/arrow-up.svg";
+import ArrowUpRight from "@phosphor-icons/core/regular/arrow-up-right.svg";
+import Pause from "@phosphor-icons/core/regular/pause.svg";
+import PianoKeys from "@phosphor-icons/core/regular/piano-keys.svg";
+import Play from "@phosphor-icons/core/regular/play.svg";
 import type { ImageMetadata } from "astro";
 import { getImage, Image } from "astro:assets";
 import hello from "@/assets/footer/hello.png";
@@ -375,7 +381,7 @@ const deferredSprites = await Promise.all(
                 <span>{t.room.reading(readingMinutes)}</span>
               </span>
               <strong>{titleBreak ? <>{titleBreak[1]}<br />{titleBreak[2]}</> : latest.title}</strong>
-              <ArrowUpRight size="1em" aria-hidden="true" />
+              <ArrowUpRight width="1em" height="1em" aria-hidden="true" />
             </a>
           )}
           <button type="button" class="motto" hidden={!!latest} data-motto-toggle aria-pressed="false" aria-description={t.room.mottoFlipLabel}>
@@ -393,10 +399,10 @@ const deferredSprites = await Promise.all(
                 <span class="record-hint" data-active>{t.room.recordJam}</span>
                 <span class="record-hint" data-bside>{t.room.recordBSideHint}</span>
               </span>
-              <span class="play-icon" aria-hidden="true"><Play size="1em" /><Pause size="1em" /></span>
+              <span class="play-icon" aria-hidden="true"><Play width="1em" height="1em" /><Pause width="1em" height="1em" /></span>
             </RecordPlayer>
             <button class="piano-toggle" type="button" aria-label={t.room.pianoLabel} aria-expanded="false" aria-controls="piano" title={t.room.pianoLabel}>
-              <PianoKeys size="1.25em" aria-hidden="true" />
+              <PianoKeys width="1.25em" height="1.25em" aria-hidden="true" />
             </button>
             <div id="piano" class="record-keys" role="group" aria-label={t.room.pianoLabel} hidden>
               {whiteKeys.map((midi, index) => (
@@ -421,7 +427,7 @@ const deferredSprites = await Promise.all(
           <TravelWindow scenes={travelScenes} />
         </div>
       </div>
-      <a href="#say-hello" class="cue"><span class="cue-long">{t.room.cue}</span><span class="cue-short">{t.scenes["say-hello"]}</span><ArrowDown size={18} aria-hidden="true" /></a>
+      <a href="#say-hello" class="cue"><span class="cue-long">{t.room.cue}</span><span class="cue-short">{t.scenes["say-hello"]}</span><ArrowDown width={18} height={18} aria-hidden="true" /></a>
     </div>
   </section>
 
@@ -432,13 +438,13 @@ const deferredSprites = await Promise.all(
           <section aria-labelledby="home-posts-heading">
             <div class="home-tools-head">
               <h2 id="home-posts-heading">{t.hello.postsHeading}</h2>
-              <a href={localizedHref("/posts/", locale)}>{t.hello.allPosts(totalPosts)}<ArrowRight size={16} aria-hidden="true" /></a>
+              <a href={localizedHref("/posts/", locale)}>{t.hello.allPosts(totalPosts)}<ArrowRight width={16} height={16} aria-hidden="true" /></a>
             </div>
             {recentPosts.map((post) => (
               <a class="home-tool-row home-post-row" href={postHref(post.slug, locale)}>
                 <time datetime={post.date}>{post.date.slice(5).replace("-", ".")}</time>
                 <span>{post.title.split(/(?<=[：，])/).map((phrase) => <span class="phrase">{phrase}</span>)}</span>
-                <ArrowUpRight size={17} aria-hidden="true" />
+                <ArrowUpRight width={17} height={17} aria-hidden="true" />
               </a>
             ))}
           </section>
@@ -446,7 +452,7 @@ const deferredSprites = await Promise.all(
         <section class="home-tools" aria-labelledby="home-tools-heading">
           <div class="home-tools-head">
             <h2 id="home-tools-heading">{t.hello.toolsHeading}</h2>
-            <a href={localizedHref("/projects/", locale)}>{t.hello.allTools(projects.length)}<ArrowRight size={16} aria-hidden="true" /></a>
+            <a href={localizedHref("/projects/", locale)}>{t.hello.allTools(projects.length)}<ArrowRight width={16} height={16} aria-hidden="true" /></a>
           </div>
           {featuredTools.map((project) => (
             <a class="home-tool-row" href={primaryProjectUrl(project)} target="_blank" rel="noopener" data-product-link={project.id} data-product-source="home">
@@ -455,7 +461,7 @@ const deferredSprites = await Promise.all(
                 <b>{project.name}</b>
                 <small>{project.summary}</small>
               </span>
-              <ArrowUpRight size={17} aria-label={project.kind} />
+              <ArrowUpRight width={17} height={17} aria-label={project.kind} />
             </a>
           ))}
         </section>
@@ -464,7 +470,7 @@ const deferredSprites = await Promise.all(
         <h2>{t.hello.title}</h2>
         <div class="contacts">{contacts.map((contact) => <ContactCard contact={contact} />)}</div>
       </div>
-      <a href="#living-room" class="cue"><ArrowUp size={18} aria-hidden="true" />{t.room.back}</a>
+      <a href="#living-room" class="cue"><ArrowUp width={18} height={18} aria-hidden="true" />{t.room.back}</a>
     </div>
   </section>
 
