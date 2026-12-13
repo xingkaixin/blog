@@ -365,7 +365,8 @@ function FilmFrame(props: { baseUrl: string; photo: PhotoRecord; eager: boolean 
         fetchpriority={props.eager ? "high" : "auto"}
         decoding="async"
         data-photo-id={props.photo.id}
-        onLoad={(event) => event.currentTarget.setAttribute("data-photo-reveal", "")}
+        data-photo-reveal="pending"
+        onLoad={(event) => event.currentTarget.setAttribute("data-photo-reveal", "ready")}
         class="block h-full w-full object-cover"
       />
     </picture>

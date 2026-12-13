@@ -263,7 +263,8 @@ function PhotoTile(props: {
             fetchpriority={props.eager ? "high" : "auto"}
             decoding="async"
             draggable={false}
-            onLoad={(event) => event.currentTarget.setAttribute("data-photo-reveal", "")}
+            data-photo-reveal="pending"
+            onLoad={(event) => event.currentTarget.setAttribute("data-photo-reveal", "ready")}
             class="h-full w-full select-none object-cover"
           />
         </picture>

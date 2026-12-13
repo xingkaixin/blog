@@ -30,8 +30,18 @@
   aspect-ratio: 1;
 }
 
+[data-photo-reveal="pending"] {
+  opacity: 0;
+}
+
+/* 退场快照会重新挂载缓存图片，保持清晰以免重复渐显。 */
+[data-photo-darkroom] [inert] [data-photo-reveal] {
+  opacity: 1;
+  animation: none;
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  [data-photo-reveal] {
+  [data-photo-reveal="ready"] {
     animation: photo-develop 560ms var(--ease-smooth-out) backwards;
   }
 
