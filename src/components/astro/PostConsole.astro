@@ -82,7 +82,7 @@ const items = posts.map((post) => {
           data-entry-year={item.year}
           data-entry-search={item.searchBlob}
         >
-          <picture class="fpa-thumb">
+          <picture class="fpa-thumb" data-post-thumb={item.slug}>
             <source srcset={item.coverAvif} type="image/avif" />
             <img
               src={item.coverSrc}
@@ -418,6 +418,7 @@ const items = posts.map((post) => {
         button.addEventListener("click", shuffle, { signal });
       }
 
+      // 先恢复筛选和滚动位置，封面过渡才能读到缩略图的最终坐标。
       document.addEventListener("astro:after-swap", () => {
         if (saved?.path === location.pathname && queryInput && yearSelect) {
           queryInput.value = saved.query;
@@ -426,7 +427,7 @@ const items = posts.map((post) => {
           window.scrollTo({top: saved.y, behavior: "instant"});
         }
         saved = undefined;
-      }, { signal, once: true });
+      }, { signal, once: true, capture: true });
       refresh();
     }
 
