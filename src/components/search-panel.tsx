@@ -372,7 +372,7 @@ export function SearchPanel({
       >
         <div
           style={{ transform: "translate3d(0, calc(var(--keyboard-inset, 0px) * -1), 0)" }}
-          className="pointer-events-auto flex max-h-[min(82dvh,calc(100dvh-var(--keyboard-inset)-3rem))] w-full flex-col overflow-hidden rounded-t-[16px] border border-line bg-surface pb-[env(safe-area-inset-bottom,0px)] shadow-[0_-20px_60px_-32px_rgba(20,21,26,0.55)] sm:rounded-[16px] sm:pb-0 sm:shadow-[0_30px_70px_-34px_rgba(20,21,26,0.55)]"
+          className="pointer-events-auto flex max-sm:h-[82dvh] max-h-[min(82dvh,calc(100dvh-var(--keyboard-inset)-3rem))] w-full flex-col overflow-hidden rounded-t-[16px] border border-line bg-surface pb-[env(safe-area-inset-bottom,0px)] shadow-[0_-20px_60px_-32px_rgba(20,21,26,0.55)] sm:rounded-[16px] sm:pb-0 sm:shadow-[0_30px_70px_-34px_rgba(20,21,26,0.55)]"
         >
           <div className="flex shrink-0 justify-center pb-1 pt-2 sm:hidden" aria-hidden="true">
             <span className="h-1 w-9 rounded-full bg-ink-200" />
@@ -403,7 +403,10 @@ export function SearchPanel({
               className="min-w-0 flex-1 bg-transparent font-mono text-sm text-ink-800 outline-none placeholder:text-ink-400"
             />
             {query.trim() && (
-              <span aria-hidden="true" className="shrink-0 font-mono text-[10px] text-ink-400">
+              <span
+                aria-hidden="true"
+                className="shrink-0 font-mono text-[10px] text-ink-400 max-sm:min-w-[62px] max-sm:text-right max-sm:text-ink-500"
+              >
                 {t.search.results(items.length)}
               </span>
             )}
@@ -413,7 +416,7 @@ export function SearchPanel({
             <button
               type="button"
               onClick={() => onOpenChange(false)}
-              className="shrink-0 text-sm text-ink-500 sm:hidden"
+              className="h-11 shrink-0 text-sm text-ink-500 sm:hidden"
             >
               {t.search.cancel}
             </button>
@@ -426,13 +429,13 @@ export function SearchPanel({
             aria-label={t.search.resultsLabel}
             data-scroll-fade-y
             data-scroll-fade-managed
-            className="min-h-0 scroll-py-9 overflow-y-auto [scrollbar-width:none] sm:max-h-[430px] [&::-webkit-scrollbar]:hidden"
+            className="min-h-0 scroll-py-9 overflow-y-auto max-sm:flex-1 [scrollbar-width:none] sm:max-h-[430px] [&::-webkit-scrollbar]:hidden"
           >
             {groups.length > 0 ? (
               <div className="min-h-64 py-1.5">
                 {groups.map((group) => (
                   <section key={group.id} aria-label={group.label}>
-                    <p className="px-4 pb-1 pt-2.5 font-mono text-[10px] uppercase tracking-[0.2em] text-ink-400">
+                    <p className="px-4 pb-1 pt-2.5 font-mono text-[10px] uppercase tracking-[0.2em] text-ink-400 max-sm:text-[11px] max-sm:text-ink-500">
                       {group.label}
                     </p>
                     {group.items.map((item) => {
@@ -452,7 +455,7 @@ export function SearchPanel({
                         }
                       };
                       const itemClassName = cn(
-                        "flex min-h-10 w-full items-center gap-2.5 px-4 py-2 text-left transition-colors",
+                        "grid min-h-10 w-full grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-2.5 gap-y-[5px] px-4 py-3 text-left transition-colors sm:flex sm:items-center sm:py-2",
                         selected
                           ? "bg-ink-50 text-ink-800 shadow-[inset_2px_0_0_var(--accent)]"
                           : "text-ink-700 hover:bg-ink-50",
@@ -460,14 +463,14 @@ export function SearchPanel({
                       const snippet = item.kind === "link" ? item.snippet : undefined;
                       const content = (
                         <>
-                          <span className="w-4 shrink-0 self-start pt-0.5 font-mono text-[11px] text-ink-300">
+                          <span className="hidden w-4 shrink-0 self-start pt-0.5 font-mono text-[11px] text-ink-300 sm:block">
                             {item.glyph}
                           </span>
-                          <span className="min-w-0 flex-1">
+                          <span className="contents min-w-0 flex-1 sm:block">
                             <span
                               data-overflow-tooltip
                               data-overflow-tooltip-text={item.title}
-                              className="row-fade-text text-sm"
+                              className="row-fade-text col-span-2 text-sm max-sm:text-[15px] max-sm:leading-[22px] max-sm:font-medium max-sm:text-pretty max-sm:whitespace-normal max-sm:wrap-anywhere"
                             >
                               <HighlightedText text={item.title} query={query} />
                             </span>
@@ -475,7 +478,7 @@ export function SearchPanel({
                               <span
                                 data-overflow-tooltip
                                 data-overflow-tooltip-text={snippet}
-                                className="row-fade-text mt-0.5 text-xs text-ink-400"
+                                className="row-fade-text col-start-2 row-start-2 text-xs text-ink-500 sm:mt-0.5 sm:text-ink-400"
                               >
                                 <HighlightedText text={snippet} query={query} />
                               </span>
@@ -483,7 +486,7 @@ export function SearchPanel({
                           </span>
                           <span
                             className={cn(
-                              "shrink-0 self-start pt-0.5 font-mono text-[10px] text-ink-400",
+                              "col-start-1 row-start-2 shrink-0 font-mono text-[11px] text-ink-500 empty:hidden sm:self-start sm:pt-0.5 sm:text-[10px] sm:text-ink-400",
                               item.kind === "theme" && "pointer-coarse:hidden",
                             )}
                           >
