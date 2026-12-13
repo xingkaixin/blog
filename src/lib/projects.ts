@@ -165,7 +165,7 @@ export const projects: Project[] = [
   {
     id: "codesesh",
     name: "CodeSesh",
-    kind: "Web / CLI",
+    kind: "CLI",
     summary: "统一浏览、回放和搜索 AI 编程会话。",
     description:
       "一个地方看遍所有 AI 编程会话。自动扫描本地文件系统，在统一 Web UI 中呈现 Claude Code、Cursor、Kimi 等多工具的对话历史，支持回放、成本统计与全文搜索。",
@@ -174,7 +174,7 @@ export const projects: Project[] = [
     url: "https://codesesh.xingkaixin.me",
     tags: ["AI", "CLI", "开发者工具"],
     en: {
-      kind: "Web / CLI",
+      kind: "CLI",
       summary: "Browse, replay and search all your AI coding sessions.",
       description:
         "Every AI coding session in one place. It scans your local file system and shows conversation history from Claude Code, Cursor, Kimi and other tools in a single web UI, with replay, cost stats and full-text search.",
