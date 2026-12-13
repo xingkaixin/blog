@@ -5,11 +5,11 @@
 ## 技术栈
 
 - **站点框架**: Astro 7 + TypeScript
-- **交互组件**: React 19 islands
+- **交互组件**: Solid 2 islands
 - **样式方案**: Tailwind CSS 4
 - **内容管理**: Astro Content Collections + Markdown
 - **Markdown**: Astro 内置 GFM + 自定义 rehype 插件
-- **UI 组件**: Base UI
+- **UI 组件**: 原生 HTML 与 Solid
 - **测试**: Vitest
 - **包管理**: Bun
 
@@ -23,10 +23,10 @@
 ├── scripts/                # 构建、校验与照片发布脚本
 ├── src/
 │   ├── assets/             # 非公开图片母版（封面与文章插图）
-│   ├── components/         # React islands
+│   ├── components/         # Solid islands
 │   │   ├── astro/          # Astro 展示组件
-│   │   └── ui/             # React UI 基础组件
-│   ├── hooks/              # React Hooks
+│   │   └── ui/             # Solid UI 基础组件
+│   ├── hooks/              # Solid 响应式逻辑
 │   ├── layouts/            # Astro 布局
 │   ├── lib/                # 领域逻辑、渲染与 SEO
 │   ├── pages/              # Astro 文件路由
