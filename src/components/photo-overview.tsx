@@ -349,10 +349,14 @@ function FilmFrame(props: { baseUrl: string; photo: PhotoRecord; eager: boolean 
     ? photoVariantUrl(props.baseUrl, props.photo, PHOTO_THUMBNAIL_WIDTH, "avif")
     : undefined;
   return (
-    <picture class="block h-full w-full">
+    <picture
+      class="block h-full w-full"
+      style={{ "background-color": props.photo.placeholderColor }}
+    >
       {avifSrc && <source srcset={avifSrc} type="image/avif" />}
       <img
         ref={thumbnailRef}
+        crossorigin="anonymous"
         src={photoVariantUrl(props.baseUrl, props.photo, PHOTO_THUMBNAIL_WIDTH)}
         alt=""
         width={props.photo.width}
@@ -361,8 +365,8 @@ function FilmFrame(props: { baseUrl: string; photo: PhotoRecord; eager: boolean 
         fetchpriority={props.eager ? "high" : "auto"}
         decoding="async"
         data-photo-id={props.photo.id}
+        onLoad={(event) => event.currentTarget.setAttribute("data-photo-reveal", "")}
         class="block h-full w-full object-cover"
-        style={{ "background-color": props.photo.placeholderColor }}
       />
     </picture>
   );

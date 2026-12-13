@@ -30,19 +30,35 @@
   aspect-ratio: 1;
 }
 
-/* 缩略图在占位色块上渐显，避免懒加载逐格闪现 */
-.photo-tile img {
-  opacity: 0;
-  transition: opacity var(--duration-quick) var(--ease-smooth-out);
+@media (prefers-reduced-motion: no-preference) {
+  [data-photo-reveal] {
+    animation: photo-develop 560ms var(--ease-smooth-out) backwards;
+  }
+
+  .photo-frame:nth-child(2) [data-photo-reveal] {
+    animation-delay: 50ms;
+  }
+
+  .photo-frame:nth-child(n + 3) [data-photo-reveal] {
+    animation-delay: 100ms;
+  }
+
+  @keyframes photo-develop {
+    from {
+      filter: blur(14px);
+      transform: scale(1.09);
+      opacity: 0.55;
+    }
+  }
 }
 
-.photo-tile img[data-loaded] {
-  opacity: 1;
-}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .photo-tile img {
+    transition: transform 800ms var(--ease-smooth-out);
+  }
 
-@media (hover: hover) and (pointer: fine) {
-  .photo-tile:hover img[data-loaded] {
-    opacity: 0.95;
+  .photo-tile:hover img {
+    transform: scale(1.04);
   }
 }
 
@@ -84,6 +100,33 @@
 
   [data-photo-wall-ready] {
     animation: none;
+  }
+}
+
+.dialog-backdrop.photo-lightbox-backdrop {
+  background: #fdfbf7;
+}
+
+.photo-lightbox-backdrop::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-color: var(--photo-tint);
+  mask-image: radial-gradient(ellipse 58% 76% at 50% 47%, rgb(0 0 0 / 55%), rgb(0 0 0 / 15%));
+}
+
+[data-theme="dark"] .photo-lightbox-backdrop {
+  background: #0b111b;
+}
+
+[data-theme="dark"] .photo-lightbox-backdrop::before {
+  mask-image: radial-gradient(ellipse 65% 78% at 50% 48%, rgb(0 0 0 / 62%), rgb(0 0 0 / 8%));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* 弹窗等待子动画结束才卸载，退场时不再等待背景换色。 */
+  .photo-lightbox-backdrop:not([data-ending-style])::before {
+    transition: background-color 620ms ease-in-out;
   }
 }
 

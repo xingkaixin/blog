@@ -1,5 +1,5 @@
 import type { JSX } from "@solidjs/web";
-import { createEffect, createSignal, onSettled, Show } from "solid-js";
+import { createEffect, createSignal, onSettled, Show, untrack } from "solid-js";
 import { cn } from "@/lib/utils";
 
 type DialogProps = {
@@ -9,6 +9,7 @@ type DialogProps = {
   class: string;
   style: JSX.CSSProperties;
   backdropClassName: string;
+  backdropStyle?: JSX.CSSProperties;
   popupRef: (element: HTMLDivElement | null) => void;
   onDismiss: (reason: "outside" | "escape") => void;
   onCloseComplete?: () => void;
@@ -31,13 +32,13 @@ export function Dialog(props: DialogProps) {
         setMounted(true);
         return;
       }
-      if (!mounted()) {
+      if (!dialog?.isConnected) {
         return;
       }
       popup.setAttribute("data-ending-style", "");
       backdrop.setAttribute("data-ending-style", "");
       const finish = () => {
-        if (props.open || !mounted()) {
+        if (props.open || !dialog.isConnected) {
           return;
         }
         const target = props.finalFocus();
@@ -54,7 +55,8 @@ export function Dialog(props: DialogProps) {
       if (animations.length) {
         void Promise.allSettled(animations.map((a) => a.finished)).then(finish);
       } else {
-        finish();
+        // 无动画时仍在 effect 内，只需取关闭瞬间的焦点目标。
+        untrack(finish);
       }
     },
   );
@@ -103,6 +105,7 @@ export function Dialog(props: DialogProps) {
             "dialog-backdrop fixed inset-0 z-40 bg-black/40 backdrop-blur-sm",
             props.backdropClassName,
           )}
+          style={props.backdropStyle}
           onClick={() => props.onDismiss("outside")}
         />
         <div

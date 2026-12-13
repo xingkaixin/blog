@@ -34,6 +34,7 @@ import {
   type PhotoRecord,
 } from "@/lib/photo-catalog";
 import { photoFromArrow, photoFromSwipe, planPhotoPreload } from "@/lib/photo-preload";
+import { photoTint } from "@/lib/photo-tint";
 import { getCssEasing, isDesktopViewport, prefersReducedMotion } from "@/lib/sliding-pill";
 import { cn } from "@/lib/utils";
 
@@ -196,6 +197,7 @@ function releasePointerCaptureSafely(element: HTMLElement, pointerId: number): v
 function LightboxImage(props: {
   baseUrl: string;
   photo: PhotoRecord;
+  onTint: (color: string) => void;
   frameRef: (node: HTMLDivElement) => void;
 }) {
   const registry = useContext(PhotoThumbnailRegistryContext);
@@ -210,7 +212,7 @@ function LightboxImage(props: {
   return (
     <div
       ref={props.frameRef}
-      class="relative overflow-hidden will-change-transform data-[dismiss-armed]:ring-1 data-[dismiss-armed]:ring-accent/70"
+      class="relative overflow-hidden shadow-xl will-change-transform data-[dismiss-armed]:ring-1 data-[dismiss-armed]:ring-accent/70"
       style={{
         "background-color": props.photo.placeholderColor,
         "aspect-ratio": `${props.photo.width} / ${props.photo.height}`,
@@ -220,9 +222,16 @@ function LightboxImage(props: {
       <picture class="absolute inset-0 block h-full w-full">
         {previewAvifSrc && <source srcset={previewAvifSrc} type="image/avif" />}
         <img
+          crossorigin="anonymous"
           src={
             loadedPreviewSrc ?? photoVariantUrl(props.baseUrl, props.photo, PHOTO_THUMBNAIL_WIDTH)
           }
+          onLoad={(event) => {
+            const image = event.currentTarget;
+            if (image.isConnected) {
+              props.onTint(photoTint(image) ?? props.photo.placeholderColor);
+            }
+          }}
           alt=""
           decoding="async"
           draggable={false}
@@ -234,6 +243,7 @@ function LightboxImage(props: {
           <source srcset={fullAvifSrcSet} sizes={LIGHTBOX_IMAGE_SIZES} type="image/avif" />
         )}
         <img
+          crossorigin="anonymous"
           src={photoVariantUrl(props.baseUrl, props.photo, PHOTO_FULL_WIDTH)}
           srcset={photoVariantSrcSet(props.baseUrl, props.photo, LIGHTBOX_VARIANT_WIDTHS)}
           sizes={LIGHTBOX_IMAGE_SIZES}
@@ -264,6 +274,7 @@ export function PhotoLightbox(props: PhotoLightboxProps) {
   const registry = useContext(PhotoThumbnailRegistryContext);
   const [popupMounted, setPopupMounted] = createSignal(false);
   const [zoomed, setZoomed] = createSignal(false);
+  const [tint, setTint] = createSignal(() => props.photo.placeholderColor);
 
   let popupRef: HTMLDivElement | null = null;
   let imageFrameRef: HTMLDivElement | null = null;
@@ -717,6 +728,7 @@ export function PhotoLightbox(props: PhotoLightboxProps) {
           source.sizes = LIGHTBOX_IMAGE_SIZES;
           source.srcset = avifSrcSet;
           const image = document.createElement("img");
+          image.crossOrigin = "anonymous";
           // 先挂进 picture 再设 srcset，确保浏览器按 AVIF 源选择而不先发起 WebP 请求。
           picture.append(source, image);
           image.sizes = LIGHTBOX_IMAGE_SIZES;
@@ -724,6 +736,7 @@ export function PhotoLightbox(props: PhotoLightboxProps) {
           return;
         }
         const image = new Image();
+        image.crossOrigin = "anonymous";
         image.sizes = LIGHTBOX_IMAGE_SIZES;
         image.srcset = webpSrcSet;
       };
@@ -920,7 +933,8 @@ export function PhotoLightbox(props: PhotoLightboxProps) {
         }
       }}
       style={POPUP_STATIC_STYLE}
-      backdropClassName="bg-black/90 backdrop-blur-md"
+      backdropClassName="photo-lightbox-backdrop backdrop-blur-none"
+      backdropStyle={{ "--photo-tint": tint() }}
       class="photo-lightbox fixed inset-0 left-0 top-0 flex h-[100dvh] max-h-none w-full max-w-none translate-x-0 translate-y-0 flex-col overflow-hidden rounded-none border-0 bg-transparent p-0 text-ink-800 shadow-none"
     >
       <div
@@ -938,7 +952,7 @@ export function PhotoLightbox(props: PhotoLightboxProps) {
               {albumTitles().join("、")}
             </p>
           )}
-          <p class="font-mono text-xs tabular-nums text-ink-500">
+          <p class="font-mono text-xs tabular-nums text-ink-600">
             <span class="hidden sm:inline">
               {formatPhotoCapturedAt(props.photo.capturedAt, locale)}
             </span>
@@ -978,6 +992,7 @@ export function PhotoLightbox(props: PhotoLightboxProps) {
             <LightboxImage
               baseUrl={props.baseUrl}
               photo={photo}
+              onTint={setTint}
               frameRef={(el) => {
                 imageFrameRef = el;
               }}
@@ -1023,7 +1038,7 @@ export function PhotoLightbox(props: PhotoLightboxProps) {
         ref={(el) => {
           footerRef = el;
         }}
-        class="relative z-10 flex shrink-0 items-center justify-between gap-4 border-t border-line px-3 pb-[max(0.625rem,env(safe-area-inset-bottom,0px))] pt-2.5 font-mono text-[10px] text-ink-500 sm:px-6 sm:pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] sm:pt-3"
+        class="relative z-10 flex shrink-0 items-center justify-between gap-4 px-3 pb-[max(0.625rem,env(safe-area-inset-bottom,0px))] pt-2.5 font-mono text-[10px] text-ink-600 sm:px-6 sm:pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] sm:pt-3"
       >
         <span aria-live="polite" class="min-w-16 text-ink-700">
           {props.navigation.position} / {props.navigation.total}
@@ -1056,6 +1071,7 @@ export function PhotoLightbox(props: PhotoLightboxProps) {
                       />
                     )}
                     <img
+                      crossorigin="anonymous"
                       src={photoVariantUrl(props.baseUrl, frame(), PHOTO_THUMBNAIL_WIDTH)}
                       alt=""
                       decoding="async"

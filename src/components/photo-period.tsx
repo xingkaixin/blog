@@ -252,6 +252,7 @@ function PhotoTile(props: {
         <picture class="block h-full w-full">
           {avifSrcSet() && <source srcset={avifSrcSet()} sizes={sizes()} type="image/avif" />}
           <img
+            crossorigin="anonymous"
             src={photoVariantUrl(props.baseUrl, props.photo, PHOTO_THUMBNAIL_WIDTH)}
             srcset={photoVariantSrcSet(props.baseUrl, props.photo)}
             sizes={sizes()}
@@ -262,7 +263,7 @@ function PhotoTile(props: {
             fetchpriority={props.eager ? "high" : "auto"}
             decoding="async"
             draggable={false}
-            onLoad={(event) => event.currentTarget.setAttribute("data-loaded", "")}
+            onLoad={(event) => event.currentTarget.setAttribute("data-photo-reveal", "")}
             class="h-full w-full select-none object-cover"
           />
         </picture>
