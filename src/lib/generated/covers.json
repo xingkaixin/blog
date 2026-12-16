@@ -1149,6 +1149,16 @@
     "width": 1536,
     "height": 864
   },
+  "subagent-context-handoffs.png": {
+    "mobile": "/cover/subagent-context-handoffs-400.68cca9ae.webp",
+    "desktop": "/cover/subagent-context-handoffs-800.68cca9ae.webp",
+    "full": "/cover/subagent-context-handoffs.68cca9ae.webp",
+    "mobileAvif": "/cover/subagent-context-handoffs-400.ff5dbd04.avif",
+    "desktopAvif": "/cover/subagent-context-handoffs-800.ff5dbd04.avif",
+    "fullAvif": "/cover/subagent-context-handoffs.ff5dbd04.avif",
+    "width": 1880,
+    "height": 800
+  },
   "super-agent-async-architecture.png": {
     "mobile": "/cover/super-agent-async-architecture-400.0f2b78db.webp",
     "desktop": "/cover/super-agent-async-architecture-800.0f2b78db.webp",
