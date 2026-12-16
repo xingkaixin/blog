@@ -2439,6 +2439,16 @@
     "width": 1536,
     "height": 864
   },
+  "/posts/images/subagent-context-handoffs/subagent-context-handoffs-01.png": {
+    "webp": "/posts/images/subagent-context-handoffs/subagent-context-handoffs-01.1ef700d5.webp",
+    "mobile": "/posts/images/subagent-context-handoffs/subagent-context-handoffs-01-800w.1ef700d5.webp",
+    "desktop": "/posts/images/subagent-context-handoffs/subagent-context-handoffs-01-1200w.1ef700d5.webp",
+    "avif": "/posts/images/subagent-context-handoffs/subagent-context-handoffs-01.5452eed0.avif",
+    "mobileAvif": "/posts/images/subagent-context-handoffs/subagent-context-handoffs-01-800w.5452eed0.avif",
+    "desktopAvif": "/posts/images/subagent-context-handoffs/subagent-context-handoffs-01-1200w.5452eed0.avif",
+    "width": 1600,
+    "height": 900
+  },
   "/posts/images/super-agent-async-architecture/super-agent-async-architecture-01.png": {
     "webp": "/posts/images/super-agent-async-architecture/super-agent-async-architecture-01.77b55df9.webp",
     "mobile": "/posts/images/super-agent-async-architecture/super-agent-async-architecture-01-800w.77b55df9.webp",

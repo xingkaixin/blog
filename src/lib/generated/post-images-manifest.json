@@ -2685,6 +2685,17 @@
         "37760f5a817b66e38131af8b7b5b4272915b7e341f5e12e4805098c6c2676ddf"
       ]
     },
+    "/posts/images/subagent-context-handoffs/subagent-context-handoffs-01.png": {
+      "fingerprint": "d70bcc96be5ccd3cefdd1ac6cb42c977eda1edf15a3d9001d3a4ce7cde6c2047",
+      "outputFingerprints": [
+        "b33479df6961d755f131dce5dad7532cb8dc61490492d7e72f6eab8cfa879f2e",
+        "f7aaff3fd6a90bd7718af5545f17589db56d871cdebb481248bc0bf264885482",
+        "0bb005b8866a6b33fb9aac05bbf1489751ccf1c9a92b672a977b009c9949741c",
+        "c93e7267d5b903246e7ebfa4451976885c001d7f79bc18e41a08f55302d26673",
+        "66c35d3f13de8737d6d6f2f70042ea77f88afa32dbdaada45b88949ead780164",
+        "ab3053aaf09be8571a0fc25abdcd802fe2072bfd3f973aa8de9f54993f3e0c2f"
+      ]
+    },
     "/posts/images/super-agent-async-architecture/super-agent-async-architecture-01.png": {
       "fingerprint": "d8744d6bfa8f8c74d50b6762265951ef68aef77dc976b25c2e5f1d2a614eee31",
       "outputFingerprints": [
