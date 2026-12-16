@@ -82,14 +82,17 @@ const travelStops = [
 ];
 
 const firstPost = writingItems[0];
+const trackName = isEn ? "Half Past Four · Distant Sail" : "四点半的窗台 · 远帆";
+const playLabel = isEn ? `Play ${trackName}` : `播放《${trackName}》`;
+const pauseLabel = isEn ? `Pause ${trackName}` : `暂停《${trackName}》`;
 ---
 
 <flight-home
   data-flight-home
   data-locale={locale}
-  data-play-label={isEn ? "Play Half Past Four" : "播放四点半的窗台"}
-  data-pause-label={isEn ? "Pause Half Past Four" : "暂停四点半的窗台"}
-  data-track-name={isEn ? "Half Past Four" : "四点半的窗台"}
+  data-play-label={playLabel}
+  data-pause-label={pauseLabel}
+  data-track-name={trackName}
   data-retry-label={isEn ? "Replay" : "重新播放"}
   data-roll-label={isEn ? "Do a barrel roll" : "让飞机翻个跟头"}
   data-theme-label={isEn ? "Switch day and night" : "切换日夜"}
@@ -259,11 +262,11 @@ const firstPost = writingItems[0];
           type="button"
           id="music"
           class="fh-music"
-          aria-label={isEn ? "Play Half Past Four" : "播放四点半的窗台"}
+          aria-label={playLabel}
           aria-pressed="false"
         >
           <i class="fh-record" aria-hidden="true"></i>
-          <span data-track-label>{isEn ? "Half Past Four" : "四点半的窗台"}</span>
+          <span data-track-label>{trackName}</span>
           <svg
             class="fh-icon-play"
             xmlns="http://www.w3.org/2000/svg"
@@ -290,7 +293,7 @@ const firstPost = writingItems[0];
         <audio
           id="song"
           preload="none"
-          src="https://photos.xingkaixin.me/audio/half-past-four/187c67fca1aefcdb.mp3"
+          src="https://photos.xingkaixin.me/audio/half-past-four/dc66d94f79db6168.mp3"
         ></audio>
 
         <a id="dive" class="fh-dive" href="#writing">
