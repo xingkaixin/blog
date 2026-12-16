@@ -37,7 +37,12 @@ const formattedKm = (km: number) => km.toLocaleString(locale === "en" ? "en-US" 
   <button type="button" class="ticket-route-btn" data-previous aria-label={t.travel.previous}>
     <CaretLeft width={16} height={16} aria-hidden="true" />
   </button>
-  <a class="ticket-link" data-ticket-link href={first.albumHref} title={`${t.travel.routePrefix} ${first.name} · ${formattedKm(first.km)} km · 1/${scenes.length}`}>
+  <a
+    class="ticket-link"
+    data-ticket-link
+    href={first.albumHref}
+    title={`${t.travel.routePrefix} ${first.name} · ${formattedKm(first.km)} km · 1/${scenes.length}`}
+  >
     <Camera width={17} height={17} aria-hidden="true" />
     <b data-ticket-route>{first.name}</b>
     <span>{t.travel.openRoll}</span>
@@ -51,7 +56,7 @@ const formattedKm = (km: number) => km.toLocaleString(locale === "en" ? "en-US" 
 <style>
   travel-window {
     position: absolute;
-    top: calc(var(--stage-h) * .076);
+    top: calc(var(--stage-h) * 0.076);
     left: 54%;
     display: flex;
     align-items: center;
@@ -64,7 +69,8 @@ const formattedKm = (km: number) => km.toLocaleString(locale === "en" ? "en-US" 
     rotate: -1deg;
     opacity: var(--art-fade, 1);
   }
-  .ticket-route-btn, .ticket-link {
+  .ticket-route-btn,
+  .ticket-link {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -82,25 +88,61 @@ const formattedKm = (km: number) => km.toLocaleString(locale === "en" ? "en-US" 
     font-size: 11px;
     white-space: nowrap;
   }
-  .ticket-link b { margin-right: 4px; font-family: var(--font-sans); font-size: 13px; font-weight: 500; }
-  .ticket-route-btn:hover, .ticket-link:hover { color: var(--accent); }
-  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .ticket-link b {
+    margin-right: 4px;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .ticket-route-btn:hover,
+  .ticket-link:hover {
+    color: var(--accent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
 
   @media (max-width: 64rem) {
-    .ticket-link span { display: none; }
+    .ticket-link span {
+      display: none;
+    }
   }
   @media (max-width: 47.999rem) {
-    travel-window { position: static; rotate: 1deg; }
-    .ticket-route-btn { height: 44px; min-width: 38px; }
-    .ticket-link { padding: 0 6px; gap: 4px; min-width: 72px; }
-    .ticket-link b { font-size: 12px; margin: 0; }
-    .ticket-link :global(svg:last-child) { display: none; }
-    :global(html[lang="en"]) .ticket-link b { font-size: 11px; }
+    travel-window {
+      position: static;
+      rotate: 1deg;
+    }
+    .ticket-route-btn {
+      height: 44px;
+      min-width: 38px;
+    }
+    .ticket-link {
+      padding: 0 6px;
+      gap: 4px;
+      min-width: 72px;
+    }
+    .ticket-link b {
+      font-size: 12px;
+      margin: 0;
+    }
+    .ticket-link :global(svg:last-child) {
+      display: none;
+    }
+    :global(html[lang="en"]) .ticket-link b {
+      font-size: 11px;
+    }
   }
   @media (max-width: 23.5rem) {
-    .ticket-link :global(svg) { display: none; }
-    .ticket-link { min-width: 52px; }
-    .ticket-route-btn { min-width: 34px; }
+    .ticket-link :global(svg) {
+      display: none;
+    }
+    .ticket-link {
+      min-width: 52px;
+    }
+    .ticket-route-btn {
+      min-width: 34px;
+    }
   }
 </style>
 
@@ -129,12 +171,15 @@ const formattedKm = (km: number) => km.toLocaleString(locale === "en" ? "en-US" 
       const routePrefix = this.dataset.routePrefix ?? (locale === "en" ? "SHA →" : "上海 →");
       const story = this.closest("home-story");
       const aperture = story?.querySelector<HTMLElement>("[data-travel-scenery-slot]") ?? null;
-      const viewAvif = aperture?.querySelector<HTMLSourceElement>("[data-travel-view-avif]") ?? null;
+      const viewAvif =
+        aperture?.querySelector<HTMLSourceElement>("[data-travel-view-avif]") ?? null;
       const view = aperture?.querySelector<HTMLImageElement>(".view") ?? null;
       const sceneryCanvas = aperture?.querySelector<HTMLCanvasElement>(".scenery") ?? null;
       const stamp = aperture?.querySelector<HTMLElement>("[data-travel-stamp]") ?? null;
       const names = stamp ? [...stamp.querySelectorAll<HTMLElement>(".stamp-name")] : [];
-      const triggers = story?.querySelectorAll<HTMLButtonElement>(".window-trigger, .ticket-route-btn");
+      const triggers = story?.querySelectorAll<HTMLButtonElement>(
+        ".window-trigger, .ticket-route-btn",
+      );
       const ticketRoute = this.querySelector<HTMLElement>("[data-ticket-route]");
       const ticketLink = this.querySelector<HTMLAnchorElement>("[data-ticket-link]");
       if (!aperture || !view || !sceneryCanvas) {
@@ -296,7 +341,9 @@ const formattedKm = (km: number) => km.toLocaleString(locale === "en" ? "en-US" 
         if (rideActive) {
           return;
         }
-        direction = (event.currentTarget as HTMLButtonElement).hasAttribute("data-previous") ? -1 : 1;
+        direction = (event.currentTarget as HTMLButtonElement).hasAttribute("data-previous")
+          ? -1
+          : 1;
         manualRequested = true;
         wakeTimer?.();
       };
@@ -305,7 +352,10 @@ const formattedKm = (km: number) => km.toLocaleString(locale === "en" ? "en-US" 
       });
 
       const idle = () =>
-        document.hidden || reducedMotion.matches || !wide.matches || Number(getComputedStyle(this).opacity) < 0.05;
+        document.hidden ||
+        reducedMotion.matches ||
+        !wide.matches ||
+        Number(getComputedStyle(this).opacity) < 0.05;
 
       const travel = async () => {
         while (!stopped) {

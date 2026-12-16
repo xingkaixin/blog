@@ -39,7 +39,10 @@ const scrollNextLabel = locale === "en" ? "Scroll right" : "向右滚动";
 
 <div
   data-scroll-fade-shell={layout === "mobile" ? "" : undefined}
-  class:list={[layout === "mobile" && "scroll-fade-shell", layout === "mobile" && showCounts && "mb-2"]}
+  class:list={[
+    layout === "mobile" && "scroll-fade-shell",
+    layout === "mobile" && showCounts && "mb-2",
+  ]}
 >
   {layout === "mobile" && (
     <button
@@ -48,7 +51,15 @@ const scrollNextLabel = locale === "en" ? "Scroll right" : "向右滚动";
       aria-label={scrollPrevLabel}
       class="scroll-fade-arrow scroll-fade-arrow-prev"
     >
-      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="h-3.5 w-3.5">
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        class="h-3.5 w-3.5"
+      >
         <path d="m15 18-6-6 6-6" />
       </svg>
     </button>
@@ -67,44 +78,40 @@ const scrollNextLabel = locale === "en" ? "Scroll right" : "向右滚动";
           : "flex flex-wrap gap-1.5",
     ]}
   >
-    {
-      kind === "tag" && (
-        <span
-          aria-hidden="true"
-          data-filter-pill
-          class:list={[
-            "sliding-pill pointer-events-none absolute left-0 top-0 z-10 bg-accent opacity-0",
-            layout === "mobile" ? "rounded-[6px]" : "rounded-[4px]",
-          ]}
-        />
-      )
-    }
-    {
-      buttons.map(({ value, label: optionLabel, count }) => (
-        <button
-          type="button"
-          data-post-filter
-          data-filter-kind={kind}
-          data-filter-value={value}
-          aria-pressed={value === selected ? "true" : "false"}
-          class={cn(
-            layout === "mobile"
-              ? "shrink-0 rounded-[6px] border border-line bg-surface px-2.5 py-1.5 font-mono text-[11px] text-ink-500 transition-[transform,background-color,color,border-color] aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-white active:scale-[0.96] pointer-coarse:min-h-9"
-              : showCounts
-                ? "flex w-full items-center justify-between rounded-[6px] px-2 py-1.5 text-[13px] text-ink-500 transition-colors hover:bg-ink-50 hover:text-ink-800 aria-pressed:bg-ink-100 aria-pressed:text-ink-800"
-                : "rounded-[4px] border border-line bg-surface px-1.5 py-1 font-mono text-[10px] tracking-[0.03em] text-ink-500 transition-colors hover:border-ink-300 hover:text-ink-800 aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-white",
-            value === "" &&
-              layout === "mobile" &&
-              "aria-pressed:border-ink-800 aria-pressed:bg-ink-800 aria-pressed:text-paper",
-          )}
-        >
-          <span class={kind === "tag" ? "relative z-20" : undefined}>{optionLabel}</span>
-          {layout === "desktop" && showCounts && (
-            <span class="font-mono text-[11px] tabular-nums text-ink-500">{count}</span>
-          )}
-        </button>
-      ))
-    }
+    {kind === "tag" && (
+      <span
+        aria-hidden="true"
+        data-filter-pill
+        class:list={[
+          "sliding-pill pointer-events-none absolute left-0 top-0 z-10 bg-accent opacity-0",
+          layout === "mobile" ? "rounded-[6px]" : "rounded-[4px]",
+        ]}
+      />
+    )}
+    {buttons.map(({ value, label: optionLabel, count }) => (
+      <button
+        type="button"
+        data-post-filter
+        data-filter-kind={kind}
+        data-filter-value={value}
+        aria-pressed={value === selected ? "true" : "false"}
+        class={cn(
+          layout === "mobile"
+            ? "shrink-0 rounded-[6px] border border-line bg-surface px-2.5 py-1.5 font-mono text-[11px] text-ink-500 transition-[transform,background-color,color,border-color] aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-white active:scale-[0.96] pointer-coarse:min-h-9"
+            : showCounts
+              ? "flex w-full items-center justify-between rounded-[6px] px-2 py-1.5 text-[13px] text-ink-500 transition-colors hover:bg-ink-50 hover:text-ink-800 aria-pressed:bg-ink-100 aria-pressed:text-ink-800"
+              : "rounded-[4px] border border-line bg-surface px-1.5 py-1 font-mono text-[10px] tracking-[0.03em] text-ink-500 transition-colors hover:border-ink-300 hover:text-ink-800 aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-white",
+          value === "" &&
+            layout === "mobile" &&
+            "aria-pressed:border-ink-800 aria-pressed:bg-ink-800 aria-pressed:text-paper",
+        )}
+      >
+        <span class={kind === "tag" ? "relative z-20" : undefined}>{optionLabel}</span>
+        {layout === "desktop" && showCounts && (
+          <span class="font-mono text-[11px] tabular-nums text-ink-500">{count}</span>
+        )}
+      </button>
+    ))}
   </div>
   {layout === "mobile" && (
     <button
@@ -113,7 +120,15 @@ const scrollNextLabel = locale === "en" ? "Scroll right" : "向右滚动";
       aria-label={scrollNextLabel}
       class="scroll-fade-arrow scroll-fade-arrow-next"
     >
-      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="h-3.5 w-3.5">
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        class="h-3.5 w-3.5"
+      >
         <path d="m9 18 6-6-6-6" />
       </svg>
     </button>

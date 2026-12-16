@@ -58,18 +58,16 @@ const labCards = [
 <flight-project-console class="fpc-wrap">
   <div class="fpc-filters">
     <div class="fpc-groups" role="group" aria-label={t.filterLabel}>
-      {
-        projectFilters.map((filter) => (
-          <button
-            type="button"
-            class="fpc-filter-btn"
-            data-project-filter={filter}
-            aria-pressed={filter === "all" ? "true" : "false"}
-          >
-            {t.filters[filter]}
-          </button>
-        ))
-      }
+      {projectFilters.map((filter) => (
+        <button
+          type="button"
+          class="fpc-filter-btn"
+          data-project-filter={filter}
+          aria-pressed={filter === "all" ? "true" : "false"}
+        >
+          {t.filters[filter]}
+        </button>
+      ))}
     </div>
     <label class="fpc-search">
       <svg aria-hidden="true" viewBox="0 0 256 256" fill="currentColor" width="18" height="18">
@@ -85,46 +83,35 @@ const labCards = [
   </div>
 
   <div class="fpc-grid">
-    {
-      localized.map(({ view, href, extraLinks, filters, searchBlob }, idx) => (
-        <div
-          class:list={["fpc-card", `fpc-tone-${idx % 6}`]}
-          data-project-card
-          data-project-filters={filters}
-          data-project-search={searchBlob}
-        >
-          <a
-            class="fpc-tool"
-            href={href}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <img src={view.logo} alt="" width="72" height="72" loading="lazy" decoding="async" />
-            <div class="fpc-info">
-              <h3>{view.name}</h3>
-              <p>{view.summary}</p>
-            </div>
-            <div class="fpc-stub">
-              <span>{view.kind}</span>
-              <b aria-hidden="true">↗</b>
-            </div>
-          </a>
-          {
-            extraLinks.length > 0 && (
-              <div class="fpc-extra-links">
-                {
-                  extraLinks.map((link) => (
-                    <a href={link.url} target="_blank" rel="noopener noreferrer">
-                      {link.label} ↗
-                    </a>
-                  ))
-                }
-              </div>
-            )
-          }
-        </div>
-      ))
-    }
+    {localized.map(({ view, href, extraLinks, filters, searchBlob }, idx) => (
+      <div
+        class:list={["fpc-card", `fpc-tone-${idx % 6}`]}
+        data-project-card
+        data-project-filters={filters}
+        data-project-search={searchBlob}
+      >
+        <a class="fpc-tool" href={href} target="_blank" rel="noopener noreferrer">
+          <img src={view.logo} alt="" width="72" height="72" loading="lazy" decoding="async" />
+          <div class="fpc-info">
+            <h3>{view.name}</h3>
+            <p>{view.summary}</p>
+          </div>
+          <div class="fpc-stub">
+            <span>{view.kind}</span>
+            <b aria-hidden="true">↗</b>
+          </div>
+        </a>
+        {extraLinks.length > 0 && (
+          <div class="fpc-extra-links">
+            {extraLinks.map((link) => (
+              <a href={link.url} target="_blank" rel="noopener noreferrer">
+                {link.label} ↗
+              </a>
+            ))}
+          </div>
+        )}
+      </div>
+    ))}
     <p class="fpc-empty" data-project-empty hidden>
       {isEn ? "No matches. Try another search." : "没有匹配结果，试试其他关键词。"}
     </p>
@@ -136,17 +123,15 @@ const labCards = [
       <p>{t.lab.lead}</p>
     </div>
     <div class="fpc-lab-grid">
-      {
-        labCards.map((card) => (
-          <a class="fpc-lab-card" href={card.href}>
-            <div class="fpc-lab-top">
-              <h3>{card.title}</h3>
-              <span>{card.tag}</span>
-            </div>
-            <p>{card.summary}</p>
-          </a>
-        ))
-      }
+      {labCards.map((card) => (
+        <a class="fpc-lab-card" href={card.href}>
+          <div class="fpc-lab-top">
+            <h3>{card.title}</h3>
+            <span>{card.tag}</span>
+          </div>
+          <p>{card.summary}</p>
+        </a>
+      ))}
     </div>
   </section>
 </flight-project-console>
@@ -252,7 +237,8 @@ const labCards = [
     text-decoration: none;
     mask:
       radial-gradient(11px at calc(100% - 96px) 0, transparent 98%, black) top / 100% 51% no-repeat,
-      radial-gradient(11px at calc(100% - 96px) 100%, transparent 98%, black) bottom / 100% 51% no-repeat;
+      radial-gradient(11px at calc(100% - 96px) 100%, transparent 98%, black) bottom / 100% 51%
+        no-repeat;
     transition: transform 250ms var(--ease-smooth-out);
   }
 
@@ -381,7 +367,9 @@ const labCards = [
     background: var(--surface);
     color: inherit;
     text-decoration: none;
-    transition: border-color 150ms var(--ease-smooth-out), transform 200ms var(--ease-smooth-out);
+    transition:
+      border-color 150ms var(--ease-smooth-out),
+      transform 200ms var(--ease-smooth-out);
   }
 
   .fpc-lab-top {
@@ -507,9 +495,13 @@ const labCards = [
           const matchQuery = !term || (card.dataset.projectSearch ?? "").includes(term);
           const visible = matchFilter && matchQuery;
           card.hidden = !visible;
-          if (visible) {shown += 1;}
+          if (visible) {
+            shown += 1;
+          }
         }
-        if (empty) {empty.hidden = shown > 0;}
+        if (empty) {
+          empty.hidden = shown > 0;
+        }
       };
 
       buttons.forEach((btn) => {

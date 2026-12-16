@@ -5,22 +5,14 @@ import { siteShortcuts } from "@/lib/site-shortcuts";
 
 const locale = localeFromPath(Astro.url.pathname);
 const t = chromeMessages[locale];
-const label = locale === "en" ? `Search (${siteShortcuts.search.hint})` : `站内搜索 (${siteShortcuts.search.hint})`;
+const label =
+  locale === "en"
+    ? `Search (${siteShortcuts.search.hint})`
+    : `站内搜索 (${siteShortcuts.search.hint})`;
 ---
 
-<button
-  type="button"
-  data-search-trigger
-  aria-label={label}
-  title={label}
-  class="flight-util-btn"
->
-  <svg
-    aria-hidden="true"
-    viewBox="0 0 256 256"
-    fill="currentColor"
-    class="h-[22px] w-[22px]"
-  >
+<button type="button" data-search-trigger aria-label={label} title={label} class="flight-util-btn">
+  <svg aria-hidden="true" viewBox="0 0 256 256" fill="currentColor" class="h-[22px] w-[22px]">
     <path d="M232.49,215.51,185,168a92.12,92.12,0,1,0-17,17l47.53,47.54a12,12,0,0,0,17-17ZM44,112a68,68,0,1,1,68,68A68.07,68.07,0,0,1,44,112Z"></path>
   </svg>
 </button>
@@ -33,8 +25,12 @@ const label = locale === "en" ? `Search (${siteShortcuts.search.hint})` : `站�
   >
     <p>{t.searchLoadFailed}</p>
     <div class="mt-2 flex gap-4">
-      <button type="button" data-search-trigger class="text-accent underline">{t.retry}</button>
-      <button type="button" data-search-reload class="text-accent underline">{t.reloadPage}</button>
+      <button type="button" data-search-trigger class="text-accent underline">
+        {t.retry}
+      </button>
+      <button type="button" data-search-reload class="text-accent underline">
+        {t.reloadPage}
+      </button>
     </div>
   </div>
 </div>

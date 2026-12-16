@@ -55,7 +55,9 @@ const items = posts.map((post) => {
       class="fpa-select"
     >
       <option value="">{isEn ? "All years" : "全部年份"}</option>
-      {years.map((year) => <option value={year}>{year}</option>)}
+      {years.map((year) => (
+        <option value={year}>{year}</option>
+      ))}
     </select>
     <button type="button" data-archive-random class="fpa-random">
       {isEn ? "Surprise me ↝" : "随机读一篇 ↝"}
@@ -74,37 +76,37 @@ const items = posts.map((post) => {
   </div>
 
   <div class="fpa-list" data-archive-list>
-    {
-      items.map((item, idx) => (
-        <a
-          class="fpa-entry"
-          href={item.href}
-          data-entry-year={item.year}
-          data-entry-search={item.searchBlob}
-        >
-          <picture class="fpa-thumb" data-post-thumb={item.slug}>
-            <source srcset={item.coverAvif} type="image/avif" />
-            <img
-              src={item.coverSrc}
-              alt=""
-              width="148"
-              height="99"
-              loading={idx < 3 ? "eager" : "lazy"}
-              decoding="async"
-            />
-          </picture>
-          <div class="fpa-body">
-            <h3>{item.title}</h3>
-            <div class="fpa-meta">
-              <time datetime={item.date}>{item.dottedDate}</time>
-              <span>{item.minutes} min</span>
-              {item.primaryTag && <span class="fpa-meta-tag">{item.primaryTag}</span>}
-            </div>
+    {items.map((item, idx) => (
+      <a
+        class="fpa-entry"
+        href={item.href}
+        data-entry-year={item.year}
+        data-entry-search={item.searchBlob}
+      >
+        <picture class="fpa-thumb" data-post-thumb={item.slug}>
+          <source srcset={item.coverAvif} type="image/avif" />
+          <img
+            src={item.coverSrc}
+            alt=""
+            width="148"
+            height="99"
+            loading={idx < 3 ? "eager" : "lazy"}
+            decoding="async"
+          />
+        </picture>
+        <div class="fpa-body">
+          <h3>{item.title}</h3>
+          <div class="fpa-meta">
+            <time datetime={item.date}>{item.dottedDate}</time>
+            <span>{item.minutes} min</span>
+            {item.primaryTag && <span class="fpa-meta-tag">{item.primaryTag}</span>}
           </div>
-          <b class="fpa-arrow" aria-hidden="true">↗</b>
-        </a>
-      ))
-    }
+        </div>
+        <b class="fpa-arrow" aria-hidden="true">
+          ↗
+        </b>
+      </a>
+    ))}
     <p class="fpa-empty" data-archive-empty hidden>
       {isEn ? "No matches. Try another search." : "没有匹配结果，试试其他关键词。"}
     </p>
@@ -261,7 +263,9 @@ const items = posts.map((post) => {
     font: 500 24px / 1 var(--font-sans);
     color: var(--ink-400);
     justify-self: end;
-    transition: color 150ms var(--ease-smooth-out), transform 200ms var(--ease-smooth-out);
+    transition:
+      color 150ms var(--ease-smooth-out),
+      transform 200ms var(--ease-smooth-out);
   }
 
   .fpa-empty {
@@ -287,8 +291,12 @@ const items = posts.map((post) => {
   }
 
   @media (width < 64rem) {
-    .fpa-random { display: none; }
-    .fpa-select { margin-left: auto; }
+    .fpa-random {
+      display: none;
+    }
+    .fpa-select {
+      margin-left: auto;
+    }
   }
 
   @media (max-width: 890px) {
@@ -360,7 +368,9 @@ const items = posts.map((post) => {
 
   document.addEventListener("astro:before-swap", (event) => {
     if (!parsePostDetailSlug(event.to.pathname)) {
-      if (event.to.pathname !== saved?.path) {saved = undefined;}
+      if (event.to.pathname !== saved?.path) {
+        saved = undefined;
+      }
       return;
     }
     const archive = document.querySelector("flight-post-archive");
@@ -402,10 +412,16 @@ const items = posts.map((post) => {
           const matchQuery = !term || (el.dataset.entrySearch ?? "").includes(term);
           const visible = matchYear && matchQuery;
           el.hidden = !visible;
-          if (visible) {shown += 1;}
+          if (visible) {
+            shown += 1;
+          }
         }
-        if (emptyEl) {emptyEl.hidden = shown > 0;}
-        for (const button of randomButtons) {button.disabled = shown === 0;}
+        if (emptyEl) {
+          emptyEl.hidden = shown > 0;
+        }
+        for (const button of randomButtons) {
+          button.disabled = shown === 0;
+        }
       };
 
       yearSelect?.addEventListener("change", refresh, { signal });
@@ -419,15 +435,19 @@ const items = posts.map((post) => {
       }
 
       // 先恢复筛选和滚动位置，封面过渡才能读到缩略图的最终坐标。
-      document.addEventListener("astro:after-swap", () => {
-        if (saved?.path === location.pathname && queryInput && yearSelect) {
-          queryInput.value = saved.query;
-          yearSelect.value = saved.year;
-          refresh();
-          window.scrollTo({top: saved.y, behavior: "instant"});
-        }
-        saved = undefined;
-      }, { signal, once: true, capture: true });
+      document.addEventListener(
+        "astro:after-swap",
+        () => {
+          if (saved?.path === location.pathname && queryInput && yearSelect) {
+            queryInput.value = saved.query;
+            yearSelect.value = saved.year;
+            refresh();
+            window.scrollTo({ top: saved.y, behavior: "instant" });
+          }
+          saved = undefined;
+        },
+        { signal, once: true, capture: true },
+      );
       refresh();
     }
 

@@ -40,15 +40,14 @@ const meta = {
     <p>{meta.description}</p>
     <h2>{t.allPosts}</h2>
     <ul>
-      {
-        posts.map((post) => (
-          <li>
-            <a href={postHref(post.slug, locale)}>{post.title}</a>
-            {" — "}<time datetime={post.date}>{post.date}</time>
-            <p>{post.summary}</p>
-          </li>
-        ))
-      }
+      {posts.map((post) => (
+        <li>
+          <a href={postHref(post.slug, locale)}>{post.title}</a>
+          {" — "}
+          <time datetime={post.date}>{post.date}</time>
+          <p>{post.summary}</p>
+        </li>
+      ))}
     </ul>
   </template>
   <FlightMast

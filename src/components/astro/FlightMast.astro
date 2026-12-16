@@ -18,11 +18,7 @@ const [shanghaiSky, mastArt] = await Promise.all([
 ]);
 ---
 
-<section
-  class="flight-mast"
-  data-flight-mast
-  data-scene={scene}
->
+<section class="flight-mast" data-flight-mast data-scene={scene}>
   <picture class="flight-mast-sky" aria-hidden="true">
     <source type="image/avif" srcset={shanghaiSky.avifSrcSet} sizes={shanghaiSky.sizes} />
     <img
@@ -41,12 +37,7 @@ const [shanghaiSky, mastArt] = await Promise.all([
       <h1>{title}</h1>
       <p>{caption}</p>
     </div>
-    <svg
-      class="flight-mast-path"
-      viewBox="0 0 720 240"
-      fill="none"
-      aria-hidden="true"
-    >
+    <svg class="flight-mast-path" viewBox="0 0 720 240" fill="none" aria-hidden="true">
       <path
         stroke="currentColor"
         stroke-width="3"
@@ -55,27 +46,25 @@ const [shanghaiSky, mastArt] = await Promise.all([
         d="M5 169C74 18 241 32 238 104C234 189 129 148 164 97C215 24 430 250 724 41"
       />
     </svg>
-    {
-      mastArt ? (
-        <picture class="contents">
-          <source type="image/avif" srcset={mastArt.avifSrcSet} sizes={mastArt.sizes} />
-          <img
-            class="flight-mast-object"
-            data-mast-parallax
-            src={mastArt.fallbackSrc}
-            srcset={mastArt.webpSrcSet}
-            sizes={mastArt.sizes}
-            width={mastArt.width}
-            height={mastArt.height}
-            alt=""
-            decoding="async"
-            fetchpriority="high"
-          />
-        </picture>
-      ) : (
-        <slot />
-      )
-    }
+    {mastArt ? (
+      <picture class="contents">
+        <source type="image/avif" srcset={mastArt.avifSrcSet} sizes={mastArt.sizes} />
+        <img
+          class="flight-mast-object"
+          data-mast-parallax
+          src={mastArt.fallbackSrc}
+          srcset={mastArt.webpSrcSet}
+          sizes={mastArt.sizes}
+          width={mastArt.width}
+          height={mastArt.height}
+          alt=""
+          decoding="async"
+          fetchpriority="high"
+        />
+      </picture>
+    ) : (
+      <slot />
+    )}
   </div>
 </section>
 
@@ -123,8 +112,7 @@ const [shanghaiSky, mastArt] = await Promise.all([
 
   :global([data-theme="dark"]) .flight-mast::after {
     background:
-      linear-gradient(180deg, rgba(8, 20, 48, 0.62), transparent 42%),
-      rgba(14, 19, 71, 0.28);
+      linear-gradient(180deg, rgba(8, 20, 48, 0.62), transparent 42%), rgba(14, 19, 71, 0.28);
   }
 
   .flight-mast-width {
@@ -229,7 +217,12 @@ const [shanghaiSky, mastArt] = await Promise.all([
 
     .flight-mast::after {
       background:
-        linear-gradient(180deg, rgba(0, 48, 114, 0.7), rgba(0, 74, 178, 0.42) 60%, rgba(0, 62, 148, 0.62)),
+        linear-gradient(
+          180deg,
+          rgba(0, 48, 114, 0.7),
+          rgba(0, 74, 178, 0.42) 60%,
+          rgba(0, 62, 148, 0.62)
+        ),
         linear-gradient(95deg, rgba(0, 58, 146, 0.68), transparent 78%);
     }
 

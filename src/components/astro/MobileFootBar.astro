@@ -1,7 +1,7 @@
 ---
+import DotsThree from "@phosphor-icons/core/bold/dots-three-bold.svg";
 import ArrowLineUp from "@phosphor-icons/core/regular/arrow-line-up.svg";
 import CaretRight from "@phosphor-icons/core/regular/caret-right.svg";
-import DotsThree from "@phosphor-icons/core/bold/dots-three-bold.svg";
 import FileText from "@phosphor-icons/core/regular/file-text.svg";
 import House from "@phosphor-icons/core/regular/house.svg";
 import Images from "@phosphor-icons/core/regular/images.svg";
@@ -15,8 +15,8 @@ import Stamp from "@phosphor-icons/core/regular/stamp.svg";
 import Sun from "@phosphor-icons/core/regular/sun.svg";
 import PostSheet from "@/components/astro/PostSheet.astro";
 import { localizedHref, type Locale } from "@/lib/i18n";
-import { normalizeSitePath } from "@/lib/site-navigation";
 import { chromeMessages } from "@/lib/messages/chrome";
+import { normalizeSitePath } from "@/lib/site-navigation";
 
 export type FootBarKind = "reader" | "archive" | "topics";
 type Props = { kind: FootBarKind; locale: Locale; currentPath: string };
@@ -37,25 +37,43 @@ const routes = [
 
 <div data-mobile-foot-bar class="post-dock">
   <nav aria-label={t.mobileNav}>
-    <a href={home}><House width={22} height={22} aria-hidden="true" />{en ? "Home" : "首页"}</a>
-    <a href={posts} data-posts-link aria-current={currentPath === normalizeSitePath(posts) ? "page" : "true"}>
-      <FileText width={22} height={22} aria-hidden="true" />{en ? "Posts" : "文章"}
+    <a href={home}>
+      <House width={22} height={22} aria-hidden="true" />
+      {en ? "Home" : "首页"}
+    </a>
+    <a
+      href={posts}
+      data-posts-link
+      aria-current={currentPath === normalizeSitePath(posts) ? "page" : "true"}
+    >
+      <FileText width={22} height={22} aria-hidden="true" />
+      {en ? "Posts" : "文章"}
     </a>
     <button type="button" data-open-sheet aria-haspopup="dialog" aria-controls="post-more">
-      <DotsThree width={22} height={22} aria-hidden="true" />{more}
+      <DotsThree width={22} height={22} aria-hidden="true" />
+      {more}
     </button>
   </nav>
   <div class="context">
     {kind === "archive" ? (
       <button type="button" data-archive-random>
-        <Shuffle width={22} height={22} aria-hidden="true" />{en ? "Random" : "随机读"}
+        <Shuffle width={22} height={22} aria-hidden="true" />
+        {en ? "Random" : "随机读"}
       </button>
     ) : (
       <>
         {kind === "reader" && (
           <>
-            <button type="button" data-open-sheet data-foot-toc aria-haspopup="dialog" aria-controls="post-contents" aria-label={t.footBar.openToc}>
-              <ListBullets width={22} height={22} aria-hidden="true" />{en ? "Contents" : "目录"}
+            <button
+              type="button"
+              data-open-sheet
+              data-foot-toc
+              aria-haspopup="dialog"
+              aria-controls="post-contents"
+              aria-label={t.footBar.openToc}
+            >
+              <ListBullets width={22} height={22} aria-hidden="true" />
+              {en ? "Contents" : "目录"}
             </button>
             <svg class="progress-ring" data-reading-ring viewBox="0 0 60 60" aria-hidden="true">
               <circle cx="30" cy="30" r="29" />
@@ -64,7 +82,8 @@ const routes = [
           </>
         )}
         <button type="button" data-back-to-top>
-          <ArrowLineUp width={22} height={22} aria-hidden="true" />{en ? "Top" : "回顶部"}
+          <ArrowLineUp width={22} height={22} aria-hidden="true" />
+          {en ? "Top" : "回顶部"}
         </button>
       </>
     )}
@@ -73,31 +92,42 @@ const routes = [
 
 <PostSheet id="post-more" title={more} closeLabel={t.closeTools}>
   <nav class="more-links" aria-label={more}>
-    {routes.map(({href, label, Icon}) => (
-      <a href={href}><Icon width={25} height={25} aria-hidden="true" />{label}</a>
+    {routes.map(({ href, label, Icon }) => (
+      <a href={href}>
+        <Icon width={25} height={25} aria-hidden="true" />
+        {label}
+      </a>
     ))}
   </nav>
   <button type="button" class="more-row" data-close-sheet data-open-stamps>
-    <Stamp width={22} height={22} aria-hidden="true" />{t.stamps.title}<CaretRight width={18} height={18} aria-hidden="true" />
+    <Stamp width={22} height={22} aria-hidden="true" />
+    {t.stamps.title}
+    <CaretRight width={18} height={18} aria-hidden="true" />
   </button>
   <button type="button" class="more-row" data-close-sheet data-theme-toggle>
     <span class="flex items-center gap-3.5 dark:hidden">
-      <MoonStars width={22} height={22} aria-hidden="true" />{en ? "Dark mode" : "切换到深色"}
+      <MoonStars width={22} height={22} aria-hidden="true" />
+      {en ? "Dark mode" : "切换到深色"}
     </span>
     <span class="hidden items-center gap-3.5 dark:flex">
-      <Sun width={22} height={22} aria-hidden="true" />{en ? "Light mode" : "切换到浅色"}
+      <Sun width={22} height={22} aria-hidden="true" />
+      {en ? "Light mode" : "切换到浅色"}
     </span>
     <CaretRight width={18} height={18} aria-hidden="true" />
   </button>
 </PostSheet>
 
 <style>
-  .post-dock { display: none; }
+  .post-dock {
+    display: none;
+  }
   @media screen and (width < 64rem) {
     :global([data-site-shell][data-has-foot-bar]) {
       padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px));
     }
-    :global([data-has-foot-bar="reader"] .flight-header) { position: relative; }
+    :global([data-has-foot-bar="reader"] .flight-header) {
+      position: relative;
+    }
     .post-dock {
       display: flex;
       justify-content: center;
@@ -119,15 +149,22 @@ const routes = [
       background: linear-gradient(transparent, var(--bg));
       pointer-events: none;
     }
-    .post-dock nav, .context {
+    .post-dock nav,
+    .context {
       display: flex;
       background: var(--surface);
       border: 1px solid color-mix(in srgb, var(--ink-800) 11%, transparent);
       border-radius: 32px;
       height: 60px;
-      box-shadow: 0 2px 6px #0e26340a, 0 5px 18px #0e263410;
+      box-shadow:
+        0 2px 6px #0e26340a,
+        0 5px 18px #0e263410;
     }
-    .post-dock nav { flex: 1; max-width: 280px; padding: 4px; }
+    .post-dock nav {
+      flex: 1;
+      max-width: 280px;
+      padding: 4px;
+    }
     .post-dock :is(a, button) {
       flex: 1;
       display: flex;
@@ -143,23 +180,77 @@ const routes = [
       color: var(--accent);
       font-weight: 600;
     }
-    .context { position: relative; width: 60px; color: var(--ink-800); }
-    :global(:lang(en)) .context button { font-size: 11px; }
-    .context button:disabled { opacity: .45; cursor: default; }
-    .context [data-foot-toc] { display: none; }
-    :global(body:has([data-post-toc]:not([hidden]))) .context [data-foot-toc] { display: flex; }
-    :global(body:has([data-post-toc]:not([hidden]))) .context [data-back-to-top] { display: none; }
-    .progress-ring { position: absolute; inset: -1px; width: 60px; height: 60px; rotate: -90deg; pointer-events: none; }
-    .progress-ring circle { fill: none; stroke: var(--ink-100); stroke-width: 2; }
+    .context {
+      position: relative;
+      width: 60px;
+      color: var(--ink-800);
+    }
+    :global(:lang(en)) .context button {
+      font-size: 11px;
+    }
+    .context button:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+    .context [data-foot-toc] {
+      display: none;
+    }
+    :global(body:has([data-post-toc]:not([hidden]))) .context [data-foot-toc] {
+      display: flex;
+    }
+    :global(body:has([data-post-toc]:not([hidden]))) .context [data-back-to-top] {
+      display: none;
+    }
+    .progress-ring {
+      position: absolute;
+      inset: -1px;
+      width: 60px;
+      height: 60px;
+      rotate: -90deg;
+      pointer-events: none;
+    }
+    .progress-ring circle {
+      fill: none;
+      stroke: var(--ink-100);
+      stroke-width: 2;
+    }
     .progress-ring circle:last-child {
       stroke: var(--accent);
       stroke-linecap: round;
       stroke-dasharray: var(--read-percent, 0) 100;
     }
   }
-  .more-links { display: grid; grid-template-columns: repeat(4,1fr); padding-bottom: 20px; margin-inline: -8px; }
-  .more-links a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-height: 72px; font-size: 14px; }
-  .more-row { display: flex; align-items: center; width: 100%; min-height: 52px; gap: 14px; font-size: 15px; border-top: 1px solid var(--line); cursor: pointer; }
-  .more-row > :global(svg:last-child) { margin-left: auto; color: var(--ink-500); }
-  :is(.post-dock, .more-links) :is(a,button):active, .more-row:active { opacity: .66; }
+  .more-links {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    padding-bottom: 20px;
+    margin-inline: -8px;
+  }
+  .more-links a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 72px;
+    font-size: 14px;
+  }
+  .more-row {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 52px;
+    gap: 14px;
+    font-size: 15px;
+    border-top: 1px solid var(--line);
+    cursor: pointer;
+  }
+  .more-row > :global(svg:last-child) {
+    margin-left: auto;
+    color: var(--ink-500);
+  }
+  :is(.post-dock, .more-links) :is(a, button):active,
+  .more-row:active {
+    opacity: 0.66;
+  }
 </style>
