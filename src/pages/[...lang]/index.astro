@@ -2,9 +2,9 @@
 import FlightHome from "@/components/astro/FlightHome.astro";
 import SiteLayout from "@/layouts/SiteLayout.astro";
 import { getLocalizedPublishedPosts } from "@/lib/astro-posts";
+import { getPlaneImage, getShanghaiSkyImage } from "@/lib/flight-images";
 import { bilingualStaticPaths, localeFromPath, localizedHref } from "@/lib/i18n";
 import { homeMessages } from "@/lib/messages/home";
-import { getPlaneImage, getShanghaiSkyImage } from "@/lib/flight-images";
 import { postHref } from "@/lib/published-post";
 import { siteConfig, siteContacts, siteCopy } from "@/lib/site";
 
@@ -55,20 +55,33 @@ const meta = {
     <h2>{t.agent.contact}</h2>
     <ul>
       {Object.values(siteContacts).map((contact) => (
-        <li><a href={contact.href}>{t.contact.labels[contact.id] ?? contact.label}</a>{locale === "en" ? ": " : "："}{contact.value}</li>
+        <li>
+          <a href={contact.href}>{t.contact.labels[contact.id] ?? contact.label}</a>
+          {locale === "en" ? ": " : "："}
+          {contact.value}
+        </li>
       ))}
     </ul>
     <h2>{t.hello.postsHeading}</h2>
     <ul>
       {recentPosts.map((post) => (
-        <li><a href={postHref(post.slug, locale)}>{post.title}</a> — <time datetime={post.date}>{post.date}</time></li>
+        <li>
+          <a href={postHref(post.slug, locale)}>{post.title}</a> —{" "}
+          <time datetime={post.date}>{post.date}</time>
+        </li>
       ))}
     </ul>
     <h2>{t.agent.sections}</h2>
     <ul>
-      <li><a href={localizedHref("/posts/", locale)}>{t.agent.posts}</a></li>
-      <li><a href={localizedHref("/projects/", locale)}>{t.agent.projects}</a></li>
-      <li><a href={localizedHref("/photos/", locale)}>{t.agent.photos}</a></li>
+      <li>
+        <a href={localizedHref("/posts/", locale)}>{t.agent.posts}</a>
+      </li>
+      <li>
+        <a href={localizedHref("/projects/", locale)}>{t.agent.projects}</a>
+      </li>
+      <li>
+        <a href={localizedHref("/photos/", locale)}>{t.agent.photos}</a>
+      </li>
     </ul>
   </template>
   <FlightHome locale={locale} recentPosts={recentPosts} />

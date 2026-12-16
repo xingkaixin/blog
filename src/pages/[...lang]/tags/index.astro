@@ -14,8 +14,8 @@ const homeHref = localizedHref("/", locale);
 const postsHref = localizedHref("/posts/", locale);
 const tagsHref = localizedHref("/tags/", locale);
 const posts = (await getLocalizedPublishedPosts(locale)).map((entry) => entry.post);
-const archives = buildPostTaxonomy(posts, locale).archives
-  .map(({ tag, href, posts: taggedPosts }) => ({ tag, href, count: taggedPosts.length }))
+const archives = buildPostTaxonomy(posts, locale)
+  .archives.map(({ tag, href, posts: taggedPosts }) => ({ tag, href, count: taggedPosts.length }))
   .toSorted(
     (left, right) => right.count - left.count || left.tag.localeCompare(right.tag, "zh-CN"),
   );
@@ -65,14 +65,12 @@ const meta = {
     </div>
 
     <div class="fti-grid">
-      {
-        archives.map(({ tag, href, count }) => (
-          <a class="fti-item" href={href} data-tag-name={tag.toLowerCase()}>
-            <span>{tag}</span>
-            <small>{count}</small>
-          </a>
-        ))
-      }
+      {archives.map(({ tag, href, count }) => (
+        <a class="fti-item" href={href} data-tag-name={tag.toLowerCase()}>
+          <span>{tag}</span>
+          <small>{count}</small>
+        </a>
+      ))}
       <p class="fti-empty" data-tag-empty hidden>
         {isEn ? "No matches. Try another search." : "没有匹配结果，试试其他关键词。"}
       </p>
@@ -242,9 +240,13 @@ const meta = {
           for (const el of items) {
             const match = !term || (el.dataset.tagName ?? "").includes(term);
             el.hidden = !match;
-            if (match) {shown += 1;}
+            if (match) {
+              shown += 1;
+            }
           }
-          if (empty) {empty.hidden = shown > 0;}
+          if (empty) {
+            empty.hidden = shown > 0;
+          }
         },
         { signal },
       );

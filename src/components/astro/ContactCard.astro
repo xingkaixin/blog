@@ -4,8 +4,8 @@ import { homeMessages } from "@/lib/messages/home";
 import type { SiteContact, SiteContactId } from "@/lib/site";
 import Envelope from "./contact-artifacts/Envelope.astro";
 import GithubTerminal from "./contact-artifacts/GithubTerminal.astro";
-import XPost from "./contact-artifacts/XPost.astro";
 import TelegramBubble from "./contact-artifacts/TelegramBubble.astro";
+import XPost from "./contact-artifacts/XPost.astro";
 
 type Props = { contact: SiteContact };
 const { contact } = Astro.props;
@@ -55,7 +55,10 @@ const label = t.labels[contact.id] ?? contact.label;
     aria-controls={`contact-${contact.id}`}
     href={contact.href}
     aria-label={t.link(label, contact.value)}
-    class:list={["flex min-h-10 items-center gap-2 hover:text-accent focus-visible:outline-accent", contact.id !== "email" && "w-10 justify-center"]}
+    class:list={[
+      "flex min-h-10 items-center gap-2 hover:text-accent focus-visible:outline-accent",
+      contact.id !== "email" && "w-10 justify-center",
+    ]}
     target="_blank"
     rel="noopener noreferrer"
   >
@@ -73,8 +76,20 @@ const label = t.labels[contact.id] ?? contact.label;
     </svg>
     {contact.id === "email" && contact.value}
   </a>
-  <div id={`contact-${contact.id}`} class="artifact" popover="auto" role="group" aria-label={t.card(label)}>
-    <a class="contact-surface" href={contact.href} target="_blank" rel="noopener noreferrer" aria-label={t.link(label, contact.value)}>
+  <div
+    id={`contact-${contact.id}`}
+    class="artifact"
+    popover="auto"
+    role="group"
+    aria-label={t.card(label)}
+  >
+    <a
+      class="contact-surface"
+      href={contact.href}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={t.link(label, contact.value)}
+    >
       <Artifact value={contact.value} />
     </a>
   </div>
@@ -151,10 +166,28 @@ const label = t.labels[contact.id] ?? contact.label;
     }
   }
 
-  .artifact::before { content: ""; position: absolute; }
-  .artifact[data-side="left"]::before { left: 100%; top: 0; width: 6px; height: 100%; }
-  .artifact[data-side="top"]::before { top: 100%; left: 0; height: 6px; width: 100%; }
-  .artifact[data-side="bottom"]::before { bottom: 100%; left: 0; height: 6px; width: 100%; }
+  .artifact::before {
+    content: "";
+    position: absolute;
+  }
+  .artifact[data-side="left"]::before {
+    left: 100%;
+    top: 0;
+    width: 6px;
+    height: 100%;
+  }
+  .artifact[data-side="top"]::before {
+    top: 100%;
+    left: 0;
+    height: 6px;
+    width: 100%;
+  }
+  .artifact[data-side="bottom"]::before {
+    bottom: 100%;
+    left: 0;
+    height: 6px;
+    width: 100%;
+  }
 
   .contact-surface {
     display: block;
@@ -163,9 +196,17 @@ const label = t.labels[contact.id] ?? contact.label;
     transform: perspective(800px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
   }
 
-  .contact-surface:focus-visible { outline: 2px solid var(--accent); outline-offset: 5px; border-radius: 6px; }
-  .artifact[data-keyboard] { transition: none; }
-  .artifact[data-keyboard] .contact-surface { transform: none; }
+  .contact-surface:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 5px;
+    border-radius: 6px;
+  }
+  .artifact[data-keyboard] {
+    transition: none;
+  }
+  .artifact[data-keyboard] .contact-surface {
+    transform: none;
+  }
 
   @media (prefers-reduced-motion: reduce) {
     .artifact,
@@ -175,7 +216,9 @@ const label = t.labels[contact.id] ?? contact.label;
       scale: 1 1;
       transition: none;
     }
-    .contact-surface { transform: none; }
+    .contact-surface {
+      transform: none;
+    }
   }
 </style>
 

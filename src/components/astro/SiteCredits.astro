@@ -4,58 +4,88 @@ import { homeMessages } from "@/lib/messages/home";
 
 const t = homeMessages[localeFromPath(Astro.url.pathname)];
 const sections = [
-  { title: "Cast", entries: [
-    ["Design & content", "XingKaiXin"],
-    ["Lead development", "Codex"],
-    ["Development assistance", "Claude Code"],
-  ] },
-  { title: "Foundation", entries: [
-    ["Application framework", "Astro"],
-    ["Interface library", "Solid 2"],
-    ["Content management", "Markdown & Astro Content Collections"],
-    ["Styling", "Tailwind CSS"],
-    ["Language", "TypeScript"],
-    ["Runtime & package management", "Bun"],
-  ] },
-  { title: "Infrastructure", entries: [
-    ["Hosting & deployment", "Cloudflare Workers"],
-    ["Media storage", "Cloudflare R2"],
-    ["Analytics", "Umami"],
-    ["Source hosting", "GitHub"],
-  ] },
-  { title: "Typography", entries: [
-    ["Chinese display type", "得意黑 · Smiley Sans"],
-    ["Latin type", "Outfit"],
-    ["Monospace type", "JetBrains Mono"],
-  ] },
-  { title: "Interface & motion", entries: [
-    ["Icon library", "Phosphor Icons"],
-    ["Signature animation", "Tegaki"],
-    ["Page & theme transitions", "CSS & View Transitions API"],
-  ] },
-  { title: "Content & media", entries: [
-    ["Markdown rendering", "remark & rehype"],
-    ["Image processing", "Bun.Image & Sharp"],
-    ["Photo metadata", "ExifTool"],
-    ["Social preview images", "Satori"],
-    ["Music", t.room.recordIdle],
-    ["Composed by", "Codex"],
-    ["Piano samples", "Salamander Grand Piano V3 · Alexander Holm (CC BY 3.0)"],
-  ] },
-  { title: "Production tools", entries: [
-    ["Testing", "Vitest"],
-    ["Linting & formatting", "Oxlint & Oxfmt"],
-    ["Continuous integration", "GitHub Actions"],
-    ["Version control", "Git"],
-  ] },
+  {
+    title: "Cast",
+    entries: [
+      ["Design & content", "XingKaiXin"],
+      ["Lead development", "Codex"],
+      ["Development assistance", "Claude Code"],
+    ],
+  },
+  {
+    title: "Foundation",
+    entries: [
+      ["Application framework", "Astro"],
+      ["Interface library", "Solid 2"],
+      ["Content management", "Markdown & Astro Content Collections"],
+      ["Styling", "Tailwind CSS"],
+      ["Language", "TypeScript"],
+      ["Runtime & package management", "Bun"],
+    ],
+  },
+  {
+    title: "Infrastructure",
+    entries: [
+      ["Hosting & deployment", "Cloudflare Workers"],
+      ["Media storage", "Cloudflare R2"],
+      ["Analytics", "Umami"],
+      ["Source hosting", "GitHub"],
+    ],
+  },
+  {
+    title: "Typography",
+    entries: [
+      ["Chinese display type", "得意黑 · Smiley Sans"],
+      ["Latin type", "Outfit"],
+      ["Monospace type", "JetBrains Mono"],
+    ],
+  },
+  {
+    title: "Interface & motion",
+    entries: [
+      ["Icon library", "Phosphor Icons"],
+      ["Signature animation", "Tegaki"],
+      ["Page & theme transitions", "CSS & View Transitions API"],
+    ],
+  },
+  {
+    title: "Content & media",
+    entries: [
+      ["Markdown rendering", "remark & rehype"],
+      ["Image processing", "Bun.Image & Sharp"],
+      ["Photo metadata", "ExifTool"],
+      ["Social preview images", "Satori"],
+      ["Music", t.room.recordIdle],
+      ["Composed by", "Codex"],
+      ["Piano samples", "Salamander Grand Piano V3 · Alexander Holm (CC BY 3.0)"],
+    ],
+  },
+  {
+    title: "Production tools",
+    entries: [
+      ["Testing", "Vitest"],
+      ["Linting & formatting", "Oxlint & Oxfmt"],
+      ["Continuous integration", "GitHub Actions"],
+      ["Version control", "Git"],
+    ],
+  },
 ];
 ---
 
 <site-credits aria-labelledby="credits-heading">
   <header>
     <h2 id="credits-heading">{t.credits.heading}</h2>
-    <button class="play-toggle" type="button" aria-label={t.record.play} aria-pressed="false" disabled>
-      <svg viewBox="0 0 16 16" aria-hidden="true"><path class="play-icon" d="M5 3L13 8L5 13Z" /><path class="stop-icon" d="M4 4H12V12H4Z" /></svg>
+    <button
+      class="play-toggle"
+      type="button"
+      aria-label={t.record.play}
+      aria-pressed="false"
+      disabled
+    >
+      <svg viewBox="0 0 16 16" aria-hidden="true">
+        <path class="play-icon" d="M5 3L13 8L5 13Z" />
+        <path class="stop-icon" d="M4 4H12V12H4Z" />
+      </svg>
     </button>
   </header>
   <div class="screen" role="region" aria-label={t.credits.list} tabindex="0">
@@ -65,7 +95,14 @@ const sections = [
           {sections.map(({ title, entries }) => (
             <section class="credit-section">
               <h3>{title}</h3>
-              <dl>{entries.map(([role, name]) => <div class="credit"><dt>{role}</dt><dd>{name}</dd></div>)}</dl>
+              <dl>
+                {entries.map(([role, name]) => (
+                  <div class="credit">
+                    <dt>{role}</dt>
+                    <dd>{name}</dd>
+                  </div>
+                ))}
+              </dl>
             </section>
           ))}
         </div>
@@ -75,35 +112,142 @@ const sections = [
 </site-credits>
 
 <style>
-  site-credits { --credits-height: 52svh; display: block; }
-  header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-  .play-toggle { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 50%; background: none; color: var(--ink-500); cursor: pointer; }
-  .play-toggle svg { width: 14px; height: 14px; fill: currentColor; }
-  .stop-icon, .play-toggle[aria-pressed="true"] .play-icon { display: none; }
-  .play-toggle[aria-pressed="true"] .stop-icon { display: block; }
-  .play-toggle:disabled { opacity: .4; cursor: default; }
-  .play-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
-  .play-toggle:active:not(:disabled) { transform: scale(.97); }
-  h2 { font-family: var(--font-display); font-size: 30px; line-height: 36px; font-weight: 400; color: var(--ink-800); }
-  h3 { font-family: var(--font-mono); font-size: 10px; font-weight: 400; text-transform: uppercase; letter-spacing: .18em; color: var(--ink-400); }
-  .screen { display: block; position: relative; height: var(--credits-height); overflow: auto; margin-top: 16px; mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent); }
-  [data-ready] .screen { overflow: hidden; }
-  .screen:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
-  .roll { width: 100%; padding: 0 12px; animation: credits-roll 110s linear infinite paused; text-align: center; }
-  [data-playing] .roll, .screen:focus-visible .roll { animation-play-state: running; }
-  .reel { padding: 24px 0 48px; }
-  .credit-section + .credit-section { margin-top: 40px; }
-  h3 { margin-bottom: 20px; }
-  .credit { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: baseline; gap: 16px; }
-  .credit + .credit { margin-top: 16px; }
-  dt { font-size: 11px; color: var(--ink-400); line-height: 1.6; text-align: right; overflow-wrap: anywhere; }
-  dd { font-size: 15px; line-height: 1.6; color: var(--ink-800); text-align: left; overflow-wrap: anywhere; }
-  @keyframes credits-roll { to { transform: translateY(-50%); } }
-  @media (max-width: 47.999rem) { site-credits { --credits-height: 40svh; } }
+  site-credits {
+    --credits-height: 52svh;
+    display: block;
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .play-toggle {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: none;
+    color: var(--ink-500);
+    cursor: pointer;
+  }
+  .play-toggle svg {
+    width: 14px;
+    height: 14px;
+    fill: currentColor;
+  }
+  .stop-icon,
+  .play-toggle[aria-pressed="true"] .play-icon {
+    display: none;
+  }
+  .play-toggle[aria-pressed="true"] .stop-icon {
+    display: block;
+  }
+  .play-toggle:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+  .play-toggle:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+  }
+  .play-toggle:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  h2 {
+    font-family: var(--font-display);
+    font-size: 30px;
+    line-height: 36px;
+    font-weight: 400;
+    color: var(--ink-800);
+  }
+  h3 {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--ink-400);
+  }
+  .screen {
+    display: block;
+    position: relative;
+    height: var(--credits-height);
+    overflow: auto;
+    margin-top: 16px;
+    mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent);
+  }
+  [data-ready] .screen {
+    overflow: hidden;
+  }
+  .screen:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+  }
+  .roll {
+    width: 100%;
+    padding: 0 12px;
+    animation: credits-roll 110s linear infinite paused;
+    text-align: center;
+  }
+  [data-playing] .roll,
+  .screen:focus-visible .roll {
+    animation-play-state: running;
+  }
+  .reel {
+    padding: 24px 0 48px;
+  }
+  .credit-section + .credit-section {
+    margin-top: 40px;
+  }
+  h3 {
+    margin-bottom: 20px;
+  }
+  .credit {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: baseline;
+    gap: 16px;
+  }
+  .credit + .credit {
+    margin-top: 16px;
+  }
+  dt {
+    font-size: 11px;
+    color: var(--ink-400);
+    line-height: 1.6;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+  dd {
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--ink-800);
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+  @keyframes credits-roll {
+    to {
+      transform: translateY(-50%);
+    }
+  }
+  @media (max-width: 47.999rem) {
+    site-credits {
+      --credits-height: 40svh;
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
-    [data-ready] .screen { overflow-y: auto; }
-    .roll { animation: none; }
-    .reel[aria-hidden="true"] { display: none; }
+    [data-ready] .screen {
+      overflow-y: auto;
+    }
+    .roll {
+      animation: none;
+    }
+    .reel[aria-hidden="true"] {
+      display: none;
+    }
   }
 </style>
 
@@ -127,22 +271,40 @@ const sections = [
         this.toggleAttribute("data-playing", running);
         button.disabled = !recordButton || recordButton.disabled;
         button.setAttribute("aria-pressed", String(musicPlaying));
-        button.setAttribute("aria-label", recordButton?.getAttribute("aria-label") || fallbackLabel);
+        button.setAttribute(
+          "aria-label",
+          recordButton?.getAttribute("aria-label") || fallbackLabel,
+        );
       };
       button.addEventListener("click", () => recordButton?.click(), options);
-      screen.addEventListener("pointerenter", (event) => {
-        if (event.pointerType !== "mouse") { return; }
-        hovering = true;
-        sync();
-      }, options);
-      screen.addEventListener("pointerleave", (event) => {
-        if (event.pointerType !== "mouse") { return; }
-        hovering = false;
-        sync();
-      }, options);
+      screen.addEventListener(
+        "pointerenter",
+        (event) => {
+          if (event.pointerType !== "mouse") {
+            return;
+          }
+          hovering = true;
+          sync();
+        },
+        options,
+      );
+      screen.addEventListener(
+        "pointerleave",
+        (event) => {
+          if (event.pointerType !== "mouse") {
+            return;
+          }
+          hovering = false;
+          sync();
+        },
+        options,
+      );
       const playerObserver = new MutationObserver(sync);
       if (recordButton) {
-        playerObserver.observe(recordButton, { attributes: true, attributeFilter: ["aria-pressed", "aria-label", "disabled"] });
+        playerObserver.observe(recordButton, {
+          attributes: true,
+          attributeFilter: ["aria-pressed", "aria-label", "disabled"],
+        });
       }
       document.addEventListener("visibilitychange", sync, options);
       reducedMotion.addEventListener("change", sync, options);
@@ -160,5 +322,7 @@ const sections = [
     }
   }
 
-  if (!customElements.get("site-credits")) {customElements.define("site-credits", SiteCredits);}
+  if (!customElements.get("site-credits")) {
+    customElements.define("site-credits", SiteCredits);
+  }
 </script>

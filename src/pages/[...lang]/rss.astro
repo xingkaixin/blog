@@ -42,20 +42,24 @@ const meta = {
 ---
 
 <SiteLayout meta={meta} headerOverlay>
-  <noscript slot="head"><style>[data-rss-copy] { display: none !important; }</style></noscript>
+  <noscript slot="head">
+    <style>
+      [data-rss-copy] {
+        display: none !important;
+      }
+    </style>
+  </noscript>
   <template data-agent-content>
     <h1>{t.title}</h1>
     <p>{t.intro}</p>
     <p>{t.body}</p>
     <ul>
-      {
-        channelItems.map((channel) => (
-          <li>
-            <strong>{channel.shortLabel}</strong> ({channel.frequency} MHz) —{" "}
-            <a href={channel.url}>{channel.url}</a>: {channel.description}
-          </li>
-        ))
-      }
+      {channelItems.map((channel) => (
+        <li>
+          <strong>{channel.shortLabel}</strong> ({channel.frequency} MHz) —{" "}
+          <a href={channel.url}>{channel.url}</a>: {channel.description}
+        </li>
+      ))}
     </ul>
   </template>
 
@@ -68,11 +72,7 @@ const meta = {
     <FlightMast
       scene="radio"
       title={isEn ? "RSS feeds" : "RSS 订阅"}
-      caption={
-        isEn
-          ? "Pick a feed for your RSS reader."
-          : "选一个频道，在阅读器里收新文章。"
-      }
+      caption={isEn ? "Pick a feed for your RSS reader." : "选一个频道，在阅读器里收新文章。"}
     >
       <div class="fr-receiver" aria-hidden="true">
         <div class="fr-antenna"></div>
@@ -95,24 +95,24 @@ const meta = {
             <div class="fr-needle" data-radio-needle></div>
           </div>
           <div class="fr-stops" role="radiogroup" aria-label={t.tunerLabel}>
-            {
-              channelItems.map((channel, index) => (
-                <button
-                  type="button"
-                  role="radio"
-                  data-radio-stop={index}
-                  aria-checked={index === 0 ? "true" : "false"}
-                  aria-pressed={index === 0 ? "true" : "false"}
-                >
-                  <strong>{channel.frequency}</strong>
-                  <span>{channel.shortLabel}</span>
-                </button>
-              ))
-            }
+            {channelItems.map((channel, index) => (
+              <button
+                type="button"
+                role="radio"
+                data-radio-stop={index}
+                aria-checked={index === 0 ? "true" : "false"}
+                aria-pressed={index === 0 ? "true" : "false"}
+              >
+                <strong>{channel.frequency}</strong>
+                <span>{channel.shortLabel}</span>
+              </button>
+            ))}
           </div>
         </div>
 
-        <p class="fr-copy" data-radio-desc>{initial.description}</p>
+        <p class="fr-copy" data-radio-desc>
+          {initial.description}
+        </p>
 
         <div class="fr-address">
           <input
@@ -141,14 +141,12 @@ const meta = {
       <section class="fr-broadcast">
         <h2>{isEn ? "Latest posts" : "最近播送"}</h2>
         <div class="fr-list" data-radio-list>
-          {
-            initial.recent.map((post) => (
-              <a href={post.href}>
-                <span>{post.title}</span>
-                <time datetime={post.date}>{post.date}</time>
-              </a>
-            ))
-          }
+          {initial.recent.map((post) => (
+            <a href={post.href}>
+              <span>{post.title}</span>
+              <time datetime={post.date}>{post.date}</time>
+            </a>
+          ))}
         </div>
       </section>
     </div>
@@ -325,8 +323,10 @@ const meta = {
   .fr-scale {
     height: 38px;
     background:
-      repeating-linear-gradient(90deg, var(--ink-500) 0 2px, transparent 2px 8.333%) top left / 100% 100% no-repeat,
-      repeating-linear-gradient(90deg, var(--ink-500) 0 1px, transparent 1px 1.6667%) bottom left / 100% 46% no-repeat;
+      repeating-linear-gradient(90deg, var(--ink-500) 0 2px, transparent 2px 8.333%) top left / 100%
+        100% no-repeat,
+      repeating-linear-gradient(90deg, var(--ink-500) 0 1px, transparent 1px 1.6667%) bottom left /
+        100% 46% no-repeat;
     border-right: 2px solid var(--ink-500);
     cursor: pointer;
   }
@@ -570,7 +570,9 @@ const meta = {
       const { signal } = this.controller;
 
       const channels = JSON.parse(this.dataset.channels ?? "[]") as RadioChannel[];
-      if (channels.length === 0) {return;}
+      if (channels.length === 0) {
+        return;
+      }
 
       const freqEl = this.querySelector<HTMLElement>("[data-radio-freq]");
       const dialEl = this.querySelector<HTMLElement>("[data-radio-dial]");
@@ -589,14 +591,30 @@ const meta = {
 
       const tune = (index: number) => {
         const ch = channels[index];
-        if (!ch) {return;}
-        if (needleEl) {needleEl.style.transform = `translateX(${(index - 1) * 100}%)`;}
-        if (dialEl) {dialEl.style.transform = `rotate(${(index - 1) * 84}deg)`;}
-        if (freqEl) {freqEl.textContent = ch.frequency;}
-        if (descEl) {descEl.textContent = ch.description;}
-        if (addrEl) {addrEl.value = ch.url;}
-        if (rawLink) {rawLink.href = ch.url;}
-        if (copyBtn) {copyBtn.textContent = idleText;}
+        if (!ch) {
+          return;
+        }
+        if (needleEl) {
+          needleEl.style.transform = `translateX(${(index - 1) * 100}%)`;
+        }
+        if (dialEl) {
+          dialEl.style.transform = `rotate(${(index - 1) * 84}deg)`;
+        }
+        if (freqEl) {
+          freqEl.textContent = ch.frequency;
+        }
+        if (descEl) {
+          descEl.textContent = ch.description;
+        }
+        if (addrEl) {
+          addrEl.value = ch.url;
+        }
+        if (rawLink) {
+          rawLink.href = ch.url;
+        }
+        if (copyBtn) {
+          copyBtn.textContent = idleText;
+        }
         stops.forEach((btn, i) => {
           const active = i === index;
           btn.setAttribute("aria-pressed", String(active));
@@ -629,7 +647,10 @@ const meta = {
           const rect = scaleEl.getBoundingClientRect();
           const idx = Math.max(
             0,
-            Math.min(channels.length - 1, Math.floor((channels.length * (e.clientX - rect.left)) / rect.width)),
+            Math.min(
+              channels.length - 1,
+              Math.floor((channels.length * (e.clientX - rect.left)) / rect.width),
+            ),
           );
           tune(idx);
         },
@@ -641,7 +662,9 @@ const meta = {
       copyBtn?.addEventListener(
         "click",
         async () => {
-          if (!addrEl) {return;}
+          if (!addrEl) {
+            return;
+          }
           clearTimeout(this.copyTimer);
           let ok = false;
           try {

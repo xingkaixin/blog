@@ -13,15 +13,13 @@ const className =
   "inline-flex items-center rounded-[4px] border border-line bg-surface px-1.5 py-1 font-mono text-[10px] tracking-[0.03em] text-ink-500";
 ---
 
-{
-  linked ? (
-    <a
-      href={tagHref(tag, locale)}
-      class={`${className} transition-colors duration-(--duration-quick) hover:border-accent/40 hover:text-accent`}
-    >
-      {tag}
-    </a>
-  ) : (
-    <span class={className}>{tag}</span>
-  )
-}
+{linked ? (
+  <a
+    href={tagHref(tag, locale)}
+    class={`${className} transition-colors duration-(--duration-quick) hover:border-accent/40 hover:text-accent`}
+  >
+    {tag}
+  </a>
+) : (
+  <span class={className}>{tag}</span>
+)}

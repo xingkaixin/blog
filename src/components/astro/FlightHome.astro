@@ -1,11 +1,11 @@
 ---
+import { resolveCover } from "@/lib/covers";
 import {
   getPlaneImage,
   getShanghaiSkyImage,
   getTravelStopImage,
   type TravelStopId,
 } from "@/lib/flight-images";
-import { resolveCover } from "@/lib/covers";
 import { localizedHref, type Locale } from "@/lib/i18n";
 import { chromeMessages } from "@/lib/messages/chrome";
 import { featuredHomeProjects, primaryProjectUrl } from "@/lib/projects";
@@ -59,10 +59,25 @@ const [shanghaiSky, planeArt, travelStopImages] = await Promise.all([
 ]);
 
 const travelStops = [
-  { id: "kamakura", name: isEn ? "Kamakura" : "镰仓", date: "2024.09", image: travelStopImages[0]! },
+  {
+    id: "kamakura",
+    name: isEn ? "Kamakura" : "镰仓",
+    date: "2024.09",
+    image: travelStopImages[0]!,
+  },
   { id: "kyoto", name: isEn ? "Kyoto" : "京都", date: "2024.10", image: travelStopImages[1]! },
-  { id: "chongqing", name: isEn ? "Chongqing" : "重庆", date: "2024.03", image: travelStopImages[2]! },
-  { id: "chiang-mai", name: isEn ? "Chiang Mai" : "清迈", date: "2026.04", image: travelStopImages[3]! },
+  {
+    id: "chongqing",
+    name: isEn ? "Chongqing" : "重庆",
+    date: "2024.03",
+    image: travelStopImages[2]!,
+  },
+  {
+    id: "chiang-mai",
+    name: isEn ? "Chiang Mai" : "清迈",
+    date: "2026.04",
+    image: travelStopImages[3]!,
+  },
   { id: "harbin", name: isEn ? "Harbin" : "哈尔滨", date: "2026.01", image: travelStopImages[4]! },
 ];
 
@@ -81,7 +96,11 @@ const firstPost = writingItems[0];
   data-dive-motion={isEn ? "Scroll to flip" : "向下翻转"}
   data-dive-reduced={isEn ? "Read posts" : "读文章"}
 >
-  <section id="home" class="fh-hero" aria-label={isEn ? "XingKaiXin’s Upside Down" : "行开心的颠倒世界"}>
+  <section
+    id="home"
+    class="fh-hero"
+    aria-label={isEn ? "XingKaiXin’s Upside Down" : "行开心的颠倒世界"}
+  >
     <div id="sky" class="fh-sky">
       <div id="land" class="fh-land">
         <picture class="contents">
@@ -92,16 +111,26 @@ const firstPost = writingItems[0];
             sizes={shanghaiSky.sizes}
             width={shanghaiSky.width}
             height={shanghaiSky.height}
-            alt={isEn ? "A summer sky over the Huangpu River" : "黄浦江两岸，外滩和陆家嘴的夏日晴空"}
+            alt={
+              isEn ? "A summer sky over the Huangpu River" : "黄浦江两岸，外滩和陆家嘴的夏日晴空"
+            }
             fetchpriority="high"
             decoding="async"
           />
         </picture>
         <div id="stars" class="fh-stars" aria-hidden="true"></div>
       </div>
-      <div id="sunset" class="fh-sunset" aria-hidden="true"><i></i></div>
+      <div id="sunset" class="fh-sunset" aria-hidden="true">
+        <i></i>
+      </div>
       <div class="fh-shade" aria-hidden="true"></div>
-      <svg id="trail" class="fh-trail" aria-hidden="true" viewBox="0 0 1000 500" preserveAspectRatio="none">
+      <svg
+        id="trail"
+        class="fh-trail"
+        aria-hidden="true"
+        viewBox="0 0 1000 500"
+        preserveAspectRatio="none"
+      >
         <path
           pathLength="1"
           d="M-30 303 Q18 302 60 264 C133 196 5 197 31 265 Q53 313 154 239 L301 214 C420 182 400 303 497 289 C562 279 507 211 476 235 C437 265 539 293 596 182"
@@ -117,18 +146,30 @@ const firstPost = writingItems[0];
                 <path d="M17 53Q19 28 34 2Q43 0 46 11L24 56ZM43 62Q70 30 88 31Q97 32 95 43L49 68ZM54 82Q77 75 89 84Q91 91 85 94L54 88Z" />
               </svg>
             </span>
-            <span class="fh-main-title">{isEn && "Upside "}{[...(isEn ? "Down" : "颠倒世界")].map((glyph) => (
-              <span class="fh-glyph">{glyph}{glyph === "界" && (
-                <span class="fh-parts" aria-hidden="true">
-                  <svg class="fh-cap" viewBox="0 0 800 1050">
-                    <path transform="translate(0 915) scale(1 -1)" d="M153 441L197 862H657Q699 862 713.5 838.5Q728 815 725 784L689 441ZM261 686H408L418 778H271ZM488 686H632L642 778H498ZM245 525H391L400 614H254ZM471 525H615L625 614H480Z" />
-                  </svg>
-                  <svg class="fh-legs" viewBox="0 0 800 1050">
-                    <path transform="translate(0 915) scale(1 -1)" d="M353 319 347 270Q342 228 330.5 182Q319 136 294.5 89Q270 42 225 -3Q180 -48 108 -88L64 -12Q126 23 162.5 57.5Q199 92 218.5 127Q238 162 246.5 198Q255 234 260 270L263 289Q186 226 79 180L44 259Q138 299 197.5 343Q257 387 296 441H393Q354 373 297 319ZM550 441Q578 385 632 337Q686 289 756 258L719 182Q670 206 631 233.5Q592 261 562 291L531 -80H441L476 319H535Q511 348 492.5 378.5Q474 409 460 441Z" />
-                  </svg>
+            <span class="fh-main-title">
+              {isEn && "Upside "}
+              {[...(isEn ? "Down" : "颠倒世界")].map((glyph) => (
+                <span class="fh-glyph">
+                  {glyph}
+                  {glyph === "界" && (
+                    <span class="fh-parts" aria-hidden="true">
+                      <svg class="fh-cap" viewBox="0 0 800 1050">
+                        <path
+                          transform="translate(0 915) scale(1 -1)"
+                          d="M153 441L197 862H657Q699 862 713.5 838.5Q728 815 725 784L689 441ZM261 686H408L418 778H271ZM488 686H632L642 778H498ZM245 525H391L400 614H254ZM471 525H615L625 614H480Z"
+                        />
+                      </svg>
+                      <svg class="fh-legs" viewBox="0 0 800 1050">
+                        <path
+                          transform="translate(0 915) scale(1 -1)"
+                          d="M353 319 347 270Q342 228 330.5 182Q319 136 294.5 89Q270 42 225 -3Q180 -48 108 -88L64 -12Q126 23 162.5 57.5Q199 92 218.5 127Q238 162 246.5 198Q255 234 260 270L263 289Q186 226 79 180L44 259Q138 299 197.5 343Q257 387 296 441H393Q354 373 297 319ZM550 441Q578 385 632 337Q686 289 756 258L719 182Q670 206 631 233.5Q592 261 562 291L531 -80H441L476 319H535Q511 348 492.5 378.5Q474 409 460 441Z"
+                        />
+                      </svg>
+                    </span>
+                  )}
                 </span>
-              )}</span>
-            ))}</span>
+              ))}
+            </span>
           </h1>
           <svg class="fh-brush" viewBox="0 0 520 48" aria-hidden="true">
             <path d="M4 29 Q190 -4 495 14 L510 22 Q254 6 29 38 L2 37 L10 34Z M142 34 Q312 10 508 25 L516 29 Q279 21 139 40Z" />
@@ -140,7 +181,11 @@ const firstPost = writingItems[0];
             hidden
           ></button>
         </div>
-        <p>{isEn ? "I write code in Shanghai and take my camera everywhere." : "在上海写代码，也带着相机到处跑。"}</p>
+        <p>
+          {isEn
+            ? "I write code in Shanghai and take my camera everywhere."
+            : "在上海写代码，也带着相机到处跑。"}
+        </p>
       </div>
 
       <div id="fly" class="fh-fly">
@@ -162,7 +207,11 @@ const firstPost = writingItems[0];
                 sizes={planeArt.sizes}
                 width={planeArt.width}
                 height={planeArt.height}
-                alt={isEn ? "XingKaiXin flying a red propeller plane over Shanghai" : "开心戴着圆眼镜，驾驶红色螺旋桨飞机飞过上海"}
+                alt={
+                  isEn
+                    ? "XingKaiXin flying a red propeller plane over Shanghai"
+                    : "开心戴着圆眼镜，驾驶红色螺旋桨飞机飞过上海"
+                }
               />
             </picture>
             <svg class="fh-prop" viewBox="0 0 100 100" aria-hidden="true">
@@ -186,7 +235,14 @@ const firstPost = writingItems[0];
                 </linearGradient>
               </defs>
               <circle cx="65" cy="65" r="62" fill="#7d2033" stroke="#65101b" stroke-width="3" />
-              <circle cx="65" cy="65" r="57" fill="url(#fh-dusk)" stroke="#ffdb84" stroke-width="6" />
+              <circle
+                cx="65"
+                cy="65"
+                r="57"
+                fill="url(#fh-dusk)"
+                stroke="#ffdb84"
+                stroke-width="6"
+              />
               <path d="M25 93H105M31 99H99M41 105H89" stroke="#ffe385" stroke-width="3.5" />
               <path d="M29 34H47L54 70L73 34H92L61 87H43ZM95 34H110L98 87H82Z" fill="#fff4b4" />
             </svg>
@@ -208,10 +264,26 @@ const firstPost = writingItems[0];
         >
           <i class="fh-record" aria-hidden="true"></i>
           <span data-track-label>{isEn ? "Half Past Four" : "四点半的窗台"}</span>
-          <svg class="fh-icon-play" xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+          <svg
+            class="fh-icon-play"
+            xmlns="http://www.w3.org/2000/svg"
+            width="14"
+            height="14"
+            fill="currentColor"
+            viewBox="0 0 256 256"
+            aria-hidden="true"
+          >
             <path d="M240,128a15.74,15.74,0,0,1-7.6,13.51L88.32,229.65a16,16,0,0,1-16.2.3A15.86,15.86,0,0,1,64,216.13V39.87a15.86,15.86,0,0,1,8.12-13.82,16,16,0,0,1,16.2.3L232.4,114.49A15.74,15.74,0,0,1,240,128Z" />
           </svg>
-          <svg class="fh-icon-pause" xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+          <svg
+            class="fh-icon-pause"
+            xmlns="http://www.w3.org/2000/svg"
+            width="14"
+            height="14"
+            fill="currentColor"
+            viewBox="0 0 256 256"
+            aria-hidden="true"
+          >
             <path d="M216,48V208a16,16,0,0,1-16,16H160a16,16,0,0,1-16-16V48a16,16,0,0,1,16-16h40A16,16,0,0,1,216,48ZM96,32H56A16,16,0,0,0,40,48V208a16,16,0,0,0,16,16H96a16,16,0,0,0,16-16V48A16,16,0,0,0,96,32Z" />
           </svg>
         </button>
@@ -223,13 +295,27 @@ const firstPost = writingItems[0];
 
         <a id="dive" class="fh-dive" href="#writing">
           <span data-dive-label>{isEn ? "Scroll to flip" : "向下翻转"}</span>
-          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="22"
+            height="22"
+            fill="currentColor"
+            viewBox="0 0 256 256"
+            aria-hidden="true"
+          >
             <path d="M208.49,152.49l-72,72a12,12,0,0,1-17,0l-72-72a12,12,0,0,1,17-17L116,187V40a12,12,0,0,1,24,0V187l51.51-51.52a12,12,0,0,1,17,17Z" />
           </svg>
         </a>
 
         <div id="clock" class="fh-clock">
-          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="18"
+            height="18"
+            fill="currentColor"
+            viewBox="0 0 256 256"
+            aria-hidden="true"
+          >
             <path d="M128,16a88.1,88.1,0,0,0-88,88c0,75.3,80,132.17,83.41,134.55a8,8,0,0,0,9.18,0C136,236.17,216,179.3,216,104A88.1,88.1,0,0,0,128,16Zm0,56a32,32,0,1,1-32,32A32,32,0,0,1,128,72Z" />
           </svg>
           <span>{isEn ? "Shanghai" : "上海"}</span>
@@ -245,7 +331,14 @@ const firstPost = writingItems[0];
         <h2>{isEn ? "Recent writing" : "最近在写"}</h2>
         <a href={postsHref}>
           {isEn ? "All posts" : "全部文章"}
-          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="18"
+            height="18"
+            fill="currentColor"
+            viewBox="0 0 256 256"
+            aria-hidden="true"
+          >
             <path d="M204,64V168a12,12,0,0,1-24,0V93L72.49,200.49a12,12,0,0,1-17-17L163,76H88a12,12,0,0,1,0-24H192A12,12,0,0,1,204,64Z" />
           </svg>
         </a>
@@ -264,30 +357,31 @@ const firstPost = writingItems[0];
               <span id="postdate">{firstPost?.dottedDate ?? ""}</span>
             </div>
             <div id="covers" class="fh-covers">
-              {
-                writingItems.map((item, idx) => (
-                  <picture class:list={["fh-cover-slide", idx === 0 && "is-seen"]} data-cover-index={idx}>
-                    <source
-                      srcset={idx === 0 ? item.coverAvifSrcSet : undefined}
-                      data-cover-avif={idx === 0 ? undefined : item.coverAvifSrcSet}
-                      sizes="(max-width: 760px) 90vw, 40vw"
-                      type="image/avif"
-                    />
-                    <img
-                      src={idx === 0 ? item.coverSrc : undefined}
-                      srcset={idx === 0 ? item.coverSrcSet : undefined}
-                      data-cover-src={idx === 0 ? undefined : item.coverSrc}
-                      data-cover-srcset={idx === 0 ? undefined : item.coverSrcSet}
-                      sizes="(max-width: 760px) 90vw, 40vw"
-                      width={item.coverWidth}
-                      height={item.coverHeight}
-                      alt=""
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </picture>
-                ))
-              }
+              {writingItems.map((item, idx) => (
+                <picture
+                  class:list={["fh-cover-slide", idx === 0 && "is-seen"]}
+                  data-cover-index={idx}
+                >
+                  <source
+                    srcset={idx === 0 ? item.coverAvifSrcSet : undefined}
+                    data-cover-avif={idx === 0 ? undefined : item.coverAvifSrcSet}
+                    sizes="(max-width: 760px) 90vw, 40vw"
+                    type="image/avif"
+                  />
+                  <img
+                    src={idx === 0 ? item.coverSrc : undefined}
+                    srcset={idx === 0 ? item.coverSrcSet : undefined}
+                    data-cover-src={idx === 0 ? undefined : item.coverSrc}
+                    data-cover-srcset={idx === 0 ? undefined : item.coverSrcSet}
+                    sizes="(max-width: 760px) 90vw, 40vw"
+                    width={item.coverWidth}
+                    height={item.coverHeight}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </picture>
+              ))}
             </div>
             <div class="fh-mailfoot">
               <span id="tags">{firstPost?.tagsText ?? ""}</span>
@@ -297,21 +391,19 @@ const firstPost = writingItems[0];
         </div>
 
         <div id="articles" class="fh-articles">
-          {
-            writingItems.map((item, idx) => (
-              <a
-                href={item.href}
-                class:list={["fh-article-row", idx === 0 && "is-selected"]}
-                data-post-index={idx}
-                data-post-date={item.dottedDate}
-                data-post-tags={item.tagsText}
-                data-post-title={item.title}
-              >
-                <time datetime={item.date}>{item.shortDate}</time>
-                <span>{item.title}</span>
-              </a>
-            ))
-          }
+          {writingItems.map((item, idx) => (
+            <a
+              href={item.href}
+              class:list={["fh-article-row", idx === 0 && "is-selected"]}
+              data-post-index={idx}
+              data-post-date={item.dottedDate}
+              data-post-tags={item.tagsText}
+              data-post-title={item.title}
+            >
+              <time datetime={item.date}>{item.shortDate}</time>
+              <span>{item.title}</span>
+            </a>
+          ))}
         </div>
       </div>
     </div>
@@ -323,31 +415,50 @@ const firstPost = writingItems[0];
         <h2>{isEn ? "Tools I’ve built" : "我做的工具"}</h2>
         <a href={projectsHref}>
           {isEn ? "All projects" : "全部项目"}
-          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="18"
+            height="18"
+            fill="currentColor"
+            viewBox="0 0 256 256"
+            aria-hidden="true"
+          >
             <path d="M204,64V168a12,12,0,0,1-24,0V93L72.49,200.49a12,12,0,0,1-17-17L163,76H88a12,12,0,0,1,0-24H192A12,12,0,0,1,204,64Z" />
           </svg>
         </a>
       </div>
 
       <div id="tickets" class="fh-tickets">
-        {
-          homeProjects.map((project, idx) => (
-            <div class="fh-pass" data-pass-index={idx}>
-              <a href={primaryProjectUrl(project)} target="_blank" rel="noopener noreferrer">
-                <img src={project.logo} alt="" width="68" height="68" loading="lazy" decoding="async" />
-                <h3>{project.name}</h3>
-                <p>{project.summary}</p>
-                <div class="fh-pass-foot">
-                  <span>{project.kind}</span>
-                  <i aria-hidden="true"></i>
-                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
-                    <path d="M204,64V168a12,12,0,0,1-24,0V93L72.49,200.49a12,12,0,0,1-17-17L163,76H88a12,12,0,0,1,0-24H192A12,12,0,0,1,204,64Z" />
-                  </svg>
-                </div>
-              </a>
-            </div>
-          ))
-        }
+        {homeProjects.map((project, idx) => (
+          <div class="fh-pass" data-pass-index={idx}>
+            <a href={primaryProjectUrl(project)} target="_blank" rel="noopener noreferrer">
+              <img
+                src={project.logo}
+                alt=""
+                width="68"
+                height="68"
+                loading="lazy"
+                decoding="async"
+              />
+              <h3>{project.name}</h3>
+              <p>{project.summary}</p>
+              <div class="fh-pass-foot">
+                <span>{project.kind}</span>
+                <i aria-hidden="true"></i>
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="20"
+                  height="20"
+                  fill="currentColor"
+                  viewBox="0 0 256 256"
+                  aria-hidden="true"
+                >
+                  <path d="M204,64V168a12,12,0,0,1-24,0V93L72.49,200.49a12,12,0,0,1-17-17L163,76H88a12,12,0,0,1,0-24H192A12,12,0,0,1,204,64Z" />
+                </svg>
+              </div>
+            </a>
+          </div>
+        ))}
       </div>
     </div>
   </section>
@@ -355,8 +466,51 @@ const firstPost = writingItems[0];
   <section id="photos" class="fh-photos" aria-label={isEn ? "Travel albums" : "旅行相册"}>
     <div id="gallery" class="fh-gallery">
       <div id="backdrops" class="fh-backdrops" aria-hidden="true">
-        {
-          travelStops.map((stop, idx) => (
+        {travelStops.map((stop, idx) => (
+          <picture class="contents">
+            <source type="image/avif" srcset={stop.image.avifSrcSet} sizes={stop.image.sizes} />
+            <img
+              src={stop.image.fallbackSrc}
+              srcset={stop.image.webpSrcSet}
+              sizes={stop.image.sizes}
+              width={stop.image.width}
+              height={stop.image.height}
+              alt=""
+              class:list={[idx === 0 && "is-current"]}
+              data-backdrop-index={idx}
+              loading="lazy"
+              decoding="async"
+            />
+          </picture>
+        ))}
+      </div>
+
+      <div class="fh-width fh-section-head">
+        <h2>{isEn ? "Through my lens" : "带着相机去旅行"}</h2>
+        <a href={photosHref}>
+          {isEn ? "All photos" : "照片墙"}
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="18"
+            height="18"
+            fill="currentColor"
+            viewBox="0 0 256 256"
+            aria-hidden="true"
+          >
+            <path d="M204,64V168a12,12,0,0,1-24,0V93L72.49,200.49a12,12,0,0,1-17-17L163,76H88a12,12,0,0,1,0-24H192A12,12,0,0,1,204,64Z" />
+          </svg>
+        </a>
+      </div>
+
+      <div id="rail" class="fh-rail">
+        {travelStops.map((stop, idx) => (
+          <a
+            class:list={["fh-print", idx === 0 && "is-current"]}
+            href={`${photosHref}?album=${stop.id}`}
+            data-print-index={idx}
+            tabindex={idx === 0 ? 0 : -1}
+            aria-label={isEn ? `View ${stop.name} photos` : `打开${stop.name}相册`}
+          >
             <picture class="contents">
               <source type="image/avif" srcset={stop.image.avifSrcSet} sizes={stop.image.sizes} />
               <img
@@ -366,67 +520,41 @@ const firstPost = writingItems[0];
                 width={stop.image.width}
                 height={stop.image.height}
                 alt=""
-                class:list={[idx === 0 && "is-current"]}
-                data-backdrop-index={idx}
                 loading="lazy"
                 decoding="async"
               />
             </picture>
-          ))
-        }
-      </div>
-
-      <div class="fh-width fh-section-head">
-        <h2>{isEn ? "Through my lens" : "带着相机去旅行"}</h2>
-        <a href={photosHref}>
-          {isEn ? "All photos" : "照片墙"}
-          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
-            <path d="M204,64V168a12,12,0,0,1-24,0V93L72.49,200.49a12,12,0,0,1-17-17L163,76H88a12,12,0,0,1,0-24H192A12,12,0,0,1,204,64Z" />
-          </svg>
-        </a>
-      </div>
-
-      <div id="rail" class="fh-rail">
-        {
-          travelStops.map((stop, idx) => (
-            <a
-              class:list={["fh-print", idx === 0 && "is-current"]}
-              href={`${photosHref}?album=${stop.id}`}
-              data-print-index={idx}
-              tabindex={idx === 0 ? 0 : -1}
-              aria-label={isEn ? `View ${stop.name} photos` : `打开${stop.name}相册`}
-            >
-              <picture class="contents">
-                <source type="image/avif" srcset={stop.image.avifSrcSet} sizes={stop.image.sizes} />
-                <img
-                  src={stop.image.fallbackSrc}
-                  srcset={stop.image.webpSrcSet}
-                  sizes={stop.image.sizes}
-                  width={stop.image.width}
-                  height={stop.image.height}
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                />
-              </picture>
-              <span class="fh-print-caption">
-                <span>{stop.name} ↗</span>
-                <time>{stop.date}</time>
-              </span>
-            </a>
-          ))
-        }
+            <span class="fh-print-caption">
+              <span>{stop.name} ↗</span>
+              <time>{stop.date}</time>
+            </span>
+          </a>
+        ))}
       </div>
 
       <div class="fh-controls">
         <button type="button" id="prev" aria-label={isEn ? "Previous city" : "上一座城市"} disabled>
-          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="20"
+            height="20"
+            fill="currentColor"
+            viewBox="0 0 256 256"
+            aria-hidden="true"
+          >
             <path d="M228,128a12,12,0,0,1-12,12H69l51.52,51.51a12,12,0,0,1-17,17l-72-72a12,12,0,0,1,0-17l72-72a12,12,0,0,1,17,17L69,116H216A12,12,0,0,1,228,128Z" />
           </svg>
         </button>
         <span id="counter">01 / 0{travelStops.length}</span>
         <button type="button" id="next" aria-label={isEn ? "Next city" : "下一座城市"}>
-          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="20"
+            height="20"
+            fill="currentColor"
+            viewBox="0 0 256 256"
+            aria-hidden="true"
+          >
             <path d="M224.49,136.49l-72,72a12,12,0,0,1-17-17L187,140H40a12,12,0,0,1,0-24H187L135.51,64.48a12,12,0,0,1,17-17l72,72A12,12,0,0,1,224.49,136.49Z" />
           </svg>
         </button>
@@ -437,62 +565,120 @@ const firstPost = writingItems[0];
   <footer id="about" class="fh-about">
     <div class="fh-width fh-about-inner">
       <div class="fh-bio">
-        <img src="/avatar.webp" alt="XingKaiXin" width="122" height="122" loading="lazy" decoding="async" />
+        <img
+          src="/avatar.webp"
+          alt="XingKaiXin"
+          width="122"
+          height="122"
+          loading="lazy"
+          decoding="async"
+        />
         <div>
           <h2>{isEn ? "Say hello" : "来打个招呼？"}</h2>
-          {
-            isEn ? (
-              <p>
-                I’m XingKaiXin, an engineer in Shanghai.<br />
-                Talk to me about cameras, gadgets or coding with AI.
-              </p>
-            ) : (
-              <p>
-                我是 XingKaiXin，在上海做工程师。<br />
-                喜欢摄影、数码产品，也爱聊 AI 编程。
-              </p>
-            )
-          }
+          {isEn ? (
+            <p>
+              I’m XingKaiXin, an engineer in Shanghai.
+              <br />
+              Talk to me about cameras, gadgets or coding with AI.
+            </p>
+          ) : (
+            <p>
+              我是 XingKaiXin，在上海做工程师。
+              <br />
+              喜欢摄影、数码产品，也爱聊 AI 编程。
+            </p>
+          )}
         </div>
       </div>
 
       <div class="fh-social">
         <a href={siteContacts.email.href}>
-          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="20"
+            height="20"
+            fill="currentColor"
+            viewBox="0 0 256 256"
+            aria-hidden="true"
+          >
             <path d="M224,44H32A12,12,0,0,0,20,56V192a20,20,0,0,0,20,20H216a20,20,0,0,0,20-20V56A12,12,0,0,0,224,44ZM193.15,68,128,127.72,62.85,68ZM44,188V83.28l75.89,69.57a12,12,0,0,0,16.22,0L212,83.28V188Z" />
           </svg>
           {siteContacts.email.value}
         </a>
-        <a aria-label="GitHub" target="_blank" rel="noopener noreferrer" href={siteContacts.github.href}>
-          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+        <a
+          aria-label="GitHub"
+          target="_blank"
+          rel="noopener noreferrer"
+          href={siteContacts.github.href}
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="22"
+            height="22"
+            fill="currentColor"
+            viewBox="0 0 256 256"
+            aria-hidden="true"
+          >
             <path d="M212.62,75.17A63.7,63.7,0,0,0,206.39,26,12,12,0,0,0,196,20a63.71,63.71,0,0,0-50,24H126A63.71,63.71,0,0,0,76,20a12,12,0,0,0-10.39,6,63.7,63.7,0,0,0-6.23,49.17A61.5,61.5,0,0,0,52,104v8a60.1,60.1,0,0,0,45.76,58.28A43.66,43.66,0,0,0,92,192v4H76a20,20,0,0,1-20-20,44.05,44.05,0,0,0-44-44,12,12,0,0,0,0,24,20,20,0,0,1,20,20,44.05,44.05,0,0,0,44,44H92v12a12,12,0,0,0,24,0V192a20,20,0,0,1,40,0v40a12,12,0,0,0,24,0V192a43.66,43.66,0,0,0-5.76-21.72A60.1,60.1,0,0,0,220,112v-8A61.5,61.5,0,0,0,212.62,75.17ZM196,112a36,36,0,0,1-36,36H112a36,36,0,0,1-36-36v-8a37.87,37.87,0,0,1,6.13-20.12,11.65,11.65,0,0,0,1.58-11.49,39.9,39.9,0,0,1-.4-27.72,39.87,39.87,0,0,1,26.41,17.8A12,12,0,0,0,119.82,68h32.35a12,12,0,0,0,10.11-5.53,39.84,39.84,0,0,1,26.41-17.8,39.9,39.9,0,0,1-.4,27.72,12,12,0,0,0,1.61,11.53A37.85,37.85,0,0,1,196,104Z" />
           </svg>
         </a>
         <a aria-label="X" target="_blank" rel="noopener noreferrer" href={siteContacts.x.href}>
-          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="22"
+            height="22"
+            fill="currentColor"
+            viewBox="0 0 256 256"
+            aria-hidden="true"
+          >
             <path d="M218.12,209.56l-61-95.8,59.72-65.69a12,12,0,0,0-17.76-16.14L143.81,92.77,106.12,33.56A12,12,0,0,0,96,28H48A12,12,0,0,0,37.88,46.44l61,95.8L39.12,207.93a12,12,0,1,0,17.76,16.14l55.31-60.84,37.69,59.21A12,12,0,0,0,160,228h48a12,12,0,0,0,10.12-18.44ZM166.59,204,69.86,52H89.41l96.73,152Z" />
           </svg>
         </a>
-        <a aria-label="Telegram" target="_blank" rel="noopener noreferrer" href={siteContacts.telegram.href}>
-          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+        <a
+          aria-label="Telegram"
+          target="_blank"
+          rel="noopener noreferrer"
+          href={siteContacts.telegram.href}
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="22"
+            height="22"
+            fill="currentColor"
+            viewBox="0 0 256 256"
+            aria-hidden="true"
+          >
             <path d="M230.14,25.86a20,20,0,0,0-19.57-5.11l-.22.07L18.44,79a20,20,0,0,0-3.06,37.25L99,157l40.71,83.65a19.81,19.81,0,0,0,18,11.38c.57,0,1.15,0,1.73-.07A19.82,19.82,0,0,0,177,237.56L235.18,45.65a1.42,1.42,0,0,0,.07-.22A20,20,0,0,0,230.14,25.86ZM156.91,221.07l-34.37-70.64,46-45.95a12,12,0,0,0-17-17l-46,46L34.93,99.09,210,46Z" />
           </svg>
         </a>
       </div>
 
       <div class="fh-return">
-        <span><span class="font-[system-ui,sans-serif]">©</span> XingKaiXin</span>
+        <span>
+          <span class="font-[system-ui,sans-serif]">©</span> XingKaiXin
+        </span>
         <div class="fh-return-meta">
           <a href={rssHref}>RSS</a>
           <button type="button" data-open-stamps>
-            {chrome.stamps.title} <span class="tabular-nums" data-stamp-count>0</span>/{stamps.length}
+            {chrome.stamps.title}{" "}
+            <span class="tabular-nums" data-stamp-count>
+              0
+            </span>
+            /{stamps.length}
           </button>
           <a href={labHref}>{chrome.footerLinks.lab}</a>
           <a href={publicApiRoutes.docs}>{chrome.footerLinks.api}</a>
         </div>
         <button type="button" data-back-to-top class="fh-top-btn">
           {isEn ? "Back to the top" : "回到起点"}
-          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="18"
+            height="18"
+            fill="currentColor"
+            viewBox="0 0 256 256"
+            aria-hidden="true"
+          >
             <path d="M208.49,120.49a12,12,0,0,1-17,0L140,69V216a12,12,0,0,1-24,0V69L64.49,120.49a12,12,0,0,1-17-17l72-72a12,12,0,0,1,17,0l72,72A12,12,0,0,1,208.49,120.49Z" />
           </svg>
         </button>
@@ -545,7 +731,13 @@ const firstPost = writingItems[0];
   }
 
   .fh-shade {
-    background: linear-gradient(to bottom, rgba(0, 45, 117, 0.27), transparent 19%, transparent 80%, rgba(2, 25, 44, 0.62));
+    background: linear-gradient(
+      to bottom,
+      rgba(0, 45, 117, 0.27),
+      transparent 19%,
+      transparent 80%,
+      rgba(2, 25, 44, 0.62)
+    );
   }
 
   .fh-stars {
@@ -577,7 +769,14 @@ const firstPost = writingItems[0];
 
   .fh-sunset {
     opacity: 0;
-    background: linear-gradient(178deg, #311068bc, #8a155bb0 36%, #ff5127aa 60%, #ff930f77 74%, #7d184dad);
+    background: linear-gradient(
+      178deg,
+      #311068bc,
+      #8a155bb0 36%,
+      #ff5127aa 60%,
+      #ff930f77 74%,
+      #7d184dad
+    );
     transition: opacity 500ms var(--ease-smooth-out);
     mix-blend-mode: hard-light;
     overflow: hidden;
@@ -594,7 +793,17 @@ const firstPost = writingItems[0];
     box-shadow: 0 0 90px 40px #ff9444a6;
     transform: translateY(110%);
     transition: transform 1s var(--ease-smooth-out);
-    mask-image: linear-gradient(black 56%, transparent 56% 59%, black 59% 66%, transparent 66% 70%, black 70% 76%, transparent 76% 82%, black 82% 87%, transparent 87% 94%, black 94%);
+    mask-image: linear-gradient(
+      black 56%,
+      transparent 56% 59%,
+      black 59% 66%,
+      transparent 66% 70%,
+      black 70% 76%,
+      transparent 76% 82%,
+      black 82% 87%,
+      transparent 87% 94%,
+      black 94%
+    );
   }
 
   :global(body.flight-evening) .fh-sunset {
@@ -967,7 +1176,9 @@ const firstPost = writingItems[0];
     font-size: 14px;
     font-weight: 500;
     cursor: pointer;
-    transition: background 150ms var(--ease-smooth-out), transform 150ms var(--ease-smooth-out);
+    transition:
+      background 150ms var(--ease-smooth-out),
+      transform 150ms var(--ease-smooth-out);
   }
 
   .fh-music:active {
@@ -1263,7 +1474,8 @@ const firstPost = writingItems[0];
     text-decoration: none;
     mask:
       radial-gradient(10px at 0 calc(100% - 64px), transparent 98%, black) left / 51% 100% no-repeat,
-      radial-gradient(10px at 100% calc(100% - 64px), transparent 98%, black) right / 51% 100% no-repeat;
+      radial-gradient(10px at 100% calc(100% - 64px), transparent 98%, black) right / 51% 100%
+        no-repeat;
     transition: transform 250ms var(--ease-smooth-out);
   }
 
@@ -1437,7 +1649,9 @@ const firstPost = writingItems[0];
     background: none;
     color: #fff;
     cursor: pointer;
-    transition: opacity 150ms, background 150ms;
+    transition:
+      opacity 150ms,
+      background 150ms;
   }
 
   .fh-controls button[disabled] {
@@ -1661,8 +1875,10 @@ const firstPost = writingItems[0];
       gap: 0 16px;
       padding: 20px 20px 0;
       mask:
-        radial-gradient(9px at 0 calc(100% - 48px), transparent 98%, black) left / 51% 100% no-repeat,
-        radial-gradient(9px at 100% calc(100% - 48px), transparent 98%, black) right / 51% 100% no-repeat;
+        radial-gradient(9px at 0 calc(100% - 48px), transparent 98%, black) left / 51% 100%
+          no-repeat,
+        radial-gradient(9px at 100% calc(100% - 48px), transparent 98%, black) right / 51% 100%
+          no-repeat;
     }
 
     .fh-pass img {
@@ -2015,11 +2231,17 @@ const firstPost = writingItems[0];
       // Postcard switcher
       const pickPost = (index: number) => {
         const row = articleRows[index];
-        if (!row || !letter) {return;}
+        if (!row || !letter) {
+          return;
+        }
         letter.href = row.href;
         letter.setAttribute("aria-label", row.dataset.postTitle ?? "");
-        if (postdate) {postdate.textContent = row.dataset.postDate ?? "";}
-        if (tagsEl) {tagsEl.textContent = row.dataset.postTags ?? "";}
+        if (postdate) {
+          postdate.textContent = row.dataset.postDate ?? "";
+        }
+        if (tagsEl) {
+          tagsEl.textContent = row.dataset.postTags ?? "";
+        }
         articleRows.forEach((el, j) => el.classList.toggle("is-selected", j === index));
         covers.forEach((el, j) => {
           if (j === index) {
@@ -2045,7 +2267,9 @@ const firstPost = writingItems[0];
         row.addEventListener(
           "pointerenter",
           () => {
-            if (precise.matches) {pickPost(i);}
+            if (precise.matches) {
+              pickPost(i);
+            }
           },
           { signal },
         );
@@ -2058,9 +2282,15 @@ const firstPost = writingItems[0];
         const current = Math.round(value);
         if (current !== cityIndex) {
           cityIndex = current;
-          if (counter) {counter.textContent = `0${current + 1} / 0${prints.length}`;}
-          if (prevBtn) {prevBtn.disabled = current === 0;}
-          if (nextBtn) {nextBtn.disabled = current === prints.length - 1;}
+          if (counter) {
+            counter.textContent = `0${current + 1} / 0${prints.length}`;
+          }
+          if (prevBtn) {
+            prevBtn.disabled = current === 0;
+          }
+          if (nextBtn) {
+            nextBtn.disabled = current === prints.length - 1;
+          }
           prints.forEach((el, i) => {
             el.tabIndex = current === i ? 0 : -1;
             el.classList.toggle("is-current", i === current);
@@ -2117,7 +2347,9 @@ const firstPost = writingItems[0];
         "touchend",
         (e) => {
           const end = e.changedTouches[0];
-          if (!touchStart || !end) {return;}
+          if (!touchStart || !end) {
+            return;
+          }
           const dx = end.clientX - touchStart.clientX;
           const dy = end.clientY - touchStart.clientY;
           if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) {
@@ -2195,7 +2427,9 @@ const firstPost = writingItems[0];
             window.dispatchEvent(new Event(THEME_TOGGLE_EVENT));
             return;
           }
-          if (turn?.playState === "running") {return;}
+          if (turn?.playState === "running") {
+            return;
+          }
           turn = rig.animate(
             [
               { transform: "rotate(0deg)" },
@@ -2222,10 +2456,19 @@ const firstPost = writingItems[0];
       let my = 0;
       let px = 0;
       let py = 0;
-      let attitude = { r: 0, angle: 0, phone: narrow.matches, still: reduce.matches, w: window.innerWidth, h: sky.offsetHeight };
+      let attitude = {
+        r: 0,
+        angle: 0,
+        phone: narrow.matches,
+        still: reduce.matches,
+        w: window.innerWidth,
+        h: sky.offsetHeight,
+      };
 
       const drift = (t: number) => {
-        if (signal.aborted) {return;}
+        if (signal.aborted) {
+          return;
+        }
         const { r, angle, phone, still, w, h } = attitude;
         px += (mx - px) * 0.08;
         py += (my - py) * 0.08;
@@ -2263,8 +2506,12 @@ const firstPost = writingItems[0];
             title.style.opacity = String(1 - fade);
             title.inert = fade === 1;
           }
-          if (trail) {trail.style.opacity = String(0.74 * (1 - fade));}
-          if (sunsetSun) {sunsetSun.style.opacity = String(1 - fade);}
+          if (trail) {
+            trail.style.opacity = String(0.74 * (1 - fade));
+          }
+          if (sunsetSun) {
+            sunsetSun.style.opacity = String(1 - fade);
+          }
           if (base) {
             base.style.opacity = String(1 - smooth(p / 0.18));
             base.inert = p > 0.18;
@@ -2281,7 +2528,10 @@ const firstPost = writingItems[0];
         if (letters && sheet) {
           const opened = still
             ? 1
-            : smooth((y + window.innerHeight - letters.offsetHeight * 0.3 - sheet.offsetTop - 100) / (window.innerHeight * 0.46));
+            : smooth(
+                (y + window.innerHeight - letters.offsetHeight * 0.3 - sheet.offsetTop - 100) /
+                  (window.innerHeight * 0.46),
+              );
           letters.style.transform = `translateY(${(1 - opened) * 55}px) rotate(${(1 - opened) * 15}deg)`;
         }
 
@@ -2300,7 +2550,8 @@ const firstPost = writingItems[0];
 
         if (!still && photosSection && gallery && prints.length > 1) {
           const progress = clamp(
-            (y - photosSection.offsetTop) / Math.max(1, photosSection.offsetHeight - gallery.offsetHeight),
+            (y - photosSection.offsetTop) /
+              Math.max(1, photosSection.offsetHeight - gallery.offsetHeight),
           );
           arrange(progress * (prints.length - 1));
         }
@@ -2315,7 +2566,9 @@ const firstPost = writingItems[0];
       sky.addEventListener(
         "pointermove",
         (e) => {
-          if (!precise.matches || reduce.matches) {return;}
+          if (!precise.matches || reduce.matches) {
+            return;
+          }
           mx = e.clientX / window.innerWidth - 0.5;
           my = e.clientY / window.innerHeight - 0.5;
           requestPaint();

@@ -101,47 +101,43 @@ const heightEm = Number((viewHeight / 1000).toFixed(3));
       aria-label={text}
     >
       <defs>
-        {
-          characters.map((character) => (
-            <mask
-              id={character.maskId}
-              maskUnits="userSpaceOnUse"
-              x="0"
-              y="0"
-              width={viewWidth}
-              height={viewHeight}
-            >
-              {character.strokes.map((stroke) => (
-                <path
-                  class="signature-stroke"
-                  d={stroke.d}
-                  pathLength="1"
-                  fill="none"
-                  stroke="white"
-                  stroke-width={stroke.width}
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  style={`--stroke-delay: ${stroke.delay}s; --stroke-duration: ${stroke.duration}s;`}
-                />
-              ))}
-            </mask>
-          ))
-        }
-      </defs>
-      {
-        characters.map((character) => (
-          <text
-            x={character.x}
-            y={ascender}
-            font-family="'Dancing Script', cursive"
-            font-size="1000"
-            fill="currentColor"
-            mask={`url(#${character.maskId})`}
+        {characters.map((character) => (
+          <mask
+            id={character.maskId}
+            maskUnits="userSpaceOnUse"
+            x="0"
+            y="0"
+            width={viewWidth}
+            height={viewHeight}
           >
-            {character.char}
-          </text>
-        ))
-      }
+            {character.strokes.map((stroke) => (
+              <path
+                class="signature-stroke"
+                d={stroke.d}
+                pathLength="1"
+                fill="none"
+                stroke="white"
+                stroke-width={stroke.width}
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                style={`--stroke-delay: ${stroke.delay}s; --stroke-duration: ${stroke.duration}s;`}
+              />
+            ))}
+          </mask>
+        ))}
+      </defs>
+      {characters.map((character) => (
+        <text
+          x={character.x}
+          y={ascender}
+          font-family="'Dancing Script', cursive"
+          font-size="1000"
+          fill="currentColor"
+          mask={`url(#${character.maskId})`}
+        >
+          {character.char}
+        </text>
+      ))}
     </svg>
   </span>
 </signature-animation>
@@ -157,7 +153,9 @@ const heightEm = Number((viewHeight / 1000).toFixed(3));
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .signature-animated { display: none; }
+    .signature-animated {
+      display: none;
+    }
   }
 
   .signature-svg {

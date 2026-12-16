@@ -106,7 +106,10 @@ const logos = [...new Set(projects.map((project) => project.logo))];
     };
 
     elements.forEach((el, index) => {
-      el.addEventListener("pointerenter", () => bootPhysics(), { once: true, signal: events.signal });
+      el.addEventListener("pointerenter", () => bootPhysics(), {
+        once: true,
+        signal: events.signal,
+      });
       el.addEventListener(
         "pointerdown",
         (event) => {

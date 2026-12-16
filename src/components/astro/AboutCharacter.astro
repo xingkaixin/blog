@@ -29,8 +29,14 @@ const t = homeMessages[localeFromPath(Astro.url.pathname)];
               <path d="M236 248 Q267 236 291 259 L287 268 Q265 252 239 258Z" />
             </g>
             <g fill="none" stroke="#403a34" stroke-width="8" stroke-linecap="round">
-              <path data-face-expression="surprised" d="M93 226 Q118 205 145 225 M237 233 Q265 215 291 240" />
-              <path data-face-expression="ouch" d="M94 246 Q118 250 143 238 M238 246 Q265 263 289 254" />
+              <path
+                data-face-expression="surprised"
+                d="M93 226 Q118 205 145 225 M237 233 Q265 215 291 240"
+              />
+              <path
+                data-face-expression="ouch"
+                d="M94 246 Q118 250 143 238 M238 246 Q265 263 289 254"
+              />
             </g>
             <g data-pupils fill="#302b26">
               <g data-face-expression="smile">
@@ -45,50 +51,137 @@ const t = homeMessages[localeFromPath(Astro.url.pathname)];
                 <ellipse cx="125" cy="302" rx="13" ry="23" />
                 <ellipse cx="264" cy="312" rx="13" ry="23" />
               </g>
-              <path data-face-expression="ouch" d="M108 291 L133 303 L109 315 M280 302 L255 313 L279 326" fill="none" stroke="#302b26" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+              <path
+                data-face-expression="ouch"
+                d="M108 291 L133 303 L109 315 M280 302 L255 313 L279 326"
+                fill="none"
+                stroke="#302b26"
+                stroke-width="7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
             </g>
-            <path d="M196 315 Q187 344 190 351 Q199 359 207 352" fill="#edb194" stroke="#d99379" stroke-width="2" stroke-linecap="round" />
+            <path
+              d="M196 315 Q187 344 190 351 Q199 359 207 352"
+              fill="#edb194"
+              stroke="#d99379"
+              stroke-width="2"
+              stroke-linecap="round"
+            />
             <g fill="none" stroke="#393630" stroke-width="4.5" stroke-linecap="round">
               <ellipse cx="125" cy="302" rx="52" ry="55" transform="rotate(-5 125 302)" />
               <ellipse cx="264" cy="312" rx="53" ry="55" transform="rotate(7 264 312)" />
               <path d="M177 306 Q194 296 211 310 M73 298 L52 286 M317 314 L337 307" />
             </g>
             <g data-face-expression="smile">
-              <path d="M153 382 Q191 400 237 389 Q226 431 193 427 Q164 424 153 382Z" fill="#49352c" stroke="#40352d" stroke-width="3" stroke-linejoin="round" />
+              <path
+                d="M153 382 Q191 400 237 389 Q226 431 193 427 Q164 424 153 382Z"
+                fill="#49352c"
+                stroke="#40352d"
+                stroke-width="3"
+                stroke-linejoin="round"
+              />
               <path d="M158 386 Q194 400 232 392 L226 403 Q190 408 164 398Z" fill="#fff8e9" />
               <path d="M176 421 Q193 405 213 422 Q194 429 176 421Z" fill="#e79c87" />
             </g>
-            <ellipse data-face-expression="surprised" cx="195" cy="405" rx="22" ry="29" fill="#49352c" stroke="#40352d" stroke-width="3" />
-            <path data-face-expression="ouch" d="M160 405 Q174 383 185 405 Q198 425 211 405 Q221 388 234 410" fill="none" stroke="#49352c" stroke-width="7" stroke-linecap="round" />
+            <ellipse
+              data-face-expression="surprised"
+              cx="195"
+              cy="405"
+              rx="22"
+              ry="29"
+              fill="#49352c"
+              stroke="#40352d"
+              stroke-width="3"
+            />
+            <path
+              data-face-expression="ouch"
+              d="M160 405 Q174 383 185 405 Q198 425 211 405 Q221 388 234 410"
+              fill="none"
+              stroke="#49352c"
+              stroke-width="7"
+              stroke-linecap="round"
+            />
           </g>
         </g>
         <foreignObject class="head-canvas" x="-140" y="-140" width="720" height="780">
           <canvas aria-hidden="true"></canvas>
         </foreignObject>
       </g>
-      <rect data-head-hit x="5" y="0" width="430" height="480" rx="100" fill="transparent" role="button" tabindex="0" aria-label={t.characterAction} />
+      <rect
+        data-head-hit
+        x="5"
+        y="0"
+        width="430"
+        height="480"
+        rx="100"
+        fill="transparent"
+        role="button"
+        tabindex="0"
+        aria-label={t.characterAction}
+      />
     </g>
   </svg>
 </about-character>
 
 <style>
-  about-character { display: block; width: 100%; }
-  .scene { display: block; width: 100%; height: auto; overflow: visible; }
-  [data-head] { transform-origin: 185px 475px; }
-  [data-face] { transform-origin: 195px 320px; }
-  .head-canvas { opacity: 0; pointer-events: none; overflow: visible; }
-  .head-canvas canvas { display: block; width: 100%; height: 100%; }
-  about-character[data-elastic] .head-canvas { opacity: 1; }
-  about-character[data-elastic] [data-head-art] { opacity: 0; }
-  [data-head-hit] { pointer-events: all; touch-action: pan-y pinch-zoom; }
-  [data-head-hit]:focus-visible { outline: none; stroke: var(--accent); stroke-width: 2px; vector-effect: non-scaling-stroke; }
-  [data-face-expression] { display: none; }
+  about-character {
+    display: block;
+    width: 100%;
+  }
+  .scene {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  [data-head] {
+    transform-origin: 185px 475px;
+  }
+  [data-face] {
+    transform-origin: 195px 320px;
+  }
+  .head-canvas {
+    opacity: 0;
+    pointer-events: none;
+    overflow: visible;
+  }
+  .head-canvas canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  about-character[data-elastic] .head-canvas {
+    opacity: 1;
+  }
+  about-character[data-elastic] [data-head-art] {
+    opacity: 0;
+  }
+  [data-head-hit] {
+    pointer-events: all;
+    touch-action: pan-y pinch-zoom;
+  }
+  [data-head-hit]:focus-visible {
+    outline: none;
+    stroke: var(--accent);
+    stroke-width: 2px;
+    vector-effect: non-scaling-stroke;
+  }
+  [data-face-expression] {
+    display: none;
+  }
   about-character[data-expression="smile"] [data-face-expression="smile"],
   about-character[data-expression="surprised"] [data-face-expression="surprised"],
-  about-character[data-expression="ouch"] [data-face-expression="ouch"] { display: inline; }
+  about-character[data-expression="ouch"] [data-face-expression="ouch"] {
+    display: inline;
+  }
   @media (hover: hover) and (pointer: fine) {
-    [data-head-hit] { cursor: grab; }
-    about-character[data-dragging] [data-head-hit] { cursor: grabbing; }
+    [data-head-hit] {
+      cursor: grab;
+    }
+    about-character[data-dragging] [data-head-hit] {
+      cursor: grabbing;
+    }
   }
 </style>
 
@@ -132,7 +225,8 @@ const t = homeMessages[localeFromPath(Astro.url.pathname)];
       let nodAt = 0;
       let nodStrength = 0;
 
-      const shown = () => visible && !document.hidden && Number(sprite?.style.opacity || "1") > 0.05;
+      const shown = () =>
+        visible && !document.hidden && Number(sprite?.style.opacity || "1") > 0.05;
       const canAnimate = () => shown() && media.matches && !reducedMotion.matches;
 
       const setExpression = (value: HeadExpression) => {
@@ -196,7 +290,9 @@ const t = homeMessages[localeFromPath(Astro.url.pathname)];
       };
 
       function point(event: PointerEvent) {
-        return new DOMPoint(event.clientX, event.clientY).matrixTransform(head.getScreenCTM()!.inverse());
+        return new DOMPoint(event.clientX, event.clientY).matrixTransform(
+          head.getScreenCTM()!.inverse(),
+        );
       }
 
       function paint() {
@@ -264,98 +360,146 @@ const t = homeMessages[localeFromPath(Astro.url.pathname)];
       }
 
       hit.addEventListener("pointerenter", prepare, options);
-      hit.addEventListener("pointerdown", (event) => {
-        prepare();
-        if (!shown() || dragging !== null || (event.pointerType === "mouse" && event.button !== 0)) {
-          return;
-        }
-        if (!canAnimate() || event.pointerType !== "mouse" || !renderer) {
-          react();
-          return;
-        }
-        event.preventDefault();
-        clearTimeout(reactionTimer);
-        dragging = event.pointerId;
-        this.setAttribute("data-dragging", "");
-        hit.setPointerCapture(event.pointerId);
-        renderer.grab(point(event));
-        nod = nodStrength = 0;
-        setExpression("surprised");
-        setElastic(true);
-        resizeRenderer();
-        wake();
-      }, { signal: events.signal });
-      hit.addEventListener("pointerup", (event) => {
-        if (dragging !== event.pointerId) {
-          return;
-        }
-        dragging = null;
-        this.removeAttribute("data-dragging");
-        hit.releasePointerCapture(event.pointerId);
-        renderer?.release();
-        react();
-        wake();
-      }, options);
-      hit.addEventListener("pointercancel", reset, options);
-      hit.addEventListener("lostpointercapture", () => {
-        if (dragging !== null) {
-          reset();
-        }
-      }, options);
-      hit.addEventListener("keydown", (event) => {
-        if (event.key === "Escape") {
-          reset();
-        } else if (event.key === "Enter" || event.key === " ") {
+      hit.addEventListener(
+        "pointerdown",
+        (event) => {
+          prepare();
+          if (
+            !shown() ||
+            dragging !== null ||
+            (event.pointerType === "mouse" && event.button !== 0)
+          ) {
+            return;
+          }
+          if (!canAnimate() || event.pointerType !== "mouse" || !renderer) {
+            react();
+            return;
+          }
           event.preventDefault();
-          react();
-        }
-      }, { signal: events.signal });
-      hit.addEventListener("click", (event) => {
-        if (event.detail === 0) {
-          react();
-        }
-      }, options);
-      canvas.addEventListener("webglcontextlost", () => {
-        stopInteraction();
-        renderer = null;
-        update();
-      }, options);
-
-      window.addEventListener("pointermove", (event) => {
-        if (event.pointerType !== "mouse" || !canAnimate()) {
-          return;
-        }
-        pointer = { x: event.clientX, y: event.clientY };
-        if (dragging === event.pointerId) {
-          const distance = renderer!.pull(point(event));
-          setExpression(distance > 30 ? "ouch" : "surprised");
+          clearTimeout(reactionTimer);
+          dragging = event.pointerId;
+          this.setAttribute("data-dragging", "");
+          hit.setPointerCapture(event.pointerId);
+          renderer.grab(point(event));
+          nod = nodStrength = 0;
+          setExpression("surprised");
+          setElastic(true);
+          resizeRenderer();
           wake();
-          return;
-        }
-        update();
-      }, options);
-      window.addEventListener("pointerout", (event) => {
-        if (!event.relatedTarget && dragging === null) {
-          reset();
-        }
-      }, options);
-      document.addEventListener("record-beat", (event) => {
-        if (!shown() || reducedMotion.matches || elastic) {
-          return;
-        }
-        nodAt = performance.now();
-        nodStrength = (event as CustomEvent<number>).detail % 2 === 0 ? 1 : 0.55;
-        wake();
-      }, options);
+        },
+        { signal: events.signal },
+      );
+      hit.addEventListener(
+        "pointerup",
+        (event) => {
+          if (dragging !== event.pointerId) {
+            return;
+          }
+          dragging = null;
+          this.removeAttribute("data-dragging");
+          hit.releasePointerCapture(event.pointerId);
+          renderer?.release();
+          react();
+          wake();
+        },
+        options,
+      );
+      hit.addEventListener("pointercancel", reset, options);
+      hit.addEventListener(
+        "lostpointercapture",
+        () => {
+          if (dragging !== null) {
+            reset();
+          }
+        },
+        options,
+      );
+      hit.addEventListener(
+        "keydown",
+        (event) => {
+          if (event.key === "Escape") {
+            reset();
+          } else if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            react();
+          }
+        },
+        { signal: events.signal },
+      );
+      hit.addEventListener(
+        "click",
+        (event) => {
+          if (event.detail === 0) {
+            react();
+          }
+        },
+        options,
+      );
+      canvas.addEventListener(
+        "webglcontextlost",
+        () => {
+          stopInteraction();
+          renderer = null;
+          update();
+        },
+        options,
+      );
+
+      window.addEventListener(
+        "pointermove",
+        (event) => {
+          if (event.pointerType !== "mouse" || !canAnimate()) {
+            return;
+          }
+          pointer = { x: event.clientX, y: event.clientY };
+          if (dragging === event.pointerId) {
+            const distance = renderer!.pull(point(event));
+            setExpression(distance > 30 ? "ouch" : "surprised");
+            wake();
+            return;
+          }
+          update();
+        },
+        options,
+      );
+      window.addEventListener(
+        "pointerout",
+        (event) => {
+          if (!event.relatedTarget && dragging === null) {
+            reset();
+          }
+        },
+        options,
+      );
+      document.addEventListener(
+        "record-beat",
+        (event) => {
+          if (!shown() || reducedMotion.matches || elastic) {
+            return;
+          }
+          nodAt = performance.now();
+          nodStrength = (event as CustomEvent<number>).detail % 2 === 0 ? 1 : 0.55;
+          wake();
+        },
+        options,
+      );
       window.addEventListener("blur", reset, options);
-      window.addEventListener("scroll", () => {
-        stopInteraction();
-        update();
-      }, options);
-      window.addEventListener("resize", () => {
-        reset();
-        resizeRenderer();
-      }, options);
+      window.addEventListener(
+        "scroll",
+        () => {
+          stopInteraction();
+          update();
+        },
+        options,
+      );
+      window.addEventListener(
+        "resize",
+        () => {
+          reset();
+          resizeRenderer();
+        },
+        options,
+      );
       document.addEventListener("visibilitychange", reset, options);
       media.addEventListener("change", reset, options);
       reducedMotion.addEventListener("change", reset, options);

@@ -9,23 +9,65 @@ const t = homeMessages[localeFromPath(Astro.url.pathname)].record;
   <button class="turntable" type="button" aria-label={t.play} aria-pressed="false" disabled>
     <svg viewBox="0 0 160 132" fill="none" aria-hidden="true">
       <defs>
-        <linearGradient id="record-wood" x1="10" y1="20" x2="150" y2="120" gradientUnits="userSpaceOnUse">
-          <stop stop-color="#c49c72" /><stop offset="1" stop-color="#97704f" />
+        <linearGradient
+          id="record-wood"
+          x1="10"
+          y1="20"
+          x2="150"
+          y2="120"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop stop-color="#c49c72" />
+          <stop offset="1" stop-color="#97704f" />
         </linearGradient>
       </defs>
       <ellipse cx="81" cy="119" rx="68" ry="7" fill="#29251d" opacity=".09" />
       <rect x="20" y="111" width="15" height="9" rx="3" fill="#554b3e" />
       <rect x="124" y="111" width="15" height="9" rx="3" fill="#554b3e" />
-      <rect x="8" y="16" width="144" height="100" rx="8" fill="#77583e" stroke="#594633" stroke-width="1.5" />
-      <rect x="8" y="10" width="144" height="99" rx="8" fill="url(#record-wood)" stroke="#75583e" stroke-width="1.5" />
-      <path d="M17 100H142 M20 104H60 M113 14H141" stroke="#e0bc91" stroke-linecap="round" opacity=".4" />
+      <rect
+        x="8"
+        y="16"
+        width="144"
+        height="100"
+        rx="8"
+        fill="#77583e"
+        stroke="#594633"
+        stroke-width="1.5"
+      />
+      <rect
+        x="8"
+        y="10"
+        width="144"
+        height="99"
+        rx="8"
+        fill="url(#record-wood)"
+        stroke="#75583e"
+        stroke-width="1.5"
+      />
+      <path
+        d="M17 100H142 M20 104H60 M113 14H141"
+        stroke="#e0bc91"
+        stroke-linecap="round"
+        opacity=".4"
+      />
       <circle cx="64" cy="59" r="43" fill="#47463d" />
       <g class="vinyl">
         <circle cx="64" cy="59" r="40" fill="#252725" stroke="#151b19" />
-        {[22, 26, 30, 34, 37].map((r) => <circle cx="64" cy="59" r={r} stroke="#9a9d90" stroke-width=".6" opacity=".19" />)}
-        <path d="M44 26A39 39 0 0 1 74 21L68 42A17 17 0 0 0 55 44Z M55 76L44 93A39 39 0 0 0 72 98L67 77Z" fill="#c6ccc0" opacity=".1" />
+        {[22, 26, 30, 34, 37].map((r) => (
+          <circle cx="64" cy="59" r={r} stroke="#9a9d90" stroke-width=".6" opacity=".19" />
+        ))}
+        <path
+          d="M44 26A39 39 0 0 1 74 21L68 42A17 17 0 0 0 55 44Z M55 76L44 93A39 39 0 0 0 72 98L67 77Z"
+          fill="#c6ccc0"
+          opacity=".1"
+        />
         <circle cx="64" cy="59" r="16" fill="#d5c4a0" stroke="#a99777" />
-        <path d="M53 55Q64 49 75 55 M54 65Q64 69 74 65" stroke="#7e7259" stroke-width="1.2" stroke-linecap="round" />
+        <path
+          d="M53 55Q64 49 75 55 M54 65Q64 69 74 65"
+          stroke="#7e7259"
+          stroke-width="1.2"
+          stroke-linecap="round"
+        />
         <circle cx="64" cy="59" r="3" fill="#282b25" />
       </g>
       <circle cx="64" cy="59" r="1.4" fill="#e5e0ce" />
@@ -33,10 +75,31 @@ const t = homeMessages[localeFromPath(Astro.url.pathname)].record;
       <circle cx="121" cy="30" r="11" fill="#6c6251" stroke="#584e41" />
       <circle cx="121" cy="30" r="7" fill="#b3b3a3" />
       <g class="tonearm">
-        <path d="M121 20V63L130 76" stroke="#514d42" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
-        <path d="M121 20V63L130 76" stroke="#d4d4c5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+        <path
+          d="M121 20V63L130 76"
+          stroke="#514d42"
+          stroke-width="7"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+        <path
+          d="M121 20V63L130 76"
+          stroke="#d4d4c5"
+          stroke-width="4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
         <rect x="116" y="14" width="10" height="9" rx="2" fill="#777b71" stroke="#555b51" />
-        <rect x="125" y="72" width="10" height="16" rx="2" transform="rotate(-33 130 80)" fill="#343c35" stroke="#222b25" />
+        <rect
+          x="125"
+          y="72"
+          width="10"
+          height="16"
+          rx="2"
+          transform="rotate(-33 130 80)"
+          fill="#343c35"
+          stroke="#222b25"
+        />
         <path d="M134 86L136 89" stroke="#dedbcc" stroke-width="1.5" />
       </g>
       <circle cx="121" cy="30" r="3" fill="#dfdfcf" stroke="#858777" />
@@ -44,33 +107,103 @@ const t = homeMessages[localeFromPath(Astro.url.pathname)].record;
     </svg>
     <slot />
   </button>
-  <span class="status sr-only" aria-live="polite">{t.toPlay}</span>
-  <audio preload="none" src="https://photos.xingkaixin.me/audio/half-past-four/187c67fca1aefcdb.mp3"></audio>
-  <noscript><span class="status sr-only">{t.noScript}</span></noscript>
+  <span class="status sr-only" aria-live="polite">
+    {t.toPlay}
+  </span>
+  <audio
+    preload="none"
+    src="https://photos.xingkaixin.me/audio/half-past-four/187c67fca1aefcdb.mp3"
+  ></audio>
+  <noscript>
+    <span class="status sr-only">{t.noScript}</span>
+  </noscript>
 </record-player>
 
 <style>
-  record-player { display: block; min-width: 0; }
-  .turntable { display: flex; align-items: center; gap: 12px; min-height: 44px; text-align: left; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 8px; transition: transform 160ms ease-out; -webkit-tap-highlight-color: transparent; }
-  .turntable:disabled { cursor: default; }
-  .turntable:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
-  .turntable:active:not(:disabled) { transform: scale(.97); }
-  .turntable > svg { flex: none; display: block; width: 76px; overflow: visible; }
-  @media (max-width: 47.999rem) {
-    .turntable { gap: 6px; padding-left: 6px; }
-    .turntable > svg { width: 34px; }
+  record-player {
+    display: block;
+    min-width: 0;
   }
-  .vinyl { transform-origin: 64px 59px; animation: record-spin 3s linear infinite; animation-play-state: paused; }
-  .tonearm { transform-origin: 121px 30px; transition: transform 420ms cubic-bezier(.22, 1, .36, 1); }
-  [data-playing] .vinyl { animation-play-state: running; }
-  [data-playing] .tonearm { transform: rotate(44deg); }
-  [data-playing] .power { fill: #dbe9a0; }
-  @keyframes record-spin { to { transform: rotate(360deg); } }
-  @media (hover: hover) and (pointer: fine) { .turntable:hover:not(:disabled) { transform: translateY(-2px); } }
+  .turntable {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    text-align: left;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    border-radius: 8px;
+    transition: transform 160ms ease-out;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .turntable:disabled {
+    cursor: default;
+  }
+  .turntable:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+  }
+  .turntable:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  .turntable > svg {
+    flex: none;
+    display: block;
+    width: 76px;
+    overflow: visible;
+  }
+  @media (max-width: 47.999rem) {
+    .turntable {
+      gap: 6px;
+      padding-left: 6px;
+    }
+    .turntable > svg {
+      width: 34px;
+    }
+  }
+  .vinyl {
+    transform-origin: 64px 59px;
+    animation: record-spin 3s linear infinite;
+    animation-play-state: paused;
+  }
+  .tonearm {
+    transform-origin: 121px 30px;
+    transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  [data-playing] .vinyl {
+    animation-play-state: running;
+  }
+  [data-playing] .tonearm {
+    transform: rotate(44deg);
+  }
+  [data-playing] .power {
+    fill: #dbe9a0;
+  }
+  @keyframes record-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .turntable:hover:not(:disabled) {
+      transform: translateY(-2px);
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
-    .tonearm, .turntable { transition: none; }
-    .vinyl { animation: none; }
-    .turntable:hover:not(:disabled), .turntable:active:not(:disabled) { transform: none; }
+    .tonearm,
+    .turntable {
+      transition: none;
+    }
+    .vinyl {
+      animation: none;
+    }
+    .turntable:hover:not(:disabled),
+    .turntable:active:not(:disabled) {
+      transform: none;
+    }
   }
 </style>
 
@@ -238,12 +371,20 @@ const t = homeMessages[localeFromPath(Astro.url.pathname)].record;
             return;
           }
           const elapsed = (now - bStart) / 1000;
-          while (bCue < invertedVariation.length && invertedVariation[bCue].time - originTime <= elapsed) {
+          while (
+            bCue < invertedVariation.length &&
+            invertedVariation[bCue].time - originTime <= elapsed
+          ) {
             const note = invertedVariation[bCue++];
             if (elapsed - (note.time - originTime) >= 0.25) {
               continue;
             }
-            synth.piano.play(note.midi, synth.context.currentTime + 0.01, Math.min(1.8, note.duration), note.velocity);
+            synth.piano.play(
+              note.midi,
+              synth.context.currentTime + 0.01,
+              Math.min(1.8, note.duration),
+              note.velocity,
+            );
             announce("record-note", {
               midi: note.midi,
               velocity: note.velocity,
@@ -258,7 +399,11 @@ const t = homeMessages[localeFromPath(Astro.url.pathname)].record;
             announce("record-beat", beat);
           }
           const lastNote = invertedVariation.at(-1);
-          if (bCue >= invertedVariation.length && lastNote && elapsed > lastNote.time - originTime + 1.6) {
+          if (
+            bCue >= invertedVariation.length &&
+            lastNote &&
+            elapsed > lastNote.time - originTime + 1.6
+          ) {
             stop();
             return;
           }
@@ -267,84 +412,108 @@ const t = homeMessages[localeFromPath(Astro.url.pathname)].record;
         bSideFrame = requestAnimationFrame(stepBSide);
       };
 
-      button.addEventListener("click", async () => {
-        if (requested || bSideActive) {
-          stop();
-          return;
-        }
-        requested = true;
-        const currentAttempt = ++attempt;
-        if (audio.error) {
-          audio.load();
-        }
-        audio.volume = 0.35;
-        show(false, t.preparing, false);
-        const bundlePromise = loadSongBundle();
-        try {
-          await audio.play();
-          songData = await bundlePromise;
-          if (currentAttempt !== attempt) {
+      button.addEventListener(
+        "click",
+        async () => {
+          if (requested || bSideActive) {
+            stop();
             return;
           }
-          show(true, t.toPause, false);
-          startFollowing();
-          void import("@/lib/piano-synth").then((module) => {
-            createPiano = module.createPiano;
-          });
-        } catch {
-          if (currentAttempt === attempt) {
-            fail();
+          requested = true;
+          const currentAttempt = ++attempt;
+          if (audio.error) {
+            audio.load();
           }
-        }
-      }, options);
-      this.addEventListener("record-jam", (event) => {
-        if (!requested || !createPiano || !songData) {
-          return;
-        }
-        const { homeSong } = songData;
-        pianoContext ??= new AudioContext();
-        void pianoContext.resume();
-        piano ??= createPiano(pianoContext, 0.3);
-        const { height } = (event as CustomEvent<{ height: number }>).detail;
-        const beat = homeSong.beatOf(audio.currentTime);
-        const chord = homeSong.chords.findLast((candidate) => candidate.beat <= beat) ?? homeSong.chords[0];
-        const target = 62 + height * 26;
-        const midi = Array.from({ length: 30 }, (_, index) => 60 + index)
-          .filter((candidate) => chord.tones.includes(candidate % 12))
-          .reduce((best, candidate) => (Math.abs(candidate - target) < Math.abs(best - target) ? candidate : best));
-        piano.play(midi, pianoContext.currentTime + 0.005, 1.4, 0.52);
-        announce("record-note", { midi, velocity: 0.52, duration: 0.5, jam: true } satisfies RecordNote);
-      }, options);
-      this.addEventListener("record-play-key", (event) => {
-        const { midi } = (event as CustomEvent<{ midi: number }>).detail;
-        void Promise.all([ensurePiano(), loadSongBundle()]).then(([synth, bundle]) => {
-          songData = bundle;
-          if (!synth || events.signal.aborted) {
+          audio.volume = 0.35;
+          show(false, t.preparing, false);
+          const bundlePromise = loadSongBundle();
+          try {
+            await audio.play();
+            songData = await bundlePromise;
+            if (currentAttempt !== attempt) {
+              return;
+            }
+            show(true, t.toPause, false);
+            startFollowing();
+            void import("@/lib/piano-synth").then((module) => {
+              createPiano = module.createPiano;
+            });
+          } catch {
+            if (currentAttempt === attempt) {
+              fail();
+            }
+          }
+        },
+        options,
+      );
+      this.addEventListener(
+        "record-jam",
+        (event) => {
+          if (!requested || !createPiano || !songData) {
             return;
           }
-          synth.piano.play(midi, synth.context.currentTime + 0.005, 1.1, 0.56);
+          const { homeSong } = songData;
+          pianoContext ??= new AudioContext();
+          void pianoContext.resume();
+          piano ??= createPiano(pianoContext, 0.3);
+          const { height } = (event as CustomEvent<{ height: number }>).detail;
+          const beat = homeSong.beatOf(audio.currentTime);
+          const chord =
+            homeSong.chords.findLast((candidate) => candidate.beat <= beat) ?? homeSong.chords[0];
+          const target = 62 + height * 26;
+          const midi = Array.from({ length: 30 }, (_, index) => 60 + index)
+            .filter((candidate) => chord.tones.includes(candidate % 12))
+            .reduce((best, candidate) =>
+              Math.abs(candidate - target) < Math.abs(best - target) ? candidate : best,
+            );
+          piano.play(midi, pianoContext.currentTime + 0.005, 1.4, 0.52);
           announce("record-note", {
             midi,
-            velocity: 0.56,
-            duration: 0.45,
+            velocity: 0.52,
+            duration: 0.5,
             jam: true,
-            bSide: bSideActive,
           } satisfies RecordNote);
-          const next = bundle.pushPianoHistory(motifHistory, midi);
-          motifHistory = next.history;
-          if (next.matched) {
-            void startBSide();
-          }
-        });
-      }, options);
+        },
+        options,
+      );
+      this.addEventListener(
+        "record-play-key",
+        (event) => {
+          const { midi } = (event as CustomEvent<{ midi: number }>).detail;
+          void Promise.all([ensurePiano(), loadSongBundle()]).then(([synth, bundle]) => {
+            songData = bundle;
+            if (!synth || events.signal.aborted) {
+              return;
+            }
+            synth.piano.play(midi, synth.context.currentTime + 0.005, 1.1, 0.56);
+            announce("record-note", {
+              midi,
+              velocity: 0.56,
+              duration: 0.45,
+              jam: true,
+              bSide: bSideActive,
+            } satisfies RecordNote);
+            const next = bundle.pushPianoHistory(motifHistory, midi);
+            motifHistory = next.history;
+            if (next.matched) {
+              void startBSide();
+            }
+          });
+        },
+        options,
+      );
       audio.addEventListener("ended", stop, options);
       audio.addEventListener("ended", () => collectStamp("record"), options);
       audio.addEventListener("error", fail, options);
-      audio.addEventListener("pause", () => {
-        if (requested && audio.paused) {
-          stop();
-        }
-      }, options);
+      audio.addEventListener(
+        "pause",
+        () => {
+          if (requested && audio.paused) {
+            stop();
+          }
+        },
+        options,
+      );
       document.addEventListener("astro:before-swap", stop, options);
       this.cleanup = () => {
         events.abort();

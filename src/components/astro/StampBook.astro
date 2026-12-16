@@ -14,7 +14,9 @@ const t = chromeMessages[localeFromPath(Astro.url.pathname)].stamps;
 <stamp-book class="print:hidden">
   <div role="status" class="stamp-toast-region">
     <button type="button" class="stamp-toast" data-stamp-toast data-open-stamps hidden>
-      <span class="stamp-seal" data-collected><span data-stamp-toast-seal></span></span>
+      <span class="stamp-seal" data-collected>
+        <span data-stamp-toast-seal></span>
+      </span>
       <span class="stamp-toast-text">
         <span class="stamp-toast-label">{t.collected}</span>
         <span data-stamp-toast-name></span>
@@ -26,24 +28,38 @@ const t = chromeMessages[localeFromPath(Astro.url.pathname)].stamps;
     <div class="stamp-sheet">
       <header class="stamp-head">
         <h2 id="stamp-book-title">{t.title}</h2>
-        <span class="stamp-count"><span data-stamp-count>0</span> / {stamps.length}</span>
+        <span class="stamp-count">
+          <span data-stamp-count>0</span> / {stamps.length}
+        </span>
         <button type="button" class="stamp-close" aria-label={t.close} data-stamp-close>
-          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+          <svg
+            aria-hidden="true"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+          >
             <path d="M6 6l12 12M18 6L6 18" />
           </svg>
         </button>
       </header>
       <ul class="stamp-grid">
-        {
-          stamps.map((stamp, index) => (
-            <li data-stamp={stamp.id} style={`--stamp-delay: ${30 + Math.min(index, 7) * 24}ms`}>
-              <span class="stamp-seal" style={`--tilt: ${[-7, 4, -3, 6, -5, 3, -4, 7, -2, 5][index] ?? 0}deg`}>
-                <span lang="zh-CN">{stamp.seal}</span>
-              </span>
-              <span class="stamp-hint" data-stamp-hint={t.hints[stamp.id]}>{t.hints[stamp.id]}</span>
-            </li>
-          ))
-        }
+        {stamps.map((stamp, index) => (
+          <li data-stamp={stamp.id} style={`--stamp-delay: ${30 + Math.min(index, 7) * 24}ms`}>
+            <span
+              class="stamp-seal"
+              style={`--tilt: ${[-7, 4, -3, 6, -5, 3, -4, 7, -2, 5][index] ?? 0}deg`}
+            >
+              <span lang="zh-CN">{stamp.seal}</span>
+            </span>
+            <span class="stamp-hint" data-stamp-hint={t.hints[stamp.id]}>
+              {t.hints[stamp.id]}
+            </span>
+          </li>
+        ))}
       </ul>
       <p class="stamp-note">{t.note}</p>
     </div>
@@ -112,7 +128,9 @@ const t = chromeMessages[localeFromPath(Astro.url.pathname)].stamps;
       width: 36px;
       outline-offset: -4px;
     }
-    body:has(home-story) .stamp-toast .stamp-seal > span { font-size: 9px; }
+    body:has(home-story) .stamp-toast .stamp-seal > span {
+      font-size: 9px;
+    }
     body:has(home-story) .stamp-toast-text {
       position: absolute;
       clip-path: inset(50%);
