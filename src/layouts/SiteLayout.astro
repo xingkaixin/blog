@@ -1,26 +1,17 @@
 ---
+import { ClientRouter } from "astro:transitions";
 import jetBrainsMono400CoreUrl from "@/assets/fonts/jetbrains-mono-400-core.woff2?url";
 import outfit400CoreUrl from "@/assets/fonts/outfit-400-core.woff2?url";
-import { ClientRouter } from "astro:transitions";
 import ArticleFooter from "@/components/astro/ArticleFooter.astro";
 import MobileFootBar, { type FootBarKind } from "@/components/astro/MobileFootBar.astro";
 import MobileHeaderMenu from "@/components/astro/MobileHeaderMenu.astro";
-import SceneFooter from "@/components/astro/SceneFooter.astro";
 import ReadingProgress from "@/components/astro/ReadingProgress.astro";
+import SceneFooter from "@/components/astro/SceneFooter.astro";
 import Screensaver from "@/components/astro/Screensaver.astro";
 import SearchLauncher from "@/components/astro/SearchLauncher.astro";
 import SiteBrand from "@/components/astro/SiteBrand.astro";
 import StampBook from "@/components/astro/StampBook.astro";
-import {
-  buildJsonLd,
-  OG_HEIGHT,
-  OG_WIDTH,
-  ogType,
-  pageImage,
-  pageTitle,
-  serializeJsonLd,
-  type PageMeta,
-} from "@/lib/seo";
+import { feedChannels, getFeedChannel } from "@/lib/feed";
 import {
   htmlLang,
   localeFromPath,
@@ -31,10 +22,19 @@ import {
   type Locale,
 } from "@/lib/i18n";
 import { chromeMessages } from "@/lib/messages/chrome";
-import { feedChannels, getFeedChannel } from "@/lib/feed";
+import {
+  buildJsonLd,
+  OG_HEIGHT,
+  OG_WIDTH,
+  ogType,
+  pageImage,
+  pageTitle,
+  serializeJsonLd,
+  type PageMeta,
+} from "@/lib/seo";
 import { siteConfig, siteCopy } from "@/lib/site";
-import { isSiteRouteActive, normalizeSitePath } from "@/lib/site-navigation";
 import { THEME_TOGGLE_EVENT } from "@/lib/site-events";
+import { isSiteRouteActive, normalizeSitePath } from "@/lib/site-navigation";
 import "@/assets/fonts/fonts.css";
 import "@/assets/fonts/smiley-sans.css";
 import "../index.css";
@@ -70,7 +70,10 @@ const {
 } = Astro.props;
 const currentPath = normalizeSitePath(Astro.url.pathname);
 const locale = localeFromPath(Astro.url.pathname);
-const darkroom = isSiteRouteActive(currentPath, normalizeSitePath(localizedHref("/photos/", locale)));
+const darkroom = isSiteRouteActive(
+  currentPath,
+  normalizeSitePath(localizedHref("/photos/", locale)),
+);
 const copy = siteCopy[locale];
 const t = chromeMessages[locale];
 const alternates = locales.flatMap((target) => {
@@ -186,19 +189,17 @@ const pageTransition = {
       <link rel="alternate" hreflang={htmlLang[alternate.locale]} href={alternate.href} />
     ))}
     {englishAlternate && <link rel="alternate" hreflang="x-default" href={englishAlternate.href} />}
-    {
-      feedChannels.map((item) => {
-        const channel = getFeedChannel(item.id, locale);
-        return (
-          <link
-            rel="alternate"
-            type="application/rss+xml"
-            title={channel.id === "all" ? `${copy.title} RSS` : channel.title}
-            href={`${siteConfig.url}${channel.path}`}
-          />
-        );
-      })
-    }
+    {feedChannels.map((item) => {
+      const channel = getFeedChannel(item.id, locale);
+      return (
+        <link
+          rel="alternate"
+          type="application/rss+xml"
+          title={channel.id === "all" ? `${copy.title} RSS` : channel.title}
+          href={`${siteConfig.url}${channel.path}`}
+        />
+      );
+    })}
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -286,7 +287,9 @@ const pageTransition = {
     <meta property="og:locale" content={ogLocale[locale]} />
     {alternates
       .filter((alternate) => alternate.locale !== locale)
-      .map((alternate) => <meta property="og:locale:alternate" content={ogLocale[alternate.locale]} />)}
+      .map((alternate) => (
+        <meta property="og:locale:alternate" content={ogLocale[alternate.locale]} />
+      ))}
     <meta property="og:title" content={meta.title} />
     <meta property="og:description" content={meta.description} />
     <meta property="og:url" content={meta.url} />
@@ -294,20 +297,14 @@ const pageTransition = {
     <meta property="og:image:width" content={String(OG_WIDTH)} />
     <meta property="og:image:height" content={String(OG_HEIGHT)} />
     <meta property="og:image:alt" content={meta.title} />
-    {
-      meta.type === "article" && meta.publishedTime && (
-        <meta property="article:published_time" content={meta.publishedTime} />
-      )
-    }
-    {
-      meta.type === "article" && meta.modifiedTime && (
-        <meta property="article:modified_time" content={meta.modifiedTime} />
-      )
-    }
-    {
-      meta.type === "article" &&
-        meta.tags?.map((tag) => <meta property="article:tag" content={tag} />)
-    }
+    {meta.type === "article" && meta.publishedTime && (
+      <meta property="article:published_time" content={meta.publishedTime} />
+    )}
+    {meta.type === "article" && meta.modifiedTime && (
+      <meta property="article:modified_time" content={meta.modifiedTime} />
+    )}
+    {meta.type === "article" &&
+      meta.tags?.map((tag) => <meta property="article:tag" content={tag} />)}
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={meta.title} />
     <meta name="twitter:description" content={meta.description} />
@@ -336,14 +333,13 @@ const pageTransition = {
       })();
     </script>
     <ClientRouter />
-    <script type="application/ld+json" set:html={serializeJsonLd(buildJsonLd(meta, locale))}></script>
+    <script
+      type="application/ld+json"
+      set:html={serializeJsonLd(buildJsonLd(meta, locale))}
+    ></script>
   </head>
   <body>
-    <div
-      data-site-shell
-      data-has-foot-bar={footBar}
-      class="relative flex min-h-[100dvh] flex-col"
-    >
+    <div data-site-shell data-has-foot-bar={footBar} class="relative flex min-h-[100dvh] flex-col">
       {meta.type === "article" && <ReadingProgress />}
       <a
         href="#main-content"
@@ -365,17 +361,15 @@ const pageTransition = {
             <SiteBrand locale={locale} />
 
             <nav aria-label={t.mainNav} class="flight-nav">
-              {
-                navItems.map((item) => (
-                  <a
-                    href={item.href}
-                    aria-current={item.active ? "page" : undefined}
-                    class="flight-nav-link"
-                  >
-                    {item.label}
-                  </a>
-                ))
-              }
+              {navItems.map((item) => (
+                <a
+                  href={item.href}
+                  aria-current={item.active ? "page" : undefined}
+                  class="flight-nav-link"
+                >
+                  {item.label}
+                </a>
+              ))}
             </nav>
 
             <div class="flight-utilities">
@@ -387,10 +381,20 @@ const pageTransition = {
                 title={t.flipWorld}
                 class="flight-util-btn flight-theme-btn"
               >
-                <svg aria-hidden="true" viewBox="0 0 256 256" fill="currentColor" class="theme-icon-moon h-[22px] w-[22px]">
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 256 256"
+                  fill="currentColor"
+                  class="theme-icon-moon h-[22px] w-[22px]"
+                >
                   <path d="M244,96a12,12,0,0,1-12,12H220v12a12,12,0,0,1-24,0V108H184a12,12,0,0,1,0-24h12V72a12,12,0,0,1,24,0V84h12A12,12,0,0,1,244,96ZM144,60h4v4a12,12,0,0,0,24,0V60h4a12,12,0,0,0,0-24h-4V32a12,12,0,0,0-24,0v4h-4a12,12,0,0,0,0,24Zm75.81,90.38A12,12,0,0,1,222,162.3,100,100,0,1,1,93.7,34a12,12,0,0,1,15.89,13.6A85.12,85.12,0,0,0,108,64a84.09,84.09,0,0,0,84,84,85.22,85.22,0,0,0,16.37-1.59A12,12,0,0,1,219.81,150.38ZM190,172A108.13,108.13,0,0,1,84,66,76,76,0,1,0,190,172Z"></path>
                 </svg>
-                <svg aria-hidden="true" viewBox="0 0 256 256" fill="currentColor" class="theme-icon-sun h-[22px] w-[22px]">
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 256 256"
+                  fill="currentColor"
+                  class="theme-icon-sun h-[22px] w-[22px]"
+                >
                   <path d="M116,36V20a12,12,0,0,1,24,0V36a12,12,0,0,1-24,0Zm80,92a68,68,0,1,1-68-68A68.07,68.07,0,0,1,196,128Zm-24,0a44,44,0,1,0-44,44A44.05,44.05,0,0,0,172,128ZM51.51,68.49a12,12,0,1,0,17-17l-12-12a12,12,0,0,0-17,17Zm0,119-12,12a12,12,0,0,0,17,17l12-12a12,12,0,1,0-17-17ZM196,72a12,12,0,0,0,8.49-3.51l12-12a12,12,0,0,0-17-17l-12,12A12,12,0,0,0,196,72Zm8.49,115.51a12,12,0,0,0-17,17l12,12a12,12,0,0,0,17-17ZM48,128a12,12,0,0,0-12-12H20a12,12,0,0,0,0,24H36A12,12,0,0,0,48,128Zm80,80a12,12,0,0,0-12,12v16a12,12,0,0,0,24,0V220A12,12,0,0,0,128,208Zm108-92H220a12,12,0,0,0,0,24h16a12,12,0,0,0,0-24Z"></path>
                 </svg>
               </button>
@@ -411,37 +415,38 @@ const pageTransition = {
             </div>
           </div>
 
-          {
-            compactHeader && (
-              <div class="header-bar-compact absolute inset-0 flex items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-                <a
-                  data-compact-back
-                  href={compactHeader.backHref ?? (locale === "en" ? "/en/posts/" : "/posts/")}
-                  class="inline-flex shrink-0 items-center gap-1 rounded-[6px] px-2 py-1 font-mono text-xs text-ink-600 transition-[transform,colors] hover:bg-ink-50 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 active:scale-[0.96] pointer-coarse:min-h-9"
-                >
-                  ← {compactHeader.backLabel ?? (locale === "en" ? "Posts" : "文章")}
-                </a>
-                <span
-                  data-compact-title
-                  data-overflow-tooltip
-                  class="min-w-0 flex-1 truncate text-center font-sans text-sm font-medium text-ink-800"
-                >
-                  {compactHeader.title}
-                </span>
-                <button
-                  type="button"
-                  data-open-sheet
-                  aria-controls="post-contents"
-                  aria-haspopup="dialog"
-                  hidden={!compactHeader.hasToc}
-                  class="peer inline-flex shrink-0 items-center gap-1 rounded-[6px] border border-line bg-paper px-2.5 py-1 font-mono text-[11px] text-ink-700 transition-[transform,colors] hover:border-ink-300 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 active:scale-[0.96] lg:hidden pointer-coarse:min-h-9"
-                >
-                  {locale === "en" ? "Contents" : "目录"}
-                </button>
-                <span aria-hidden="true" class="hidden w-12 shrink-0 peer-[[hidden]]:block lg:block lg:w-14" />
-              </div>
-            )
-          }
+          {compactHeader && (
+            <div class="header-bar-compact absolute inset-0 flex items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+              <a
+                data-compact-back
+                href={compactHeader.backHref ?? (locale === "en" ? "/en/posts/" : "/posts/")}
+                class="inline-flex shrink-0 items-center gap-1 rounded-[6px] px-2 py-1 font-mono text-xs text-ink-600 transition-[transform,colors] hover:bg-ink-50 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 active:scale-[0.96] pointer-coarse:min-h-9"
+              >
+                ← {compactHeader.backLabel ?? (locale === "en" ? "Posts" : "文章")}
+              </a>
+              <span
+                data-compact-title
+                data-overflow-tooltip
+                class="min-w-0 flex-1 truncate text-center font-sans text-sm font-medium text-ink-800"
+              >
+                {compactHeader.title}
+              </span>
+              <button
+                type="button"
+                data-open-sheet
+                aria-controls="post-contents"
+                aria-haspopup="dialog"
+                hidden={!compactHeader.hasToc}
+                class="peer inline-flex shrink-0 items-center gap-1 rounded-[6px] border border-line bg-paper px-2.5 py-1 font-mono text-[11px] text-ink-700 transition-[transform,colors] hover:border-ink-300 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 active:scale-[0.96] lg:hidden pointer-coarse:min-h-9"
+              >
+                {locale === "en" ? "Contents" : "目录"}
+              </button>
+              <span
+                aria-hidden="true"
+                class="hidden w-12 shrink-0 peer-[[hidden]]:block lg:block lg:w-14"
+              />
+            </div>
+          )}
         </div>
       </header>
 
@@ -455,10 +460,12 @@ const pageTransition = {
         <slot />
       </main>
 
-      {!hideFooter && (meta.type === "article"
-        ? <ArticleFooter locale={locale} />
-        : <SceneFooter currentPath={currentPath} stage={footerStage} />
-      )}
+      {!hideFooter &&
+        (meta.type === "article" ? (
+          <ArticleFooter locale={locale} />
+        ) : (
+          <SceneFooter currentPath={currentPath} stage={footerStage} />
+        ))}
     </div>
     {footBar && <MobileFootBar kind={footBar} currentPath={currentPath} locale={locale} />}
     {meta.type !== "article" && <Screensaver />}

@@ -16,19 +16,27 @@ const labHref = `${localizedHref("/projects/", locale)}#lab`;
 
 <footer class="flight-end print:hidden">
   <div class="flight-end-inner">
-    <a href={homeHref} class="flight-end-brand">XingKaiXin</a>
+    <a href={homeHref} class="flight-end-brand">
+      XingKaiXin
+    </a>
     <div class="flight-end-links">
       <a href={rssHref}>{locale === "en" ? "RSS feeds" : "订阅 RSS"}</a>
       <a href={aboutHref}>{locale === "en" ? "About me" : "关于我"}</a>
       <button type="button" class="flight-end-btn" data-open-stamps>
-        {t.stamps.title} <span class="tabular-nums" data-stamp-count>0</span>/{stamps.length}
+        {t.stamps.title}{" "}
+        <span class="tabular-nums" data-stamp-count>
+          0
+        </span>
+        /{stamps.length}
       </button>
       <a href={labHref}>{t.footerLinks.lab}</a>
       <a href={publicApiRoutes.docs}>{t.footerLinks.api}</a>
     </div>
     <button type="button" class="flight-end-top" data-back-to-top>
       {locale === "en" ? "Back to top" : "回到顶部"}{" "}
-      <span class="font-[system-ui,sans-serif]" aria-hidden="true">↑</span>
+      <span class="font-[system-ui,sans-serif]" aria-hidden="true">
+        ↑
+      </span>
     </button>
   </div>
 </footer>

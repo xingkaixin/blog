@@ -26,7 +26,16 @@ const oldPostHrefs = shuffleablePosts(await getPublishedPosts()).map((post) => p
   </script>
   <button type="button" data-flip-back aria-label="把页面翻回来" class="flip-overlay">
     <span class="flip-hint">
-      <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <svg
+        aria-hidden="true"
+        class="h-4 w-4"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
         <path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7M20 4v4.7h-4.7M20 12a8 8 0 0 1-13.7 5.6L4 15.3M4 20v-4.7h4.7" />
       </svg>
       这一页掉进了颠倒世界 · 点一下翻回来
@@ -57,7 +66,12 @@ const oldPostHrefs = shuffleablePosts(await getPublishedPosts()).map((post) => p
     </div>
     <p lang="en" class="mt-8 border-t border-line pt-5 text-sm leading-6 text-ink-500">
       This page flew away. It may have been removed, moved, or the link has expired.
-      <a href="/en/" class="ml-1 font-medium text-[var(--flight-blue)] underline underline-offset-4 hover:text-accent">Fly back to the English homepage →</a>
+      <a
+        href="/en/"
+        class="ml-1 font-medium text-[var(--flight-blue)] underline underline-offset-4 hover:text-accent"
+      >
+        Fly back to the English homepage →
+      </a>
     </p>
   </section>
 </SiteLayout>

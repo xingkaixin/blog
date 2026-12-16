@@ -6,7 +6,15 @@ const { value } = Astro.props;
 <div class="envelope">
   <div class="stamp">
     <div class="stamp-paper" />
-    <img src="/avatar.webp" alt="" width="46" height="60" loading="lazy" decoding="async" class="stamp-img" />
+    <img
+      src="/avatar.webp"
+      alt=""
+      width="46"
+      height="60"
+      loading="lazy"
+      decoding="async"
+      class="stamp-img"
+    />
   </div>
   <div class="postmark">
     <span>SHANGHAI</span>
@@ -45,7 +53,11 @@ const { value } = Astro.props;
     position: absolute;
     inset: 0;
     pointer-events: none;
-    background: radial-gradient(ellipse at var(--pointer-x, 50%) var(--pointer-y, 50%), #fff9, transparent 75%);
+    background: radial-gradient(
+      ellipse at var(--pointer-x, 50%) var(--pointer-y, 50%),
+      #fff9,
+      transparent 75%
+    );
     opacity: calc(var(--sheen, 0) * 0.3);
   }
 
@@ -86,8 +98,19 @@ const { value } = Astro.props;
     inset: 5px;
     pointer-events: none;
     background:
-      radial-gradient(ellipse at var(--pointer-x, 50%) var(--pointer-y, 50%), #fff9, transparent 65%),
-      repeating-linear-gradient(125deg, #82ddd9 0%, #a5b8ed 15%, #edb9d5 30%, #f4dda1 45%, #a8dfc9 60%);
+      radial-gradient(
+        ellipse at var(--pointer-x, 50%) var(--pointer-y, 50%),
+        #fff9,
+        transparent 65%
+      ),
+      repeating-linear-gradient(
+        125deg,
+        #82ddd9 0%,
+        #a5b8ed 15%,
+        #edb9d5 30%,
+        #f4dda1 45%,
+        #a8dfc9 60%
+      );
     background-size: 200% 200%;
     background-position: var(--pointer-x, 50%) var(--pointer-y, 50%);
     mix-blend-mode: hard-light;

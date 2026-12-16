@@ -38,19 +38,26 @@ const SHANGHAI_OUTLINE =
     class="shanghai-preview"
   >
     <span class="shanghai-heading">
-      <span id="shanghai-preview-title" class="shanghai-title">{t.title}</span>
-      <span class="shanghai-english" aria-hidden="true">{t.subtitle}</span>
+      <span id="shanghai-preview-title" class="shanghai-title">
+        {t.title}
+      </span>
+      <span class="shanghai-english" aria-hidden="true">
+        {t.subtitle}
+      </span>
       <button type="button" class="shanghai-close" data-shanghai-close aria-label={t.close}>
-        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+        <svg
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          aria-hidden="true"
+        >
           <path d="M4 4L12 12M12 4L4 12" />
         </svg>
       </button>
     </span>
     <svg class="shanghai-map" viewBox="0 0 184 156" aria-hidden="true">
-      <path
-        class="map-grid"
-        d="M0 39H184M0 78H184M0 117H184M46 0V156M92 0V156M138 0V156"
-      />
+      <path class="map-grid" d="M0 39H184M0 78H184M0 117H184M46 0V156M92 0V156M138 0V156" />
       <path class="map-land" d={SHANGHAI_OUTLINE} />
       <path
         class="map-river"
@@ -59,18 +66,20 @@ const SHANGHAI_OUTLINE =
       <circle class="map-marker-halo" cx="84.4" cy="82.8" r="7" />
       <circle class="map-marker" cx="84.4" cy="82.8" r="3" />
       <path class="map-leader" d="M89 83H102" />
-      <text class="map-city" x="106" y="86">{t.city}</text>
+      <text class="map-city" x="106" y="86">
+        {t.city}
+      </text>
       <text class="map-water-label" x="145" y="132">
-        {
-          t.sea.map((line, index) => (
-            <tspan x={t.sea.length > 1 ? 136 : 145} dy={index === 0 ? 0 : 9}>
-              {line}
-            </tspan>
-          ))
-        }
+        {t.sea.map((line, index) => (
+          <tspan x={t.sea.length > 1 ? 136 : 145} dy={index === 0 ? 0 : 9}>
+            {line}
+          </tspan>
+        ))}
       </text>
       <path class="map-north" d="M15 29V17M12 21L15 17L18 21" />
-      <text class="map-north-label" x="15" y="12" text-anchor="middle">N</text>
+      <text class="map-north-label" x="15" y="12" text-anchor="middle">
+        N
+      </text>
     </svg>
     <span class="shanghai-caption">{t.caption}</span>
   </span>

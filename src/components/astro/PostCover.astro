@@ -14,13 +14,7 @@ type Props = {
   imageClass?: string;
 };
 
-const {
-  cover,
-  alt,
-  priority = false,
-  class: className,
-  imageClass,
-} = Astro.props;
+const { cover, alt, priority = false, class: className, imageClass } = Astro.props;
 const responsive: ResponsiveCover = resolveCover(cover);
 const imageClassName = ["block h-auto w-full max-w-full", imageClass].filter(Boolean).join(" ");
 const webpSrcSet = buildCoverSrcSet(responsive, {

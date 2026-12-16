@@ -7,8 +7,8 @@ import { localeFromPath, type Locale } from "@/lib/i18n";
 import { markdownPathForPage } from "@/lib/markdown-negotiation";
 import { postsMessages } from "@/lib/messages/posts";
 import { splitMiddleText } from "@/lib/middle-truncate";
-import { parsePostDetailSlug } from "@/lib/site-navigation";
 import { siteConfig } from "@/lib/site";
+import { parsePostDetailSlug } from "@/lib/site-navigation";
 import { siteShortcuts } from "@/lib/site-shortcuts";
 
 type Props = { path: string; locale?: Locale };
@@ -22,7 +22,11 @@ const curlCommand = `curl -H "Accept: text/markdown" ${host}${path}`;
 const curlSplit = splitMiddleText(curlCommand, "curl");
 ---
 
-<agent-view data-source={markdownPathForPage(path)} data-agent-markdown="exclude" class="contents print:hidden">
+<agent-view
+  data-source={markdownPathForPage(path)}
+  data-agent-markdown="exclude"
+  class="contents print:hidden"
+>
   <button
     type="button"
     data-agent-toggle
@@ -31,13 +35,24 @@ const curlSplit = splitMiddleText(curlCommand, "curl");
     class="relative inline-flex items-center gap-1.5 rounded-[4px] text-ink-500 transition-colors duration-(--duration-quick) before:absolute before:-inset-x-2 before:-inset-y-3.5 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 aria-pressed:text-accent"
   >
     {t.toggle}
-    <kbd class="hidden rounded-[4px] border border-line px-1 font-mono text-[10px] lg:inline">{siteShortcuts.agentView.hint}</kbd>
+    <kbd class="hidden rounded-[4px] border border-line px-1 font-mono text-[10px] lg:inline">
+      {siteShortcuts.agentView.hint}
+    </kbd>
   </button>
 
-  <section id="agent-pane" data-agent-pane data-theme="dark" aria-label={t.paneAria} hidden class="agent-pane">
+  <section
+    id="agent-pane"
+    data-agent-pane
+    data-theme="dark"
+    aria-label={t.paneAria}
+    hidden
+    class="agent-pane"
+  >
     <div class="agent-head">
       <p class="agent-command">
-        <span class="agent-command-prompt" aria-hidden="true">$</span>
+        <span class="agent-command-prompt" aria-hidden="true">
+          $
+        </span>
         {curlSplit ? (
           <span
             class="mid-ellipsis"
@@ -45,8 +60,12 @@ const curlSplit = splitMiddleText(curlCommand, "curl");
             data-overflow-tooltip="mono"
             data-overflow-tooltip-text={`$ ${curlCommand}`}
           >
-            <span data-mid-head class="mid-ellipsis-head">{curlSplit.head}</span>
-            <span data-mid-tail class="mid-ellipsis-tail">{curlSplit.tail}</span>
+            <span data-mid-head class="mid-ellipsis-head">
+              {curlSplit.head}
+            </span>
+            <span data-mid-tail class="mid-ellipsis-tail">
+              {curlSplit.tail}
+            </span>
           </span>
         ) : (
           <span
@@ -59,7 +78,16 @@ const curlSplit = splitMiddleText(curlCommand, "curl");
         )}
       </p>
       <button type="button" data-agent-close aria-label={t.closeAria} class="agent-close">
-        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+        <svg
+          aria-hidden="true"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+        >
           <path d="M6 6l12 12M18 6L6 18" />
         </svg>
       </button>
@@ -77,14 +105,29 @@ const curlSplit = splitMiddleText(curlCommand, "curl");
     <div class="agent-foot">
       <span data-agent-meta>text/markdown</span>
       <div class="agent-foot-actions">
-        <a href={shellHref} class="agent-shell-link">{t.openInShell}</a>
+        <a href={shellHref} class="agent-shell-link">
+          {t.openInShell}
+        </a>
         <button type="button" data-agent-copy disabled class="agent-copy">
-          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
+          <svg
+            aria-hidden="true"
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <rect x="8" y="8" width="12" height="12" rx="2" />
+            <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
           </svg>
           <span class="stable-label" data-agent-copy-label>
             <span data-state="idle">{t.copyMarkdown}</span>
-            <span data-state="done" data-inactive aria-hidden="true">{t.copied}</span>
+            <span data-state="done" data-inactive aria-hidden="true">
+              {t.copied}
+            </span>
           </span>
         </button>
       </div>
@@ -224,7 +267,9 @@ const curlSplit = splitMiddleText(curlCommand, "curl");
     color: var(--ink-800);
     text-decoration: none;
     cursor: pointer;
-    transition: background-color var(--duration-quick) var(--ease-smooth-out), color var(--duration-quick);
+    transition:
+      background-color var(--duration-quick) var(--ease-smooth-out),
+      color var(--duration-quick);
   }
 
   .agent-shell-link {
@@ -318,4 +363,3 @@ const curlSplit = splitMiddleText(curlCommand, "curl");
     }
   }
 </style>
-

@@ -16,22 +16,45 @@ const t = homeMessages[localeFromPath(Astro.url.pathname)].koi;
     role="button"
     tabindex="0"
     aria-label={t.surface}
-    aria-describedby="pond-instructions"></canvas>
-  <p class="pond-hint" data-pond-hint role="status" aria-live="polite" aria-atomic="true">{t.phases.idle}</p>
+    aria-describedby="pond-instructions"
+  ></canvas>
+  <p class="pond-hint" data-pond-hint role="status" aria-live="polite" aria-atomic="true">
+    {t.phases.idle}
+  </p>
   <div class="pond-dock" data-pond-dock hidden>
     <button type="button" class="pond-rod" data-pond-rod aria-pressed="false">
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true">
+      <svg
+        viewBox="0 0 24 24"
+        width="20"
+        height="20"
+        fill="none"
+        stroke="currentColor"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
         <path d="M3 21 21 3" stroke="#d6b876" stroke-width="2" />
         <path d="M21 3c0 6-6 10-6 14" stroke-width="1.2" />
         <circle cx="15" cy="17" r="2" fill="#ee532f" stroke-width="0.8" />
       </svg>
       <span class="stable-label" data-pond-rod-label>
         <span data-state="idle">{t.rod}</span>
-        <span data-state="active" data-inactive aria-hidden="true">{t.dropRod}</span>
+        <span data-state="active" data-inactive aria-hidden="true">
+          {t.dropRod}
+        </span>
       </span>
     </button>
     <span class="pond-basket" aria-label={t.basket}>
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <svg
+        viewBox="0 0 24 24"
+        width="18"
+        height="18"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.4"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
         <path d="m4 10 2 10h12l2-10M3 10h18M8 10l4-7 4 7M10 13v4m4-4v4" />
       </svg>
       <span data-pond-count>{t.caught(0)}</span>
@@ -42,11 +65,17 @@ const t = homeMessages[localeFromPath(Astro.url.pathname)].koi;
     <p class="pond-bottle-title" data-pond-bottle-title></p>
     <p class="pond-bottle-summary" data-pond-bottle-summary></p>
     <div class="pond-bottle-actions">
-      <a class="pond-bottle-open" data-pond-bottle-open href="/posts/">{t.bottle.open}</a>
-      <button type="button" class="pond-bottle-release" data-pond-bottle-release>{t.bottle.release}</button>
+      <a class="pond-bottle-open" data-pond-bottle-open href="/posts/">
+        {t.bottle.open}
+      </a>
+      <button type="button" class="pond-bottle-release" data-pond-bottle-release>
+        {t.bottle.release}
+      </button>
     </div>
   </aside>
-  <p id="pond-instructions" class="sr-only">{t.instructions}</p>
+  <p id="pond-instructions" class="sr-only">
+    {t.instructions}
+  </p>
 </div>
 
 <style>
@@ -320,10 +349,10 @@ const t = homeMessages[localeFromPath(Astro.url.pathname)].koi;
 </style>
 
 <script>
-  import type { PondHandle } from "@/lib/koi-pond/pond";
-  import type { FishingStatus } from "@/lib/koi-pond/fishing";
-  import type { SearchIndexItem } from "@/lib/search";
   import { localeFromLang } from "@/lib/i18n";
+  import type { FishingStatus } from "@/lib/koi-pond/fishing";
+  import type { PondHandle } from "@/lib/koi-pond/pond";
+  import type { SearchIndexItem } from "@/lib/search";
   import { collectStamp } from "@/lib/stamps";
 
   let pond: PondHandle | null = null;
@@ -352,7 +381,9 @@ const t = homeMessages[localeFromPath(Astro.url.pathname)].koi;
     const bottle = stage.querySelector<HTMLElement>("[data-pond-bottle]");
     const bottleOpen = stage.querySelector<HTMLAnchorElement>("[data-pond-bottle-open]");
     const bottleRelease = stage.querySelector<HTMLButtonElement>("[data-pond-bottle-release]");
-    if (!hint || !dock || !button || !label || !count || !bottle || !bottleOpen || !bottleRelease) {return;}
+    if (!hint || !dock || !button || !label || !count || !bottle || !bottleOpen || !bottleRelease) {
+      return;
+    }
     const mine = generation;
     const [
       { createPond },
@@ -369,14 +400,18 @@ const t = homeMessages[localeFromPath(Astro.url.pathname)].koi;
       import("@/lib/record-shuffle"),
       import("@/lib/search"),
     ]);
-    if (mine !== generation) {return;}
+    if (mine !== generation) {
+      return;
+    }
     const locale = localeFromLang(document.documentElement.lang);
     const t = homeMessages[locale].koi;
 
     let bottledPost: Promise<SearchIndexItem | undefined> | null = null;
     const showBottle = async (post: Promise<SearchIndexItem | undefined>) => {
       const item = await post.catch(() => undefined);
-      if (mine !== generation || !item) {return;}
+      if (mine !== generation || !item) {
+        return;
+      }
       pond?.setFishing(false);
       const text = (name: string, value: string) => {
         bottle.querySelector<HTMLElement>(`[data-pond-bottle-${name}]`)!.textContent = value;
@@ -408,7 +443,9 @@ const t = homeMessages[localeFromPath(Astro.url.pathname)].koi;
           ? t.landed(t.species[status.catch.palette], status.catch.length)
           : status.catch
             ? t.bottle.hooked
-            : status.missed ? t.missed : t.phases[status.phase];
+            : status.missed
+              ? t.missed
+              : t.phases[status.phase];
       if (status.catch) {
         collectStamp("catch");
       }
@@ -454,30 +491,42 @@ const t = homeMessages[localeFromPath(Astro.url.pathname)].koi;
     pond = result.pond;
     dock.hidden = motion.matches;
     controls = new AbortController();
-    button.addEventListener("click", () => {
-      const active = button.getAttribute("aria-pressed") !== "true";
-      pond?.setFishing(active);
-      if (active) {
+    button.addEventListener(
+      "click",
+      () => {
+        const active = button.getAttribute("aria-pressed") !== "true";
+        pond?.setFishing(active);
+        if (active) {
+          bottle.hidden = true;
+          canvas.focus({ preventScroll: true });
+        }
+      },
+      { signal: controls.signal },
+    );
+    bottleRelease.addEventListener(
+      "click",
+      () => {
         bottle.hidden = true;
-        canvas.focus({ preventScroll: true });
-      }
-    }, { signal: controls.signal });
-    bottleRelease.addEventListener("click", () => {
-      bottle.hidden = true;
-      button.focus({ preventScroll: true });
-    }, { signal: controls.signal });
+        button.focus({ preventScroll: true });
+      },
+      { signal: controls.signal },
+    );
   }
 
   function setup() {
     teardown();
     const stage = document.querySelector<HTMLElement>("[data-pond-stage]");
     const canvas = stage?.querySelector<HTMLCanvasElement>("[data-pond-canvas]");
-    if (!stage || !canvas) {return;}
+    if (!stage || !canvas) {
+      return;
+    }
 
     // 池子在首页最后一幕，滚近了再拉取渲染代码，首屏不为它付出 JS 成本
     pending = new IntersectionObserver(
       (entries) => {
-        if (!entries.some((entry) => entry.isIntersecting)) {return;}
+        if (!entries.some((entry) => entry.isIntersecting)) {
+          return;
+        }
         teardown();
         void mount(stage, canvas);
       },
