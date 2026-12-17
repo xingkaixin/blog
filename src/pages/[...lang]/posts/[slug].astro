@@ -18,7 +18,7 @@ import {
 } from "@/lib/astro-posts";
 import { formatCalendarDate } from "@/lib/calendar-date";
 import { buildCoverSrcSet, POST_COVER_SIZES, resolveCover } from "@/lib/covers";
-import { htmlLang, locales, localizedHref, type Locale } from "@/lib/i18n";
+import { hrefLang, htmlLang, locales, localizedHref, type Locale } from "@/lib/i18n";
 import { postsMessages } from "@/lib/messages/posts";
 import { splitMiddleText } from "@/lib/middle-truncate";
 import { buildPostTaxonomy, relatedPosts } from "@/lib/post-tags";
@@ -179,7 +179,7 @@ const meta = {
             {locale === "en" ? (
               <a
                 href={alternatePostHref}
-                hreflang={htmlLang.zh}
+                hreflang={hrefLang.zh}
                 lang={htmlLang.zh}
                 data-original-toggle-link
                 aria-pressed="false"
@@ -190,7 +190,7 @@ const meta = {
             ) : (
               <a
                 href={alternatePostHref}
-                hreflang={htmlLang[alternateLocale]}
+                hreflang={hrefLang[alternateLocale]}
                 lang={htmlLang[alternateLocale]}
                 data-language-switch={alternateLocale}
                 data-astro-reload
