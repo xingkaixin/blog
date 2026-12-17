@@ -1,8 +1,8 @@
 ---
-title: "10,150 Indie Products on TrustMRR: AI Products Earn Revenue at the Same Rate (49.3%) as Non-AI (49.0%)"
-summary: "Payment-verified data from 10,150 TrustMRR products shows 49.3% of AI products had 30-day revenue vs. 49.0% for non-AI, with only 2.41% reaching $100K ARR. AI lowered the cost of building, not the odds someone will pay."
+title: "10,150 Indie Products: AI Revenue Odds (49.3%) Match Non-AI"
+summary: "TrustMRR data from 10,150 products shows 49.3% of AI apps earn revenue vs. 49.0% for non-AI, with 2.41% hitting $100K ARR. AI cut build costs, not sales odds."
 coverAlt: "Revenue data from 10,000 indie products: AI products make money at almost the same rate as non-AI"
-sourceHash: "25f4421028e9af6b"
+sourceHash: "05838c3476d6a1ea"
 ---
 
 Across 10,150 products on the indie product revenue leaderboard TrustMRR, 49.3% of AI products generated revenue in the past 30 days, compared to 49.0% of non-AI products. A 0.3 percentage point difference—too small to bother explaining.

@@ -1,7 +1,7 @@
 ---
-title: "Codex、Claude Code、Pi 与 OpenCode 的 Code Mode：为什么 Agent 开始写代码调工具"
+title: "Code Mode 对比：Codex、Claude Code、Pi 与 OpenCode 怎么做"
 date: "2026-11-16"
-summary: 对比 Codex、Claude Code、Pi 与 OpenCode 的 Code Mode 实现：用脚本编排 MCP 工具依赖、容错与筛选，省去中间 JSON 上下文开销，同时拆解宿主边界、Bash 差异与写入不可回滚的代价。
+summary: 对比 Codex、Claude Code、Pi 与 OpenCode 的 Code Mode：用脚本编排 MCP 工具依赖与容错，省去中间 JSON 上下文，拆解宿主边界与写入代价。
 tags:
   - Coding Agent
   - MCP
