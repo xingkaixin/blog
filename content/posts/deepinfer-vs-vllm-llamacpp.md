@@ -1,7 +1,7 @@
 ---
-title: "DeepSeek 开源推理引擎 DeepInfer 对比 vLLM、llama.cpp 与 MLX：各自适用什么场景"
+title: "DeepInfer 对比 vLLM、llama.cpp 与 MLX：各自适用什么场景"
 date: "2026-10-21"
-summary: "DeepInfer 面向 SM100 与昇腾 950 大规模集群离线推理，vLLM/SGLang 负责通用在线 API，llama.cpp/MLX 主打单机量化。讲清 DeepInfer 开源了什么、还缺什么，以及不同硬件该怎么选。"
+summary: "DeepInfer 面向 SM100 与昇腾 950 集群离线推理，vLLM/SGLang 负责在线 API，llama.cpp/MLX 主打单机量化。拆解开源现状与硬件选型。"
 tags:
   - DeepSeek
   - 大模型
