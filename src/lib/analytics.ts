@@ -4,7 +4,7 @@ import { siteConfig } from "./site";
 
 export function installAnalytics() {
   const hostname = new URL(siteConfig.url).hostname;
-  if (location.hostname !== hostname) {
+  if (location.hostname !== hostname || navigator.webdriver) {
     return;
   }
 
