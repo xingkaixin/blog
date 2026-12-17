@@ -3,6 +3,8 @@ export const locales = ["zh", "en"] as const;
 export type Locale = (typeof locales)[number];
 
 export const htmlLang: Record<Locale, string> = { zh: "zh-CN", en: "en" };
+/** 搜索引擎多语言标注：中文不限地域，统一覆盖简中与繁中用户。 */
+export const hrefLang: Record<Locale, string> = { zh: "zh", en: "en" };
 export const ogLocale: Record<Locale, string> = { zh: "zh_CN", en: "en_US" };
 
 export const LOCALE_COOKIE = "lang";

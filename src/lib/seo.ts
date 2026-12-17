@@ -44,8 +44,25 @@ type ArticleMeta = BasePageMeta & {
 
 export type PageMeta = WebsiteMeta | WebpageMeta | ArticleMeta;
 
+const ARTICLE_TITLE_BRAND: Record<Locale, string> = {
+  zh: "行开心",
+  en: siteConfig.author,
+};
+// 超过 SERP 安全长度的文章不再附加站名后缀，避免核心词在搜索结果中被截断。
+const ARTICLE_TITLE_MAX_WITH_SUFFIX: Record<Locale, number> = {
+  zh: 32,
+  en: 60,
+};
+
 export function pageTitle(meta: PageMeta, locale: Locale = "zh") {
-  return meta.type === "website" ? meta.title : `${meta.title} | ${siteCopy[locale].title}`;
+  if (meta.type === "website") {
+    return meta.title;
+  }
+  if (meta.type === "article") {
+    const withBrand = `${meta.title} | ${ARTICLE_TITLE_BRAND[locale]}`;
+    return withBrand.length <= ARTICLE_TITLE_MAX_WITH_SUFFIX[locale] ? withBrand : meta.title;
+  }
+  return `${meta.title} | ${siteCopy[locale].title}`;
 }
 
 export function pageImage(meta: PageMeta, locale: Locale = "zh") {

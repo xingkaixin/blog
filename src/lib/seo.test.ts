@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { localizedProjects } from "@/lib/projects";
-import { buildJsonLd, serializeJsonLd } from "@/lib/seo";
+import { buildJsonLd, pageTitle, serializeJsonLd } from "@/lib/seo";
 
 describe("SEO metadata", () => {
   it("serializes JSON-LD without executable HTML delimiters", () => {
@@ -37,5 +37,29 @@ describe("SEO metadata", () => {
     expect(itemList?.numberOfItems).toBe(projects.length);
     expect(itemList?.itemListElement[0]?.item["@type"]).toBe("SoftwareApplication");
     expect(itemList?.itemListElement[0]?.item.description).toBe(projects[0]?.description);
+  });
+
+  it("uses a compact brand suffix for short article titles and omits it on long ones", () => {
+    const base = {
+      description: "Summary",
+      url: "https://xingkaixin.me/posts/demo/",
+      type: "article" as const,
+      publishedTime: "2026-12-01",
+      tags: ["AI"],
+    };
+
+    expect(pageTitle({ ...base, title: "短标题示例" }, "zh")).toBe("短标题示例 | 行开心");
+    expect(
+      pageTitle(
+        { ...base, title: "DeepInfer 对比 vLLM、llama.cpp 与 MLX：各自适用什么场景" },
+        "zh",
+      ),
+    ).toBe("DeepInfer 对比 vLLM、llama.cpp 与 MLX：各自适用什么场景");
+    expect(pageTitle({ ...base, title: "Short English Post Title" }, "en")).toBe(
+      "Short English Post Title | XingKaiXin",
+    );
+    expect(
+      pageTitle({ ...base, title: "DeepInfer vs. vLLM, llama.cpp, and MLX: How to Choose" }, "en"),
+    ).toBe("DeepInfer vs. vLLM, llama.cpp, and MLX: How to Choose");
   });
 });

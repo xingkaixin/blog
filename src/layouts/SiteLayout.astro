@@ -13,6 +13,7 @@ import SiteBrand from "@/components/astro/SiteBrand.astro";
 import StampBook from "@/components/astro/StampBook.astro";
 import { feedChannels, getFeedChannel } from "@/lib/feed";
 import {
+  hrefLang,
   htmlLang,
   localeFromPath,
   localizedHref,
@@ -80,7 +81,7 @@ const alternates = locales.flatMap((target) => {
   const path = translatedPath(Astro.url.pathname, target);
   return path ? [{ locale: target, href: `${siteConfig.url}${path}` }] : [];
 });
-const englishAlternate = alternates.find((alternate) => alternate.locale === "en");
+const defaultAlternate = alternates.find((alternate) => alternate.locale === "zh");
 const switchLocale: Locale = locale === "zh" ? "en" : "zh";
 const switchPath = translatedPath(Astro.url.pathname, switchLocale);
 const image = pageImage(meta, locale);
@@ -186,9 +187,9 @@ const pageTransition = {
     {noindex && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={meta.url} />
     {alternates.map((alternate) => (
-      <link rel="alternate" hreflang={htmlLang[alternate.locale]} href={alternate.href} />
+      <link rel="alternate" hreflang={hrefLang[alternate.locale]} href={alternate.href} />
     ))}
-    {englishAlternate && <link rel="alternate" hreflang="x-default" href={englishAlternate.href} />}
+    {defaultAlternate && <link rel="alternate" hreflang="x-default" href={defaultAlternate.href} />}
     {feedChannels.map((item) => {
       const channel = getFeedChannel(item.id, locale);
       return (
@@ -401,7 +402,7 @@ const pageTransition = {
               {switchPath && (
                 <a
                   href={switchPath}
-                  hreflang={htmlLang[switchLocale]}
+                  hreflang={hrefLang[switchLocale]}
                   lang={htmlLang[switchLocale]}
                   aria-label={t.switchLanguage.aria}
                   data-language-switch={switchLocale}
