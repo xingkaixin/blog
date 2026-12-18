@@ -75,7 +75,10 @@ def photo_title_text() -> str:
 def holiday_logo_title_text() -> str:
     source = (ROOT / "src/lib/holiday-logos.ts").read_text(encoding="utf-8")
     names = "".join(re.findall(r'^\s*name:\s*"([^"]+)"', source, re.M))
-    return f"{names}方印本尊"
+    cloud_source = (ROOT / "src/lib/flight-footer-clouds.ts").read_text(encoding="utf-8")
+    zh_block = re.search(r"zh:\s*\[([^\]]+)\]", cloud_source)
+    cloud_phrases = "".join(re.findall(r'"([^"]+)"', zh_block.group(1))) if zh_block else ""
+    return f"{names}{cloud_phrases}方印本尊"
 
 
 @dataclass(frozen=True)

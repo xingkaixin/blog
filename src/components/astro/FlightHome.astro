@@ -595,37 +595,53 @@ const pauseLabel = isEn ? `Pause ${trackName}` : `暂停《${trackName}》`;
       </div>
 
       <ContactStickers locale={locale} />
+    </div>
 
-      <div class="fh-return">
-        <span>
-          <span class="font-[system-ui,sans-serif]">©</span> XingKaiXin
-        </span>
-        <div class="fh-return-meta">
-          <a href={rssHref}>RSS</a>
-          <button type="button" data-open-stamps>
-            {chrome.stamps.title}{" "}
-            <span class="tabular-nums" data-stamp-count>
-              0
-            </span>
-            /{stamps.length}
+    <div
+      class="fh-cloud-field"
+      data-footer-clouds
+      aria-label={
+        isEn
+          ? "Interactive cloudbed: move pointer to swirl, click to fly a plane through"
+          : "互动颠倒云海：移动拨开云层，点击唤出红飞机划过航迹换词"
+      }
+    >
+      <canvas class="fh-cloud-canvas fh-cloud-back" data-cloud-back aria-hidden="true"></canvas>
+
+      <div class="fh-return-wrap">
+        <div class="fh-width fh-return">
+          <span>
+            <span class="font-[system-ui,sans-serif]">©</span> XingKaiXin
+          </span>
+          <div class="fh-return-meta">
+            <a href={rssHref}>RSS</a>
+            <button type="button" data-open-stamps>
+              {chrome.stamps.title}{" "}
+              <span class="tabular-nums" data-stamp-count>
+                0
+              </span>
+              /{stamps.length}
+            </button>
+            <a href={labHref}>{chrome.footerLinks.lab}</a>
+            <a href={publicApiRoutes.docs}>{chrome.footerLinks.api}</a>
+          </div>
+          <button type="button" data-back-to-top class="fh-top-btn">
+            {isEn ? "Back to the top" : "回到起点"}
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              fill="currentColor"
+              viewBox="0 0 256 256"
+              aria-hidden="true"
+            >
+              <path d="M208.49,120.49a12,12,0,0,1-17,0L140,69V216a12,12,0,0,1-24,0V69L64.49,120.49a12,12,0,0,1-17-17l72-72a12,12,0,0,1,17,0l72,72A12,12,0,0,1,208.49,120.49Z" />
+            </svg>
           </button>
-          <a href={labHref}>{chrome.footerLinks.lab}</a>
-          <a href={publicApiRoutes.docs}>{chrome.footerLinks.api}</a>
         </div>
-        <button type="button" data-back-to-top class="fh-top-btn">
-          {isEn ? "Back to the top" : "回到起点"}
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="18"
-            height="18"
-            fill="currentColor"
-            viewBox="0 0 256 256"
-            aria-hidden="true"
-          >
-            <path d="M208.49,120.49a12,12,0,0,1-17,0L140,69V216a12,12,0,0,1-24,0V69L64.49,120.49a12,12,0,0,1-17-17l72-72a12,12,0,0,1,17,0l72,72A12,12,0,0,1,208.49,120.49Z" />
-          </svg>
-        </button>
       </div>
+
+      <canvas class="fh-cloud-canvas fh-cloud-front" data-cloud-front aria-hidden="true"></canvas>
     </div>
   </footer>
 </flight-home>
@@ -1603,7 +1619,10 @@ const pauseLabel = isEn ? `Pause ${trackName}` : `暂停《${trackName}》`;
   }
 
   .fh-about {
-    padding: 104px 0 64px;
+    padding: 96px 0 0;
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
   }
 
   .fh-about-inner {
@@ -1612,6 +1631,7 @@ const pauseLabel = isEn ? `Pause ${trackName}` : `暂停《${trackName}》`;
     justify-content: space-between;
     align-items: center;
     gap: 40px;
+    padding-bottom: 16px;
   }
 
   .fh-bio {
@@ -1634,14 +1654,80 @@ const pauseLabel = isEn ? `Pause ${trackName}` : `暂停《${trackName}》`;
     line-height: 1.8;
   }
 
-  .fh-return {
+  .fh-cloud-field {
+    --cloud-scrim-strong: rgba(235, 244, 253, 0.78);
+    --cloud-scrim-mid: rgba(235, 244, 253, 0.36);
+    --cloud-ink: #123152;
+    --cloud-ink-shadow: 0 1px 4px rgba(255, 255, 255, 0.72);
+    --cloud-pill-bg: #152c42;
+    --cloud-pill-ink: #ffffff;
+    position: relative;
     width: 100%;
-    padding-top: 24px;
-    margin-top: 36px;
-    border-top: 1px solid var(--line);
+    height: clamp(320px, 34vw, 396px);
+    margin-top: 8px;
+    cursor: crosshair;
+    user-select: none;
+    touch-action: pan-y;
+  }
+
+  :global([data-theme="dark"]) .fh-cloud-field {
+    --cloud-scrim-strong: rgba(9, 18, 26, 0.64);
+    --cloud-scrim-mid: rgba(9, 18, 26, 0.26);
+    --cloud-ink: rgba(241, 247, 249, 0.92);
+    --cloud-ink-shadow: 0 1px 8px rgba(0, 0, 0, 0.55);
+    --cloud-pill-bg: rgba(241, 247, 249, 0.92);
+    --cloud-pill-ink: #11202e;
+  }
+
+  :global(body.flight-evening) .fh-cloud-field {
+    --cloud-scrim-strong: rgba(54, 22, 44, 0.56);
+    --cloud-scrim-mid: rgba(54, 22, 44, 0.22);
+    --cloud-ink: #fff6ea;
+    --cloud-ink-shadow: 0 1px 6px rgba(32, 10, 24, 0.45);
+    --cloud-pill-bg: rgba(255, 247, 236, 0.94);
+    --cloud-pill-ink: #38182d;
+  }
+
+  .fh-cloud-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .fh-cloud-back {
+    z-index: 1;
+  }
+
+  .fh-cloud-front {
+    z-index: 4;
+    pointer-events: none;
+  }
+
+  .fh-return-wrap {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 3;
+    padding: 28px 0 24px;
+    background: linear-gradient(
+      to top,
+      var(--cloud-scrim-strong) 0%,
+      var(--cloud-scrim-mid) 62%,
+      transparent 100%
+    );
+    pointer-events: none;
+  }
+
+  .fh-return {
     font-size: 14px;
-    color: var(--ink-500);
+    color: var(--cloud-ink);
+    text-shadow: var(--cloud-ink-shadow);
     flex-wrap: wrap;
+    gap: 12px 24px;
+    pointer-events: auto;
   }
 
   .fh-return-meta {
@@ -1664,7 +1750,25 @@ const pauseLabel = isEn ? `Pause ${trackName}` : `暂停《${trackName}》`;
     font: inherit;
     cursor: pointer;
     text-decoration: none;
-    transition: color 150ms var(--ease-smooth-out);
+    transition:
+      opacity 150ms var(--ease-smooth-out),
+      transform 180ms var(--ease-smooth-out);
+  }
+
+  .fh-return .fh-top-btn {
+    min-height: 34px;
+    padding: 5px 14px;
+    border-radius: 999px;
+    background: var(--cloud-pill-bg);
+    color: var(--cloud-pill-ink);
+    text-shadow: none;
+    font-weight: 500;
+    box-shadow: 0 4px 16px -4px rgba(10, 22, 34, 0.32);
+    backdrop-filter: blur(8px);
+  }
+
+  .fh-return .fh-top-btn svg {
+    transition: transform 200ms var(--ease-smooth-out);
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -1677,13 +1781,17 @@ const pauseLabel = isEn ? `Pause ${trackName}` : `暂停《${trackName}》`;
       transform: translate(2px, -2px);
     }
 
+    .fh-top-btn:hover {
+      transform: translateY(-2px);
+    }
+
     .fh-top-btn:hover svg {
-      transform: translateY(-3px);
+      transform: translateY(-2px);
     }
 
     .fh-return a:hover,
-    .fh-return button:hover {
-      color: var(--accent);
+    .fh-return button:not(.fh-top-btn):hover {
+      opacity: 0.72;
     }
 
     .fh-pass a:hover {
@@ -1823,11 +1931,20 @@ const pauseLabel = isEn ? `Pause ${trackName}` : `暂停《${trackName}》`;
     }
 
     .fh-about {
-      padding: 72px 0 48px;
+      padding: 68px 0 0;
     }
 
     .fh-about-inner {
       gap: 24px;
+      padding-bottom: 12px;
+    }
+
+    .fh-cloud-field {
+      height: 312px;
+    }
+
+    .fh-return-wrap {
+      padding: 22px 0 20px;
     }
 
     .fh-bio {
@@ -1853,8 +1970,12 @@ const pauseLabel = isEn ? `Pause ${trackName}` : `暂停《${trackName}》`;
     }
 
     .fh-return {
-      margin-top: 12px;
-      gap: 12px 18px;
+      font-size: 13px;
+      gap: 10px 14px;
+    }
+
+    .fh-return-meta {
+      gap: 6px 14px;
     }
 
     flight-home h2 {
@@ -2052,6 +2173,7 @@ const pauseLabel = isEn ? `Pause ${trackName}` : `暂停《${trackName}》`;
 </style>
 
 <script>
+  import { bindFlightFooterClouds } from "@/lib/flight-footer-clouds";
   import { bindFlightTitle } from "@/lib/flight-title-motion";
   import { THEME_TOGGLE_EVENT } from "@/lib/site-events";
   import { collectStamp } from "@/lib/stamps";
@@ -2116,6 +2238,16 @@ const pauseLabel = isEn ? `Pause ${trackName}` : `暂停《${trackName}》`;
 
       if (title) {
         bindFlightTitle(title, this.dataset.locale === "en", reduce, signal);
+      }
+
+      const footerClouds = this.querySelector<HTMLElement>("[data-footer-clouds]");
+      if (footerClouds) {
+        bindFlightFooterClouds(
+          footerClouds,
+          this.dataset.locale === "en" ? "en" : "zh",
+          reduce,
+          signal,
+        );
       }
 
       // Generate deterministic-feeling starfield once
