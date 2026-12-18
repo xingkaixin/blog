@@ -4,6 +4,10 @@ import ClockCounterClockwiseSvg from "@phosphor-icons/core/regular/clock-counter
 import FlaskSvg from "@phosphor-icons/core/regular/flask.svg?raw";
 import ShuffleSvg from "@phosphor-icons/core/regular/shuffle.svg?raw";
 import { createMemo, onSettled, createEffect, createSignal } from "solid-js";
+import cameraStickerUrl from "@/components/tactile/camera.svg?url";
+import mailStickerUrl from "@/components/tactile/mail.svg?url";
+import notebookStickerUrl from "@/components/tactile/notebook.svg?url";
+import planeStickerUrl from "@/components/tactile/plane.svg?url";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import {
@@ -59,9 +63,59 @@ type DeskItem =
       href: string;
       width: number;
       height: number;
+    }
+  | {
+      kind: "souvenir";
+      key: string;
+      name: string;
+      src: string;
+      href: string;
+      width: number;
+      height: number;
     };
 
 const FEATURED_SEALS: readonly StampId[] = ["arrival", "flip", "record", "darkroom"];
+const DESK_SOUVENIRS: readonly {
+  id: string;
+  name: string;
+  src: string;
+  href: string;
+  width: number;
+  height: number;
+}[] = [
+  {
+    id: "plane",
+    name: "红色螺旋桨飞机",
+    src: planeStickerUrl,
+    href: "/",
+    width: 64,
+    height: 48,
+  },
+  {
+    id: "camera",
+    name: "旁轴胶片相机",
+    src: cameraStickerUrl,
+    href: "/photos/",
+    width: 62,
+    height: 48,
+  },
+  {
+    id: "mail",
+    name: "航空信封",
+    src: mailStickerUrl,
+    href: "/#about",
+    width: 60,
+    height: 44,
+  },
+  {
+    id: "notebook",
+    name: "方格手账本",
+    src: notebookStickerUrl,
+    href: "/posts/",
+    width: 54,
+    height: 48,
+  },
+];
 const DESK_SLIPS = [
   { key: "slip-upside-down", text: "欢迎来到颠倒世界", tag: "NOTE · A" },
   { key: "slip-thoughtful", text: "先想清楚，再动手", tag: "NOTE · B" },
@@ -92,7 +146,7 @@ function buildInitialSpecs(
       y,
       width: item.width,
       height: item.height,
-      restitution: item.kind === "sticker" ? 0.32 : 0.18,
+      restitution: item.kind === "sticker" || item.kind === "souvenir" ? 0.32 : 0.18,
       angle: ((index % 5) - 2) * 0.08,
     };
   });
@@ -163,7 +217,16 @@ export function GravityDesk(props: { photoCards: readonly DeskPhotoCard[] }) {
       width: 44,
       height: 44,
     }));
-    return [...polaroids, ...sealItems, ...slips, ...stickers];
+    const souvenirs: DeskItem[] = DESK_SOUVENIRS.map((item) => ({
+      kind: "souvenir",
+      key: `souvenir-${item.id}`,
+      name: item.name,
+      src: item.src,
+      href: item.href,
+      width: item.width,
+      height: item.height,
+    }));
+    return [...polaroids, ...sealItems, ...slips, ...stickers, ...souvenirs];
   });
 
   onSettled(() => {
@@ -379,6 +442,21 @@ export function GravityDesk(props: { photoCards: readonly DeskPhotoCard[] }) {
                     )}
                   />
                 )}
+
+                {item.kind === "souvenir" && (
+                  <img
+                    src={item.src}
+                    alt={item.name}
+                    loading="lazy"
+                    decoding="async"
+                    draggable={false}
+                    style={{ filter: STICKER_FILTER }}
+                    class={cn(
+                      "h-full w-full select-none object-contain transition-transform duration-150",
+                      isDragging() && "scale-112",
+                    )}
+                  />
+                )}
               </button>
             );
           })}
@@ -396,19 +474,29 @@ export function GravityDesk(props: { photoCards: readonly DeskPhotoCard[] }) {
                       ? `相册拍立得 · ${item.label}`
                       : item.kind === "sticker"
                         ? `自制工具 · ${item.name}`
-                        : item.kind === "seal"
-                          ? `${item.seal} · ${collectedStamps()[item.id] ? `已收于 ${collectedStamps()[item.id]}` : "未盖章"}`
-                          : item.text
+                        : item.kind === "souvenir"
+                          ? `站点贴纸 · ${item.name}`
+                          : item.kind === "seal"
+                            ? `${item.seal} · ${collectedStamps()[item.id] ? `已收于 ${collectedStamps()[item.id]}` : "未盖章"}`
+                            : item.text
                     : "拖拽任意物件抛掷、叠放；点击物件可查看名称与传送门。"}
                 </span>
-                {(item?.kind === "polaroid" || item?.kind === "sticker") && (
+                {(item?.kind === "polaroid" ||
+                  item?.kind === "sticker" ||
+                  item?.kind === "souvenir") && (
                   <a
                     href={item.href}
                     target={item.kind === "sticker" ? "_blank" : undefined}
                     rel={item.kind === "sticker" ? "noopener noreferrer" : undefined}
                     class="inline-flex items-center gap-1 font-mono text-[11px] font-medium text-accent underline underline-offset-4 hover:opacity-80 focus-visible:rounded-[4px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
                   >
-                    <span>{item.kind === "polaroid" ? "进入暗房相册" : "打开项目"}</span>
+                    <span>
+                      {item.kind === "polaroid"
+                        ? "进入暗房相册"
+                        : item.kind === "souvenir"
+                          ? "前往对应页面"
+                          : "打开项目"}
+                    </span>
                     <Icon svg={ArrowUpRightSvg} class="h-3 w-3" />
                   </a>
                 )}

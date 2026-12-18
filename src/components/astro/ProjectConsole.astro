@@ -1,4 +1,5 @@
 ---
+import EmptyMapIllustration from "@/components/astro/EmptyMapIllustration.astro";
 import LabIllustration, {
   type LabIllustrationKind,
 } from "@/components/astro/LabIllustration.astro";
@@ -123,9 +124,13 @@ const labCards = [
         )}
       </div>
     ))}
-    <p class="fpc-empty" data-project-empty hidden>
-      {isEn ? "No matches. Try another search." : "没有匹配结果，试试其他关键词。"}
-    </p>
+    <div class="fpc-empty" data-project-empty hidden>
+      <EmptyMapIllustration
+        idPrefix="projects"
+        label={isEn ? "Replay empty map animation" : "重播折纸地图图钉动效"}
+      />
+      <p>{isEn ? "No matches. Try another search." : "没有匹配结果，试试其他关键词。"}</p>
+    </div>
   </div>
 
   <section id="lab" class="fpc-lab">
@@ -334,10 +339,19 @@ const labCards = [
     transition: color 150ms var(--ease-smooth-out);
   }
 
-  .fpc-empty {
+  .fpc-empty:not([hidden]) {
     grid-column: 1 / -1;
-    padding: 60px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 52px 0;
     color: var(--ink-500);
+    text-align: center;
+  }
+
+  .fpc-empty p {
+    margin: 0;
   }
 
   .fpc-lab {

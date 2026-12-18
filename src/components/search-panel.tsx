@@ -1,5 +1,6 @@
 import MagnifyingGlassSvg from "@phosphor-icons/core/regular/magnifying-glass.svg?raw";
 import { createMemo, onSettled, createEffect, createSignal } from "solid-js";
+import { EmptyMapIllustration } from "@/components/empty-map-illustration";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Icon } from "@/components/ui/icon";
@@ -538,7 +539,10 @@ export function SearchPanel(props: SearchPanelProps) {
               </Button>
             </div>
           ) : status() === "loaded" ? (
-            <div class="flex min-h-64 flex-col items-center justify-center px-6 text-center">
+            <div class="flex min-h-64 flex-col items-center justify-center px-6 py-6 text-center">
+              <EmptyMapIllustration
+                label={locale === "en" ? "Replay empty map animation" : "重播折纸地图图钉动效"}
+              />
               <p class="text-base text-ink-800">{t.search.noResults}</p>
               <p class="mt-2 text-sm text-ink-500">{t.search.noResultsHint}</p>
             </div>
