@@ -1,0 +1,1267 @@
+/* ============================================================
+   Tactile Icon System (Die-Cut Stickers & 3D Spot Illustrations)
+   Shared across Home #about, Projects #lab, StampBook, 404,
+   Article Copyright, RSS Tuner, API, and Search Empty States.
+   ============================================================ */
+
+:root {
+  --tactile-border: #ffffff;
+  --tactile-shadow-a: rgba(21, 44, 66, 0.11);
+  --tactile-shadow-b: rgba(21, 44, 66, 0.065);
+  --tactile-shadow-hover-a: rgba(21, 44, 66, 0.16);
+  --tactile-shadow-hover-b: rgba(21, 44, 66, 0.09);
+  --tactile-tooltip-bg: #ffffff;
+  --tactile-tooltip-border: rgba(21, 44, 66, 0.1);
+  --tactile-tooltip-ink: #152c42;
+  --tactile-ease-spring: cubic-bezier(0.22, 1.28, 0.36, 1);
+  --tactile-ease-page: cubic-bezier(0.32, 0.72, 0.22, 1);
+}
+
+[data-theme="dark"] {
+  --tactile-border: #eef3f7;
+  --tactile-shadow-a: rgba(0, 0, 0, 0.38);
+  --tactile-shadow-b: rgba(0, 0, 0, 0.22);
+  --tactile-shadow-hover-a: rgba(0, 0, 0, 0.5);
+  --tactile-shadow-hover-b: rgba(0, 0, 0, 0.28);
+  --tactile-tooltip-bg: #172a3b;
+  --tactile-tooltip-border: rgba(148, 202, 255, 0.18);
+  --tactile-tooltip-ink: #f1f7f9;
+}
+
+/* ============================================================
+   1. Die-Cut Sticker Row & Shared Mechanics
+   ============================================================ */
+.ts-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 14px 22px;
+}
+
+.ts-item {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 4px 6px;
+  margin: 0;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  position: relative;
+  outline: none;
+  color: inherit;
+  font-family: inherit;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+.ts-stage {
+  width: 82px;
+  height: 66px;
+  display: grid;
+  place-items: center;
+  position: relative;
+}
+
+.ts-label {
+  margin-top: 8px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink-600);
+  line-height: 1.25;
+  transition: color 160ms ease;
+}
+
+.ts-item.is-hovered .ts-label,
+.ts-item:focus-visible .ts-label {
+  color: var(--ink-800);
+}
+
+.ts-item:focus-visible .ts-label {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.ts-wrap {
+  position: relative;
+  display: grid;
+  place-items: center;
+  will-change: transform;
+  filter: drop-shadow(0 2px 3.5px var(--tactile-shadow-a))
+    drop-shadow(0 6px 12px var(--tactile-shadow-b));
+  transition:
+    transform 260ms var(--tactile-ease-spring),
+    filter 240ms var(--ease-smooth-out);
+}
+
+.ts-item:active .ts-wrap {
+  transition-duration: 110ms;
+}
+
+.ts-backing {
+  fill: var(--tactile-border);
+  stroke: var(--tactile-border);
+}
+
+.ts-tooltip {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%) translateY(-3px) scale(0.96);
+  transform-origin: top center;
+  background: var(--tactile-tooltip-bg);
+  border: 1px solid var(--tactile-tooltip-border);
+  border-radius: 8px;
+  padding: 6px 11px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--tactile-tooltip-ink);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.05),
+    0 6px 16px rgba(0, 0, 0, 0.08);
+  transition:
+    opacity 150ms var(--ease-smooth-out),
+    transform 160ms var(--ease-smooth-out);
+  z-index: 30;
+}
+
+.ts-item.show-tooltip .ts-tooltip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0) scale(1);
+}
+
+/* --- Contact Sticker 1: Airmail Envelope --- */
+.ts-mail {
+  width: 74px;
+  height: 58px;
+  transform: rotate(-4.5deg);
+}
+
+.ts-mail-backing {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.ts-mail-body {
+  position: relative;
+  width: 60px;
+  height: 41px;
+  perspective: 220px;
+  transform-style: preserve-3d;
+  margin-top: 3px;
+}
+
+.ts-mail-wall {
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+  background: #e9e3d5;
+  border: 1px solid #d2cab8;
+}
+
+.ts-mail-letter {
+  position: absolute;
+  left: 5px;
+  right: 5px;
+  top: 6px;
+  height: 30px;
+  border-radius: 4px;
+  background: #fffdf8;
+  border: 1px solid #dfd8c8;
+  box-shadow: 0 2px 5px rgba(21, 44, 66, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 7px;
+  opacity: 0;
+  transform: translateY(4px);
+  transition:
+    transform 300ms var(--tactile-ease-spring),
+    opacity 140ms ease;
+  z-index: 2;
+}
+
+.ts-mail-hi {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  color: #152c42;
+}
+
+.ts-mail-seal {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1.5px solid #c2402f;
+  display: grid;
+  place-items: center;
+  font-size: 6px;
+  font-weight: 700;
+  color: #c2402f;
+  font-family: var(--font-serif);
+}
+
+.ts-mail-pocket {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.ts-mail-flap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 27px;
+  transform-origin: top center;
+  transform: rotateX(0deg);
+  transition: transform 280ms var(--tactile-ease-page);
+  z-index: 4;
+  pointer-events: none;
+}
+
+.ts-item.is-hovered .ts-mail,
+.ts-item:focus-visible .ts-mail {
+  transform: translateY(-2px) scale(1.16) rotate(-1.5deg);
+  filter: drop-shadow(0 4px 8px var(--tactile-shadow-hover-a))
+    drop-shadow(0 10px 18px var(--tactile-shadow-hover-b));
+}
+
+.ts-item.is-hovered .ts-mail-flap,
+.ts-item:focus-visible .ts-mail-flap {
+  transform: rotateX(155deg);
+  z-index: 1;
+}
+
+.ts-item.is-hovered .ts-mail-letter,
+.ts-item:focus-visible .ts-mail-letter {
+  opacity: 1;
+  transform: translateY(-14px) rotate(-1.5deg);
+}
+
+/* --- Contact Sticker 2: GitHub Terminal Card --- */
+.ts-gh {
+  width: 78px;
+  height: 58px;
+  transform: rotate(3.5deg);
+}
+
+.ts-gh-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.ts-gh-caret {
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.ts-gh-node {
+  transform-box: fill-box;
+  transform-origin: center;
+  fill: #6f94b0;
+}
+
+.ts-gh-branch {
+  stroke-dasharray: 44;
+  stroke-dashoffset: 44;
+  transition: stroke-dashoffset 320ms var(--ease-smooth-out);
+}
+
+@keyframes tactileCaretBlink {
+  0%,
+  42%,
+  100% {
+    opacity: 1;
+  }
+  58%,
+  78% {
+    opacity: 0.12;
+  }
+}
+
+@keyframes tactileCommitPulse {
+  0%,
+  100% {
+    fill: #5f949e;
+    transform: scale(1);
+  }
+  30% {
+    fill: #ffda54;
+    transform: scale(1.28);
+  }
+  60% {
+    fill: #72bcc8;
+    transform: scale(1);
+  }
+}
+
+.ts-item.is-hovered .ts-gh,
+.ts-item:focus-visible .ts-gh {
+  transform: translateY(-2px) scale(1.16) rotate(1deg);
+  filter: drop-shadow(0 4px 8px var(--tactile-shadow-hover-a))
+    drop-shadow(0 10px 18px var(--tactile-shadow-hover-b));
+}
+
+.ts-item.is-hovered .ts-gh-caret,
+.ts-item:focus-visible .ts-gh-caret {
+  opacity: 1;
+  animation: tactileCaretBlink 1.05s ease-in-out infinite;
+}
+
+.ts-item.is-hovered .ts-gh-branch,
+.ts-item:focus-visible .ts-gh-branch {
+  stroke-dashoffset: 0;
+}
+
+.ts-item.is-hovered .ts-gh-node-1,
+.ts-item:focus-visible .ts-gh-node-1 {
+  animation: tactileCommitPulse 1.1s ease-in-out 120ms infinite;
+}
+
+.ts-item.is-hovered .ts-gh-node-2,
+.ts-item:focus-visible .ts-gh-node-2 {
+  animation: tactileCommitPulse 1.1s ease-in-out 280ms infinite;
+}
+
+.ts-item.is-hovered .ts-gh-node-3,
+.ts-item:focus-visible .ts-gh-node-3 {
+  animation: tactileCommitPulse 1.1s ease-in-out 440ms infinite;
+}
+
+/* --- Contact Sticker 3: X Speech Bubble --- */
+.ts-x {
+  width: 82px;
+  height: 60px;
+  transform: rotate(5.5deg);
+}
+
+.ts-x-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.ts-x-text {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  fill: #ffffff;
+  transition:
+    fill 180ms ease,
+    transform 220ms var(--ease-smooth-out);
+}
+
+.ts-x-caret {
+  opacity: 0;
+  transform: translateX(-2px);
+  transition:
+    opacity 140ms ease,
+    transform 200ms var(--ease-smooth-out);
+}
+
+.ts-x-badge {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  transform: scale(0.6) rotate(-20deg);
+  transition:
+    opacity 160ms var(--ease-smooth-out),
+    transform 270ms var(--tactile-ease-spring);
+}
+
+.ts-item.is-hovered .ts-x,
+.ts-item:focus-visible .ts-x {
+  transform: translateY(-2px) scale(1.16) rotate(3.2deg);
+  filter: drop-shadow(0 4px 8px var(--tactile-shadow-hover-a))
+    drop-shadow(0 10px 18px var(--tactile-shadow-hover-b));
+}
+
+.ts-item.is-hovered .ts-x-text,
+.ts-item:focus-visible .ts-x-text {
+  fill: rgba(255, 255, 255, 0.56);
+  transform: translateX(3.5px);
+}
+
+.ts-item.is-hovered .ts-x-caret,
+.ts-item:focus-visible .ts-x-caret {
+  opacity: 1;
+  transform: translateX(0);
+  animation: tactileCaretBlink 1.08s ease-in-out 140ms infinite;
+}
+
+.ts-item.is-hovered .ts-x-badge,
+.ts-item:focus-visible .ts-x-badge {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+}
+
+/* --- Contact Sticker 4: Telegram Paper Plane --- */
+.ts-tg-stage {
+  position: relative;
+  width: 82px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+}
+
+.ts-tg {
+  width: 78px;
+  height: 60px;
+  transform: rotate(-5deg);
+}
+
+.ts-tg-svg,
+.ts-tg-sparks {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.ts-tg-sparks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform: translate(0, 0) scale(1) rotate(-5deg);
+  transition: transform 260ms var(--tactile-ease-spring);
+}
+
+.ts-tg-ray {
+  stroke: var(--flight-blue);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  opacity: 0;
+}
+
+.ts-item.is-hovered .ts-tg,
+.ts-item:focus-visible .ts-tg {
+  transform: translate(2px, -3px) scale(1.16) rotate(-1deg);
+  filter: drop-shadow(0 4px 8px var(--tactile-shadow-hover-a))
+    drop-shadow(0 10px 18px var(--tactile-shadow-hover-b));
+}
+
+.ts-item.is-hovered .ts-tg-sparks,
+.ts-item:focus-visible .ts-tg-sparks {
+  transform: translate(2px, -3px) scale(1.16) rotate(-1deg);
+}
+
+/* --- 404 Sticker 5: Propeller Biplane --- */
+.ts-plane {
+  width: 80px;
+  height: 60px;
+  transform: rotate(-4deg);
+}
+
+.ts-plane-prop {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes tactilePropSpin {
+  from {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(0.18);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+.ts-item.is-hovered .ts-plane,
+.ts-item:focus-visible .ts-plane {
+  transform: translate(2px, -3px) scale(1.16) rotate(2deg);
+  filter: drop-shadow(0 4px 8px var(--tactile-shadow-hover-a))
+    drop-shadow(0 10px 18px var(--tactile-shadow-hover-b));
+}
+
+.ts-item.is-hovered .ts-plane-prop,
+.ts-item:focus-visible .ts-plane-prop {
+  animation: tactilePropSpin 130ms linear infinite;
+}
+
+/* --- 404 Sticker 6: 3D Page-Turn Notebook --- */
+.ts-nb {
+  width: 68px;
+  height: 62px;
+  transform: rotate(2deg);
+}
+
+.ts-nb-backing {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.ts-nb-body {
+  display: block;
+  position: relative;
+  width: 56px;
+  height: 49px;
+  background: linear-gradient(180deg, #1e3750 0%, #132538 100%);
+  border-radius: 9px;
+  padding: 2px 2px 3.2px 2px;
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.16);
+}
+
+.ts-nb-ribbon {
+  display: block;
+  position: absolute;
+  left: 50%;
+  bottom: -4.5px;
+  width: 5px;
+  height: 7px;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, #d84b38 0%, #a53122 100%);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%);
+  z-index: 1;
+}
+
+.ts-nb-spread {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  perspective: 220px;
+  transform-style: preserve-3d;
+  z-index: 2;
+}
+
+.ts-nb-page {
+  display: block;
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  background-color: #f6f4ee;
+  overflow: hidden;
+}
+
+.ts-nb-page-left {
+  left: 0;
+  border-radius: 6px 3.5px 3px 6px;
+  box-shadow: inset -4px 0 5px -2px rgba(21, 44, 66, 0.14);
+}
+
+.ts-nb-page-right {
+  right: 0;
+  border-radius: 3.5px 6px 6px 3px;
+  box-shadow: inset 4px 0 5px -2px rgba(21, 44, 66, 0.14);
+}
+
+.ts-nb-leaf {
+  display: block;
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 50%;
+  height: 100%;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transform: rotateY(0deg);
+  transition: transform 320ms var(--tactile-ease-page);
+  z-index: 5;
+}
+
+.ts-nb-face {
+  display: block;
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  background-color: #f6f4ee;
+  overflow: hidden;
+}
+
+.ts-nb-face-front {
+  border-radius: 3.5px 6px 6px 3px;
+  box-shadow: inset 4px 0 5px -2px rgba(21, 44, 66, 0.14);
+}
+
+.ts-nb-face-back {
+  transform: rotateY(180deg);
+  border-radius: 6px 3.5px 3px 6px;
+  box-shadow: inset -4px 0 5px -2px rgba(21, 44, 66, 0.14);
+}
+
+.ts-nb-spine {
+  display: block;
+  position: absolute;
+  top: 1px;
+  bottom: 1px;
+  left: 50%;
+  width: 1px;
+  transform: translateX(-0.5px);
+  background: rgba(21, 44, 66, 0.22);
+  z-index: 6;
+}
+
+.ts-item.is-hovered .ts-nb,
+.ts-item:focus-visible .ts-nb {
+  transform: translateY(-2px) scale(1.16) rotate(-1.5deg);
+  filter: drop-shadow(0 4px 8px var(--tactile-shadow-hover-a))
+    drop-shadow(0 10px 18px var(--tactile-shadow-hover-b));
+}
+
+.ts-item.is-hovered .ts-nb-leaf,
+.ts-item:focus-visible .ts-nb-leaf {
+  transform: rotateY(-180deg);
+}
+
+/* --- 404 Sticker 7: Rangefinder Camera --- */
+.ts-cam {
+  width: 78px;
+  height: 58px;
+  transform: rotate(-3deg);
+}
+
+.ts-cam-flash {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+}
+
+.ts-cam-glint {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 280ms var(--tactile-ease-spring);
+}
+
+@keyframes tactileShutterFlash {
+  0% {
+    opacity: 0;
+    transform: scale(0.35);
+  }
+  25% {
+    opacity: 0.95;
+    transform: scale(1.25);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+
+.ts-item.is-hovered .ts-cam,
+.ts-item:focus-visible .ts-cam {
+  transform: translateY(-2px) scale(1.16) rotate(0.5deg);
+  filter: drop-shadow(0 4px 8px var(--tactile-shadow-hover-a))
+    drop-shadow(0 10px 18px var(--tactile-shadow-hover-b));
+}
+
+.ts-item.is-hovered .ts-cam-glint,
+.ts-item:focus-visible .ts-cam-glint {
+  transform: rotate(35deg) scale(1.1);
+}
+
+.ts-cam-flashing .ts-cam-flash {
+  animation: tactileShutterFlash 420ms var(--ease-smooth-out) forwards;
+}
+
+/* --- RSS Mini Stickers (52px restrained) --- */
+.ts-mini-stage {
+  width: 60px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  position: relative;
+}
+
+.ts-mini {
+  width: 54px;
+  height: 46px;
+}
+
+.ts-mini-wave {
+  transform: rotate(-4deg);
+}
+
+.ts-mini-ai {
+  transform: rotate(3deg);
+}
+
+.ts-mini-life {
+  transform: rotate(-3deg);
+}
+
+.ts-item.is-hovered .ts-mini,
+.ts-item[aria-pressed="true"] .ts-mini,
+.ts-item:focus-visible .ts-mini {
+  transform: translateY(-2px) scale(1.14) rotate(0deg);
+  filter: drop-shadow(0 3px 6px var(--tactile-shadow-hover-a))
+    drop-shadow(0 8px 14px var(--tactile-shadow-hover-b));
+}
+
+.ts-rss-arc {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0.72;
+}
+
+@keyframes tactileWaveArc {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.95);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+.ts-item.is-hovered .ts-rss-arc-1,
+.ts-item[aria-pressed="true"] .ts-rss-arc-1 {
+  animation: tactileWaveArc 1.1s ease-in-out 0ms infinite;
+}
+
+.ts-item.is-hovered .ts-rss-arc-2,
+.ts-item[aria-pressed="true"] .ts-rss-arc-2 {
+  animation: tactileWaveArc 1.1s ease-in-out 220ms infinite;
+}
+
+.ts-mini-caret {
+  opacity: 0.25;
+}
+
+.ts-item.is-hovered .ts-mini-caret,
+.ts-item[aria-pressed="true"] .ts-mini-caret {
+  animation: tactileCaretBlink 1s ease-in-out infinite;
+}
+
+.ts-mini-sun {
+  transition: transform 280ms var(--tactile-ease-spring);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.ts-item.is-hovered .ts-mini-sun,
+.ts-item[aria-pressed="true"] .ts-mini-sun {
+  transform: translateY(-3px) scale(1.12);
+}
+
+/* ============================================================
+   2. 3D Spot Illustrations (Lab, StampBook, Copyright, Empty)
+   ============================================================ */
+.ti-stage {
+  width: 108px;
+  height: 102px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.ti-stage svg {
+  overflow: visible;
+  display: block;
+}
+
+/* --- 3D Illo 1: Holiday Dial --- */
+.ti-dial-ticks {
+  transform-origin: 54px 51px;
+}
+
+.ti-dial-core {
+  transform-origin: 54px 51px;
+  transition: transform 240ms var(--tactile-ease-spring);
+}
+
+.is-dial-active .ti-dial-core {
+  transform: scale(0.92);
+}
+
+/* --- 3D Illo 2: Gravity Desk --- */
+.ti-grav-stage {
+  position: relative;
+  width: 108px;
+  height: 102px;
+}
+
+.ti-grav-svg {
+  position: absolute;
+  inset: 0;
+  width: 108px;
+  height: 102px;
+}
+
+.ti-grav-polaroid {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 460ms var(--tactile-ease-spring);
+}
+
+.ti-grav-flipped .ti-grav-polaroid {
+  transform: translateY(-10px) rotate(172deg);
+}
+
+.ti-grav-shadow {
+  position: absolute;
+  left: 55px;
+  top: 81px;
+  width: 34px;
+  height: 7px;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(194, 64, 47, 0.28) 0%,
+    rgba(194, 64, 47, 0) 72%
+  );
+  pointer-events: none;
+}
+
+.ti-coin-scene {
+  position: absolute;
+  left: 51px;
+  top: 40px;
+  width: 42px;
+  height: 42px;
+  perspective: 360px;
+  pointer-events: none;
+  transition: transform 420ms var(--tactile-ease-spring);
+}
+
+.ti-grav-flipped .ti-coin-scene {
+  transform: translateY(-9px);
+}
+
+.ti-coin-3d {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.ti-coin-layer {
+  position: absolute;
+  inset: 0;
+  width: 42px;
+  height: 42px;
+  backface-visibility: hidden;
+}
+
+.ti-coin-edge {
+  position: absolute;
+  left: 1.5px;
+  top: 1.5px;
+  width: 39px;
+  height: 39px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #f58d7a 0%, #b53424 46%, #e06a56 75%, #8f2216 100%);
+}
+
+.ti-coin-front {
+  transform: translateZ(2.2px);
+}
+
+.ti-coin-back {
+  transform: rotateY(180deg) translateZ(2.2px);
+}
+
+/* --- 3D Illo 3: Agent Shell --- */
+.ti-shell-cmd {
+  stroke-dasharray: 42;
+  stroke-dashoffset: 0;
+}
+
+.ti-shell-out-1,
+.ti-shell-out-2,
+.ti-shell-out-3 {
+  transform-box: fill-box;
+  transform-origin: left center;
+}
+
+.ti-shell-led {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.ti-shell-playing .ti-shell-cmd {
+  animation: tactileDrawCmd 480ms var(--ease-smooth-out) forwards;
+}
+
+.ti-shell-playing .ti-shell-out-1 {
+  animation: tactileBarPop 360ms var(--tactile-ease-spring) 220ms both;
+}
+
+.ti-shell-playing .ti-shell-out-2 {
+  animation: tactileBarPop 360ms var(--tactile-ease-spring) 310ms both;
+}
+
+.ti-shell-playing .ti-shell-out-3 {
+  animation: tactileBarPop 360ms var(--tactile-ease-spring) 400ms both;
+}
+
+.ti-shell-playing .ti-shell-led {
+  animation: tactileLedPulse 680ms ease-in-out 2;
+}
+
+@keyframes tactileDrawCmd {
+  from {
+    stroke-dashoffset: 42;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes tactileBarPop {
+  0% {
+    opacity: 0;
+    transform: scaleX(0.15);
+  }
+  100% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+@keyframes tactileLedPulse {
+  0%,
+  100% {
+    opacity: 0.2;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.6);
+  }
+}
+
+/* --- 3D Illo 4: Public API Book --- */
+.ti-book-stage {
+  position: relative;
+  width: 108px;
+  height: 102px;
+  perspective: 520px;
+}
+
+.ti-book-shell {
+  position: absolute;
+  left: 54px;
+  top: 15px;
+  width: 48px;
+  height: 70px;
+  transform-style: preserve-3d;
+  transform-origin: left center;
+  transform: translateX(-24px) rotate(-6deg);
+  transition: transform 420ms var(--tactile-ease-page);
+}
+
+.ti-book-stage.is-open .ti-book-shell {
+  transform: translateX(0px) rotate(-2deg);
+}
+
+.ti-book-right {
+  position: absolute;
+  inset: 0;
+  border-radius: 2px 6px 6px 2px;
+  background: linear-gradient(155deg, #27486f 0%, #152c42 100%);
+  padding: 2.5px 2.5px 3.5px 1px;
+  box-shadow: 0 5px 12px rgba(21, 44, 66, 0.18);
+}
+
+.ti-book-page {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, #e5ebf3 0%, #ffffff 14%, #fafbfd 100%);
+  border-radius: 1px 4px 4px 1px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: inset 0 -1.5px 0 #cfd8e5;
+}
+
+.ti-book-leaf {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transform: rotateY(0deg);
+  transition: transform 440ms var(--tactile-ease-page);
+}
+
+.ti-book-stage.is-open .ti-book-leaf {
+  transform: rotateY(-172deg);
+}
+
+.ti-book-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.ti-book-inside-left {
+  transform: rotateY(180deg);
+  border-radius: 6px 2px 2px 6px;
+  background: linear-gradient(205deg, #27486f 0%, #152c42 100%);
+  padding: 2.5px 1px 3.5px 2.5px;
+  box-shadow: 0 5px 12px rgba(21, 44, 66, 0.14);
+}
+
+.ti-book-inside-left .ti-book-page {
+  background: linear-gradient(270deg, #e5ebf3 0%, #ffffff 14%, #fafbfd 100%);
+  border-radius: 4px 1px 1px 4px;
+}
+
+.ti-book-ok {
+  opacity: 0;
+  transform: scale(0.8);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    opacity 140ms ease 240ms,
+    transform 240ms var(--tactile-ease-spring) 240ms;
+}
+
+.ti-book-stage.is-open .ti-book-ok {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* --- 3D Illo 5: StampBook Passport + Glossy Rubber Stamp --- */
+.ti-passport-stage {
+  position: relative;
+  width: 112px;
+  height: 106px;
+  perspective: 520px;
+  flex-shrink: 0;
+}
+
+.ti-pass-book {
+  position: absolute;
+  left: 56px;
+  top: 16px;
+  width: 50px;
+  height: 72px;
+  transform-style: preserve-3d;
+  transform-origin: left center;
+  transform: translateX(-25px) rotate(-7deg);
+  transition: transform 420ms var(--tactile-ease-page);
+}
+
+.ti-passport-stage.is-open .ti-pass-book {
+  transform: translateX(0px) rotate(-2.5deg);
+}
+
+.ti-pass-right {
+  position: absolute;
+  inset: 0;
+  border-radius: 2px 6px 6px 2px;
+  background: linear-gradient(155deg, #1b4372 0%, #102948 100%);
+  padding: 2.5px 2.5px 3.5px 1px;
+  box-shadow: 0 5px 12px rgba(16, 41, 72, 0.22);
+}
+
+.ti-pass-page {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, #ece8dd 0%, #fffdf8 16%, #faf7ef 100%);
+  border-radius: 1px 4px 4px 1px;
+  position: relative;
+  overflow: hidden;
+}
+
+.ti-pass-leaf {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transform: rotateY(0deg);
+  transition: transform 440ms var(--tactile-ease-page);
+}
+
+.ti-passport-stage.is-open .ti-pass-leaf {
+  transform: rotateY(-174deg);
+}
+
+.ti-pass-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.ti-pass-inside-left {
+  transform: rotateY(180deg);
+  border-radius: 6px 2px 2px 6px;
+  background: linear-gradient(205deg, #1b4372 0%, #102948 100%);
+  padding: 2.5px 1px 3.5px 2.5px;
+  box-shadow: 0 5px 12px rgba(16, 41, 72, 0.16);
+}
+
+.ti-pass-inside-left .ti-pass-page {
+  background: linear-gradient(270deg, #ece8dd 0%, #fffdf8 16%, #faf7ef 100%);
+  border-radius: 4px 1px 1px 4px;
+}
+
+.ti-pass-seal {
+  opacity: 0;
+  transform: scale(1.08);
+  transform-origin: center;
+  transition:
+    opacity 90ms ease-out,
+    transform 140ms ease-out;
+}
+
+.ti-passport-stage.is-stamped .ti-pass-seal {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.ti-pass-stamp {
+  position: absolute;
+  left: 57px;
+  top: 10px;
+  width: 48px;
+  height: 54px;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(18px, -28px) scale(0.86) rotate(12deg);
+  transform-origin: center bottom;
+  transition:
+    transform 220ms cubic-bezier(0.22, 0.9, 0.3, 1),
+    opacity 160ms ease;
+  z-index: 5;
+}
+
+.ti-passport-stage.stamp-hover .ti-pass-stamp {
+  opacity: 1;
+  transform: translate(3px, -5px) scale(1) rotate(5deg);
+}
+
+.ti-passport-stage.stamp-press .ti-pass-stamp {
+  opacity: 1;
+  transform: translate(1px, 7px) scale(0.97, 0.93) rotate(0deg);
+  transition:
+    transform 115ms cubic-bezier(0.35, 0, 0.25, 1),
+    opacity 115ms ease;
+}
+
+.ti-passport-stage.stamp-lift .ti-pass-stamp {
+  opacity: 0;
+  transform: translate(14px, -22px) scale(0.9) rotate(8deg);
+  transition:
+    transform 240ms cubic-bezier(0.2, 0.8, 0.3, 1),
+    opacity 200ms ease;
+}
+
+/* --- 3D Illo 6: Folded Map + Red Pushpin (Empty State) --- */
+.ti-map-pin {
+  transform-box: fill-box;
+  transform-origin: 35% 95%;
+}
+
+.ti-pin-dropping .ti-map-pin {
+  animation: tactilePinDrop 620ms cubic-bezier(0.22, 0.85, 0.32, 1) forwards;
+}
+
+@keyframes tactilePinDrop {
+  0% {
+    transform: translate(0px, 0px);
+  }
+  28% {
+    transform: translate(3.5px, -11px);
+  }
+  54% {
+    transform: translate(0px, 1px);
+  }
+  72% {
+    transform: translate(0.8px, -2.5px);
+  }
+  100% {
+    transform: translate(0px, 0px);
+  }
+}
+
+.ti-map-ripple {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+}
+
+.ti-pin-dropping .ti-map-ripple {
+  animation: tactileMapRipple 540ms ease-out 310ms forwards;
+}
+
+@keyframes tactileMapRipple {
+  0% {
+    opacity: 0.92;
+    transform: scale(0.35);
+    stroke-width: 2.4px;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.8);
+    stroke-width: 0.7px;
+  }
+}
+
+/* ============================================================
+   Reduced Motion
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  .ts-wrap,
+  .ts-tooltip,
+  .ts-mail-flap,
+  .ts-mail-letter,
+  .ts-gh-branch,
+  .ts-x-text,
+  .ts-x-caret,
+  .ts-x-badge,
+  .ts-tg-sparks,
+  .ts-nb-leaf,
+  .ts-cam-glint,
+  .ts-mini-sun,
+  .ti-dial-core,
+  .ti-grav-polaroid,
+  .ti-coin-scene,
+  .ti-book-shell,
+  .ti-book-leaf,
+  .ti-book-ok,
+  .ti-pass-book,
+  .ti-pass-leaf,
+  .ti-pass-stamp,
+  .ti-pass-seal {
+    transition-duration: 120ms !important;
+    transition-timing-function: ease !important;
+  }
+
+  .ts-gh-caret,
+  .ts-gh-node,
+  .ts-x-caret,
+  .ts-plane-prop,
+  .ts-cam-flash,
+  .ts-rss-arc,
+  .ts-mini-caret,
+  .ti-shell-cmd,
+  .ti-shell-out-1,
+  .ti-shell-out-2,
+  .ti-shell-out-3,
+  .ti-shell-led,
+  .ti-map-pin,
+  .ti-map-ripple {
+    animation: none !important;
+  }
+}

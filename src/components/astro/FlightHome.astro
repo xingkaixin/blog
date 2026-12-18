@@ -1,4 +1,5 @@
 ---
+import ContactStickers from "@/components/astro/ContactStickers.astro";
 import { resolveCover } from "@/lib/covers";
 import {
   getPlaneImage,
@@ -11,7 +12,6 @@ import { chromeMessages } from "@/lib/messages/chrome";
 import { featuredHomeProjects, primaryProjectUrl } from "@/lib/projects";
 import { publicApiRoutes } from "@/lib/public-api";
 import { postHref, type PublishedPost } from "@/lib/published-post";
-import { siteContacts } from "@/lib/site";
 import { stamps } from "@/lib/stamps";
 
 type Props = {
@@ -594,67 +594,7 @@ const pauseLabel = isEn ? `Pause ${trackName}` : `暂停《${trackName}》`;
         </div>
       </div>
 
-      <div class="fh-social">
-        <a href={siteContacts.email.href}>
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="20"
-            height="20"
-            fill="currentColor"
-            viewBox="0 0 256 256"
-            aria-hidden="true"
-          >
-            <path d="M224,44H32A12,12,0,0,0,20,56V192a20,20,0,0,0,20,20H216a20,20,0,0,0,20-20V56A12,12,0,0,0,224,44ZM193.15,68,128,127.72,62.85,68ZM44,188V83.28l75.89,69.57a12,12,0,0,0,16.22,0L212,83.28V188Z" />
-          </svg>
-          {siteContacts.email.value}
-        </a>
-        <a
-          aria-label="GitHub"
-          target="_blank"
-          rel="noopener noreferrer"
-          href={siteContacts.github.href}
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="22"
-            height="22"
-            fill="currentColor"
-            viewBox="0 0 256 256"
-            aria-hidden="true"
-          >
-            <path d="M212.62,75.17A63.7,63.7,0,0,0,206.39,26,12,12,0,0,0,196,20a63.71,63.71,0,0,0-50,24H126A63.71,63.71,0,0,0,76,20a12,12,0,0,0-10.39,6,63.7,63.7,0,0,0-6.23,49.17A61.5,61.5,0,0,0,52,104v8a60.1,60.1,0,0,0,45.76,58.28A43.66,43.66,0,0,0,92,192v4H76a20,20,0,0,1-20-20,44.05,44.05,0,0,0-44-44,12,12,0,0,0,0,24,20,20,0,0,1,20,20,44.05,44.05,0,0,0,44,44H92v12a12,12,0,0,0,24,0V192a20,20,0,0,1,40,0v40a12,12,0,0,0,24,0V192a43.66,43.66,0,0,0-5.76-21.72A60.1,60.1,0,0,0,220,112v-8A61.5,61.5,0,0,0,212.62,75.17ZM196,112a36,36,0,0,1-36,36H112a36,36,0,0,1-36-36v-8a37.87,37.87,0,0,1,6.13-20.12,11.65,11.65,0,0,0,1.58-11.49,39.9,39.9,0,0,1-.4-27.72,39.87,39.87,0,0,1,26.41,17.8A12,12,0,0,0,119.82,68h32.35a12,12,0,0,0,10.11-5.53,39.84,39.84,0,0,1,26.41-17.8,39.9,39.9,0,0,1-.4,27.72,12,12,0,0,0,1.61,11.53A37.85,37.85,0,0,1,196,104Z" />
-          </svg>
-        </a>
-        <a aria-label="X" target="_blank" rel="noopener noreferrer" href={siteContacts.x.href}>
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="22"
-            height="22"
-            fill="currentColor"
-            viewBox="0 0 256 256"
-            aria-hidden="true"
-          >
-            <path d="M218.12,209.56l-61-95.8,59.72-65.69a12,12,0,0,0-17.76-16.14L143.81,92.77,106.12,33.56A12,12,0,0,0,96,28H48A12,12,0,0,0,37.88,46.44l61,95.8L39.12,207.93a12,12,0,1,0,17.76,16.14l55.31-60.84,37.69,59.21A12,12,0,0,0,160,228h48a12,12,0,0,0,10.12-18.44ZM166.59,204,69.86,52H89.41l96.73,152Z" />
-          </svg>
-        </a>
-        <a
-          aria-label="Telegram"
-          target="_blank"
-          rel="noopener noreferrer"
-          href={siteContacts.telegram.href}
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="22"
-            height="22"
-            fill="currentColor"
-            viewBox="0 0 256 256"
-            aria-hidden="true"
-          >
-            <path d="M230.14,25.86a20,20,0,0,0-19.57-5.11l-.22.07L18.44,79a20,20,0,0,0-3.06,37.25L99,157l40.71,83.65a19.81,19.81,0,0,0,18,11.38c.57,0,1.15,0,1.73-.07A19.82,19.82,0,0,0,177,237.56L235.18,45.65a1.42,1.42,0,0,0,.07-.22A20,20,0,0,0,230.14,25.86ZM156.91,221.07l-34.37-70.64,46-45.95a12,12,0,0,0-17-17l-46,46L34.93,99.09,210,46Z" />
-          </svg>
-        </a>
-      </div>
+      <ContactStickers locale={locale} />
 
       <div class="fh-return">
         <span>
@@ -1674,8 +1614,7 @@ const pauseLabel = isEn ? `Pause ${trackName}` : `暂停《${trackName}》`;
     gap: 40px;
   }
 
-  .fh-bio,
-  .fh-social {
+  .fh-bio {
     display: flex;
     gap: 28px;
     align-items: center;
@@ -1693,27 +1632,6 @@ const pauseLabel = isEn ? `Pause ${trackName}` : `暂停《${trackName}》`;
     margin: 18px 0 0;
     color: var(--ink-500);
     line-height: 1.8;
-  }
-
-  .fh-social {
-    gap: 8px;
-  }
-
-  .fh-social a {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    min-width: 44px;
-    min-height: 44px;
-    color: inherit;
-    text-decoration: none;
-    transition: color 150ms var(--ease-smooth-out);
-  }
-
-  .fh-social a:first-child {
-    margin-right: 16px;
-    font-weight: 500;
   }
 
   .fh-return {
@@ -1763,7 +1681,6 @@ const pauseLabel = isEn ? `Pause ${trackName}` : `暂停《${trackName}》`;
       transform: translateY(-3px);
     }
 
-    .fh-social a:hover,
     .fh-return a:hover,
     .fh-return button:hover {
       color: var(--accent);
@@ -1929,16 +1846,10 @@ const pauseLabel = isEn ? `Pause ${trackName}` : `暂停《${trackName}》`;
       overflow-wrap: anywhere;
     }
 
-    .fh-social {
+    :global(.fh-social-stickers) {
       width: 100%;
-      gap: 2px;
       justify-content: space-between;
-    }
-
-    .fh-social a:first-child {
-      margin-right: auto;
-      font-size: 14px;
-      min-width: 0;
+      gap: 14px 8px;
     }
 
     .fh-return {
