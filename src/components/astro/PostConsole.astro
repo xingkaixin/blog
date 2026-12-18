@@ -1,4 +1,5 @@
 ---
+import EmptyMapIllustration from "@/components/astro/EmptyMapIllustration.astro";
 import { resolveCover } from "@/lib/covers";
 import { localeFromPath, localizedHref, type Locale } from "@/lib/i18n";
 import type { PostConsoleItem } from "@/lib/post-console";
@@ -107,9 +108,13 @@ const items = posts.map((post) => {
         </b>
       </a>
     ))}
-    <p class="fpa-empty" data-archive-empty hidden>
-      {isEn ? "No matches. Try another search." : "没有匹配结果，试试其他关键词。"}
-    </p>
+    <div class="fpa-empty" data-archive-empty hidden>
+      <EmptyMapIllustration
+        idPrefix="posts"
+        label={isEn ? "Replay empty map animation" : "重播折纸地图图钉动效"}
+      />
+      <p>{isEn ? "No matches. Try another search." : "没有匹配结果，试试其他关键词。"}</p>
+    </div>
   </div>
 </flight-post-archive>
 
@@ -268,9 +273,18 @@ const items = posts.map((post) => {
       transform 200ms var(--ease-smooth-out);
   }
 
-  .fpa-empty {
-    padding: 60px 0;
+  .fpa-empty:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 52px 0;
     color: var(--ink-500);
+    text-align: center;
+  }
+
+  .fpa-empty p {
+    margin: 0;
   }
 
   @media (hover: hover) and (pointer: fine) {

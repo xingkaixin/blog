@@ -1,0 +1,20 @@
+---
+import emptyMapRaw from "@/components/tactile/empty-map.svg?raw";
+
+type Props = {
+  idPrefix?: string;
+  label?: string;
+};
+
+const { idPrefix = "empty", label = "重播折纸地图图钉动效" } = Astro.props;
+const svgMarkup = emptyMapRaw.replaceAll("__ID__", `ti-map-${idPrefix}`);
+---
+
+<div
+  class="inline-grid cursor-pointer place-items-center rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+  tabindex="0"
+  role="button"
+  data-tactile-illo="emptymap"
+  aria-label={label}
+  set:html={svgMarkup}
+/>

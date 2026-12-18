@@ -1,4 +1,5 @@
 ---
+import EmptyMapIllustration from "@/components/astro/EmptyMapIllustration.astro";
 import FlightMast from "@/components/astro/FlightMast.astro";
 import SiteLayout from "@/layouts/SiteLayout.astro";
 import { getLocalizedPublishedPosts } from "@/lib/astro-posts";
@@ -71,9 +72,13 @@ const meta = {
           <small>{count}</small>
         </a>
       ))}
-      <p class="fti-empty" data-tag-empty hidden>
-        {isEn ? "No matches. Try another search." : "没有匹配结果，试试其他关键词。"}
-      </p>
+      <div class="fti-empty" data-tag-empty hidden>
+        <EmptyMapIllustration
+          idPrefix="tags"
+          label={isEn ? "Replay empty map animation" : "重播折纸地图图钉动效"}
+        />
+        <p>{isEn ? "No matches. Try another search." : "没有匹配结果，试试其他关键词。"}</p>
+      </div>
     </div>
   </flight-tag-index>
 </SiteLayout>
@@ -176,10 +181,19 @@ const meta = {
     font-variant-numeric: tabular-nums;
   }
 
-  .fti-empty {
+  .fti-empty:not([hidden]) {
     grid-column: 1 / -1;
-    padding: 60px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 52px 0;
     color: var(--ink-500);
+    text-align: center;
+  }
+
+  .fti-empty p {
+    margin: 0;
   }
 
   @media (hover: hover) and (pointer: fine) {
