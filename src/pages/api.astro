@@ -1,4 +1,5 @@
 ---
+import LabIllustration from "@/components/astro/LabIllustration.astro";
 import SiteLayout from "@/layouts/SiteLayout.astro";
 import { publicApiRoutes } from "@/lib/public-api";
 import { siteConfig } from "@/lib/site";
@@ -13,13 +14,26 @@ const meta = {
 
 <SiteLayout meta={meta}>
   <article data-agent-content class="mx-auto max-w-3xl px-5 py-12 sm:py-16">
-    <p class="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-400">Public API</p>
-    <h1 class="mt-2 text-3xl font-medium tracking-[-0.04em] text-ink-800 sm:text-4xl">
-      博客内容 API
-    </h1>
-    <p class="mt-5 text-[15px] leading-8 text-ink-600">
-      这些只读接口提供已发布文章的元数据和 Markdown 正文，无需认证。
-    </p>
+    <div class="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <p class="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-400">Public API</p>
+        <h1 class="mt-2 text-3xl font-medium tracking-[-0.04em] text-ink-800 sm:text-4xl">
+          博客内容 API
+        </h1>
+        <p class="mt-5 text-[15px] leading-8 text-ink-600">
+          这些只读接口提供已发布文章的元数据和 Markdown 正文，无需认证。
+        </p>
+      </div>
+      <div
+        class="shrink-0 cursor-pointer self-start rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent sm:self-center"
+        tabindex="0"
+        role="button"
+        data-tactile-illo="apibook"
+        aria-label="展开公开 API 手册"
+      >
+        <LabIllustration kind="apibook" idPrefix="api-page" />
+      </div>
+    </div>
 
     <section class="mt-10 border-t border-line pt-7">
       <h2 class="text-xl font-medium text-ink-800">文章索引</h2>

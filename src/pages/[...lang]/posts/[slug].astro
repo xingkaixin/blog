@@ -4,6 +4,7 @@ import ArrowRight from "@phosphor-icons/core/regular/arrow-right.svg";
 import { render } from "astro:content";
 import AgentView from "@/components/astro/AgentView.astro";
 import Breadcrumb from "@/components/astro/Breadcrumb.astro";
+import CopyrightSignature from "@/components/astro/CopyrightSignature.astro";
 import PostCover from "@/components/astro/PostCover.astro";
 import PostEnhancements from "@/components/astro/PostEnhancements.astro";
 import PostTag from "@/components/astro/PostTag.astro";
@@ -336,80 +337,63 @@ const meta = {
         </nav>
 
         <div class="relative break-inside-avoid rounded-[10px] border border-line bg-surface/60 px-5 py-6 sm:px-8 sm:py-7 print:border-0 print:bg-transparent print:px-0">
-          <svg
-            aria-hidden="true"
-            class="absolute right-5 top-5 h-7 w-7 text-ink-400"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.2"
-          >
-            <circle cx="12" cy="12" r="10"></circle>
-            <text
-              x="12"
-              y="16"
-              text-anchor="middle"
-              fill="currentColor"
-              stroke="none"
-              font-size="13"
-              font-weight="500"
-              font-family="system-ui, sans-serif"
-            >
-              C
-            </text>
-          </svg>
-          <h2 class="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-500">
-            {t.copyrightHeading}
-          </h2>
-          <dl class="mt-5 grid gap-2.5 text-[13px] text-ink-600">
-            <div class="grid grid-cols-[72px_minmax(0,1fr)] gap-3">
-              <dt class="font-mono text-[11px] text-ink-500">{t.copyrightAuthor}</dt>
-              <dd>{siteConfig.author}</dd>
+          <div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+            <div class="min-w-0 flex-1">
+              <h2 class="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-500">
+                {t.copyrightHeading}
+              </h2>
+              <dl class="mt-5 grid gap-2.5 text-[13px] text-ink-600">
+                <div class="grid grid-cols-[72px_minmax(0,1fr)] gap-3">
+                  <dt class="font-mono text-[11px] text-ink-500">{t.copyrightAuthor}</dt>
+                  <dd>{siteConfig.author}</dd>
+                </div>
+                <div class="grid grid-cols-[72px_minmax(0,1fr)] gap-3">
+                  <dt class="font-mono text-[11px] text-ink-500">{t.copyrightTitle}</dt>
+                  <dd data-copyright-title>{postMeta.title}</dd>
+                </div>
+                <div class="grid grid-cols-[72px_minmax(0,1fr)] gap-3">
+                  <dt class="font-mono text-[11px] text-ink-500">{t.copyrightDate}</dt>
+                  <dd>{formatCalendarDate(postMeta.date)}</dd>
+                </div>
+                <div class="grid grid-cols-[72px_minmax(0,1fr)] gap-3">
+                  <dt class="font-mono text-[11px] text-ink-500">{t.copyrightLink}</dt>
+                  <dd class="min-w-0">
+                    {(() => {
+                      const permalinkSplit = splitMiddleText(canonicalPostUrl, "url");
+                      return (
+                        <a
+                          href={canonicalPostUrl}
+                          data-mid-ellipsis={permalinkSplit ? "" : undefined}
+                          data-overflow-tooltip="mono"
+                          data-overflow-tooltip-text={canonicalPostUrl}
+                          class:list={[
+                            "text-ink-800 underline decoration-line underline-offset-3 hover:text-accent",
+                            permalinkSplit ? "mid-ellipsis" : "block truncate",
+                          ]}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {permalinkSplit ? (
+                            <>
+                              <span data-mid-head class="mid-ellipsis-head">
+                                {permalinkSplit.head}
+                              </span>
+                              <span data-mid-tail class="mid-ellipsis-tail">
+                                {permalinkSplit.tail}
+                              </span>
+                            </>
+                          ) : (
+                            canonicalPostUrl
+                          )}
+                        </a>
+                      );
+                    })()}
+                  </dd>
+                </div>
+              </dl>
             </div>
-            <div class="grid grid-cols-[72px_minmax(0,1fr)] gap-3">
-              <dt class="font-mono text-[11px] text-ink-500">{t.copyrightTitle}</dt>
-              <dd data-copyright-title>{postMeta.title}</dd>
-            </div>
-            <div class="grid grid-cols-[72px_minmax(0,1fr)] gap-3">
-              <dt class="font-mono text-[11px] text-ink-500">{t.copyrightDate}</dt>
-              <dd>{formatCalendarDate(postMeta.date)}</dd>
-            </div>
-            <div class="grid grid-cols-[72px_minmax(0,1fr)] gap-3">
-              <dt class="font-mono text-[11px] text-ink-500">{t.copyrightLink}</dt>
-              <dd class="min-w-0">
-                {(() => {
-                  const permalinkSplit = splitMiddleText(canonicalPostUrl, "url");
-                  return (
-                    <a
-                      href={canonicalPostUrl}
-                      data-mid-ellipsis={permalinkSplit ? "" : undefined}
-                      data-overflow-tooltip="mono"
-                      data-overflow-tooltip-text={canonicalPostUrl}
-                      class:list={[
-                        "text-ink-800 underline decoration-line underline-offset-3 hover:text-accent",
-                        permalinkSplit ? "mid-ellipsis" : "block truncate",
-                      ]}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {permalinkSplit ? (
-                        <>
-                          <span data-mid-head class="mid-ellipsis-head">
-                            {permalinkSplit.head}
-                          </span>
-                          <span data-mid-tail class="mid-ellipsis-tail">
-                            {permalinkSplit.tail}
-                          </span>
-                        </>
-                      ) : (
-                        canonicalPostUrl
-                      )}
-                    </a>
-                  );
-                })()}
-              </dd>
-            </div>
-          </dl>
+            <CopyrightSignature locale={locale} />
+          </div>
           <p class="mt-6 text-[13px] text-ink-500">
             {t.licensePrefix}{" "}
             <a

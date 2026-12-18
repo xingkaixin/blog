@@ -4,11 +4,13 @@
  * 这里负责判定跟页面有关的几枚章、盖章时的角落提示和集章册对话框；
  * 钓鱼、听唱片、捏脸这几枚由各自的组件调用 collectStamp。
  */
+import StampPassport from "@/components/astro/StampPassport.astro";
 import { localeFromPath } from "@/lib/i18n";
 import { chromeMessages } from "@/lib/messages/chrome";
 import { stamps } from "@/lib/stamps";
 
-const t = chromeMessages[localeFromPath(Astro.url.pathname)].stamps;
+const locale = localeFromPath(Astro.url.pathname);
+const t = chromeMessages[locale].stamps;
 ---
 
 <stamp-book class="print:hidden">
@@ -46,6 +48,14 @@ const t = chromeMessages[localeFromPath(Astro.url.pathname)].stamps;
           </svg>
         </button>
       </header>
+      <div class="stamp-hero">
+        <StampPassport locale={locale} />
+        <p class="stamp-hero-copy">
+          {locale === "en"
+            ? "Explore hidden corners of the site to collect vermilion stamps."
+            : "在站里逛到不同角落时，会自动盖下一枚朱印。"}
+        </p>
+      </div>
       <ul class="stamp-grid">
         {stamps.map((stamp, index) => (
           <li data-stamp={stamp.id} style={`--stamp-delay: ${30 + Math.min(index, 7) * 24}ms`}>
@@ -334,6 +344,35 @@ const t = chromeMessages[localeFromPath(Astro.url.pathname)].stamps;
     .stamp-close:hover {
       background: var(--ink-50);
     }
+  }
+
+  .stamp-hero {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 16px;
+    padding: 10px 16px 10px 10px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--ink-50);
+  }
+
+  .stamp-passport-trigger {
+    cursor: pointer;
+    border-radius: 10px;
+    outline: none;
+  }
+
+  .stamp-passport-trigger:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .stamp-hero-copy {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--ink-500);
   }
 
   .stamp-grid {

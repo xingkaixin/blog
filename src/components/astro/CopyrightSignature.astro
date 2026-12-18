@@ -1,0 +1,172 @@
+---
+import type { Locale } from "@/lib/i18n";
+
+type Props = {
+  locale: Locale;
+};
+
+const { locale } = Astro.props;
+const isEn = locale === "en";
+---
+
+<div
+  class="copy-sig-trigger print:hidden"
+  tabindex="0"
+  role="button"
+  data-tactile-illo="signature"
+  aria-label={isEn ? "Replay author signature" : "悬停或点击重签落款"}
+>
+  <svg viewBox="0 0 112 108" width="104" height="100" fill="none" aria-hidden="true">
+    <defs>
+      <linearGradient
+        id="ti-sig-paper"
+        x1="20"
+        y1="14"
+        x2="72"
+        y2="88"
+        gradientUnits="userSpaceOnUse"
+      >
+        <stop offset="0%" stop-color="#fffdf8"></stop>
+        <stop offset="100%" stop-color="#edf2f7"></stop>
+      </linearGradient>
+      <linearGradient
+        id="ti-pen-barrel"
+        x1="-3.5"
+        y1="0"
+        x2="3.5"
+        y2="0"
+        gradientUnits="userSpaceOnUse"
+      >
+        <stop offset="0%" stop-color="#8b9db0"></stop>
+        <stop offset="32%" stop-color="#f8fafc"></stop>
+        <stop offset="68%" stop-color="#c4d1de"></stop>
+        <stop offset="100%" stop-color="#6f8293"></stop>
+      </linearGradient>
+      <linearGradient id="ti-pen-grip" x1="-3" y1="0" x2="3" y2="0" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#152c42"></stop>
+        <stop offset="45%" stop-color="#2c4e70"></stop>
+        <stop offset="100%" stop-color="#0e1e2e"></stop>
+      </linearGradient>
+      <linearGradient
+        id="ti-pen-nib"
+        x1="-2.5"
+        y1="0"
+        x2="2.5"
+        y2="0"
+        gradientUnits="userSpaceOnUse"
+      >
+        <stop offset="0%" stop-color="#c38e24"></stop>
+        <stop offset="45%" stop-color="#ffea99"></stop>
+        <stop offset="100%" stop-color="#a57014"></stop>
+      </linearGradient>
+      <filter id="ti-sig-shadow" x="-20%" y="-15%" width="145%" height="145%">
+        <feDropShadow
+          dx="0"
+          dy="4"
+          stdDeviation="3.4"
+          flood-color="#152c42"
+          flood-opacity="0.12"
+        ></feDropShadow>
+      </filter>
+      <filter id="ti-pen-shadow" x="-60%" y="-30%" width="220%" height="180%">
+        <feDropShadow
+          dx="1.5"
+          dy="3.5"
+          stdDeviation="2.4"
+          flood-color="#152c42"
+          flood-opacity="0.2"
+        ></feDropShadow>
+      </filter>
+    </defs>
+
+    <g transform="rotate(-7 48 53)">
+      <g filter="url(#ti-sig-shadow)">
+        <rect
+          x="20"
+          y="16"
+          width="56"
+          height="72"
+          rx="7.5"
+          fill="url(#ti-sig-paper)"
+          stroke="#cfd8e4"
+          stroke-width="1.2"
+        ></rect>
+        <rect
+          x="21.2"
+          y="17.2"
+          width="53.6"
+          height="69.6"
+          rx="6.4"
+          stroke="#ffffff"
+          stroke-width="0.9"
+          opacity="0.9"
+        ></rect>
+      </g>
+      <circle cx="31.5" cy="27.5" r="4.2" fill="#c2402f" opacity="0.92"></circle>
+      <rect x="39" y="25.5" width="22" height="3.6" rx="1.8" fill="#364b60"></rect>
+      <rect x="27.5" y="36" width="38" height="2.3" rx="1.15" fill="#cfd8e2"></rect>
+      <rect x="27.5" y="42.5" width="35" height="2.3" rx="1.15" fill="#cfd8e2"></rect>
+      <rect x="27.5" y="49" width="25" height="2.3" rx="1.15" fill="#cfd8e2"></rect>
+      <rect x="27.5" y="75.5" width="39" height="1.6" rx="0.8" fill="#d4dde8"></rect>
+
+      <path
+        data-ti-sig-path
+        d="M29 70.5 C34 68 41 57.5 40 54.5 C39 52.5 34 63.5 35 69.5 C36 72.8 41.5 68 46 61.5 C45 66.2 44.6 70.2 47.2 70.2 C49.5 70.2 52 65.4 55 65.6 C56.8 65.8 57.2 68.4 59.5 68 C62 67.6 64 66.2 66 65.8"
+        stroke="#064fa1"
+        stroke-width="2.15"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        fill="none"
+      ></path>
+
+      <g data-ti-sig-pen transform="translate(66 65.8) rotate(33)" filter="url(#ti-pen-shadow)">
+        <path
+          d="M0 0 L-3 -9.5 L3 -9.5 Z"
+          fill="url(#ti-pen-nib)"
+          stroke="#9a6b14"
+          stroke-width="0.45"
+          stroke-linejoin="round"
+        ></path>
+        <line x1="0" y1="0" x2="0" y2="-5.8" stroke="#3c2a09" stroke-width="0.65"></line>
+        <circle cx="0" cy="-6" r="0.8" fill="#3c2a09"></circle>
+        <rect x="-3.1" y="-10.8" width="6.2" height="1.8" rx="0.6" fill="#ffda54"></rect>
+        <path d="M-3.2 -10.8 L-3.6 -22 L3.6 -22 L3.2 -10.8 Z" fill="url(#ti-pen-grip)"></path>
+        <rect
+          x="-3.8"
+          y="-23.6"
+          width="7.6"
+          height="1.8"
+          rx="0.5"
+          fill="#dce4ef"
+          stroke="#8b98ab"
+          stroke-width="0.35"
+        ></rect>
+        <path
+          d="M-3.7 -23.6 L-3.5 -55.5 Q0 -57 3.5 -55.5 L3.7 -23.6 Z"
+          fill="url(#ti-pen-barrel)"
+          stroke="#8c98aa"
+          stroke-width="0.45"
+        ></path>
+        <path d="M3.7 -53.5 L5.2 -52 L4.9 -33.5 L3.7 -34.5 Z" fill="#c2402f"></path>
+        <path d="M-3.5 -55.5 C-3.5 -59 3.5 -59 3.5 -55.5 Z" fill="#152c42"></path>
+      </g>
+    </g>
+  </svg>
+</div>
+
+<style>
+  .copy-sig-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border-radius: 12px;
+    user-select: none;
+    flex-shrink: 0;
+  }
+
+  .copy-sig-trigger:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+  }
+</style>

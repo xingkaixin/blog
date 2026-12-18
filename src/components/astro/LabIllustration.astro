@@ -1,0 +1,530 @@
+---
+export type LabIllustrationKind = "dial" | "gravity" | "shell" | "apibook";
+
+type Props = {
+  kind: LabIllustrationKind;
+  idPrefix?: string;
+};
+
+const { kind, idPrefix = kind } = Astro.props;
+const id = (name: string) => `ti-${idPrefix}-${name}`;
+---
+
+<div class="ti-stage" aria-hidden="true">
+  {kind === "dial" && (
+    <svg viewBox="0 0 108 102" width="108" height="102" fill="none">
+      <defs>
+        <linearGradient
+          id={id("bezel")}
+          x1="18"
+          y1="14"
+          x2="90"
+          y2="88"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stop-color="#ffffff"></stop>
+          <stop offset="48%" stop-color="#dde6ee"></stop>
+          <stop offset="100%" stop-color="#a7b7c6"></stop>
+        </linearGradient>
+        <radialGradient id={id("face")} cx="42%" cy="34%" r="70%">
+          <stop offset="0%" stop-color="#264059"></stop>
+          <stop offset="100%" stop-color="#11202e"></stop>
+        </radialGradient>
+        <radialGradient id={id("core")} cx="38%" cy="32%" r="72%">
+          <stop offset="0%" stop-color="#e45c49"></stop>
+          <stop offset="62%" stop-color="#c2402f"></stop>
+          <stop offset="100%" stop-color="#92281a"></stop>
+        </radialGradient>
+        <filter id={id("shadow")} x="-18%" y="-15%" width="140%" height="145%">
+          <feDropShadow
+            dx="0"
+            dy="4.5"
+            stdDeviation="3.4"
+            flood-color="#152c42"
+            flood-opacity="0.16"
+          ></feDropShadow>
+        </filter>
+      </defs>
+      <g filter={`url(#${id("shadow")})`}>
+        <circle
+          cx="54"
+          cy="51"
+          r="39"
+          fill={`url(#${id("bezel")})`}
+          stroke="#9fb0bf"
+          stroke-width="1.2"
+        ></circle>
+        <circle cx="54" cy="51" r="34.2" fill={`url(#${id("face")})`}></circle>
+        <path
+          d="M54 19 A32 32 0 0 1 86 51"
+          stroke="#b96d86"
+          stroke-width="2.6"
+          stroke-linecap="round"
+          opacity="0.88"
+        ></path>
+        <path
+          d="M86 51 A32 32 0 0 1 54 83"
+          stroke="#4c929e"
+          stroke-width="2.6"
+          stroke-linecap="round"
+          opacity="0.88"
+        ></path>
+        <path
+          d="M54 83 A32 32 0 0 1 22 51"
+          stroke="#c98a3a"
+          stroke-width="2.6"
+          stroke-linecap="round"
+          opacity="0.88"
+        ></path>
+        <path
+          d="M22 51 A32 32 0 0 1 54 19"
+          stroke="#809bb9"
+          stroke-width="2.6"
+          stroke-linecap="round"
+          opacity="0.88"
+        ></path>
+      </g>
+      <polygon points="54,23.5 51.2,18.2 56.8,18.2" fill="#ffda54"></polygon>
+      <g class="ti-dial-ticks" data-ti-dial-ticks></g>
+      <g class="ti-dial-core">
+        <circle
+          cx="54"
+          cy="51"
+          r="15.5"
+          fill={`url(#${id("bezel")})`}
+          stroke="#7b8fa3"
+          stroke-width="0.9"
+        ></circle>
+        <circle cx="54" cy="51" r="13.2" fill={`url(#${id("core")})`}></circle>
+        <circle
+          cx="54"
+          cy="51"
+          r="10.8"
+          stroke="#ffe5dc"
+          stroke-width="0.7"
+          opacity="0.65"
+        ></circle>
+        <text
+          x="54"
+          y="55.8"
+          text-anchor="middle"
+          font-family="var(--font-serif)"
+          font-size="13.5"
+          font-weight="700"
+          fill="#fff8f5"
+          lang="zh-CN"
+        >
+          印
+        </text>
+      </g>
+    </svg>
+  )}
+
+  {kind === "gravity" && (
+    <div class="ti-grav-stage" data-ti-grav-stage>
+      <svg class="ti-grav-svg" viewBox="0 0 108 102" fill="none">
+        <defs>
+          <linearGradient
+            id={id("pol")}
+            x1="16"
+            y1="16"
+            x2="66"
+            y2="82"
+            gradientUnits="userSpaceOnUse"
+          >
+            <stop offset="0%" stop-color="#ffffff"></stop>
+            <stop offset="100%" stop-color="#eef3f7"></stop>
+          </linearGradient>
+          <linearGradient
+            id={id("sky")}
+            x1="22"
+            y1="22"
+            x2="62"
+            y2="62"
+            gradientUnits="userSpaceOnUse"
+          >
+            <stop offset="0%" stop-color="#3c8ce7"></stop>
+            <stop offset="65%" stop-color="#7ec0ff"></stop>
+            <stop offset="100%" stop-color="#ffe49e"></stop>
+          </linearGradient>
+          <filter id={id("polshadow")} x="-20%" y="-15%" width="145%" height="145%">
+            <feDropShadow
+              dx="0"
+              dy="4"
+              stdDeviation="3"
+              flood-color="#152c42"
+              flood-opacity="0.14"
+            ></feDropShadow>
+          </filter>
+        </defs>
+        <g class="ti-grav-polaroid" filter={`url(#${id("polshadow")})`}>
+          <g transform="rotate(-8 43 51)">
+            <rect
+              x="17"
+              y="17"
+              width="52"
+              height="64"
+              rx="5.5"
+              fill={`url(#${id("pol")})`}
+              stroke="#ced8e2"
+              stroke-width="1.1"
+            ></rect>
+            <rect
+              x="21.5"
+              y="21.5"
+              width="43"
+              height="42"
+              rx="2.5"
+              fill={`url(#${id("sky")})`}
+            ></rect>
+            <circle cx="51" cy="34" r="6" fill="#fff4c4" opacity="0.92"></circle>
+            <path
+              d="M21.5 52 Q36 46 47 52 T64.5 50 V63.5 H21.5 Z"
+              fill="#1b4d82"
+              opacity="0.82"
+            ></path>
+            <rect x="25" y="70" width="22" height="2.6" rx="1.3" fill="#9fb0bf"></rect>
+          </g>
+        </g>
+      </svg>
+      <div class="ti-grav-shadow" data-ti-coin-shadow></div>
+      <div class="ti-coin-scene">
+        <div class="ti-coin-3d" data-ti-coin-3d>
+          <div class="ti-coin-edge" style="transform: translateZ(-1.8px)"></div>
+          <div class="ti-coin-edge" style="transform: translateZ(-1.2px)"></div>
+          <div class="ti-coin-edge" style="transform: translateZ(-0.6px)"></div>
+          <div class="ti-coin-edge" style="transform: translateZ(0px)"></div>
+          <div class="ti-coin-edge" style="transform: translateZ(0.6px)"></div>
+          <div class="ti-coin-edge" style="transform: translateZ(1.2px)"></div>
+          <div class="ti-coin-edge" style="transform: translateZ(1.8px)"></div>
+          <svg class="ti-coin-layer ti-coin-front" viewBox="0 0 42 42" fill="none">
+            <defs>
+              <radialGradient id={id("coinface")} cx="35%" cy="30%" r="72%">
+                <stop offset="0%" stop-color="#f27966"></stop>
+                <stop offset="55%" stop-color="#c2402f"></stop>
+                <stop offset="100%" stop-color="#8c2315"></stop>
+              </radialGradient>
+            </defs>
+            <circle
+              cx="21"
+              cy="21"
+              r="19.5"
+              fill={`url(#${id("coinface")})`}
+              stroke="#f6c7bc"
+              stroke-width="1.2"
+            ></circle>
+            <circle
+              cx="21"
+              cy="21"
+              r="15.2"
+              stroke="#ffe5dc"
+              stroke-width="0.9"
+              opacity="0.75"
+            ></circle>
+            <text
+              x="21"
+              y="26.5"
+              text-anchor="middle"
+              font-family="var(--font-serif)"
+              font-weight="700"
+              font-size="16"
+              fill="#fff7f5"
+              lang="zh-CN"
+            >
+              颠
+            </text>
+          </svg>
+          <svg class="ti-coin-layer ti-coin-back" viewBox="0 0 42 42" fill="none">
+            <circle
+              cx="21"
+              cy="21"
+              r="19.5"
+              fill={`url(#${id("coinface")})`}
+              stroke="#f6c7bc"
+              stroke-width="1.2"
+            ></circle>
+            <circle
+              cx="21"
+              cy="21"
+              r="15.2"
+              stroke="#ffe5dc"
+              stroke-width="0.9"
+              opacity="0.75"
+            ></circle>
+            <text
+              x="21"
+              y="26.5"
+              text-anchor="middle"
+              font-family="var(--font-serif)"
+              font-weight="700"
+              font-size="16"
+              fill="#fff7f5"
+              lang="zh-CN"
+            >
+              倒
+            </text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  )}
+
+  {kind === "shell" && (
+    <svg viewBox="0 0 108 102" width="108" height="102" fill="none" data-ti-shell-svg>
+      <defs>
+        <linearGradient
+          id={id("frame")}
+          x1="14"
+          y1="18"
+          x2="94"
+          y2="86"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stop-color="#f3f7fa"></stop>
+          <stop offset="52%" stop-color="#d2dce6"></stop>
+          <stop offset="100%" stop-color="#9fb0c2"></stop>
+        </linearGradient>
+        <linearGradient
+          id={id("screen")}
+          x1="18"
+          y1="26"
+          x2="88"
+          y2="78"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stop-color="#193045"></stop>
+          <stop offset="100%" stop-color="#0d1b28"></stop>
+        </linearGradient>
+        <filter id={id("shshadow")} x="-18%" y="-15%" width="140%" height="145%">
+          <feDropShadow
+            dx="0"
+            dy="4.5"
+            stdDeviation="3.4"
+            flood-color="#152c42"
+            flood-opacity="0.16"
+          ></feDropShadow>
+        </filter>
+      </defs>
+      <g filter={`url(#${id("shshadow")})`}>
+        <rect
+          x="13"
+          y="20"
+          width="82"
+          height="62"
+          rx="11"
+          fill={`url(#${id("frame")})`}
+          stroke="#98aab9"
+          stroke-width="1.2"
+        ></rect>
+        <rect
+          x="14.4"
+          y="21.4"
+          width="79.2"
+          height="59.2"
+          rx="9.8"
+          stroke="#ffffff"
+          stroke-width="0.9"
+          opacity="0.8"
+        ></rect>
+        <rect
+          x="19"
+          y="29"
+          width="70"
+          height="46"
+          rx="6.5"
+          fill={`url(#${id("screen")})`}
+          stroke="#0c1824"
+          stroke-width="1"
+        ></rect>
+        <path d="M21 31 H64 L48 73 H21 Z" fill="#ffffff" opacity="0.045"></path>
+      </g>
+      <circle cx="22.5" cy="24.8" r="1.9" fill="#c2402f"></circle>
+      <circle cx="28.5" cy="24.8" r="1.9" fill="#ffda54"></circle>
+      <circle cx="34.5" cy="24.8" r="1.9" fill="#4c929e"></circle>
+      <circle
+        class="ti-shell-led"
+        cx="84.5"
+        cy="24.8"
+        r="4.5"
+        fill="#4c929e"
+        opacity="0.24"
+      ></circle>
+      <circle cx="84.5" cy="24.8" r="2.2" fill="#63d1c4"></circle>
+      <path
+        d="M26 40 L30.5 43.2 L26 46.4"
+        stroke="#ffda54"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      ></path>
+      <path
+        class="ti-shell-cmd"
+        d="M35 43.2 H74"
+        stroke="#e2f0fa"
+        stroke-width="2.4"
+        stroke-linecap="round"
+      ></path>
+      <rect
+        class="ti-shell-out-1"
+        x="26"
+        y="52.5"
+        width="38"
+        height="3.2"
+        rx="1.6"
+        fill="#6eb8c4"
+      ></rect>
+      <rect
+        class="ti-shell-out-2"
+        x="26"
+        y="59.5"
+        width="52"
+        height="3.2"
+        rx="1.6"
+        fill="#94caff"
+        opacity="0.82"
+      ></rect>
+      <rect
+        class="ti-shell-out-3"
+        x="26"
+        y="66.5"
+        width="28"
+        height="3.2"
+        rx="1.6"
+        fill="#ff9c82"
+        opacity="0.9"
+      ></rect>
+    </svg>
+  )}
+
+  {kind === "apibook" && (
+    <div class="ti-book-stage" data-ti-book-stage>
+      <div class="ti-book-shell">
+        <div class="ti-book-right">
+          <div class="ti-book-page">
+            <svg viewBox="0 0 46 66" width="100%" height="100%" fill="none">
+              <rect x="6" y="9" width="24" height="2.4" rx="1.2" fill="#8b9ab0"></rect>
+              <rect x="6" y="16" width="32" height="2" rx="1" fill="#cad4e0"></rect>
+              <rect x="6" y="21.5" width="28" height="2" rx="1" fill="#cad4e0"></rect>
+              <rect x="6" y="27" width="30" height="2" rx="1" fill="#cad4e0"></rect>
+              <g class="ti-book-ok">
+                <rect
+                  x="6"
+                  y="38"
+                  width="32"
+                  height="15"
+                  rx="3.5"
+                  fill="#ebf4f5"
+                  stroke="#337783"
+                  stroke-width="1.4"
+                ></rect>
+                <text
+                  x="22"
+                  y="48.5"
+                  text-anchor="middle"
+                  font-family="var(--font-mono)"
+                  font-size="8.2"
+                  font-weight="700"
+                  fill="#25646f"
+                >
+                  200 OK
+                </text>
+              </g>
+            </svg>
+          </div>
+        </div>
+        <div class="ti-book-leaf">
+          <svg class="ti-book-face" viewBox="0 0 48 70" fill="none">
+            <defs>
+              <linearGradient
+                id={id("cover")}
+                x1="4"
+                y1="2"
+                x2="46"
+                y2="68"
+                gradientUnits="userSpaceOnUse"
+              >
+                <stop offset="0%" stop-color="#2c598c"></stop>
+                <stop offset="55%" stop-color="#193b63"></stop>
+                <stop offset="100%" stop-color="#102845"></stop>
+              </linearGradient>
+            </defs>
+            <rect x="2" y="64.5" width="44.5" height="4.2" rx="2" fill="#dce4ee"></rect>
+            <rect
+              x="0.5"
+              y="0.5"
+              width="46.5"
+              height="65.5"
+              rx="5.5"
+              fill={`url(#${id("cover")})`}
+              stroke="#122b48"
+              stroke-width="1"
+            ></rect>
+            <line
+              x1="6.5"
+              y1="1.5"
+              x2="6.5"
+              y2="65"
+              stroke="#0c1e34"
+              stroke-width="1.2"
+              opacity="0.55"
+            ></line>
+            <text
+              x="26"
+              y="19"
+              text-anchor="middle"
+              font-family="var(--font-mono)"
+              font-size="7"
+              font-weight="600"
+              letter-spacing="0.08em"
+              fill="#ffda54"
+            >
+              OPENAPI
+            </text>
+            <text
+              x="26"
+              y="42"
+              text-anchor="middle"
+              font-family="var(--font-mono)"
+              font-size="16"
+              font-weight="700"
+              fill="#eef6ff"
+            >
+              {"{ }"}
+            </text>
+            <rect
+              x="16"
+              y="52"
+              width="20"
+              height="2.4"
+              rx="1.2"
+              fill="#94caff"
+              opacity="0.6"
+            ></rect>
+          </svg>
+          <div class="ti-book-face ti-book-inside-left">
+            <div class="ti-book-page">
+              <svg viewBox="0 0 46 66" width="100%" height="100%" fill="none">
+                <rect x="7" y="10" width="18" height="8" rx="2.5" fill="#f6e3de"></rect>
+                <text
+                  x="16"
+                  y="16"
+                  text-anchor="middle"
+                  font-family="var(--font-mono)"
+                  font-size="6.4"
+                  font-weight="700"
+                  fill="#c2402f"
+                >
+                  GET
+                </text>
+                <rect x="7" y="24" width="30" height="2.2" rx="1.1" fill="#526475"></rect>
+                <rect x="7" y="31" width="24" height="2" rx="1" fill="#cad4e0"></rect>
+                <rect x="7" y="37" width="28" height="2" rx="1" fill="#cad4e0"></rect>
+                <rect x="7" y="43" width="20" height="2" rx="1" fill="#cad4e0"></rect>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  )}
+</div>
