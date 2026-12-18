@@ -27,6 +27,7 @@ import {
   stamps,
   type StampId,
 } from "@/lib/stamps";
+import { mountTactileIcons, playStampPassport } from "@/lib/tactile-icons";
 
 const STAMP_TOAST_MS = 3600;
 const SCREENSAVER_IDLE_MS = 2 * 60 * 1000;
@@ -256,6 +257,10 @@ class StampBook extends HTMLElement {
       acquireShellRecede(recedeHolder);
       if (!dialog.open) {
         dialog.showModal();
+        const passport = dialog.querySelector<HTMLElement>('[data-tactile-illo="passport"]');
+        if (passport) {
+          window.setTimeout(() => playStampPassport(passport, false), 140);
+        }
       }
     };
 
@@ -765,12 +770,15 @@ export function installSiteShell(): void {
   let headerController: SmartHeaderController | null = null;
   let scrollFadeCleanup: (() => void) | null = null;
   let overlayHeaderCleanup: (() => void) | null = null;
+  let tactileIconsCleanup: (() => void) | null = null;
 
   function setupSmartHeader() {
     headerController?.destroy();
     headerController = null;
     scrollFadeCleanup?.();
     scrollFadeCleanup = mountScrollFades(document);
+    tactileIconsCleanup?.();
+    tactileIconsCleanup = mountTactileIcons(document);
     overlayHeaderCleanup?.();
     overlayHeaderCleanup = null;
 
@@ -813,5 +821,7 @@ export function installSiteShell(): void {
     scrollFadeCleanup = null;
     overlayHeaderCleanup?.();
     overlayHeaderCleanup = null;
+    tactileIconsCleanup?.();
+    tactileIconsCleanup = null;
   });
 }

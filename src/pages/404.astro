@@ -1,5 +1,6 @@
 ---
 import FlightMast from "@/components/astro/FlightMast.astro";
+import LostStickers from "@/components/astro/LostStickers.astro";
 import SiteLayout from "@/layouts/SiteLayout.astro";
 import { getPublishedPosts } from "@/lib/astro-posts";
 import { postHref } from "@/lib/published-post";
@@ -49,22 +50,9 @@ const oldPostHrefs = shuffleablePosts(await getPublishedPosts()).map((post) => p
   />
 
   <section class="mx-auto w-[min(1120px,86%)] py-14">
-    <div class="flex flex-wrap gap-3">
-      <a
-        href="/"
-        class="inline-flex min-h-11 items-center justify-center rounded-[12px] bg-[var(--flight-blue)] px-5 text-sm font-semibold text-paper transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
-      >
-        ← 回到首页
-      </a>
-      <a
-        href="/posts/"
-        data-random-post={JSON.stringify(oldPostHrefs)}
-        class="inline-flex min-h-11 items-center justify-center gap-2 rounded-[12px] border border-line bg-surface px-4 text-sm font-medium text-ink-700 transition-colors hover:border-ink-300 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
-      >
-        随机读一篇 ↝
-      </a>
-    </div>
-    <p lang="en" class="mt-8 border-t border-line pt-5 text-sm leading-6 text-ink-500">
+    <p class="mb-6 text-sm text-ink-500">选一张贴纸，顺手去别处逛逛：</p>
+    <LostStickers randomPostHrefs={oldPostHrefs} />
+    <p lang="en" class="mt-10 border-t border-line pt-5 text-sm leading-6 text-ink-500">
       This page flew away. It may have been removed, moved, or the link has expired.
       <a
         href="/en/"

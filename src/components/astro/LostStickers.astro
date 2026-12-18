@@ -1,0 +1,193 @@
+---
+type Props = {
+  randomPostHrefs: string[];
+};
+
+const { randomPostHrefs } = Astro.props;
+---
+
+<nav class="ts-row" data-sticker-group="lost" aria-label="404 快捷出口">
+  <a class="ts-item" href="/">
+    <span class="ts-stage">
+      <span class="ts-wrap ts-plane">
+        <svg viewBox="0 0 104 76" width="80" height="60" aria-hidden="true">
+          <defs>
+            <path
+              id="ts-biplane-shape"
+              d="M18 42 L26 29 L33 35 L58 31 L73 28 C82 28 86 34 86 39 C86 45 81 49 72 49 L41 48 L24 49 Z"
+            ></path>
+          </defs>
+          <use
+            href="#ts-biplane-shape"
+            class="ts-backing"
+            stroke-width="11"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          ></use>
+          <use href="#ts-biplane-shape" fill="#c2402f"></use>
+          <rect x="44" y="22" width="22" height="6" rx="3" fill="#ffda54"></rect>
+          <rect x="44" y="47" width="22" height="5" rx="2.5" fill="#92281a"></rect>
+          <path d="M51 28 V47 M59 28 V47" stroke="#f7f4ec" stroke-width="1.8"></path>
+          <circle cx="52" cy="39" r="3.4" fill="#152c42"></circle>
+          <ellipse
+            class="ts-plane-prop"
+            cx="89"
+            cy="38.5"
+            rx="2.5"
+            ry="13.5"
+            fill="#94caff"
+            opacity="0.9"
+          ></ellipse>
+          <circle cx="88.5" cy="38.5" r="2.6" fill="#ffda54"></circle>
+        </svg>
+      </span>
+    </span>
+    <span class="ts-label">飞回首页</span>
+    <span class="ts-tooltip" role="tooltip">
+      回到上海晴空首页
+    </span>
+  </a>
+
+  <a class="ts-item" href="/posts/" data-random-post={JSON.stringify(randomPostHrefs)}>
+    <span class="ts-stage">
+      <span class="ts-wrap ts-nb">
+        <svg class="ts-nb-backing" viewBox="0 0 68 62" aria-hidden="true">
+          <g class="ts-backing" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
+            <rect x="6" y="6.5" width="56" height="49" rx="9"></rect>
+            <polygon points="31.5,54 36.5,54 36.5,60.5 34,58.8 31.5,60.5"></polygon>
+          </g>
+        </svg>
+        <span class="ts-nb-body" aria-hidden="true">
+          <span class="ts-nb-ribbon"></span>
+          <span class="ts-nb-spread">
+            <span class="ts-nb-page ts-nb-page-left">
+              <svg viewBox="0 0 50 86" width="100%" height="100%">
+                <g
+                  stroke="#364b60"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  fill="none"
+                  opacity="0.72"
+                >
+                  <path d="M10 20 H38 M10 31 H34 M10 42 H36 M10 53 H28 M10 66 H34"></path>
+                </g>
+              </svg>
+            </span>
+            <span class="ts-nb-page ts-nb-page-right">
+              <svg viewBox="0 0 50 86" width="100%" height="100%">
+                <circle
+                  cx="25"
+                  cy="42"
+                  r="11"
+                  fill="none"
+                  stroke="#c2402f"
+                  stroke-width="2"
+                ></circle>
+                <text
+                  x="25"
+                  y="46.5"
+                  text-anchor="middle"
+                  font-family="var(--font-mono)"
+                  font-size="11"
+                  font-weight="700"
+                  fill="#c2402f"
+                >
+                  ?
+                </text>
+              </svg>
+            </span>
+            <span class="ts-nb-leaf">
+              <span class="ts-nb-face ts-nb-face-front">
+                <svg viewBox="0 0 50 86" width="100%" height="100%">
+                  <g
+                    stroke="#364b60"
+                    stroke-width="2.2"
+                    stroke-linecap="round"
+                    fill="none"
+                    opacity="0.72"
+                  >
+                    <path d="M10 20 H36 M10 31 H30 M10 42 H38 M10 53 H32 M10 66 H26"></path>
+                  </g>
+                </svg>
+              </span>
+              <span class="ts-nb-face ts-nb-face-back">
+                <svg viewBox="0 0 50 86" width="100%" height="100%">
+                  <g fill="#c9d3dc">
+                    <circle cx="14" cy="20" r="1.5"></circle>
+                    <circle cx="25" cy="20" r="1.5"></circle>
+                    <circle cx="36" cy="20" r="1.5"></circle>
+                    <circle cx="14" cy="36" r="1.5"></circle>
+                    <circle cx="25" cy="36" r="1.5"></circle>
+                    <circle cx="36" cy="36" r="1.5"></circle>
+                    <circle cx="14" cy="52" r="1.5"></circle>
+                    <circle cx="25" cy="52" r="1.5"></circle>
+                    <circle cx="36" cy="52" r="1.5"></circle>
+                    <circle cx="14" cy="68" r="1.5"></circle>
+                    <circle cx="25" cy="68" r="1.5"></circle>
+                    <circle cx="36" cy="68" r="1.5"></circle>
+                  </g>
+                </svg>
+              </span>
+            </span>
+            <span class="ts-nb-spine"></span>
+          </span>
+        </span>
+      </span>
+    </span>
+    <span class="ts-label">随机读一篇</span>
+    <span class="ts-tooltip" role="tooltip">
+      翻开一篇旧文章
+    </span>
+  </a>
+
+  <a class="ts-item" href="/photos/" data-camera-trigger>
+    <span class="ts-stage">
+      <span class="ts-wrap ts-cam">
+        <svg viewBox="0 0 96 74" width="78" height="58" aria-hidden="true">
+          <defs>
+            <path
+              id="ts-cam-shape"
+              d="M14 25 C14 20 18 17 23 17 H34 L38 11 H58 L62 17 H73 C78 17 82 20 82 25 V54 C82 59 78 63 73 63 H23 C18 63 14 59 14 54 Z"
+            ></path>
+          </defs>
+          <use
+            href="#ts-cam-shape"
+            class="ts-backing"
+            stroke-width="9.5"
+            stroke-linejoin="round"
+          ></use>
+          <use href="#ts-cam-shape" fill="#182a3d"></use>
+          <path
+            d="M14 25 C14 20 18 17 23 17 H34 L38 11 H58 L62 17 H73 C78 17 82 20 82 25 V30 H14 Z"
+            fill="#d9e3ec"
+          ></path>
+          <rect x="65" y="12.5" width="9" height="4.5" rx="2" fill="#c2402f"></rect>
+          <rect x="22" y="21" width="10" height="5.5" rx="1.8" fill="#152c42"></rect>
+          <circle
+            cx="48"
+            cy="43"
+            r="14.5"
+            fill="#d9e3ec"
+            stroke="#8ea0b2"
+            stroke-width="1.2"
+          ></circle>
+          <circle cx="48" cy="43" r="10.8" fill="#0f1f30"></circle>
+          <circle cx="48" cy="43" r="6.5" fill="#1c4b7a"></circle>
+          <circle
+            class="ts-cam-glint"
+            cx="44.8"
+            cy="39.5"
+            r="2.4"
+            fill="#94caff"
+            opacity="0.88"
+          ></circle>
+          <circle class="ts-cam-flash" cx="27" cy="23.5" r="11" fill="#ffda54"></circle>
+        </svg>
+      </span>
+    </span>
+    <span class="ts-label">逛逛照片墙</span>
+    <span class="ts-tooltip" role="tooltip">
+      打开旅行相册
+    </span>
+  </a>
+</nav>

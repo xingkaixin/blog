@@ -1,5 +1,6 @@
 ---
 import FlightMast from "@/components/astro/FlightMast.astro";
+import RssChannelSticker from "@/components/astro/RssChannelSticker.astro";
 import SiteLayout from "@/layouts/SiteLayout.astro";
 import { getLocalizedPublishedPosts } from "@/lib/astro-posts";
 import { feedChannelPath, feedChannels, filterFeedPosts } from "@/lib/feed";
@@ -94,15 +95,22 @@ const meta = {
           <div class="fr-scale" data-radio-scale>
             <div class="fr-needle" data-radio-needle></div>
           </div>
-          <div class="fr-stops" role="radiogroup" aria-label={t.tunerLabel}>
+          <div
+            class="fr-stops"
+            role="radiogroup"
+            aria-label={t.tunerLabel}
+            data-sticker-group="rss"
+          >
             {channelItems.map((channel, index) => (
               <button
                 type="button"
                 role="radio"
+                class="ts-item fr-stop-btn"
                 data-radio-stop={index}
                 aria-checked={index === 0 ? "true" : "false"}
                 aria-pressed={index === 0 ? "true" : "false"}
               >
+                <RssChannelSticker channel={channel.id} />
                 <strong>{channel.frequency}</strong>
                 <span>{channel.shortLabel}</span>
               </button>
@@ -353,13 +361,13 @@ const meta = {
   }
 
   .fr-stops {
-    display: flex;
-    align-items: stretch;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
     margin-top: 18px;
   }
 
   .fr-stops button {
-    flex: 1;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -367,24 +375,28 @@ const meta = {
     min-height: 54px;
     font-family: inherit;
     font-weight: 500;
-    font-size: 15px;
+    font-size: 14px;
     color: var(--ink-500);
-    gap: 2px;
+    gap: 4px;
     line-height: 1.4;
     background: none;
     border: 0;
-    padding: 4px;
+    border-radius: 12px;
+    padding: 10px 6px;
     cursor: pointer;
-    transition: color 150ms var(--ease-smooth-out);
+    transition:
+      color 150ms var(--ease-smooth-out),
+      background-color 150ms var(--ease-smooth-out);
   }
 
   .fr-stops strong {
-    font-size: clamp(22px, 2vw, 32px);
+    font-size: clamp(20px, 1.9vw, 28px);
     font-variant-numeric: tabular-nums;
   }
 
   .fr-stops button[aria-pressed="true"] {
     color: var(--accent);
+    background: var(--ink-50);
   }
 
   .fr-copy {
