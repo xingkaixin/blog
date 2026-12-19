@@ -563,6 +563,8 @@ const meta = {
 </style>
 
 <script>
+  import { playSound } from "@/lib/sound-engine";
+
   type RadioChannel = {
     id: string;
     frequency: string;
@@ -601,11 +603,16 @@ const meta = {
       const doneText = this.dataset.copyDone ?? "Copied";
       const failText = this.dataset.copyFail ?? "Select & copy";
 
-      const tune = (index: number) => {
+      let activeIndex = -1;
+      const tune = (index: number, interactive = false) => {
         const ch = channels[index];
         if (!ch) {
           return;
         }
+        if (interactive && index !== activeIndex) {
+          playSound("radio-tune");
+        }
+        activeIndex = index;
         if (needleEl) {
           needleEl.style.transform = `translateX(${(index - 1) * 100}%)`;
         }
@@ -650,7 +657,7 @@ const meta = {
       };
 
       stops.forEach((btn, i) => {
-        btn.addEventListener("click", () => tune(i), { signal });
+        btn.addEventListener("click", () => tune(i, true), { signal });
       });
 
       scaleEl?.addEventListener(
@@ -664,7 +671,7 @@ const meta = {
               Math.floor((channels.length * (e.clientX - rect.left)) / rect.width),
             ),
           );
-          tune(idx);
+          tune(idx, true);
         },
         { signal },
       );
@@ -686,6 +693,7 @@ const meta = {
             addrEl.select();
             ok = document.execCommand("copy");
           }
+          playSound(ok ? "copy-ok" : "copy-err");
           copyBtn.textContent = ok ? doneText : failText;
           this.copyTimer = window.setTimeout(() => {
             copyBtn.textContent = idleText;

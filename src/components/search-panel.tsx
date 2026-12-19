@@ -10,8 +10,9 @@ import { chromeMessages } from "@/lib/messages/chrome";
 import { attachScrollFade } from "@/lib/scroll-fade";
 import { highlightSearchText, loadSearchIndex, type SearchIndexItem } from "@/lib/search";
 import { buildSearchPalette, type SearchPaletteItem } from "@/lib/search-palette";
-import { THEME_TOGGLE_EVENT } from "@/lib/site-events";
+import { SOUND_CHANGED_EVENT, SOUND_TOGGLE_EVENT, THEME_TOGGLE_EVENT } from "@/lib/site-events";
 import { siteShortcuts } from "@/lib/site-shortcuts";
+import { isSoundEnabled, playSound } from "@/lib/sound-engine";
 import { OPEN_STAMPS_EVENT } from "@/lib/stamps";
 import { cn } from "@/lib/utils";
 
@@ -62,9 +63,12 @@ export function SearchPanel(props: SearchPanelProps) {
   const [status, setStatus] = createSignal<"idle" | "loading" | "loaded" | "failed">("idle");
   const [activeIndex, setActiveIndex] = createSignal(0);
   const [popupMounted, setPopupMounted] = createSignal(false);
+  const [soundEnabled, setSoundEnabled] = createSignal(isSoundEnabled());
   let mountedRef = true;
   let popupRef: HTMLDivElement | null = null;
   let suppressReturnFocusRef = false;
+  let wasOpenRef = false;
+  let suppressCloseSoundRef = false;
 
   const itemAnimationsRef = new Map<HTMLElement, Animation>();
   let pendingFlipTopsRef: Map<string, number> | null = null;
@@ -84,8 +88,13 @@ export function SearchPanel(props: SearchPanelProps) {
 
   onSettled(() => {
     mountedRef = true;
+    const syncSound = () => setSoundEnabled(isSoundEnabled());
+    window.addEventListener(SOUND_CHANGED_EVENT, syncSound);
+    window.addEventListener("storage", syncSound);
     return () => {
       mountedRef = false;
+      window.removeEventListener(SOUND_CHANGED_EVENT, syncSound);
+      window.removeEventListener("storage", syncSound);
       cancelItemAnimations();
     };
   });
@@ -95,8 +104,19 @@ export function SearchPanel(props: SearchPanelProps) {
     (open) => {
       if (open) {
         suppressReturnFocusRef = false;
+        suppressCloseSoundRef = false;
+        setSoundEnabled(isSoundEnabled());
+        if (!wasOpenRef) {
+          playSound("search-open");
+        }
+        wasOpenRef = true;
         return;
       }
+      if (wasOpenRef && !suppressCloseSoundRef) {
+        playSound("search-close");
+      }
+      wasOpenRef = false;
+      suppressCloseSoundRef = false;
       pendingFlipTopsRef = null;
       cancelItemAnimations();
       setQuery("");
@@ -178,7 +198,7 @@ export function SearchPanel(props: SearchPanelProps) {
   );
 
   const groups = createMemo(() =>
-    buildSearchPalette(query(), status() === "loaded" ? posts() : null, locale),
+    buildSearchPalette(query(), status() === "loaded" ? posts() : null, locale, soundEnabled()),
   );
 
   const items = createMemo(() => groups().flatMap((group) => group.items));
@@ -302,6 +322,7 @@ export function SearchPanel(props: SearchPanelProps) {
       return;
     }
     if (item.kind !== "link") {
+      suppressCloseSoundRef = true;
       if (item.kind === "stamps") {
         suppressReturnFocusRef = true;
       }
@@ -309,7 +330,9 @@ export function SearchPanel(props: SearchPanelProps) {
       window.dispatchEvent(
         item.kind === "theme"
           ? new CustomEvent(THEME_TOGGLE_EVENT, { detail: { animate } })
-          : new Event(OPEN_STAMPS_EVENT),
+          : item.kind === "sound"
+            ? new Event(SOUND_TOGGLE_EVENT)
+            : new Event(OPEN_STAMPS_EVENT),
       );
       return;
     }
@@ -325,10 +348,12 @@ export function SearchPanel(props: SearchPanelProps) {
     if (event.key === "ArrowDown") {
       event.preventDefault();
       shouldScrollActiveRef = true;
+      playSound("search-tick");
       setActiveIndex((currentIndex() + 1) % items().length);
     } else if (event.key === "ArrowUp") {
       event.preventDefault();
       shouldScrollActiveRef = true;
+      playSound("search-tick");
       setActiveIndex((currentIndex() - 1 + items().length) % items().length);
     } else if (event.key === "Enter") {
       event.preventDefault();
@@ -491,7 +516,11 @@ export function SearchPanel(props: SearchPanelProps) {
                         class={itemClassName()}
                         onPointerMove={selectOnPointerMove}
                         onFocus={() => setActiveIndex(itemIndex)}
-                        onClick={() => closeImmediately()}
+                        onClick={() => {
+                          suppressCloseSoundRef = true;
+                          playSound("search-confirm");
+                          closeImmediately();
+                        }}
                       >
                         {content}
                       </a>

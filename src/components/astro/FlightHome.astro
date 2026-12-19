@@ -2176,6 +2176,7 @@ const pauseLabel = isEn ? `Pause ${trackName}` : `暂停《${trackName}》`;
   import { bindFlightFooterClouds } from "@/lib/flight-footer-clouds";
   import { bindFlightTitle } from "@/lib/flight-title-motion";
   import { THEME_TOGGLE_EVENT } from "@/lib/site-events";
+  import { playSound } from "@/lib/sound-engine";
   import { collectStamp } from "@/lib/stamps";
 
   const clamp = (x: number) => Math.max(0, Math.min(1, x));
@@ -2353,6 +2354,9 @@ const pauseLabel = isEn ? `Pause ${trackName}` : `暂停《${trackName}》`;
 
       const goCity = (index: number) => {
         const target = Math.max(0, Math.min(prints.length - 1, index));
+        if (target !== cityIndex) {
+          playSound("photo-step");
+        }
         if (reduce.matches || !photosSection || !gallery) {
           arrange(target);
           return;
@@ -2457,6 +2461,7 @@ const pauseLabel = isEn ? `Pause ${trackName}` : `暂停《${trackName}》`;
         () => {
           const on = document.body.classList.toggle("flight-evening");
           fin.setAttribute("aria-pressed", String(on));
+          playSound(on ? "sunset-on" : "sunset-off");
           if (on && document.documentElement.dataset.theme === "dark") {
             document.documentElement.dataset.theme = "light";
           }
@@ -2476,6 +2481,7 @@ const pauseLabel = isEn ? `Pause ${trackName}` : `暂停《${trackName}》`;
           if (turn?.playState === "running") {
             return;
           }
+          playSound("plane-roll");
           turn = rig.animate(
             [
               { transform: "rotate(0deg)" },

@@ -144,6 +144,7 @@ const scrollNextLabel = locale === "en" ? "Scroll right" : "向右滚动";
 
 <script>
   import { keepItemClearOfFade } from "@/lib/scroll-fade";
+  import { playSound } from "@/lib/sound-engine";
   import { createDualEdgePill, measurePillBox } from "@/lib/spring-motion";
 
   const activePillCleanups = new Set<() => void>();
@@ -209,6 +210,18 @@ const scrollNextLabel = locale === "en" ? "Scroll right" : "向右滚动";
     for (const track of document.querySelectorAll<HTMLElement>("[data-pill-track]")) {
       activePillCleanups.add(mountPillTrack(track));
     }
+
+    const onFilterClick = (event: Event) => {
+      const button =
+        event.target instanceof Element
+          ? event.target.closest<HTMLElement>("[data-post-filter]")
+          : null;
+      if (button) {
+        playSound("pill-switch");
+      }
+    };
+    document.addEventListener("click", onFilterClick);
+    activePillCleanups.add(() => document.removeEventListener("click", onFilterClick));
 
     for (const track of document.querySelectorAll<HTMLElement>(
       "[data-scroll-fade-x]:not([data-pill-track])",

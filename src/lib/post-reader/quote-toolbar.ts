@@ -19,6 +19,7 @@ import {
 } from "@/lib/quote-card";
 import { acquireShellRecede, releaseShellRecede } from "@/lib/shell-recede";
 import { POST_CONTENT_CHANGED_EVENT } from "@/lib/site-events";
+import { playSound } from "@/lib/sound-engine";
 
 function flashHighlightMarks(scope: HTMLElement, id: string) {
   const marks = scope.querySelectorAll<HTMLElement>(`mark[${HIGHLIGHT_ATTR}="${CSS.escape(id)}"]`);
@@ -266,6 +267,7 @@ class QuoteToolbar extends HTMLElement {
       }
       acquireShellRecede(recedeHolder);
       if (!dialog.open) {
+        playSound("shutter-open");
         dialog.showModal();
       }
     };
@@ -276,6 +278,7 @@ class QuoteToolbar extends HTMLElement {
         releaseShellRecede(recedeHolder);
         return;
       }
+      playSound("menu-close");
       releaseShellRecede(recedeHolder);
       if (prefersReducedMotion()) {
         clearDialogClose();
@@ -325,8 +328,10 @@ class QuoteToolbar extends HTMLElement {
     const copyText = async (button: HTMLButtonElement, text: string) => {
       try {
         await navigator.clipboard.writeText(text);
+        playSound("copy-ok");
         flash(button, "done", { live: liveRegion, onLayoutChange: place });
       } catch {
+        playSound("copy-err");
         flash(button, "error", { live: liveRegion, onLayoutChange: place });
       }
     };
@@ -381,6 +386,7 @@ class QuoteToolbar extends HTMLElement {
           const existingIds = findHighlightIdsInRange(scope, range);
           if (existingIds.length > 0) {
             removeHighlights(activePath, existingIds);
+            playSound("highlight-remove");
             getSelection()?.removeAllRanges();
             hide();
             return;
@@ -390,6 +396,7 @@ class QuoteToolbar extends HTMLElement {
             return;
           }
           const created = addHighlight(activePath, draft);
+          playSound("highlight-add");
           getSelection()?.removeAllRanges();
           hide();
           flashHighlightMarks(scope, created.id);
@@ -466,8 +473,10 @@ class QuoteToolbar extends HTMLElement {
         }
         try {
           await navigator.clipboard.write([new ClipboardItem({ "image/png": card })]);
+          playSound("copy-ok");
           flash(copyImage, "done");
         } catch {
+          playSound("copy-err");
           flash(copyImage, "error");
         }
       },

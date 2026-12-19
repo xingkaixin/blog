@@ -353,6 +353,7 @@ const t = homeMessages[localeFromPath(Astro.url.pathname)].koi;
   import type { FishingStatus } from "@/lib/koi-pond/fishing";
   import type { PondHandle } from "@/lib/koi-pond/pond";
   import type { SearchIndexItem } from "@/lib/search";
+  import { playSound } from "@/lib/sound-engine";
   import { collectStamp } from "@/lib/stamps";
 
   let pond: PondHandle | null = null;
@@ -447,6 +448,7 @@ const t = homeMessages[localeFromPath(Astro.url.pathname)].koi;
               ? t.missed
               : t.phases[status.phase];
       if (status.catch) {
+        playSound("pond-catch");
         collectStamp("catch");
       }
       if (status.catch?.kind === "bottle") {

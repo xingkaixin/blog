@@ -10,6 +10,16 @@ describe("search palette", () => {
     expect(groups[0].items).toContainEqual(
       expect.objectContaining({ id: "action-theme", kind: "theme" }),
     );
+
+    const soundGroups = buildSearchPalette("静音", null, "zh", true);
+    expect(soundGroups[0].items).toContainEqual(
+      expect.objectContaining({ id: "action-sound", kind: "sound", hint: "已开启" }),
+    );
+
+    const mutedGroups = buildSearchPalette("mute", null, "en", false);
+    expect(mutedGroups[0].items).toContainEqual(
+      expect.objectContaining({ id: "action-sound", kind: "sound", hint: "Muted" }),
+    );
   });
 
   it("groups experiments separately and finds them without the post index", () => {

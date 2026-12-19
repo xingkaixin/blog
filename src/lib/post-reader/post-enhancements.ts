@@ -3,6 +3,7 @@ import { localeFromLang } from "@/lib/i18n";
 import { postsMessages } from "@/lib/messages/posts";
 import { acquireShellRecede, releaseShellRecede } from "@/lib/shell-recede";
 import { POST_CONTENT_CHANGED_EVENT } from "@/lib/site-events";
+import { playSound } from "@/lib/sound-engine";
 
 const FEEDBACK_MS = 1600;
 
@@ -163,9 +164,11 @@ class PostEnhancements extends HTMLElement {
             await navigator.clipboard.writeText(code);
             copyBtn.dataset.copied = "";
             setCopyState("done");
+            playSound("copy-ok");
           } catch {
             delete copyBtn.dataset.copied;
             setCopyState("error");
+            playSound("copy-err");
           }
           resetTimer = window.setTimeout(() => {
             delete copyBtn.dataset.copied;
@@ -210,8 +213,10 @@ class PostEnhancements extends HTMLElement {
             await navigator.clipboard.writeText(url);
             button.dataset.copied = "";
             button.innerHTML = CHECK_ICON;
+            playSound("copy-ok");
           } catch {
             // 剪贴板不可用时至少已更新地址栏锚点
+            playSound("copy-err");
           }
           resetTimer = window.setTimeout(() => {
             delete button.dataset.copied;
@@ -264,6 +269,7 @@ class PostEnhancements extends HTMLElement {
         releaseShellRecede(recedeHolder);
         return;
       }
+      playSound("menu-close");
       clearTimeout(this.closeTimer);
       releaseShellRecede(recedeHolder);
       if (prefersReducedMotion()) {
@@ -323,6 +329,7 @@ class PostEnhancements extends HTMLElement {
       caption.hidden = altText.length === 0;
       acquireShellRecede(recedeHolder);
       if (!dialog.open) {
+        playSound("shutter-open");
         dialog.showModal();
       }
     };

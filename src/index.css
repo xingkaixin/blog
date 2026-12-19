@@ -1787,6 +1787,21 @@ html[data-darkroom-transition]::view-transition-new(root) {
     display: block;
   }
 
+  .flight-sound-btn .sound-icon-off,
+  :root[data-sound="off"] .flight-sound-btn .sound-icon-on,
+  [data-sound-state-off],
+  :root[data-sound="off"] [data-sound-state-on] {
+    display: none;
+  }
+
+  :root[data-sound="off"] .flight-sound-btn .sound-icon-off {
+    display: block;
+  }
+
+  :root[data-sound="off"] [data-sound-state-off] {
+    display: inline-flex;
+  }
+
   .flight-menu-btn .menu-icon-close,
   .flight-menu-btn[aria-expanded="true"] .menu-icon-open {
     display: none;
@@ -1802,7 +1817,8 @@ html[data-darkroom-transition]::view-transition-new(root) {
       justify-content: space-between;
     }
 
-    .flight-nav {
+    .flight-nav,
+    .flight-sound-btn {
       display: none;
     }
 
