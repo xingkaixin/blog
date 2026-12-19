@@ -274,6 +274,7 @@ const first =
 <script>
   import { localeFromLang } from "@/lib/i18n";
   import { elapsedSince, pickRandom, shuffleablePosts } from "@/lib/record-shuffle";
+  import { playSound } from "@/lib/sound-engine";
 
   type ShuffleRecord = {
     href: string;
@@ -398,6 +399,7 @@ const first =
         if (!current) {
           return;
         }
+        playSound("record-shuffle");
         const record = current;
         if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
           show(record);

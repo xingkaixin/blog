@@ -36,6 +36,7 @@ import {
 import { photoFromArrow, photoFromSwipe, planPhotoPreload } from "@/lib/photo-preload";
 import { photoTint } from "@/lib/photo-tint";
 import { getCssEasing, isDesktopViewport, prefersReducedMotion } from "@/lib/sliding-pill";
+import { playSound } from "@/lib/sound-engine";
 import { cn } from "@/lib/utils";
 
 const LIGHTBOX_VARIANT_WIDTHS = [PHOTO_DISPLAY_WIDTH, PHOTO_FULL_WIDTH] as const;
@@ -694,10 +695,17 @@ export function PhotoLightbox(props: PhotoLightboxProps) {
 
   createEffect(
     () => [props.open, props.photo.id] as const,
-    ([open]) => {
+    ([open, photoId], prev) => {
       gestureRef = null;
       if (open) {
         clearInlineMotionStyles();
+        if (!prev?.[0]) {
+          playSound("shutter-open");
+        } else if (prev[1] !== photoId) {
+          playSound("photo-step");
+        }
+      } else if (prev?.[0]) {
+        playSound("menu-close");
       }
     },
   );

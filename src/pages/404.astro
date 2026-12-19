@@ -114,12 +114,14 @@ const oldPostHrefs = shuffleablePosts(await getPublishedPosts()).map((post) => p
 
 <script>
   import { pickRandom } from "@/lib/record-shuffle";
+  import { playSound } from "@/lib/sound-engine";
 
   function setup() {
     const flipBack = document.querySelector<HTMLButtonElement>("[data-flip-back]");
     flipBack?.addEventListener("click", () => {
       const root = document.documentElement;
       if (root.dataset.upsideDown) {
+        playSound("flip-back");
         root.dataset.theme = root.dataset.upsideDown;
         delete root.dataset.upsideDown;
       }
