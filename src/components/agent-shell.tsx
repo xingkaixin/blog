@@ -8,6 +8,7 @@ import {
 } from "@/lib/agent-shell";
 import { loadSearchIndex, type SearchIndexItem } from "@/lib/search";
 import { THEME_TOGGLE_EVENT } from "@/lib/site-events";
+import { playSound } from "@/lib/sound-engine";
 import { collectStamp, readStamps, STAMP_COLLECTED_EVENT } from "@/lib/stamps";
 import { cn } from "@/lib/utils";
 import { invokeBlogWebMcpTool, listBlogWebMcpTools } from "@/lib/webmcp";
@@ -157,6 +158,8 @@ export function AgentShell(props: AgentShellProps) {
     if (result.toggleFlip) {
       setFlipped((current) => !current);
       window.dispatchEvent(new CustomEvent(THEME_TOGGLE_EVENT));
+    } else {
+      playSound("search-confirm");
     }
 
     if (result.navigateTo) {

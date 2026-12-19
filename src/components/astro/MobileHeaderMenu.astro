@@ -159,6 +159,48 @@ const routeLabels: Partial<Record<SiteRouteId, string>> =
           {siteShortcuts.theme.hint}
         </span>
       </button>
+      <button
+        type="button"
+        data-mobile-menu-sound
+        data-sound-toggle
+        data-sound-mute-label={t.sound.muteAria}
+        data-sound-unmute-label={t.sound.unmuteAria}
+        aria-pressed="true"
+        style={`--item-index: ${baseRoutes.length + 3}`}
+        class={menuItemClass}
+      >
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 256 256"
+          fill="currentColor"
+          data-sound-state-on
+          class="h-4 w-4 shrink-0"
+        >
+          <path d="M163.51,24.81a8,8,0,0,0-8.42.88L85.25,80H40A16,16,0,0,0,24,96v64a16,16,0,0,0,16,16H85.25l69.84,54.31A8,8,0,0,0,168,224V32A8,8,0,0,0,163.51,24.81ZM152,207.64,92.91,161.69A7.94,7.94,0,0,0,88,160H40V96H88a7.94,7.94,0,0,0,4.91-1.69L152,48.36ZM208,106.7a8,8,0,0,0-11.16,1.8,8,8,0,0,0,1.8,11.16,24,24,0,0,1,0,38.68,8,8,0,1,0,9.36,13A40,40,0,0,0,208,106.7Zm24.52-21.5a8,8,0,1,0-10,12.5,56,56,0,0,1,0,87.6,8,8,0,1,0,10,12.5,72,72,0,0,0,0-112.6Z" />
+        </svg>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 256 256"
+          fill="currentColor"
+          data-sound-state-off
+          class="h-4 w-4 shrink-0"
+        >
+          <path d="M192,152V104a8,8,0,0,1,16,0v48a8,8,0,0,1-16,0Zm40-72a8,8,0,0,0-8,8v80a8,8,0,0,0,16,0V88A8,8,0,0,0,232,80ZM221.92,210.62a8,8,0,1,1-11.84,10.76L168,175.09V224a8,8,0,0,1-12.91,6.31L85.25,176H40a16,16,0,0,1-16-16V96A16,16,0,0,1,40,80H81.55L50.08,45.38A8,8,0,0,1,61.92,34.62ZM152,157.49,96.1,96H40v64H88a7.94,7.94,0,0,1,4.91,1.69L152,207.64ZM125.06,69.31l26.94-21V112a8,8,0,0,0,16,0V32a8,8,0,0,0-12.91-6.31l-39.85,31a8,8,0,0,0,9.82,12.63Z" />
+        </svg>
+        {t.sound.label}
+        <span
+          data-sound-state-on
+          class="ml-auto font-[ui-monospace,monospace] text-[10px] text-ink-400"
+        >
+          {t.sound.on}
+        </span>
+        <span
+          data-sound-state-off
+          class="ml-auto font-[ui-monospace,monospace] text-[10px] text-ink-400"
+        >
+          {t.sound.off}
+        </span>
+      </button>
     </nav>
   </div>
 </mobile-header-menu>

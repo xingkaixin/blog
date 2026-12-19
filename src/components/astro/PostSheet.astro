@@ -133,12 +133,21 @@ const { id, title, closeLabel } = Astro.props;
 </style>
 
 <script>
-  function closeSheet() {
-    document.querySelector<HTMLDialogElement>(".post-sheet[open]")?.close();
+  import { playSound } from "@/lib/sound-engine";
+
+  function closeSheet(silent = false) {
+    const sheet = document.querySelector<HTMLDialogElement>(".post-sheet[open]");
+    if (!sheet) {
+      return;
+    }
+    if (!silent) {
+      playSound("menu-close");
+    }
+    sheet.close();
   }
 
-  document.addEventListener("astro:before-swap", closeSheet);
-  matchMedia("(min-width: 64rem)").addEventListener("change", closeSheet);
+  document.addEventListener("astro:before-swap", () => closeSheet(true));
+  matchMedia("(min-width: 64rem)").addEventListener("change", () => closeSheet(true));
   document.addEventListener(
     "click",
     (event) => {
@@ -150,6 +159,7 @@ const { id, title, closeLabel } = Astro.props;
       if (trigger) {
         const sheet = document.getElementById(trigger.getAttribute("aria-controls") ?? "");
         if (sheet instanceof HTMLDialogElement) {
+          playSound("menu-open");
           sheet.showModal();
           sheet
             .querySelector<HTMLElement>('[aria-current="location"]')

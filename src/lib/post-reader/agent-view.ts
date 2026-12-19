@@ -2,6 +2,7 @@ import { localeFromLang } from "@/lib/i18n";
 import { estimateMarkdownTokens } from "@/lib/markdown-negotiation";
 import { postsMessages } from "@/lib/messages/posts";
 import { AGENT_VIEW_TOGGLE_EVENT } from "@/lib/site-events";
+import { playSound } from "@/lib/sound-engine";
 import { prefersReducedMotion, stepDampedSpring } from "@/lib/spring-motion";
 
 function createProgressWire(svg: SVGSVGElement | null, path: SVGPathElement | null) {
@@ -264,8 +265,12 @@ class AgentView extends HTMLElement {
     };
 
     const setOpen = (next: boolean) => {
+      const changed = open !== next;
       open = next;
       toggle.setAttribute("aria-pressed", String(open));
+      if (changed) {
+        playSound(open ? "agent-open" : "agent-close");
+      }
       if (open) {
         clearPendingClose();
         const wasHidden = pane.hidden;
@@ -373,6 +378,7 @@ class AgentView extends HTMLElement {
           ?.then((markdown) => navigator.clipboard.writeText(markdown))
           .then(() => {
             clearTimeout(copyResetTimer);
+            playSound("copy-ok");
             setCopyState("done");
             copyResetTimer = window.setTimeout(() => {
               setCopyState("idle");

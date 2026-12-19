@@ -27,6 +27,7 @@ import {
   type LogoNodeId,
   type Season,
 } from "@/lib/logo-orrery";
+import { isSoundEnabled, playSound } from "@/lib/sound-engine";
 import "./holiday-logo-gallery.css";
 
 const SEASONS: readonly Season[] = ["spring", "summer", "autumn", "winter"];
@@ -121,7 +122,11 @@ export function HolidayLogoGallery(props: { initialToday: string }) {
   };
 
   const playTone = (kind: "tick" | "accent" | "tap" | "launch") => {
-    if (!sound()) {
+    if (!sound() || !isSoundEnabled()) {
+      return;
+    }
+    if (kind === "tick") {
+      playSound("dial-detent");
       return;
     }
     try {

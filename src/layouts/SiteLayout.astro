@@ -34,7 +34,7 @@ import {
   type PageMeta,
 } from "@/lib/seo";
 import { siteConfig, siteCopy } from "@/lib/site";
-import { THEME_TOGGLE_EVENT } from "@/lib/site-events";
+import { THEME_CHANGED_EVENT, THEME_TOGGLE_EVENT } from "@/lib/site-events";
 import { isSiteRouteActive, normalizeSitePath } from "@/lib/site-navigation";
 import "@/assets/fonts/fonts.css";
 import "@/assets/fonts/smiley-sans.css";
@@ -88,6 +88,7 @@ const switchPath = translatedPath(Astro.url.pathname, switchLocale);
 const image = pageImage(meta, locale);
 const title = pageTitle(meta, locale);
 const themeToggleEvent = THEME_TOGGLE_EVENT;
+const themeChangedEvent = THEME_CHANGED_EVENT;
 const preloadFontUrls = [
   outfit400CoreUrl,
   ...(meta.type === "article" ? [jetBrainsMono400CoreUrl] : []),
@@ -210,9 +211,10 @@ const pageTransition = {
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f8faf9" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#11202e" />
-    <script is:inline define:vars={{ themeToggleEvent }}>
+    <script is:inline define:vars={{ themeToggleEvent, themeChangedEvent }}>
       (function () {
         var storageKey = "site-theme";
+        var soundStorageKey = "site-sound";
         var colorScheme = matchMedia("(prefers-color-scheme: dark)");
         var themeColors = { light: "#f8faf9", dark: "#11202e" };
 
@@ -229,6 +231,14 @@ const pageTransition = {
           try {
             localStorage.setItem(storageKey, theme);
           } catch {}
+        }
+
+        function applyPreferredSound() {
+          var storedSound = null;
+          try {
+            storedSound = localStorage.getItem(soundStorageKey);
+          } catch {}
+          document.documentElement.dataset.sound = storedSound === "off" ? "off" : "on";
         }
 
         function preferredTheme() {
@@ -251,12 +261,16 @@ const pageTransition = {
 
         function applyPreferredTheme() {
           applyTheme(preferredTheme());
+          applyPreferredSound();
         }
 
         function toggleTheme(event) {
           var animate = !event.detail || event.detail.animate !== false;
           document.documentElement.toggleAttribute("data-theme-instant", !animate);
           var nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+          window.dispatchEvent(
+            new CustomEvent(themeChangedEvent, { detail: { theme: nextTheme } }),
+          );
           var apply = function () {
             document.body.classList.remove("flight-evening");
             writeStoredTheme(nextTheme);
@@ -376,6 +390,33 @@ const pageTransition = {
 
             <div class="flight-utilities">
               <SearchLauncher />
+              <button
+                type="button"
+                data-sound-toggle
+                data-sound-mute-label={t.sound.muteAria}
+                data-sound-unmute-label={t.sound.unmuteAria}
+                aria-label={t.sound.muteAria}
+                aria-pressed="true"
+                title={t.sound.muteAria}
+                class="flight-util-btn flight-sound-btn"
+              >
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 256 256"
+                  fill="currentColor"
+                  class="sound-icon-on h-[22px] w-[22px]"
+                >
+                  <path d="M157.27,21.22a12,12,0,0,0-12.64,1.31L75.88,76H32A20,20,0,0,0,12,96v64a20,20,0,0,0,20,20H75.88l68.75,53.47A12,12,0,0,0,164,224V32A12,12,0,0,0,157.27,21.22ZM36,100H68v56H36Zm104,99.46L92,162.13V93.87l48-37.33ZM212,128a44,44,0,0,1-11,29.11,12,12,0,1,1-18-15.88,20,20,0,0,0,0-26.43,12,12,0,0,1,18-15.86A43.94,43.94,0,0,1,212,128Zm40,0a83.87,83.87,0,0,1-21.39,56,12,12,0,0,1-17.89-16,60,60,0,0,0,0-80,12,12,0,1,1,17.88-16A83.87,83.87,0,0,1,252,128Z"></path>
+                </svg>
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 256 256"
+                  fill="currentColor"
+                  class="sound-icon-off h-[22px] w-[22px]"
+                >
+                  <path d="M56.88,31.93A12,12,0,1,0,39.12,48.07L64.51,76H32A20,20,0,0,0,12,96v64a20,20,0,0,0,20,20H75.88l68.75,53.47A12,12,0,0,0,164,224V185.44l35.12,38.63a12,12,0,0,0,17.76-16.14ZM36,100H68v56H36Zm104,99.46L92,162.13V106.24L140,159Zm-31-134a12,12,0,0,1,2.11-16.84l33.51-26.07A12,12,0,0,1,164,32V94.94a12,12,0,0,1-24,0V56.54l-14.15,11A12,12,0,0,1,109,65.44Zm74,49.35a12,12,0,0,1,18-15.85,44,44,0,0,1,5.55,50.21,12,12,0,0,1-21-11.55A19.67,19.67,0,0,0,188,128,20,20,0,0,0,183,114.79ZM252,128a84.18,84.18,0,0,1-19.11,53.35,12,12,0,1,1-18.53-15.25A60,60,0,0,0,212.73,88a12,12,0,1,1,17.88-16A83.87,83.87,0,0,1,252,128Z"></path>
+                </svg>
+              </button>
               <button
                 type="button"
                 data-theme-toggle

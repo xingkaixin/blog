@@ -11,6 +11,8 @@ import MoonStars from "@phosphor-icons/core/regular/moon-stars.svg";
 import Rocket from "@phosphor-icons/core/regular/rocket.svg";
 import RssSimple from "@phosphor-icons/core/regular/rss-simple.svg";
 import Shuffle from "@phosphor-icons/core/regular/shuffle.svg";
+import SpeakerHigh from "@phosphor-icons/core/regular/speaker-high.svg";
+import SpeakerSlash from "@phosphor-icons/core/regular/speaker-slash.svg";
 import Stamp from "@phosphor-icons/core/regular/stamp.svg";
 import Sun from "@phosphor-icons/core/regular/sun.svg";
 import PostSheet from "@/components/astro/PostSheet.astro";
@@ -114,6 +116,29 @@ const routes = [
       {en ? "Light mode" : "切换到浅色"}
     </span>
     <CaretRight width={18} height={18} aria-hidden="true" />
+  </button>
+  <button
+    type="button"
+    class="more-row"
+    data-sound-toggle
+    data-sound-mute-label={t.sound.muteAria}
+    data-sound-unmute-label={t.sound.unmuteAria}
+    aria-pressed="true"
+  >
+    <span class="flex items-center gap-3.5" data-sound-state-on>
+      <SpeakerHigh width={22} height={22} aria-hidden="true" />
+      {t.sound.label}
+    </span>
+    <span class="items-center gap-3.5" data-sound-state-off>
+      <SpeakerSlash width={22} height={22} aria-hidden="true" />
+      {t.sound.label}
+    </span>
+    <span data-sound-state-on class="ml-auto font-mono text-xs text-ink-400">
+      {t.sound.on}
+    </span>
+    <span data-sound-state-off class="ml-auto font-mono text-xs text-ink-400">
+      {t.sound.off}
+    </span>
   </button>
 </PostSheet>
 

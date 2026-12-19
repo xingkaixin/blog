@@ -3,6 +3,7 @@
  * 统一承载首页垂钓池塘与全屏闲置屏保。
  */
 
+import { playSound } from "@/lib/sound-engine";
 import { Fishing, FishingPhase, type FishingStatus, type Point } from "./fishing";
 import { KoiSchool } from "./koi";
 import {
@@ -222,6 +223,7 @@ export function createPond(canvas: HTMLCanvasElement, options: PondOptions): Pon
         fishing.strike();
       } else {
         addRipple(world.x, world.y, 16, false);
+        playSound("pond-ripple");
       }
       return;
     }
@@ -230,6 +232,7 @@ export function createPond(canvas: HTMLCanvasElement, options: PondOptions): Pon
     lastDragPt = world;
     canvas.setPointerCapture(e.pointerId);
     addRipple(world.x, world.y, 26, false);
+    playSound("pond-ripple");
     if (!notifiedFirstDrop) {
       notifiedFirstDrop = true;
       options.onFirstDrop?.();

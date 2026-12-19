@@ -36,10 +36,19 @@ export type SearchPaletteStampsCommand = {
   hint: string;
 };
 
+export type SearchPaletteSoundCommand = {
+  id: string;
+  kind: "sound";
+  glyph: string;
+  title: string;
+  hint: string;
+};
+
 export type SearchPaletteItem =
   | SearchPaletteLink
   | SearchPaletteThemeCommand
-  | SearchPaletteStampsCommand;
+  | SearchPaletteStampsCommand
+  | SearchPaletteSoundCommand;
 
 export type SearchPaletteGroup = {
   id: string;
@@ -49,7 +58,7 @@ export type SearchPaletteGroup = {
 
 type SearchablePaletteItem = SearchPaletteItem & { keywords: string };
 
-function routeItemsFor(locale: Locale): SearchablePaletteItem[] {
+function routeItemsFor(locale: Locale, soundEnabled: boolean): SearchablePaletteItem[] {
   const routeLinks: Array<SearchPaletteLink & { keywords: string }> = searchNavigation(locale).map(
     (route) => ({
       ...route,
@@ -65,6 +74,15 @@ function routeItemsFor(locale: Locale): SearchablePaletteItem[] {
     hint: siteShortcuts.theme.hint,
     keywords: "主题 亮色 暗色 翻转世界 theme dark light flip",
   };
+  const soundCopy = chromeMessages[locale].sound;
+  const soundItem: SearchPaletteSoundCommand & { keywords: string } = {
+    id: "action-sound",
+    kind: "sound",
+    glyph: "›",
+    title: soundEnabled ? soundCopy.commandMute : soundCopy.commandUnmute,
+    hint: soundEnabled ? soundCopy.on : soundCopy.off,
+    keywords: "音效 声音 静音 开关 sound audio mute unmute",
+  };
   const stampsItem: SearchPaletteStampsCommand & { keywords: string } = {
     id: "action-stamps",
     kind: "stamps",
@@ -73,16 +91,17 @@ function routeItemsFor(locale: Locale): SearchablePaletteItem[] {
     hint: "",
     keywords: "集章册 印章 盖章 成就 stamp book seal",
   };
-  return [...routeLinks, themeItem, stampsItem];
+  return [...routeLinks, themeItem, soundItem, stampsItem];
 }
 
 export function buildSearchPalette(
   query: string,
   posts: SearchIndexItem[] | null,
   locale: Locale = "zh",
+  soundEnabled = true,
 ): SearchPaletteGroup[] {
   const t = chromeMessages[locale].search;
-  const routeItems = routeItemsFor(locale);
+  const routeItems = routeItemsFor(locale, soundEnabled);
   const experimentItems: SearchablePaletteItem[] = experiments.map((item) => ({
     id: `experiment-${item.id}`,
     kind: "link",
