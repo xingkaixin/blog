@@ -15,10 +15,16 @@ import { installPostTransitions } from "@/lib/post-transition";
 import { mountScrollFades } from "@/lib/scroll-fade";
 import { openSearch } from "@/lib/search-launcher";
 import { acquireShellRecede, releaseShellRecede } from "@/lib/shell-recede";
-import { THEME_TOGGLE_EVENT } from "@/lib/site-events";
+import {
+  SOUND_CHANGED_EVENT,
+  SOUND_TOGGLE_EVENT,
+  THEME_CHANGED_EVENT,
+  THEME_TOGGLE_EVENT,
+} from "@/lib/site-events";
 import { installSiteShortcuts } from "@/lib/site-shortcuts";
 import { skipToContent } from "@/lib/skip-to-content";
 import { attachSmartHeader, type SmartHeaderController } from "@/lib/smart-header";
+import { playSound, SOUND_STORAGE_KEY, syncSoundPreference, toggleSound } from "@/lib/sound-engine";
 import {
   collectStamp,
   OPEN_STAMPS_EVENT,
@@ -64,9 +70,13 @@ class MobileHeaderMenu extends HTMLElement {
       this.closest("[data-site-header]")?.toggleAttribute("data-header-menu-open", next);
 
       if (next) {
+        playSound("menu-open");
         firstItem?.focus({ preventScroll: true });
-      } else if (restoreFocus && this.contains(document.activeElement)) {
-        trigger.focus({ preventScroll: true });
+      } else {
+        playSound("menu-close");
+        if (restoreFocus && this.contains(document.activeElement)) {
+          trigger.focus({ preventScroll: true });
+        }
       }
     };
 
@@ -87,6 +97,9 @@ class MobileHeaderMenu extends HTMLElement {
         if (target.closest("[data-mobile-menu-stamps]")) {
           setOpen(false, false);
           window.dispatchEvent(new Event(OPEN_STAMPS_EVENT));
+          return;
+        }
+        if (target.closest("[data-mobile-menu-sound]")) {
           return;
         }
         if (target.closest("a")) {
@@ -256,6 +269,7 @@ class StampBook extends HTMLElement {
       }
       acquireShellRecede(recedeHolder);
       if (!dialog.open) {
+        playSound("stamp-book-open");
         dialog.showModal();
         const passport = dialog.querySelector<HTMLElement>('[data-tactile-illo="passport"]');
         if (passport) {
@@ -270,6 +284,7 @@ class StampBook extends HTMLElement {
         releaseShellRecede(recedeHolder);
         return;
       }
+      playSound("menu-close");
       releaseShellRecede(recedeHolder);
       if (prefersReducedMotion()) {
         clearDialogClose();
@@ -322,6 +337,7 @@ class StampBook extends HTMLElement {
       (event) => {
         render();
         const id = (event as CustomEvent<StampId>).detail;
+        playSound("stamp-collect", { requireUnlocked: true });
         queue.push(stamps.find((stamp) => stamp.id === id)!.seal);
         if (!toastActive) {
           showNext();
@@ -726,6 +742,10 @@ export function installSiteShell(): void {
       window.location.reload();
       return;
     }
+    if (target.closest("[data-sound-toggle]")) {
+      window.dispatchEvent(new Event(SOUND_TOGGLE_EVENT));
+      return;
+    }
     if (target.closest("[data-theme-toggle]")) {
       window.dispatchEvent(new Event(THEME_TOGGLE_EVENT));
       return;
@@ -748,6 +768,38 @@ export function installSiteShell(): void {
         console.error("Failed to register WebMCP tools", error);
       });
   }
+
+  const syncSoundButtons = () => {
+    const enabled = syncSoundPreference();
+    for (const button of document.querySelectorAll<HTMLButtonElement>("[data-sound-toggle]")) {
+      button.setAttribute("aria-pressed", String(enabled));
+      const label = enabled ? button.dataset.soundMuteLabel : button.dataset.soundUnmuteLabel;
+      if (label) {
+        button.setAttribute("aria-label", label);
+        if (button.hasAttribute("title")) {
+          button.title = label;
+        }
+      }
+    }
+  };
+
+  syncSoundButtons();
+  window.addEventListener(SOUND_TOGGLE_EVENT, () => {
+    toggleSound();
+    syncSoundButtons();
+  });
+  window.addEventListener(SOUND_CHANGED_EVENT, syncSoundButtons);
+  window.addEventListener("storage", (event) => {
+    if (event.key === null || event.key === SOUND_STORAGE_KEY) {
+      syncSoundButtons();
+    }
+  });
+  window.addEventListener(THEME_CHANGED_EVENT, (event) => {
+    const nextTheme = (event as CustomEvent<{ theme?: string }>).detail?.theme;
+    if (nextTheme === "dark" || nextTheme === "light") {
+      playSound(nextTheme === "dark" ? "flip-to-dark" : "flip-to-light");
+    }
+  });
 
   installPostTransitions();
   installSiteShortcuts(window);
@@ -773,6 +825,7 @@ export function installSiteShell(): void {
   let tactileIconsCleanup: (() => void) | null = null;
 
   function setupSmartHeader() {
+    syncSoundButtons();
     headerController?.destroy();
     headerController = null;
     scrollFadeCleanup?.();
