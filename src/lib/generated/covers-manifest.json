@@ -320,6 +320,17 @@
         "6e5854c8cded6e55a92b8716f1bc96d8c97b6f35430b3d485fee8e87451091fd"
       ]
     },
+    "agent-sandbox-not-docker.png": {
+      "fingerprint": "d6b6bc701df4723c4179cd2852960913345495e62244af76acb7e7f6b7b2823e",
+      "outputFingerprints": [
+        "f1482131ceac1215cd71798c13630044d303d05762c3f10fdbfd2b47d44bdf48",
+        "879cb177edb63f366bd5a821f15250bf62364ab2d9e77aec689cf80440d578c4",
+        "1d46868261aae8133d2652b90148949a59595077fdfe9a8f9a90327498b9275a",
+        "c186ea483979b3a3440243f1da341dc02d28e1e1fbfd5f99c3761c6443edd030",
+        "ea807613955518bbb1d7272c42bf01fea7e3fe3e9563628a6d43e6c032e6c9cd",
+        "fff957f3cec0bc029f6bda349abee5400369e14378e013244e514b93a2f93c3a"
+      ]
+    },
     "agent-scale-git.png": {
       "fingerprint": "652665095ebf45737562a2daa8ec44b63db0aef0d979e84e8c4d9abc3b06df1d",
       "outputFingerprints": [
