@@ -50,8 +50,6 @@ flowchart LR
   A["Opus 4.8<br/>生成加密思考块"] --> B["Thinking Block<br/>原样塞进新请求"]
   B --> C["Haiku 4.5 + prefill<br/>验签通过 · 自动解密"]
   C --> D["明文逐字吐出<br/>约 $720 / 万条 CoT"]
-  classDef risk fill:var(--diag-accent-soft),stroke:var(--diag-accent-border),color:var(--accent)
-  classDef warn fill:var(--diag-amber-soft),stroke:var(--diag-amber-border),color:var(--ink-800)
   class B warn
   class D risk
 ```
@@ -89,8 +87,6 @@ flowchart LR
   T --> C3["3. 链路拓扑连续<br/>禁止抽取、重组或跳步"]
   C1 & C2 & C3 -->|全部满足| OK["服务端恢复并放行"]
   C1 & C2 & C3 -.->|任一不符| ERR["报错 400 或丢弃重算"]
-  classDef pass fill:var(--diag-teal-soft),stroke:var(--diag-teal-border),color:var(--diag-teal)
-  classDef reject fill:var(--diag-accent-soft),stroke:var(--diag-accent-border),color:var(--accent)
   class OK pass
   class ERR reject
 ```
