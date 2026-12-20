@@ -305,15 +305,63 @@ html:has([data-has-foot-bar="reader"]) {
   max-width: 100%;
 }
 
+.article-prose .article-figure[data-figure-kind="mermaid"] .pele {
+  --pele-bg: var(--surface);
+  --pele-fg: var(--ink-800);
+  --pele-fg-on-light: #152c42;
+  --pele-fg-on-dark: #f1f7f9;
+  --pele-muted: var(--ink-500);
+  --pele-line: var(--ink-400);
+  --pele-surface: var(--diag-node-bg);
+  --pele-surface-alt: var(--diag-panel-bg);
+  --pele-border: var(--ink-200);
+  --pele-accent: var(--diag-teal);
+  --pele-critical: var(--accent);
+  --pele-font: var(--font-sans);
+  --pele-font-mono: var(--font-mono);
+  --pele-radius: 6px;
+  --pele-series-1: var(--diag-teal);
+  --pele-series-2: var(--diag-amber);
+  --pele-series-3: var(--accent);
+  --pele-series-4: var(--season-winter);
+  --pele-series-5: var(--season-spring);
+  --pele-series-6: var(--ink-500);
+  --pele-series-7: var(--season-summer);
+  --pele-series-8: var(--season-autumn);
+}
+
+.article-prose .pele-node:is(.pass, .teal) > :is(rect, polygon, circle, ellipse, path) {
+  fill: var(--diag-teal-soft);
+  stroke: var(--diag-teal-border);
+}
+
+.article-prose .pele-node:is(.pass, .teal) .pele-label {
+  fill: var(--diag-teal);
+}
+
+.article-prose .pele-node:is(.warn, .amber) > :is(rect, polygon, circle, ellipse, path) {
+  fill: var(--diag-amber-soft);
+  stroke: var(--diag-amber-border);
+}
+
+.article-prose .pele-node:is(.warn, .amber) .pele-label {
+  fill: var(--ink-800);
+}
+
+.article-prose .pele-node:is(.risk, .reject, .accent) > :is(rect, polygon, circle, ellipse, path) {
+  fill: var(--diag-accent-soft);
+  stroke: var(--diag-accent-border);
+}
+
+.article-prose .pele-node:is(.risk, .reject, .accent) .pele-label {
+  fill: var(--accent);
+}
+
 @media (max-width: 640px) {
   .article-prose .article-figure[data-figure-kind="mermaid"] .article-figure-stage svg {
     width: var(--diagram-min-w, 600px);
     max-width: none;
   }
-}
-
-.article-prose .article-figure[data-figure-kind="mermaid"] .article-figure-stage svg text {
-  font-family: var(--font-sans);
 }
 
 .article-prose .article-figure[data-figure-kind="compare"] .article-figure-stage {
