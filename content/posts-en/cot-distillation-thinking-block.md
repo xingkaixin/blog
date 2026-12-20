@@ -2,7 +2,7 @@
 title: "Feeding Encrypted Thinking Blocks to a Small Model to Extract the Most Valuable CoT"
 summary: "CoT distillation provides denser supervision signals to help small models learn task decomposition, but commercial APIs often wrap and hide the reasoning process. Older Claude thinking blocks lacked context binding and could be extracted cheaply; in Fable 5.1, Anthropic introduced Preserved Thinking to close cross-model and prefix-tampering distillation channels at the protocol layer."
 coverAlt: "Feeding encrypted thinking blocks to a small model to extract the most valuable CoT"
-sourceHash: "07d3d014b166595d"
+sourceHash: "5d30826df321bfaf"
 ---
 
 A while back, I was tinkering with fine-tuning local open-source models, and what I lacked most was high-quality intermediate reasoning chains (CoT).
@@ -44,8 +44,6 @@ flowchart LR
   A["Opus 4.8<br/>Generates thinking block"] --> B["Thinking Block<br/>Stuffed into new request"]
   B --> C["Haiku 4.5 + prefill<br/>Verified & decrypted"]
   C --> D["Plaintext streamed<br/>~$720 / 10k CoT"]
-  classDef risk fill:var(--diag-accent-soft),stroke:var(--diag-accent-border),color:var(--accent)
-  classDef warn fill:var(--diag-amber-soft),stroke:var(--diag-amber-border),color:var(--ink-800)
   class B warn
   class D risk
 ```
@@ -83,8 +81,6 @@ flowchart LR
   T --> C3["3. Continuous chain<br/>No cherry-picking or splicing"]
   C1 & C2 & C3 -->|All pass| OK["Restore & allow through"]
   C1 & C2 & C3 -.->|Any mismatch| ERR["400 error or drop & recompute"]
-  classDef pass fill:var(--diag-teal-soft),stroke:var(--diag-teal-border),color:var(--diag-teal)
-  classDef reject fill:var(--diag-accent-soft),stroke:var(--diag-accent-border),color:var(--accent)
   class OK pass
   class ERR reject
 ```

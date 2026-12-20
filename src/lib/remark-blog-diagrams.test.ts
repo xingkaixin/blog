@@ -24,36 +24,42 @@ describe("remark blog diagrams & code enhancements", () => {
         '```mermaid caption="网关校验流程"',
         "flowchart LR",
         '  A["Opus 4.8"] --> B["Haiku 4.5"]',
+        "  class B warn",
         "```",
       ].join("\n"),
     );
 
     expect(code).toContain('class="article-figure" data-figure-kind="mermaid"');
-    expect(code).toContain("<svg");
+    expect(code).toContain('class="pele pele-flowchart"');
+    expect(code).toContain('aria-label="网关校验流程"');
+    expect(code).toContain("--diagram-min-w:");
+    expect(code).toContain("pele-node pele-shape-rect warn");
     expect(code).toContain("FIG. 01");
     expect(code).toContain("网关校验流程");
     expect(code).not.toContain("fonts.googleapis.com");
     expect(code).not.toContain("code-block-shell");
   });
 
-  it("scopes marker IDs across repeated identical mermaid blocks to avoid collisions", async () => {
+  it("scopes SVG IDs across repeated identical mermaid blocks to avoid collisions", async () => {
     const { code } = await renderMarkdown(
       [
         "```mermaid",
         "flowchart LR",
+        "  accTitle: 网关校验流程",
         "  A --> B",
         "```",
         "",
         "```mermaid",
         "flowchart LR",
+        "  accTitle: 网关校验流程",
         "  A --> B",
         "```",
       ].join("\n"),
     );
 
-    const markerIds = [...code.matchAll(/<marker id="([^"]+)"/g)].map((m) => m[1]);
-    expect(markerIds.length).toBeGreaterThanOrEqual(2);
-    expect(new Set(markerIds).size).toBe(markerIds.length);
+    const svgIds = [...code.matchAll(/(?<![-\w])id="([^"]+)"/g)].map((m) => m[1]);
+    expect(svgIds.length).toBeGreaterThanOrEqual(2);
+    expect(new Set(svgIds).size).toBe(svgIds.length);
   });
 
   it("renders declarative stacked-bar, line, and stack charts to static SVG", async () => {
