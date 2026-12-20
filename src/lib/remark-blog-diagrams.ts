@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { renderMermaidSVG } from "beautiful-mermaid";
+import { type RenderOptions, render as renderMermaid } from "pele";
 import { extractDeclarativeChartLabel, renderDeclarativeChart } from "./chart-svg";
 import { extractCompareLabel, renderCompareBlock } from "./compare-figure";
 import { escapeXml } from "./xml-escaping";
@@ -12,19 +12,17 @@ type MdastNode = {
   children?: MdastNode[];
 };
 
-const MERMAID_OPTIONS = {
-  bg: "var(--surface)",
-  fg: "var(--ink-800)",
-  line: "var(--ink-400)",
-  accent: "var(--ink-500)",
-  muted: "var(--ink-500)",
-  surface: "var(--diag-node-bg)",
-  border: "var(--ink-200)",
+const MERMAID_OPTIONS: RenderOptions = {
+  fontSize: 13,
   padding: 20,
-  nodeSpacing: 26,
-  layerSpacing: 42,
-  transparent: true,
-} as const;
+  responsive: false,
+  config: {
+    flowchart: {
+      nodeSpacing: 26,
+      rankSpacing: 42,
+    },
+  },
+};
 
 function parseCaptionMeta(meta: string | null | undefined): string | undefined {
   if (!meta) {
@@ -35,44 +33,22 @@ function parseCaptionMeta(meta: string | null | undefined): string | undefined {
   return value || undefined;
 }
 
-function sanitizeMermaidSvg(
-  rawSvg: string,
-  source: string,
-  figureNumber: number,
-  ariaLabel: string,
-): string {
+function renderMermaidFigureSvg(source: string, figureNumber: number, ariaLabel: string): string {
   const hash = crypto.createHash("sha256").update(source, "utf8").digest("hex").slice(0, 8);
-  const prefix = `mmd-${figureNumber}-${hash}-`;
+  const idPrefix = `mmd-${figureNumber}-${hash}`;
+  const { svg, width } = renderMermaid(source, { ...MERMAID_OPTIONS, idPrefix });
+  const mobileMinWidth = Math.min(Math.max(Math.round(width), 240), 640);
 
-  let svg = rawSvg
-    .replace(/@import\s+url\([^)]*\);?\s*/g, "")
-    .replace(/text\s*\{\s*font-family:[^}]+\}/g, "text { font-family: var(--font-sans); }")
-    .replaceAll('rx="0" ry="0"', 'rx="6" ry="6"');
+  let result = svg.replace(
+    /\bstyle="([^"]*)"/,
+    (_match, styles: string) => `style="${styles};--diagram-min-w:${mobileMinWidth}px"`,
+  );
 
-  const ids = new Set<string>();
-  for (const match of svg.matchAll(/\bid="([^"]+)"/g)) {
-    if (match[1]) {
-      ids.add(match[1]);
-    }
-  }
-  for (const id of ids) {
-    const scoped = `${prefix}${id}`;
-    svg = svg
-      .replaceAll(`id="${id}"`, `id="${scoped}"`)
-      .replaceAll(`url(#${id})`, `url(#${scoped})`)
-      .replaceAll(`href="#${id}"`, `href="#${scoped}"`);
+  if (!/^<svg\b[^>]*\baria-label(?:ledby)?=/.test(result)) {
+    result = result.replace(/^<svg\b/, `<svg aria-label="${escapeXml(ariaLabel)}"`);
   }
 
-  const viewBoxMatch = /\bviewBox="[^"]*\s+([\d.]+)\s+[\d.]+"/.exec(svg);
-  const intrinsicWidth = viewBoxMatch ? Math.round(Number(viewBoxMatch[1])) : 640;
-  const mobileMinWidth = Math.min(Math.max(intrinsicWidth, 240), 640);
-
-  return svg
-    .replace(/^<svg\b/, `<svg role="img" aria-label="${escapeXml(ariaLabel)}"`)
-    .replace(
-      /\bstyle="([^"]*)"/,
-      (_match, styles: string) => `style="${styles};--diagram-min-w:${mobileMinWidth}px"`,
-    );
+  return result;
 }
 
 function wrapFigureHtml(options: {
@@ -103,9 +79,8 @@ function transformChildren(parent: MdastNode, state: { count: number }): void {
       if (lang === "mermaid") {
         const source = (node.value ?? "").trim();
         const caption = parseCaptionMeta(node.meta);
-        const rawSvg = renderMermaidSVG(source, MERMAID_OPTIONS);
         state.count += 1;
-        const svg = sanitizeMermaidSvg(rawSvg, source, state.count, caption ?? "Diagram");
+        const svg = renderMermaidFigureSvg(source, state.count, caption ?? "Diagram");
         children[i] = {
           type: "html",
           value: wrapFigureHtml({
