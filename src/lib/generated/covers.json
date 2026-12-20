@@ -289,6 +289,16 @@
     "width": 1923,
     "height": 818
   },
+  "agent-sandbox-not-docker.png": {
+    "mobile": "/cover/agent-sandbox-not-docker-400.07941b9e.webp",
+    "desktop": "/cover/agent-sandbox-not-docker-800.07941b9e.webp",
+    "full": "/cover/agent-sandbox-not-docker.07941b9e.webp",
+    "mobileAvif": "/cover/agent-sandbox-not-docker-400.b8dba920.avif",
+    "desktopAvif": "/cover/agent-sandbox-not-docker-800.b8dba920.avif",
+    "fullAvif": "/cover/agent-sandbox-not-docker.b8dba920.avif",
+    "width": 1880,
+    "height": 800
+  },
   "agent-scale-git.png": {
     "mobile": "/cover/agent-scale-git-400.5dba02e7.webp",
     "desktop": "/cover/agent-scale-git-800.5dba02e7.webp",

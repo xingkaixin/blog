@@ -584,6 +584,17 @@
         "cbadebd8c300e60219e4ebd650c3dfca9fba5b0a2e5e288d95c6e201fbd8c6a0"
       ]
     },
+    "/posts/images/agent-sandbox-not-docker/agent-sandbox-not-docker-01.png": {
+      "fingerprint": "4ac26431a13761e871d7365d8ed9b64f703f1704701bd96570ad8843846f26a4",
+      "outputFingerprints": [
+        "1c0dfd37093121c91ceed66ebc34508b77b30a7276b503ea097480717bc7ee03",
+        "a6c653e1dea727a0d5ede7b112e88e537b24241373d096d0f4c105b09bf93858",
+        "412abb0201fd3774322a7680fbe90bb2f91a1c07a7424c078bdceefa9c602c40",
+        "24a8160a6bd7636e6c0f752baa53a4c8ea958cc39a21f2096e8bb8781755b0a6",
+        "665fae3c78747997ac26968275b4cf0e484f279a4bbee608b152c2a8703893fb",
+        "f5b687725719c1691931a4ec6b5d9742fc96b66ac00f577e5c32be2ad42a20ac"
+      ]
+    },
     "/posts/images/agent-scale-git/agent-scale-git-01.png": {
       "fingerprint": "afba4cce67455ef32228090a4a649c1fc0a80e2a46f6a65af04ba83d685ab0ba",
       "outputFingerprints": [
