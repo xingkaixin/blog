@@ -303,7 +303,11 @@ async function installAstroRouter(): Promise<() => void> {
     entrypoints: [fileURLToPath(new URL("./transitions/router.js", import.meta.resolve("astro")))],
     target: "browser",
     format: "iife",
-    define: { "import.meta.env.SSR": "false", "import.meta.env.DEV": "false" },
+    define: {
+      "import.meta.env.SSR": "false",
+      "import.meta.env.DEV": "false",
+      "import.meta.url": "window.location.href",
+    },
     plugins: [
       {
         name: "astro-test-adapter",
