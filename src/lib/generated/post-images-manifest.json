@@ -1035,6 +1035,17 @@
         "4f80b69488cf386ff3c561b8d044b343b1d774e2331035b3b074290031f16351"
       ]
     },
+    "/posts/images/ai-meeting-minutes-owner-check/ai-meeting-minutes-owner-check-01.png": {
+      "fingerprint": "6f02be7868c758840fa77846fe27e8dc6a8cc0d69676af3a1a552f0b108fad45",
+      "outputFingerprints": [
+        "9f875638b2d36c40cb5fd48a612a0f4b0298b92114d644aa3b1e8c0ff247e033",
+        "a1ae3a2c4e95c2254637513f6e02360bb574fc785f5f2ed4ee8992175a81d792",
+        "326e8208dffb7d84f08e6a12599b5f04d3b950f32194933ccb8063a604d18f98",
+        "5752100545ce77b5278f9dce017897d4fc86532621a055f95e267d41ceb0e317",
+        "13491bcd59c7fd3c543896beb96b2fe89e6c24d890681804e297375a5b7fad7d",
+        "c651bef9679b59394f79327e0a31e869293bfef3448dde117b296c69acbf6035"
+      ]
+    },
     "/posts/images/ai-memory-systems-from-log-retrieval-to-knowledge-evolution/hybrid-memory-storage.png": {
       "fingerprint": "08c8cd4a84e2e229bb1515a3b8fb132709a08981591a57b74499407f8ca0a6f0",
       "outputFingerprints": [
