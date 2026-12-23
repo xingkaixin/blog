@@ -11,6 +11,8 @@ type Props = {
 
 const { items, locale = localeFromPath(Astro.url.pathname) } = Astro.props;
 const t = postsMessages[locale].toc;
+const desktopLinkClass =
+  "toc-link block rounded-[6px] px-2.5 py-[7px] text-[13px] font-medium leading-5 text-ink-500 transition-[color,background-color] duration-(--duration-quick) hover:bg-ink-50 hover:text-ink-800";
 ---
 
 <div
@@ -18,7 +20,7 @@ const t = postsMessages[locale].toc;
   class="hidden border-l border-line px-5 py-4 lg:block lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto"
 >
   <div data-toc-highlights hidden class="mb-4 border-b border-line pb-3">
-    <p class="mb-1.5 font-mono text-[10px] uppercase tracking-[0.08em] tabular-nums text-ink-400">
+    <p class="mb-1.5 font-mono text-[11px] tracking-[0.02em] tabular-nums text-ink-500">
       {t.highlights} ·{" "}
       <span class="inline-block min-w-[2ch] text-right" data-toc-highlight-count>
         0
@@ -26,18 +28,18 @@ const t = postsMessages[locale].toc;
     </p>
     <ul data-toc-highlight-list class="space-y-1"></ul>
   </div>
-  <nav hidden={!items.length} data-toc-track class="relative space-y-0.5 pl-4">
+  <nav
+    hidden={!items.length}
+    data-toc-track
+    aria-label={t.sheetTitle}
+    class="relative space-y-0.5 pl-4"
+  >
     <span
       data-toc-dot
       aria-hidden="true"
       class="pointer-events-none absolute left-0 top-0 size-1.5 rounded-full bg-accent opacity-0"
     />
-    <a
-      data-astro-reload
-      data-toc-link="main-content"
-      href="#main-content"
-      class="toc-link block rounded-[6px] px-2.5 py-1.5 text-[13px] leading-5 text-ink-500 hover:bg-ink-50"
-    >
+    <a data-astro-reload data-toc-link="main-content" href="#main-content" class={desktopLinkClass}>
       {t.start}
     </a>
     {items.map((item) => (
@@ -46,10 +48,7 @@ const t = postsMessages[locale].toc;
         data-toc-link={item.id}
         data-toc-depth={String(item.depth)}
         href={`#${item.id}`}
-        class:list={[
-          "toc-link block rounded-[6px] px-2.5 py-1.5 text-[13px] leading-5 text-ink-500 transition-[color,background-color] duration-(--duration-quick) hover:bg-ink-50 hover:text-ink-800",
-          item.depth === 3 && "ml-3",
-        ]}
+        class:list={[desktopLinkClass, item.depth === 3 && "ml-3"]}
       >
         {item.text}
       </a>
@@ -58,7 +57,7 @@ const t = postsMessages[locale].toc;
 </div>
 <PostSheet id="post-contents" title={t.sheetTitle} closeLabel={t.closeSheet}>
   <div data-toc-highlights hidden class="mb-3 border-b border-line pb-3">
-    <p class="mb-1.5 font-mono text-[10px] uppercase tracking-[0.08em] tabular-nums text-ink-400">
+    <p class="mb-1.5 font-mono text-[11px] tracking-[0.02em] tabular-nums text-ink-500">
       {t.highlights} ·{" "}
       <span class="inline-block min-w-[2ch] text-right" data-toc-highlight-count>
         0
@@ -66,7 +65,7 @@ const t = postsMessages[locale].toc;
     </p>
     <ul data-toc-highlight-list class="space-y-1"></ul>
   </div>
-  <nav hidden={!items.length} data-toc-sheet-list>
+  <nav hidden={!items.length} data-toc-sheet-list aria-label={t.sheetTitle}>
     <a data-astro-reload data-toc-link="main-content" href="#main-content" class="toc-link">
       {t.start}
     </a>

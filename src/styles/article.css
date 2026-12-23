@@ -810,7 +810,11 @@ html:has([data-has-foot-bar="reader"]) {
 
 .toc-link[aria-current="location"] {
   color: var(--accent);
-  font-weight: 600;
+}
+
+.toc-link:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  outline-offset: -1px;
 }
 
 [data-toc-sheet-list] .toc-link {

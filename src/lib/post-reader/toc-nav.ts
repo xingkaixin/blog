@@ -327,7 +327,7 @@ function replaceTocNavItems(items: readonly TocItem[]) {
       nodes.push(
         buildTocAnchor(
           item,
-          "toc-link block rounded-[6px] px-2.5 py-1.5 text-[13px] leading-5 text-ink-500 transition-[color,background-color] duration-(--duration-quick) hover:bg-ink-50 hover:text-ink-800",
+          "toc-link block rounded-[6px] px-2.5 py-[7px] text-[13px] font-medium leading-5 text-ink-500 transition-[color,background-color] duration-(--duration-quick) hover:bg-ink-50 hover:text-ink-800",
         ),
       );
     }
