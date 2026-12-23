@@ -7,6 +7,7 @@ import { Icon } from "@/components/ui/icon";
 import { useKeyboardInset } from "@/hooks/use-keyboard-inset";
 import { localeFromLang } from "@/lib/i18n";
 import { chromeMessages } from "@/lib/messages/chrome";
+import { attachOverlayScrollbar } from "@/lib/overlay-scrollbar";
 import { attachScrollFade } from "@/lib/scroll-fade";
 import { highlightSearchText, loadSearchIndex, type SearchIndexItem } from "@/lib/search";
 import { buildSearchPalette, type SearchPaletteItem } from "@/lib/search-palette";
@@ -202,11 +203,29 @@ export function SearchPanel(props: SearchPanelProps) {
   );
 
   const items = createMemo(() => groups().flatMap((group) => group.items));
+  let resultsHostRef: HTMLDivElement | null = null;
   let resultsRef: HTMLDivElement | null = null;
   let shouldScrollActiveRef = false;
   const itemIndexById = createMemo(() => new Map(items().map((item, index) => [item.id, index])));
   const currentIndex = createMemo(() => (activeIndex() < items().length ? activeIndex() : 0));
   const activeItem = createMemo(() => items()[currentIndex()]);
+
+  createEffect(
+    () => [props.open && popupMounted()] as const,
+    ([open]) => {
+      const list = resultsRef;
+      const host = resultsHostRef;
+      if (!open || !list || !host) {
+        return undefined;
+      }
+      const scrollbar = attachOverlayScrollbar(list, {
+        host,
+        maxThumbRatio: 0.4,
+        lane: true,
+      });
+      return () => scrollbar.destroy();
+    },
+  );
 
   createEffect(
     () => [items(), props.open && popupMounted()] as const,
@@ -436,146 +455,153 @@ export function SearchPanel(props: SearchPanelProps) {
 
         <div
           ref={(el) => {
-            resultsRef = el;
+            resultsHostRef = el;
           }}
-          id="command-palette-results"
-          role="listbox"
-          aria-label={t.search.resultsLabel}
-          data-scroll-fade-y
-          data-scroll-fade-managed
-          class="min-h-0 scroll-py-9 overflow-y-auto max-sm:flex-1 [scrollbar-width:none] sm:max-h-[430px] [&::-webkit-scrollbar]:hidden"
+          class="relative flex min-h-0 flex-col max-sm:flex-1"
         >
-          {groups().length > 0 ? (
-            <div class="min-h-64 py-1.5">
-              {groups().map((group) => (
-                <section aria-label={group.label}>
-                  <p class="px-4 pb-1 pt-2.5 font-mono text-[10px] uppercase tracking-[0.2em] text-ink-400 max-sm:text-[11px] max-sm:text-ink-500">
-                    {group.label}
-                  </p>
-                  {group.items.map((item) => {
-                    const itemIndex = itemIndexById().get(item.id) ?? 0;
-                    const selected = () => itemIndex === currentIndex();
-                    const selectOnPointerMove = (
-                      event: PointerEvent & { currentTarget: HTMLElement },
-                    ) => {
-                      if (event.pointerType === "mouse") {
-                        shouldScrollActiveRef = false;
-                        setActiveIndex(itemIndex);
-                      }
-                    };
-                    const itemClassName = () =>
-                      cn(
-                        "grid min-h-10 w-full grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-2.5 gap-y-[5px] px-4 py-3 text-left transition-colors sm:flex sm:items-center sm:py-2",
-                        selected()
-                          ? "bg-ink-50 text-ink-800 shadow-[inset_2px_0_0_var(--accent)]"
-                          : "text-ink-700 hover:bg-ink-50",
-                      );
-                    const snippet = item.kind === "link" ? item.snippet : undefined;
-                    const content = (
-                      <>
-                        <span class="hidden w-4 shrink-0 self-start pt-0.5 font-mono text-[11px] text-ink-300 sm:block">
-                          {item.glyph}
-                        </span>
-                        <span class="contents min-w-0 flex-1 sm:block">
-                          <span
-                            data-overflow-tooltip
-                            data-overflow-tooltip-text={item.title}
-                            class="row-fade-text col-span-2 text-sm max-sm:text-[15px] max-sm:leading-[22px] max-sm:font-medium max-sm:text-pretty max-sm:whitespace-normal max-sm:wrap-anywhere"
-                          >
-                            <HighlightedText text={item.title} query={query()} />
+          <div
+            ref={(el) => {
+              resultsRef = el;
+            }}
+            id="command-palette-results"
+            role="listbox"
+            aria-label={t.search.resultsLabel}
+            data-scroll-fade-y
+            data-scroll-fade-managed
+            class="min-h-0 flex-1 scroll-py-9 overflow-y-auto sm:max-h-[430px]"
+          >
+            {groups().length > 0 ? (
+              <div class="min-h-64 py-1.5 sm:pr-4">
+                {groups().map((group) => (
+                  <section aria-label={group.label} class="flex flex-col">
+                    <p class="px-4 pb-1 pt-2.5 font-mono text-[10px] uppercase tracking-[0.2em] text-ink-400 max-sm:text-[11px] max-sm:text-ink-500">
+                      {group.label}
+                    </p>
+                    {group.items.map((item) => {
+                      const itemIndex = itemIndexById().get(item.id) ?? 0;
+                      const selected = () => itemIndex === currentIndex();
+                      const selectOnPointerMove = (
+                        event: PointerEvent & { currentTarget: HTMLElement },
+                      ) => {
+                        if (event.pointerType === "mouse") {
+                          shouldScrollActiveRef = false;
+                          setActiveIndex(itemIndex);
+                        }
+                      };
+                      const itemClassName = () =>
+                        cn(
+                          "grid min-h-10 w-full grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-2.5 gap-y-[5px] px-4 py-3 text-left transition-colors sm:ml-2 sm:flex sm:w-auto sm:items-center sm:rounded-[8px] sm:px-3 sm:py-2",
+                          selected()
+                            ? "bg-ink-50 text-ink-800 shadow-[inset_2px_0_0_var(--accent)]"
+                            : "text-ink-700 hover:bg-ink-50",
+                        );
+                      const snippet = item.kind === "link" ? item.snippet : undefined;
+                      const content = (
+                        <>
+                          <span class="hidden w-4 shrink-0 self-start pt-0.5 font-mono text-[11px] text-ink-300 sm:block">
+                            {item.glyph}
                           </span>
-                          {snippet && (
+                          <span class="contents min-w-0 flex-1 sm:block">
                             <span
                               data-overflow-tooltip
-                              data-overflow-tooltip-text={snippet}
-                              class="row-fade-text col-start-2 row-start-2 text-xs text-ink-500 sm:mt-0.5 sm:text-ink-400"
+                              data-overflow-tooltip-text={item.title}
+                              class="row-fade-text col-span-2 text-sm max-sm:text-[15px] max-sm:leading-[22px] max-sm:font-medium max-sm:text-pretty max-sm:whitespace-normal max-sm:wrap-anywhere"
                             >
-                              <HighlightedText text={snippet} query={query()} />
+                              <HighlightedText text={item.title} query={query()} />
                             </span>
-                          )}
-                        </span>
-                        <span
-                          class={cn(
-                            "col-start-1 row-start-2 shrink-0 font-mono text-[11px] text-ink-500 empty:hidden sm:self-start sm:pt-0.5 sm:text-[10px] sm:text-ink-400",
-                            item.kind === "theme" && "pointer-coarse:hidden",
-                          )}
+                            {snippet && (
+                              <span
+                                data-overflow-tooltip
+                                data-overflow-tooltip-text={snippet}
+                                class="row-fade-text col-start-2 row-start-2 text-xs text-ink-500 sm:mt-0.5 sm:text-ink-400"
+                              >
+                                <HighlightedText text={snippet} query={query()} />
+                              </span>
+                            )}
+                          </span>
+                          <span
+                            class={cn(
+                              "col-start-1 row-start-2 shrink-0 font-mono text-[11px] text-ink-500 empty:hidden sm:self-start sm:pt-0.5 sm:text-[10px] sm:text-ink-400",
+                              item.kind === "theme" && "pointer-coarse:hidden",
+                            )}
+                          >
+                            {item.hint}
+                          </span>
+                        </>
+                      );
+
+                      return item.kind === "link" ? (
+                        <a
+                          id={item.id}
+
+                          href={item.href}
+                          data-astro-reload={item.reload ? "" : undefined}
+                          role="option"
+                          aria-selected={selected() ? "true" : "false"}
+                          class={itemClassName()}
+                          onPointerMove={selectOnPointerMove}
+                          onFocus={() => setActiveIndex(itemIndex)}
+                          onClick={() => {
+                            suppressCloseSoundRef = true;
+                            playSound("search-confirm");
+                            closeImmediately();
+                          }}
                         >
-                          {item.hint}
-                        </span>
-                      </>
-                    );
+                          {content}
+                        </a>
+                      ) : (
+                        <button
+                          id={item.id}
 
-                    return item.kind === "link" ? (
-                      <a
-                        id={item.id}
-
-                        href={item.href}
-                        data-astro-reload={item.reload ? "" : undefined}
-                        role="option"
-                        aria-selected={selected() ? "true" : "false"}
-                        class={itemClassName()}
-                        onPointerMove={selectOnPointerMove}
-                        onFocus={() => setActiveIndex(itemIndex)}
-                        onClick={() => {
-                          suppressCloseSoundRef = true;
-                          playSound("search-confirm");
-                          closeImmediately();
-                        }}
-                      >
-                        {content}
-                      </a>
-                    ) : (
-                      <button
-                        id={item.id}
-
-                        type="button"
-                        role="option"
-                        aria-selected={selected() ? "true" : "false"}
-                        class={itemClassName()}
-                        onPointerMove={selectOnPointerMove}
-                        onFocus={() => setActiveIndex(itemIndex)}
-                        onClick={(event) => activate(item, event.detail > 0)}
-                      >
-                        {content}
-                      </button>
-                    );
-                  })}
-                </section>
-              ))}
-              {status() === "failed" && (
-                <div
-                  role="alert"
-                  class="mx-4 my-2 flex items-center justify-between gap-3 rounded-[6px] border border-line bg-ink-50 px-3 py-2"
-                >
-                  <span class="text-xs text-ink-500">{t.search.postsFailed}</span>
-                  <Button variant="ghost" onClick={() => setStatus("idle")}>
-                    {t.retry}
-                  </Button>
-                </div>
-              )}
-            </div>
-          ) : status() === "loading" ? (
-            <PaletteLoading label={t.search.loading} />
-          ) : status() === "failed" ? (
-            <div
-              role="alert"
-              class="flex min-h-64 flex-col items-center justify-center px-6 text-center"
-            >
-              <p class="text-base text-ink-800">{t.search.indexFailed}</p>
-              <p class="mt-2 text-sm text-ink-500">{t.search.indexFailedHint}</p>
-              <Button variant="secondary" class="mt-4" onClick={() => setStatus("idle")}>
-                {t.search.reload}
-              </Button>
-            </div>
-          ) : status() === "loaded" ? (
-            <div class="flex min-h-64 flex-col items-center justify-center px-6 py-6 text-center">
-              <EmptyMapIllustration
-                label={locale === "en" ? "Replay empty map animation" : "重播折纸地图图钉动效"}
-              />
-              <p class="text-base text-ink-800">{t.search.noResults}</p>
-              <p class="mt-2 text-sm text-ink-500">{t.search.noResultsHint}</p>
-            </div>
-          ) : null}
+                          type="button"
+                          role="option"
+                          aria-selected={selected() ? "true" : "false"}
+                          class={itemClassName()}
+                          onPointerMove={selectOnPointerMove}
+                          onFocus={() => setActiveIndex(itemIndex)}
+                          onClick={(event) => activate(item, event.detail > 0)}
+                        >
+                          {content}
+                        </button>
+                      );
+                    })}
+                  </section>
+                ))}
+                {status() === "failed" && (
+                  <div
+                    role="alert"
+                    class="mx-4 my-2 flex items-center justify-between gap-3 rounded-[6px] border border-line bg-ink-50 px-3 py-2"
+                  >
+                    <span class="text-xs text-ink-500">{t.search.postsFailed}</span>
+                    <Button variant="ghost" onClick={() => setStatus("idle")}>
+                      {t.retry}
+                    </Button>
+                  </div>
+                )}
+              </div>
+            ) : status() === "loading" ? (
+              <PaletteLoading label={t.search.loading} />
+            ) : status() === "failed" ? (
+              <div
+                role="alert"
+                class="flex min-h-64 flex-col items-center justify-center px-6 text-center"
+              >
+                <p class="text-base text-ink-800">{t.search.indexFailed}</p>
+                <p class="mt-2 text-sm text-ink-500">{t.search.indexFailedHint}</p>
+                <Button variant="secondary" class="mt-4" onClick={() => setStatus("idle")}>
+                  {t.search.reload}
+                </Button>
+              </div>
+            ) : status() === "loaded" ? (
+              <div class="flex min-h-64 flex-col items-center justify-center px-6 py-6 text-center">
+                <EmptyMapIllustration
+                  label={locale === "en" ? "Replay empty map animation" : "重播折纸地图图钉动效"}
+                />
+                <p class="text-base text-ink-800">{t.search.noResults}</p>
+                <p class="mt-2 text-sm text-ink-500">{t.search.noResultsHint}</p>
+              </div>
+            ) : null}
+          </div>
         </div>
 
         <div class="hidden h-10 shrink-0 items-center gap-5 border-t border-line bg-ink-50 px-4 font-mono text-[10px] text-ink-400 sm:pointer-fine:flex">

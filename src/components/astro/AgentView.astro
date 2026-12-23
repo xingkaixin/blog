@@ -101,7 +101,9 @@ const curlSplit = splitMiddleText(curlCommand, "curl");
         <path data-agent-progress-path d="M 0 12 L 0 12" />
       </svg>
     </div>
-    <pre class="agent-body" data-agent-body tabindex="0">{t.loading}</pre>
+    <div class="agent-body-host" data-agent-body-host>
+      <pre class="agent-body" data-agent-body tabindex="0">{t.loading}</pre>
+    </div>
     <div class="agent-foot">
       <span data-agent-meta>text/markdown</span>
       <div class="agent-foot-actions">
@@ -299,7 +301,14 @@ const curlSplit = splitMiddleText(curlCommand, "curl");
     }
   }
 
+  .agent-body-host {
+    position: relative;
+    min-height: 0;
+    overflow: hidden;
+  }
+
   .agent-body {
+    height: 100%;
     margin: 0;
     overflow-y: auto;
     overscroll-behavior: contain;

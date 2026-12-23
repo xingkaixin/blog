@@ -7,6 +7,7 @@ import {
 } from "@/lib/article-highlights";
 import { localeFromLang } from "@/lib/i18n";
 import { postsMessages } from "@/lib/messages/posts";
+import { attachOverlayScrollbar, type OverlayScrollbarHandle } from "@/lib/overlay-scrollbar";
 import type { PostContentChangedDetail } from "@/lib/post-original-switch";
 import type { TocItem } from "@/lib/post-toc";
 import { POST_CONTENT_CHANGED_EVENT } from "@/lib/site-events";
@@ -88,6 +89,7 @@ function renderHighlightBookmarks() {
     );
   }
   updateTocScrollMask();
+  tocScrollbar?.sync(true);
 }
 
 function updateTocScrollMask() {
@@ -121,12 +123,14 @@ function keepActiveLinkVisible(container: HTMLElement, link: HTMLElement) {
     behavior: "auto",
   });
   updateTocScrollMask();
+  tocScrollbar?.sync(true);
 }
 
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 let dotAnimation: Animation | undefined;
 let resizeObserver: ResizeObserver | undefined;
 let tocScrollController: AbortController | undefined;
+let tocScrollbar: OverlayScrollbarHandle | undefined;
 let navigationTimer = 0;
 
 function moveDot(link: HTMLElement, animate = true) {
@@ -256,15 +260,19 @@ function initialize() {
   navigationTimer = 0;
   dotAnimation?.cancel();
   resizeObserver?.disconnect();
+  tocScrollbar?.destroy();
+  tocScrollbar = undefined;
   tocScrollController?.abort();
   tocScrollController = new AbortController();
   const { signal } = tocScrollController;
   const track = document.querySelector("[data-toc-track]");
   const scrollContainer = document.querySelector<HTMLElement>("[data-toc-scroll]");
+  const scrollHost = document.querySelector<HTMLElement>("[data-toc-scroll-host]");
   if (track || scrollContainer) {
     resizeObserver = new ResizeObserver(() => {
       alignDot();
       updateTocScrollMask();
+      tocScrollbar?.sync(true);
     });
     if (track) {
       resizeObserver.observe(track);
@@ -277,6 +285,10 @@ function initialize() {
     scrollContainer.addEventListener("scroll", updateTocScrollMask, {
       passive: true,
       signal,
+    });
+    tocScrollbar = attachOverlayScrollbar(scrollContainer, {
+      host: scrollHost ?? scrollContainer.parentElement,
+      maxThumbRatio: 0.4,
     });
   }
   previousActiveId = null;
@@ -370,6 +382,8 @@ document.addEventListener("astro:before-swap", () => {
   navigationTimer = 0;
   dotAnimation?.cancel();
   resizeObserver?.disconnect();
+  tocScrollbar?.destroy();
+  tocScrollbar = undefined;
   tocScrollController?.abort();
   tocScrollController = undefined;
 });

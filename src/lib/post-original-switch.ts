@@ -34,6 +34,19 @@ const originalCache = new Map<string, Promise<PostContentSnapshot>>();
 export function stripEnhancedProse(prose: HTMLElement): string {
   const clone = prose.cloneNode(true) as HTMLElement;
 
+  for (const bar of clone.querySelectorAll(".osb-sticky-zone")) {
+    bar.remove();
+  }
+  for (const scrollable of clone.querySelectorAll<HTMLElement>("[data-overlay-scroll-x]")) {
+    scrollable.removeAttribute("data-overlay-scroll-x");
+  }
+  for (const tableShell of clone.querySelectorAll<HTMLElement>(".table-scroll-shell")) {
+    const table = tableShell.querySelector(":scope > table");
+    if (table) {
+      tableShell.replaceWith(table);
+    }
+  }
+
   for (const shell of clone.querySelectorAll<HTMLElement>(".code-block-shell")) {
     if (shell.dataset.codeShell === "static") {
       for (const btn of shell.querySelectorAll(".code-block-copy")) {

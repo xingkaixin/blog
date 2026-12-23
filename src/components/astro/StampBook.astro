@@ -27,51 +27,55 @@ const t = chromeMessages[locale].stamps;
   </div>
 
   <dialog class="stamp-dialog" aria-labelledby="stamp-book-title" data-stamp-dialog>
-    <div class="stamp-sheet">
-      <header class="stamp-head">
-        <h2 id="stamp-book-title">{t.title}</h2>
-        <span class="stamp-count">
-          <span data-stamp-count>0</span> / {stamps.length}
-        </span>
-        <button type="button" class="stamp-close" aria-label={t.close} data-stamp-close>
-          <svg
-            aria-hidden="true"
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.6"
-            stroke-linecap="round"
-          >
-            <path d="M6 6l12 12M18 6L6 18" />
-          </svg>
-        </button>
-      </header>
-      <div class="stamp-hero">
-        <StampPassport locale={locale} />
-        <p class="stamp-hero-copy">
-          {locale === "en"
-            ? "Explore hidden corners of the site to collect vermilion stamps."
-            : "在站里逛到不同角落时，会自动盖下一枚朱印。"}
-        </p>
+    <div class="stamp-scroll-host" data-stamp-scroll-host>
+      <div class="stamp-scroll" data-stamp-scroll>
+        <div class="stamp-sheet">
+          <header class="stamp-head">
+            <h2 id="stamp-book-title">{t.title}</h2>
+            <span class="stamp-count">
+              <span data-stamp-count>0</span> / {stamps.length}
+            </span>
+            <button type="button" class="stamp-close" aria-label={t.close} data-stamp-close>
+              <svg
+                aria-hidden="true"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+              >
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg>
+            </button>
+          </header>
+          <div class="stamp-hero">
+            <StampPassport locale={locale} />
+            <p class="stamp-hero-copy">
+              {locale === "en"
+                ? "Explore hidden corners of the site to collect vermilion stamps."
+                : "在站里逛到不同角落时，会自动盖下一枚朱印。"}
+            </p>
+          </div>
+          <ul class="stamp-grid">
+            {stamps.map((stamp, index) => (
+              <li data-stamp={stamp.id} style={`--stamp-delay: ${30 + Math.min(index, 7) * 24}ms`}>
+                <span
+                  class="stamp-seal"
+                  style={`--tilt: ${[-7, 4, -3, 6, -5, 3, -4, 7, -2, 5][index] ?? 0}deg`}
+                >
+                  <span lang="zh-CN">{stamp.seal}</span>
+                </span>
+                <span class="stamp-hint" data-stamp-hint={t.hints[stamp.id]}>
+                  {t.hints[stamp.id]}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p class="stamp-note">{t.note}</p>
+        </div>
       </div>
-      <ul class="stamp-grid">
-        {stamps.map((stamp, index) => (
-          <li data-stamp={stamp.id} style={`--stamp-delay: ${30 + Math.min(index, 7) * 24}ms`}>
-            <span
-              class="stamp-seal"
-              style={`--tilt: ${[-7, 4, -3, 6, -5, 3, -4, 7, -2, 5][index] ?? 0}deg`}
-            >
-              <span lang="zh-CN">{stamp.seal}</span>
-            </span>
-            <span class="stamp-hint" data-stamp-hint={t.hints[stamp.id]}>
-              {t.hints[stamp.id]}
-            </span>
-          </li>
-        ))}
-      </ul>
-      <p class="stamp-note">{t.note}</p>
     </div>
   </dialog>
 </stamp-book>
@@ -228,7 +232,7 @@ const t = chromeMessages[locale].stamps;
     background: var(--surface);
     box-shadow: var(--shadow-card);
     color: var(--ink-800);
-    overflow-y: auto;
+    overflow: hidden;
     opacity: 1;
     scale: 1;
     translate: 0 0;
@@ -238,6 +242,27 @@ const t = chromeMessages[locale].stamps;
       translate 320ms var(--ease-spring-panel),
       display 320ms allow-discrete,
       overlay 320ms allow-discrete;
+  }
+
+  .stamp-dialog[open] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .stamp-scroll-host {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .stamp-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
 
   .stamp-dialog[data-closing] {
