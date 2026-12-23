@@ -309,6 +309,7 @@ export function PhotoTimeline(props: PhotoTimelineProps) {
         <PhotoTimeRail
           periods={props.model.visiblePeriods}
           activeMonth={props.activeMonth}
+          albumId={props.model.selectedAlbumId}
           onSelect={props.onJumpMonth}
         />
       )}
