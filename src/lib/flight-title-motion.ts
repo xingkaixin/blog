@@ -1,4 +1,5 @@
 const variants = ["toss", "flip", "wave"] as const;
+export type FlightTitleVariant = (typeof variants)[number];
 const storageKey = "flight-title-motion";
 let previous: string | null = null;
 
@@ -56,6 +57,14 @@ export function bindFlightTitle(
   function play(manual: boolean) {
     stop();
     const variant = pickMotion();
+    if (manual) {
+      title.dispatchEvent(
+        new CustomEvent<{ variant: FlightTitleVariant }>("flight:title-motion", {
+          bubbles: true,
+          detail: { variant },
+        }),
+      );
+    }
 
     function move(node: Element, poses: Pose[]) {
       const frames = poses.map(

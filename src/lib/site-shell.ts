@@ -6,6 +6,7 @@ import {
 } from "@/lib/article-footer-trigger";
 import { dayPartAt, nextDayPartDelayMs } from "@/lib/day-part";
 import type { FooterScene } from "@/lib/footer-scene";
+import type { HeroWinterSnowHandle } from "@/lib/hero-winter-snow";
 import { refreshHolidayLogo, refreshSiteBrandDayPart } from "@/lib/holiday-logo-browser";
 import { holidayDateAt } from "@/lib/holiday-logo-lookup";
 import { LOCALE_COOKIE } from "@/lib/i18n";
@@ -16,6 +17,7 @@ import { attachOverlayScrollbar, type OverlayScrollbarHandle } from "@/lib/overl
 import { installPostTransitions } from "@/lib/post-transition";
 import { mountScrollFades } from "@/lib/scroll-fade";
 import { openSearch } from "@/lib/search-launcher";
+import { seasonAt } from "@/lib/season";
 import { acquireShellRecede, releaseShellRecede } from "@/lib/shell-recede";
 import {
   SOUND_CHANGED_EVENT,
@@ -648,6 +650,8 @@ function installScreensaver() {
   let timer = 0;
   let root: HTMLElement | null = null;
   let pond: PondHandle | null = null;
+  let heroSnow: HeroWinterSnowHandle | null = null;
+  let heroSnowHost: HTMLElement | null = null;
   let generation = 0;
 
   function isBusy(): boolean {
@@ -660,16 +664,59 @@ function installScreensaver() {
     );
   }
 
+  function findWinterHero(): HTMLElement | null {
+    if (seasonAt(new Date()) !== "winter") {
+      return null;
+    }
+    if (window.scrollY >= window.innerHeight * 0.25) {
+      return null;
+    }
+    return document.querySelector<HTMLElement>("[data-flight-home]");
+  }
+
+  function destroyHeroSnow() {
+    heroSnow?.destroy();
+    heroSnow = null;
+    heroSnowHost = null;
+  }
+
   function arm() {
     clearTimeout(timer);
-    if (!root && document.visibilityState === "visible") {
+    if (!root && !heroSnow?.isSnowing() && document.visibilityState === "visible") {
       timer = window.setTimeout(() => void show(), SCREENSAVER_IDLE_MS);
     }
   }
 
   async function show() {
+    if (isBusy()) {
+      arm();
+      return;
+    }
+
+    const winterHero = findWinterHero();
+    if (winterHero) {
+      const mine = ++generation;
+      if (heroSnow && heroSnowHost === winterHero) {
+        heroSnow.startSnowing();
+        return;
+      }
+      destroyHeroSnow();
+      const { mountHeroWinterSnow } = await import("@/lib/hero-winter-snow");
+      if (mine !== generation || !winterHero.isConnected || isBusy() || !findWinterHero()) {
+        arm();
+        return;
+      }
+      const mounted = mountHeroWinterSnow(winterHero);
+      if (mounted) {
+        heroSnow = mounted;
+        heroSnowHost = winterHero;
+        heroSnow.startSnowing();
+        return;
+      }
+    }
+
     const template = document.querySelector<HTMLTemplateElement>("template[data-screensaver]");
-    if (!template || isBusy()) {
+    if (!template) {
       arm();
       return;
     }
@@ -720,6 +767,9 @@ function installScreensaver() {
 
   function wake() {
     hide();
+    if (heroSnow?.isSnowing()) {
+      heroSnow.stopSnowing();
+    }
     arm();
   }
 
@@ -744,6 +794,11 @@ function installScreensaver() {
   window.addEventListener("scroll", wake, { passive: true });
   window.addEventListener("keydown", onKeyDown, { capture: true });
   document.addEventListener("visibilitychange", arm);
+  document.addEventListener("astro:before-swap", () => {
+    hide();
+    destroyHeroSnow();
+  });
+  document.addEventListener("astro:page-load", arm);
   arm();
 }
 
