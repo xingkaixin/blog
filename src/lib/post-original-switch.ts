@@ -1,6 +1,7 @@
 import { HIGHLIGHT_ATTR } from "@/lib/article-highlights";
 import { htmlLang, localeFromLang, ORIGINAL_CONTENT_PARAM, type Locale } from "@/lib/i18n";
 import { postsMessages } from "@/lib/messages/posts";
+import { createBlurMorph } from "@/lib/number-transition";
 import type { TocItem } from "@/lib/post-toc";
 import { POST_CONTENT_CHANGED_EVENT } from "@/lib/site-events";
 
@@ -259,6 +260,8 @@ export function attachPostOriginalSwitch(
 
   const controller = new AbortController();
   const { signal } = controller;
+  const wordCountMorph = wordCountEl ? createBlurMorph(wordCountEl) : null;
+  const minutesMorph = minutesEl ? createBlurMorph(minutesEl) : null;
   let activeLang: Locale = "en";
   let transitionToken = 0;
   let activeAnimations: Animation[] = [];
@@ -306,11 +309,11 @@ export function attachPostOriginalSwitch(
     titleEl.lang = contentLangAttr;
     summaryEl.textContent = snapshot.summary;
     summaryEl.lang = contentLangAttr;
-    if (wordCountEl) {
-      wordCountEl.textContent = snapshot.wordCountText;
+    if (wordCountMorph) {
+      wordCountMorph.update(snapshot.wordCountText);
     }
-    if (minutesEl) {
-      minutesEl.textContent = snapshot.readingMinutesText;
+    if (minutesMorph) {
+      minutesMorph.update(snapshot.readingMinutesText);
     }
 
     const breadcrumbCurrent = doc.querySelector<HTMLElement>("[data-breadcrumb-current]");
@@ -515,6 +518,8 @@ export function attachPostOriginalSwitch(
   return () => {
     transitionToken += 1;
     cancelAnimations();
+    wordCountMorph?.destroy();
+    minutesMorph?.destroy();
     controller.abort();
   };
 }

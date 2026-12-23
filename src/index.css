@@ -1499,9 +1499,121 @@ html[data-darkroom-transition]::view-transition-new(root) {
     top: -4px;
   }
 
+  .num-odo {
+    display: inline-flex;
+    align-items: center;
+    line-height: 1.25;
+    font-variant-numeric: proportional-nums;
+  }
+
+  .num-odo-slot {
+    display: inline-flex;
+    align-items: flex-start;
+    justify-content: center;
+    height: 1.25em;
+    overflow: clip;
+    position: relative;
+    transition:
+      width 380ms var(--ease-smooth-out),
+      opacity 240ms var(--ease-smooth-out);
+  }
+
+  .num-odo-slot.is-digit {
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      transparent 0%,
+      #000 18%,
+      #000 82%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
+  }
+
+  .num-odo-reel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+    user-select: none;
+    will-change: transform;
+  }
+
+  .num-odo-reel span {
+    display: block;
+    flex-shrink: 0;
+    height: 1.25em;
+    line-height: 1.25em;
+    text-align: center;
+  }
+
+  .num-odo-sep {
+    display: inline-flex;
+    align-items: center;
+    height: 1.25em;
+    line-height: 1.25em;
+    user-select: none;
+  }
+
+  .num-slide {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    position: relative;
+    overflow: clip;
+    white-space: nowrap;
+    transition: width 260ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .num-slide-active {
+    display: inline-block;
+    white-space: nowrap;
+    will-change: transform, opacity, filter;
+  }
+
+  .num-slide-ghost {
+    position: absolute;
+    inset: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    white-space: nowrap;
+    pointer-events: none;
+    user-select: none;
+    will-change: transform, opacity, filter;
+  }
+
+  .num-slide-ghost::before,
+  .num-morph-ghost::before {
+    content: attr(data-ghost);
+  }
+
+  .num-morph {
+    display: inline-grid;
+    align-items: center;
+    position: relative;
+    vertical-align: baseline;
+    white-space: nowrap;
+    transition: width 360ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .num-morph-active,
+  .num-morph-ghost {
+    grid-area: 1 / 1;
+    white-space: nowrap;
+    will-change: opacity, filter, transform;
+  }
+
+  .num-morph-ghost {
+    pointer-events: none;
+    user-select: none;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .scroll-fade-arrow,
-    .overflow-tooltip {
+    .overflow-tooltip,
+    .num-odo-slot,
+    .num-slide,
+    .num-morph {
       transition: none;
     }
   }

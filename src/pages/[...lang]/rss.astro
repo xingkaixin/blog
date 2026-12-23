@@ -243,14 +243,16 @@ const meta = {
   .fr-tuner {
     display: flex;
     position: absolute;
-    right: 7%;
+    right: 6.5%;
     top: 16%;
-    width: 39%;
+    width: 40.5%;
     height: 27%;
     border-radius: 7px;
     background: #173047;
     align-items: center;
-    justify-content: space-around;
+    justify-content: center;
+    gap: 0.35em;
+    padding: 0 0.28em;
     color: #fff7c9;
     border: 3px solid #412921;
     box-shadow: 0 3px #e58e31;
@@ -260,11 +262,11 @@ const meta = {
     font: 500 0.74em var(--font-sans);
     font-style: normal;
     color: #ffdf54;
+    flex-shrink: 0;
   }
 
   .fr-tuner strong {
-    font: 500 1.55em var(--font-sans);
-    font-variant-numeric: tabular-nums;
+    font: 500 1.48em var(--font-sans);
   }
 
   .fr-dial {
@@ -563,6 +565,7 @@ const meta = {
 </style>
 
 <script>
+  import { createOdometer, type NumberTransitionHandle } from "@/lib/number-transition";
   import { playSound } from "@/lib/sound-engine";
 
   type RadioChannel = {
@@ -577,9 +580,12 @@ const meta = {
   class FlightRadio extends HTMLElement {
     private controller: AbortController | null = null;
     private copyTimer = 0;
+    private freqOdometer: NumberTransitionHandle | null = null;
 
     connectedCallback() {
       this.controller?.abort();
+      this.freqOdometer?.destroy();
+      this.freqOdometer = null;
       this.controller = new AbortController();
       const { signal } = this.controller;
 
@@ -620,7 +626,11 @@ const meta = {
           dialEl.style.transform = `rotate(${(index - 1) * 84}deg)`;
         }
         if (freqEl) {
-          freqEl.textContent = ch.frequency;
+          if (!this.freqOdometer) {
+            this.freqOdometer = createOdometer(freqEl, ch.frequency);
+          } else {
+            this.freqOdometer.update(ch.frequency);
+          }
         }
         if (descEl) {
           descEl.textContent = ch.description;
@@ -709,6 +719,8 @@ const meta = {
       this.controller?.abort();
       this.controller = null;
       clearTimeout(this.copyTimer);
+      this.freqOdometer?.destroy();
+      this.freqOdometer = null;
     }
   }
 
