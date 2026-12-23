@@ -10,6 +10,7 @@ import { refreshHolidayLogo, refreshSiteBrandDayPart } from "@/lib/holiday-logo-
 import { holidayDateAt } from "@/lib/holiday-logo-lookup";
 import { LOCALE_COOKIE } from "@/lib/i18n";
 import type { PondHandle } from "@/lib/koi-pond/pond";
+import { popNumber } from "@/lib/number-transition";
 import { installOverflowTooltip } from "@/lib/overflow-tooltip";
 import { installPostTransitions } from "@/lib/post-transition";
 import { mountScrollFades } from "@/lib/scroll-fade";
@@ -172,7 +173,8 @@ class StampBook extends HTMLElement {
     this.controller = new AbortController();
     const { signal } = this.controller;
 
-    const render = () => {
+    let lastRenderedCount: number | null = null;
+    const render = (animateIncrease = false) => {
       const collected = readStamps();
       for (const item of this.querySelectorAll<HTMLElement>("[data-stamp]")) {
         const date = collected[item.dataset.stamp as StampId];
@@ -182,9 +184,16 @@ class StampBook extends HTMLElement {
           hint.textContent = date ?? hint.dataset.stampHint ?? "";
         }
       }
-      const count = String(stamps.filter((stamp) => collected[stamp.id]).length);
-      for (const target of document.querySelectorAll("[data-stamp-count]")) {
+      const numericCount = stamps.filter((stamp) => collected[stamp.id]).length;
+      const shouldPop =
+        animateIncrease && lastRenderedCount !== null && numericCount > lastRenderedCount;
+      lastRenderedCount = numericCount;
+      const count = String(numericCount);
+      for (const target of document.querySelectorAll<HTMLElement>("[data-stamp-count]")) {
         target.textContent = count;
+        if (shouldPop) {
+          popNumber(target);
+        }
       }
     };
 
@@ -353,7 +362,7 @@ class StampBook extends HTMLElement {
     window.addEventListener(
       STAMP_COLLECTED_EVENT,
       (event) => {
-        render();
+        render(true);
         const id = (event as CustomEvent<StampId>).detail;
         playSound("stamp-collect", { requireUnlocked: true });
         queue.push(stamps.find((stamp) => stamp.id === id)!.seal);
@@ -363,7 +372,7 @@ class StampBook extends HTMLElement {
       },
       { signal },
     );
-    window.addEventListener("storage", render, { signal });
+    window.addEventListener("storage", () => render(), { signal });
     window.addEventListener(THEME_TOGGLE_EVENT, () => collectStamp("flip"), { signal });
     window.addEventListener(OPEN_STAMPS_EVENT, openDialog, { signal });
     document.addEventListener(

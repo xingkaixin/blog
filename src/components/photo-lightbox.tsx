@@ -21,6 +21,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { Icon } from "@/components/ui/icon";
 import type { PhotoBrowsingNavigation } from "@/hooks/use-photo-browsing-session";
 import { usePhotoLocale, usePhotoMessages } from "@/hooks/use-photo-messages";
+import { createSlideNumber, type NumberTransitionHandle } from "@/lib/number-transition";
 import { formatPhotoCapturedAt, formatPhotoCapturedAtCompact } from "@/lib/photo-captured-at";
 import {
   PHOTO_DISPLAY_WIDTH,
@@ -283,12 +284,41 @@ export function PhotoLightbox(props: PhotoLightboxProps) {
   let prevRef: HTMLButtonElement | null = null;
   let nextRef: HTMLButtonElement | null = null;
   let footerRef: HTMLElement | null = null;
+  let positionRef: HTMLSpanElement | null = null;
+  let positionSlideRef: NumberTransitionHandle | null = null;
+  let lastPositionRef: number | null = null;
 
   let activeAnimationsRef: Animation[] = [];
   let wasOpenRef = false;
   let gestureRef: GestureState | null = null;
   let pendingDragCloseRef: DragSnapshot | null = null;
   let revealOnCloseRef = false;
+
+  createEffect(
+    () => [props.open, popupMounted(), props.navigation.position] as const,
+    ([open, mounted, position]) => {
+      if (!open || !mounted || !positionRef) {
+        positionSlideRef?.destroy();
+        positionSlideRef = null;
+        lastPositionRef = null;
+        return;
+      }
+      if (!positionSlideRef) {
+        positionSlideRef = createSlideNumber(positionRef, String(position));
+        lastPositionRef = position;
+        return;
+      }
+      if (lastPositionRef !== null && position !== lastPositionRef) {
+        positionSlideRef.update(String(position), position > lastPositionRef ? 1 : -1);
+        lastPositionRef = position;
+      }
+    },
+  );
+
+  onSettled(() => () => {
+    positionSlideRef?.destroy();
+    positionSlideRef = null;
+  });
 
   const handlePopupRef = (node: HTMLDivElement | null) => {
     popupRef = node;
@@ -1048,8 +1078,16 @@ export function PhotoLightbox(props: PhotoLightboxProps) {
         }}
         class="relative z-10 flex shrink-0 items-center justify-between gap-4 px-3 pb-[max(0.625rem,env(safe-area-inset-bottom,0px))] pt-2.5 font-mono text-[10px] text-ink-600 sm:px-6 sm:pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] sm:pt-3"
       >
-        <span aria-live="polite" class="min-w-16 text-ink-700">
-          {props.navigation.position} / {props.navigation.total}
+        <span
+          aria-live="polite"
+          class="inline-flex min-w-16 items-center tabular-nums text-ink-700"
+        >
+          <span
+            ref={(el) => {
+              positionRef = el;
+            }}
+          />
+          <span>&nbsp;/ {props.navigation.total}</span>
         </span>
         {props.navigation.strip.length > 1 && (
           <nav aria-label={t.sameMonth} class="hidden gap-2 sm:flex">

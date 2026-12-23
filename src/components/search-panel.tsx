@@ -417,7 +417,7 @@ export function SearchPanel(props: SearchPanelProps) {
           {query().trim() && (
             <span
               aria-hidden="true"
-              class="shrink-0 font-mono text-[10px] text-ink-400 max-sm:min-w-[62px] max-sm:text-right max-sm:text-ink-500"
+              class="shrink-0 font-mono text-[10px] tabular-nums text-ink-400 max-sm:min-w-[62px] max-sm:text-right max-sm:text-ink-500"
             >
               {t.search.results(items().length)}
             </span>
