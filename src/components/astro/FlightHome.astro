@@ -150,19 +150,25 @@ const pauseLabel = isEn ? `Pause ${trackName}` : `暂停《${trackName}》`;
               </svg>
             </span>
             <span class="fh-main-title">
-              {isEn && "Upside "}
+              {isEn && (
+                <>
+                  <span class="fh-upside-word">Upside</span>{" "}
+                </>
+              )}
               {[...(isEn ? "Down" : "颠倒世界")].map((glyph) => (
                 <span class="fh-glyph">
                   {glyph}
                   {glyph === "界" && (
                     <span class="fh-parts" aria-hidden="true">
-                      <svg class="fh-cap" viewBox="0 0 800 1050">
-                        <path
-                          transform="translate(0 915) scale(1 -1)"
-                          d="M153 441L197 862H657Q699 862 713.5 838.5Q728 815 725 784L689 441ZM261 686H408L418 778H271ZM488 686H632L642 778H498ZM245 525H391L400 614H254ZM471 525H615L625 614H480Z"
-                        />
-                      </svg>
-                      <svg class="fh-legs" viewBox="0 0 800 1050">
+                      <span class="fh-cap">
+                        <svg class="fh-part-svg" viewBox="0 0 800 1050">
+                          <path
+                            transform="translate(0 915) scale(1 -1)"
+                            d="M153 441L197 862H657Q699 862 713.5 838.5Q728 815 725 784L689 441ZM261 686H408L418 778H271ZM488 686H632L642 778H498ZM245 525H391L400 614H254ZM471 525H615L625 614H480Z"
+                          />
+                        </svg>
+                      </span>
+                      <svg class="fh-legs fh-part-svg" viewBox="0 0 800 1050">
                         <path
                           transform="translate(0 915) scale(1 -1)"
                           d="M353 319 347 270Q342 228 330.5 182Q319 136 294.5 89Q270 42 225 -3Q180 -48 108 -88L64 -12Q126 23 162.5 57.5Q199 92 218.5 127Q238 162 246.5 198Q255 234 260 270L263 289Q186 226 79 180L44 259Q138 299 197.5 343Q257 387 296 441H393Q354 373 297 319ZM550 441Q578 385 632 337Q686 289 756 258L719 182Q670 206 631 233.5Q592 261 562 291L531 -80H441L476 319H535Q511 348 492.5 378.5Q474 409 460 441Z"
@@ -667,6 +673,27 @@ const pauseLabel = isEn ? `Pause ${trackName}` : `暂停《${trackName}》`;
     color: #fff;
     isolation: isolate;
     user-select: none;
+    --snow-top: #ffffff;
+    --snow-mid: #f2f9ff;
+    --snow-belly: #b7d9f7;
+    --snow-stroke: rgba(12, 74, 150, 0.24);
+    --snow-shadow: rgba(7, 62, 134, 0.36);
+  }
+
+  :global([data-theme="dark"]) .fh-sky {
+    --snow-top: #eef6ff;
+    --snow-mid: #d3e5f9;
+    --snow-belly: #7da6d6;
+    --snow-stroke: rgba(10, 28, 62, 0.52);
+    --snow-shadow: rgba(6, 18, 46, 0.56);
+  }
+
+  :global(body.flight-evening) .fh-sky {
+    --snow-top: #fff9f2;
+    --snow-mid: #ffe7d9;
+    --snow-belly: #dfa3ac;
+    --snow-stroke: rgba(112, 32, 62, 0.3);
+    --snow-shadow: rgba(94, 22, 54, 0.42);
   }
 
   .fh-land,
@@ -674,12 +701,44 @@ const pauseLabel = isEn ? `Pause ${trackName}` : `暂停《${trackName}》`;
   .fh-shade,
   .fh-stars,
   .fh-trail,
-  .fh-sunset {
+  .fh-sunset,
+  .fh-sky :global(.fh-frost),
+  .fh-sky :global(.fh-snow-canvas) {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     pointer-events: none;
+  }
+
+  /* 冬季落雪微霜冷调：随积雪渐进柔和覆上，清雪后淡回原晴空 */
+  .fh-sky :global(.fh-frost) {
+    opacity: var(--frost-amount, 0);
+    background:
+      radial-gradient(120% 72% at 50% 0%, rgba(226, 243, 255, 0.24), transparent 64%),
+      linear-gradient(
+        to bottom,
+        rgba(182, 219, 252, 0.16),
+        rgba(20, 62, 116, 0.08) 54%,
+        rgba(10, 38, 78, 0.18)
+      );
+    transition: opacity 900ms var(--ease-smooth-out);
+  }
+
+  .fh-sky[data-snow-active] .fh-land img {
+    filter: saturate(0.84) brightness(0.95) hue-rotate(-5deg);
+  }
+
+  :global([data-theme="dark"]) .fh-sky[data-snow-active] .fh-land img {
+    filter: brightness(0.46) saturate(0.92) hue-rotate(8deg);
+  }
+
+  :global(body.flight-evening) .fh-sky[data-snow-active] .fh-land img {
+    filter: saturate(0.74) hue-rotate(34deg) brightness(0.87);
+  }
+
+  .fh-sky :global(.fh-snow-fg) {
+    z-index: 8;
   }
 
   .fh-land {
@@ -855,7 +914,8 @@ const pauseLabel = isEn ? `Pause ${trackName}` : `暂停《${trackName}》`;
     position: relative;
   }
 
-  .fh-glyph {
+  .fh-glyph,
+  .fh-upside-word {
     position: relative;
     display: inline-block;
   }
@@ -885,7 +945,7 @@ const pauseLabel = isEn ? `Pause ${trackName}` : `暂停《${trackName}》`;
     filter: drop-shadow(0.018em 0.04em 0 #074793) drop-shadow(0.012em 0.025em 0 #0035804d);
   }
 
-  .fh-parts svg {
+  .fh-parts .fh-part-svg {
     position: absolute;
     inset: 0;
     width: 0.8em;
@@ -901,16 +961,114 @@ const pauseLabel = isEn ? `Pause ${trackName}` : `暂停《${trackName}》`;
     text-shadow: none;
   }
 
+  .fh-glyph[data-split] > :global(.glyph-snow) {
+    opacity: 0 !important;
+    transition: none;
+  }
+
   .fh-glyph[data-split] .fh-parts {
     display: block;
   }
 
   .fh-cap {
+    position: absolute;
+    inset: 0;
     transform-origin: 54% 23%;
   }
 
   .fh-legs {
     transform-origin: 50% 94%;
+  }
+
+  /* 冬季落雪：标题与小飞机雪帽（动态注入后生效） */
+  .fh-sky :global(.fh-prefix-snow) {
+    position: absolute;
+    left: 0;
+    top: -0.14em;
+    width: 100%;
+    height: auto;
+    pointer-events: none;
+    overflow: visible;
+    transform-origin: 50% 50%;
+    opacity: var(--cap-opacity, 0);
+    transform: translateY(var(--cap-dy, -2px)) scale(var(--cap-sx, 0.96), var(--cap-sy, 0.94));
+    transition: opacity 220ms var(--ease-smooth-out);
+    filter: drop-shadow(0 0.045em 0.03em var(--snow-shadow));
+  }
+
+  :global(:lang(en)) .fh-sky :global(.fh-prefix-snow) {
+    left: -0.02em;
+    top: -0.03em;
+    width: calc(100% + 0.04em);
+  }
+
+  .fh-sky :global(.glyph-snow) {
+    position: absolute;
+    left: -4%;
+    width: 108%;
+    top: -0.13em;
+    height: auto;
+    pointer-events: none;
+    overflow: visible;
+    transform-origin: 50% 62%;
+    opacity: var(--cap-opacity, 0);
+    transform: translateY(var(--cap-dy, -2px)) scale(var(--cap-sx, 0.96), var(--cap-sy, 0.72));
+    transition: opacity 200ms var(--ease-smooth-out);
+    filter: drop-shadow(0 0.048em 0.032em var(--snow-shadow));
+    z-index: 3;
+  }
+
+  :global(:lang(en)) .fh-sky :global(.glyph-snow) {
+    top: -0.02em;
+  }
+
+  :global(:lang(en)) .fh-sky :global(.glyph-snow.is-xheight) {
+    top: 0.21em;
+  }
+
+  :global(:lang(en)) .fh-sky :global(.glyph-snow.is-upside-word) {
+    left: -1%;
+    width: 102%;
+    top: -0.01em;
+    height: auto;
+    transform-origin: 50% 50%;
+  }
+
+  .fh-sky :global(.snow-fill-top) {
+    fill: var(--snow-top);
+  }
+
+  .fh-sky :global(.snow-fill-mid) {
+    fill: var(--snow-mid);
+  }
+
+  .fh-sky :global(.snow-fill-belly) {
+    fill: var(--snow-belly);
+  }
+
+  .fh-sky :global(.snow-outline) {
+    fill: none;
+    stroke: var(--snow-stroke);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .fh-sky :global(.fh-plane-snow) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    overflow: visible;
+    z-index: 1;
+  }
+
+  .fh-sky :global(.plane-snow-part) {
+    opacity: var(--part-opacity, 0);
+    transform: translateY(var(--part-dy, -5px));
+    transition: opacity 220ms var(--ease-smooth-out);
+    filter: drop-shadow(0 6px 5px var(--snow-shadow));
   }
 
   .fh-prefix {
@@ -1017,6 +1175,7 @@ const pauseLabel = isEn ? `Pause ${trackName}` : `暂停《${trackName}》`;
     rotate: -18deg;
     animation: fh-spin 0.35s linear infinite;
     pointer-events: none;
+    z-index: 2;
   }
 
   @keyframes fh-spin {
@@ -2495,6 +2654,7 @@ const pauseLabel = isEn ? `Pause ${trackName}` : `暂停《${trackName}》`;
             return;
           }
           playSound("plane-roll");
+          this.dispatchEvent(new CustomEvent("flight:plane-roll"));
           turn = rig.animate(
             [
               { transform: "rotate(0deg)" },
@@ -2521,6 +2681,7 @@ const pauseLabel = isEn ? `Pause ${trackName}` : `暂停《${trackName}》`;
       let my = 0;
       let px = 0;
       let py = 0;
+      let flipShedArmed = true;
       let attitude = {
         r: 0,
         angle: 0,
@@ -2584,6 +2745,12 @@ const pauseLabel = isEn ? `Pause ${trackName}` : `暂停《${trackName}》`;
           if (motto) {
             motto.style.opacity = String(smooth((p - 0.72) / 0.23));
             motto.style.transform = `translateY(${(1 - r) * 120}px)`;
+          }
+          if (r > 0.34 && flipShedArmed) {
+            flipShedArmed = false;
+            this.dispatchEvent(new CustomEvent("flight:plane-flip"));
+          } else if (r < 0.1) {
+            flipShedArmed = true;
           }
           attitude = { r, angle, phone, still, w, h };
           cancelAnimationFrame(this.windFrame);
