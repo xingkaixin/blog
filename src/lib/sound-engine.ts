@@ -26,6 +26,7 @@ export type SoundId =
   | "stamp-collect"
   | "stamp-book-open"
   | "plane-roll"
+  | "snow-shake"
   | "sunset-on"
   | "sunset-off"
   | "radio-tune"
@@ -970,6 +971,32 @@ export function playSound(id: SoundId, options?: PlaySoundOptions): boolean {
       lfo.start(t0);
       prop.stop(t0 + 0.55);
       lfo.stop(t0 + 0.55);
+      break;
+    }
+    case "snow-shake": {
+      if (reduced) {
+        break;
+      }
+      playNoise(audio, {
+        pink: true,
+        freq: 2050 * j,
+        freqTo: 720,
+        q: 1.15,
+        dur: 0.24,
+        peakAt: 0.022,
+        gain: 0.14,
+        wet: 0.35,
+      });
+      playTone(audio, {
+        type: "sine",
+        freq: 1520 * j,
+        freqTo: 1020,
+        at: 0.01,
+        dur: 0.11,
+        attack: 0.008,
+        gain: 0.028,
+        wet: 0.5,
+      });
       break;
     }
     case "sunset-on": {
