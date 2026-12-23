@@ -57,6 +57,8 @@
   --season-autumn: #c98a3a;
   --season-winter: #809bb9;
   --shadow-card: 0 1px 2px rgba(20, 21, 26, 0.04), 0 12px 32px -16px rgba(20, 21, 26, 0.12);
+  --osb-ink-rgb: 21, 44, 66;
+  --osb-stuck-fill: #cdd6dc;
 
   /* shiki 语法高亮跟随站点主题：Forest 四季低饱和墨色 */
   --astro-code-background: #f5f7f6;
@@ -240,6 +242,8 @@
   --diag-node-bg: #1c2220;
   --diag-panel-bg: #161b19;
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 32px -16px rgba(0, 0, 0, 0.5);
+  --osb-ink-rgb: 241, 247, 249;
+  --osb-stuck-fill: #455c70;
   color: var(--ink-800);
   color-scheme: dark;
 }
@@ -1613,8 +1617,185 @@ html[data-darkroom-transition]::view-transition-new(root) {
     .overflow-tooltip,
     .num-odo-slot,
     .num-slide,
-    .num-morph {
+    .num-morph,
+    .osb-zone,
+    .osb-track,
+    .osb-thumb,
+    .osb-sticky-zone,
+    .osb-sticky-track,
+    .osb-sticky-thumb {
       transition: none;
+    }
+  }
+
+  /* ============================================================
+     共享叠加滚动条（032）：保留原生滚动，隐藏原生轨道，在边缘自绘细淡滑块
+     ============================================================ */
+  [data-overlay-scroll],
+  [data-overlay-scroll-x] {
+    scrollbar-width: none;
+  }
+
+  [data-overlay-scroll]::-webkit-scrollbar,
+  [data-overlay-scroll-x]::-webkit-scrollbar {
+    display: none;
+  }
+
+  .osb-zone {
+    position: absolute;
+    top: var(--osb-inset-block, 2px);
+    bottom: var(--osb-inset-block, 2px);
+    right: 0;
+    width: 16px;
+    z-index: 12;
+    pointer-events: auto;
+    user-select: none;
+    opacity: 1;
+    transition: opacity 200ms var(--ease-smooth-out);
+  }
+
+  .osb-zone-lane {
+    width: 14px;
+    right: 2px;
+  }
+
+  .osb-zone[data-idle] {
+    opacity: 0;
+  }
+
+  .osb-zone[data-empty],
+  .osb-sticky-zone[data-empty] {
+    display: none;
+  }
+
+  .osb-track {
+    position: absolute;
+    top: 3px;
+    bottom: 3px;
+    right: 3px;
+    width: 8px;
+    border-radius: 999px;
+    background: rgba(var(--osb-ink-rgb), 0);
+    transition: background-color 150ms var(--ease-smooth-out);
+    cursor: pointer;
+  }
+
+  .osb-zone:hover .osb-track,
+  .osb-zone[data-dragging] .osb-track {
+    background: rgba(var(--osb-ink-rgb), 0.06);
+  }
+
+  .osb-thumb {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 4px;
+    min-height: 32px;
+    border-radius: 999px;
+    background: rgba(var(--osb-ink-rgb), 0.38);
+    cursor: grab;
+    transition:
+      width 150ms var(--ease-smooth-out),
+      background-color 150ms var(--ease-smooth-out);
+    will-change: transform, height;
+  }
+
+  .osb-zone[data-sb-mode="overlay"] .osb-thumb {
+    background: rgba(var(--osb-ink-rgb), 0.3);
+  }
+
+  .osb-zone:hover .osb-thumb {
+    width: 8px;
+    background: rgba(var(--osb-ink-rgb), 0.5);
+  }
+
+  .osb-zone[data-dragging] .osb-thumb {
+    width: 8px;
+    background: rgba(var(--osb-ink-rgb), 0.62);
+    cursor: grabbing;
+  }
+
+  .osb-sticky-zone {
+    position: sticky;
+    bottom: 4px;
+    height: 16px;
+    margin-top: -16px;
+    padding: 0 8px;
+    z-index: 6;
+    display: flex;
+    align-items: center;
+    pointer-events: auto;
+    user-select: none;
+    opacity: 1;
+    transition: opacity 200ms var(--ease-smooth-out);
+  }
+
+  .osb-sticky-zone[data-idle] {
+    opacity: 0;
+  }
+
+  .osb-sticky-track {
+    position: relative;
+    width: 100%;
+    height: 8px;
+    border-radius: 999px;
+    background: rgba(var(--osb-ink-rgb), 0);
+    transition: background-color 150ms var(--ease-smooth-out);
+    cursor: pointer;
+  }
+
+  .osb-sticky-zone:hover .osb-sticky-track,
+  .osb-sticky-zone[data-dragging] .osb-sticky-track {
+    background: rgba(var(--osb-ink-rgb), 0.08);
+  }
+
+  .osb-sticky-thumb {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(var(--osb-ink-rgb), 0.38);
+    cursor: grab;
+    transition:
+      height 150ms var(--ease-smooth-out),
+      background-color 150ms var(--ease-smooth-out),
+      box-shadow 150ms var(--ease-smooth-out);
+    will-change: transform, width;
+  }
+
+  .osb-sticky-zone[data-sb-mode="overlay"] .osb-sticky-thumb {
+    background: rgba(var(--osb-ink-rgb), 0.3);
+  }
+
+  .osb-sticky-zone[data-stuck]:not(:hover):not([data-dragging]) .osb-sticky-thumb {
+    height: 6px;
+    background: var(--osb-stuck-fill);
+    box-shadow: 0 0 0 2px var(--osb-stuck-ring, var(--surface));
+  }
+
+  .osb-sticky-zone:hover .osb-sticky-thumb {
+    height: 8px;
+    background: rgba(var(--osb-ink-rgb), 0.54);
+    box-shadow: none;
+  }
+
+  .osb-sticky-zone[data-dragging] .osb-sticky-thumb {
+    height: 8px;
+    background: rgba(var(--osb-ink-rgb), 0.66);
+    box-shadow: none;
+    cursor: grabbing;
+  }
+
+  @media (forced-colors: active) {
+    [data-overlay-scroll],
+    [data-overlay-scroll-x] {
+      scrollbar-width: auto;
+    }
+
+    .osb-zone,
+    .osb-sticky-zone {
+      display: none !important;
     }
   }
 

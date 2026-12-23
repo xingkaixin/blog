@@ -12,6 +12,7 @@ import { LOCALE_COOKIE } from "@/lib/i18n";
 import type { PondHandle } from "@/lib/koi-pond/pond";
 import { popNumber } from "@/lib/number-transition";
 import { installOverflowTooltip } from "@/lib/overflow-tooltip";
+import { attachOverlayScrollbar, type OverlayScrollbarHandle } from "@/lib/overlay-scrollbar";
 import { installPostTransitions } from "@/lib/post-transition";
 import { mountScrollFades } from "@/lib/scroll-fade";
 import { openSearch } from "@/lib/search-launcher";
@@ -159,16 +160,28 @@ class MobileHeaderMenu extends HTMLElement {
 class StampBook extends HTMLElement {
   private controller: AbortController | null = null;
   private stopReading: (() => void) | undefined;
+  private scrollBar: OverlayScrollbarHandle | null = null;
   private timer = 0;
 
   connectedCallback() {
     const dialog = this.querySelector<HTMLDialogElement>("[data-stamp-dialog]");
+    const scrollHost = this.querySelector<HTMLElement>("[data-stamp-scroll-host]");
+    const scrollEl = this.querySelector<HTMLElement>("[data-stamp-scroll]");
     const toast = this.querySelector<HTMLElement>("[data-stamp-toast]");
     const toastSeal = this.querySelector<HTMLElement>("[data-stamp-toast-seal]");
     const toastName = this.querySelector<HTMLElement>("[data-stamp-toast-name]");
     if (!dialog || !toast || !toastSeal || !toastName) {
       return;
     }
+
+    this.scrollBar?.destroy();
+    this.scrollBar = scrollEl
+      ? attachOverlayScrollbar(scrollEl, {
+          host: scrollHost ?? scrollEl.parentElement,
+          maxThumbRatio: 0.4,
+          insetBlock: 10,
+        })
+      : null;
 
     this.controller = new AbortController();
     const { signal } = this.controller;
@@ -298,6 +311,7 @@ class StampBook extends HTMLElement {
       if (!dialog.open) {
         playSound("stamp-book-open");
         dialog.showModal();
+        this.scrollBar?.sync(false);
         const passport = dialog.querySelector<HTMLElement>('[data-tactile-illo="passport"]');
         if (passport) {
           window.setTimeout(() => playStampPassport(passport, false), 140);
@@ -432,6 +446,8 @@ class StampBook extends HTMLElement {
   disconnectedCallback() {
     this.controller?.abort();
     this.controller = null;
+    this.scrollBar?.destroy();
+    this.scrollBar = null;
     this.stopReading?.();
     this.stopReading = undefined;
     clearTimeout(this.timer);

@@ -6,6 +6,7 @@ import {
   type ShellLine,
   type ShellTone,
 } from "@/lib/agent-shell";
+import { attachOverlayScrollbar, type OverlayScrollbarHandle } from "@/lib/overlay-scrollbar";
 import { loadSearchIndex, type SearchIndexItem } from "@/lib/search";
 import { THEME_TOGGLE_EVENT } from "@/lib/site-events";
 import { playSound } from "@/lib/sound-engine";
@@ -74,7 +75,11 @@ export function AgentShell(props: AgentShellProps) {
   let historyCursorRef = -1;
 
   let slugsRef = [untrack(() => props.featuredSlug)];
+  let outputHostRef: HTMLDivElement | null = null;
   let outputRef: HTMLDivElement | null = null;
+  let asideHostRef: HTMLDivElement | null = null;
+  let asideRef: HTMLElement | null = null;
+  let outputScrollbarRef: OverlayScrollbarHandle | null = null;
   let inputRef: HTMLInputElement | null = null;
   let abortRef: AbortController | null = null;
 
@@ -99,6 +104,18 @@ export function AgentShell(props: AgentShellProps) {
 
   onSettled(() => {
     void loadPosts().catch(() => undefined);
+    const outBar =
+      outputRef && outputHostRef
+        ? attachOverlayScrollbar(outputRef, { host: outputHostRef })
+        : null;
+    const asideBar =
+      asideRef && asideHostRef ? attachOverlayScrollbar(asideRef, { host: asideHostRef }) : null;
+    outputScrollbarRef = outBar;
+    return () => {
+      outBar?.destroy();
+      asideBar?.destroy();
+      outputScrollbarRef = null;
+    };
   });
 
   createEffect(
@@ -109,8 +126,10 @@ export function AgentShell(props: AgentShellProps) {
         return undefined;
       }
       viewport.scrollTop = viewport.scrollHeight;
+      outputScrollbarRef?.sync(false);
       const frame = requestAnimationFrame(() => {
         viewport.scrollTop = viewport.scrollHeight;
+        outputScrollbarRef?.sync(false);
       });
       return () => cancelAnimationFrame(frame);
     },
@@ -286,58 +305,65 @@ export function AgentShell(props: AgentShellProps) {
           <div class="flex h-[68dvh] min-h-[380px] flex-col overflow-hidden lg:h-auto lg:min-h-0">
             <div
               ref={(el) => {
-                outputRef = el;
+                outputHostRef = el;
               }}
-              role="log"
-              aria-live="polite"
-              onClick={() => {
-                if (window.getSelection()?.isCollapsed !== false) {
-                  inputRef?.focus();
-                }
-              }}
-              class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5 text-[13px] leading-6 sm:px-6"
+              class="relative flex min-h-0 flex-1 flex-col overflow-hidden"
             >
-              <For each={entries()}>
-                {(entry) => (
-                  <div class="mb-4 last:mb-0">
-                    {entry.command && (
-                      <div class="mb-1 text-ink-800">
-                        <span class="mr-2 text-accent" aria-hidden="true">
-                          $
-                        </span>
-                        <span>{entry.command}</span>
-                      </div>
-                    )}
-                    <div class="space-y-0.5 whitespace-pre-wrap break-words">
-                      {entry.lines.map((shellLine) => (
-                        <div class="min-h-[1.2em]">
-                          {shellLine.segments.map((segment) =>
-                            segment.kind === "link" ? (
-                              <a
-                                href={segment.href}
-                                target={segment.href.startsWith("http") ? "_blank" : undefined}
-                                rel={
-                                  segment.href.startsWith("http")
-                                    ? "noopener noreferrer"
-                                    : undefined
-                                }
-                                class="text-ink-800 underline decoration-ink-300 underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
-                              >
-                                {segment.text}
-                              </a>
-                            ) : (
-                              <span class={TONE_CLASS[segment.tone ?? "default"]}>
-                                {segment.text}
-                              </span>
-                            ),
-                          )}
+              <div
+                ref={(el) => {
+                  outputRef = el;
+                }}
+                role="log"
+                aria-live="polite"
+                onClick={() => {
+                  if (window.getSelection()?.isCollapsed !== false) {
+                    inputRef?.focus();
+                  }
+                }}
+                class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5 text-[13px] leading-6 sm:px-6"
+              >
+                <For each={entries()}>
+                  {(entry) => (
+                    <div class="mb-4 last:mb-0">
+                      {entry.command && (
+                        <div class="mb-1 text-ink-800">
+                          <span class="mr-2 text-accent" aria-hidden="true">
+                            $
+                          </span>
+                          <span>{entry.command}</span>
                         </div>
-                      ))}
+                      )}
+                      <div class="space-y-0.5 whitespace-pre-wrap break-words">
+                        {entry.lines.map((shellLine) => (
+                          <div class="min-h-[1.2em]">
+                            {shellLine.segments.map((segment) =>
+                              segment.kind === "link" ? (
+                                <a
+                                  href={segment.href}
+                                  target={segment.href.startsWith("http") ? "_blank" : undefined}
+                                  rel={
+                                    segment.href.startsWith("http")
+                                      ? "noopener noreferrer"
+                                      : undefined
+                                  }
+                                  class="text-ink-800 underline decoration-ink-300 underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
+                                >
+                                  {segment.text}
+                                </a>
+                              ) : (
+                                <span class={TONE_CLASS[segment.tone ?? "default"]}>
+                                  {segment.text}
+                                </span>
+                              ),
+                            )}
+                          </div>
+                        ))}
+                      </div>
                     </div>
-                  </div>
-                )}
-              </For>
-              {running() && <div class="text-xs text-ink-400">正在执行…</div>}
+                  )}
+                </For>
+                {running() && <div class="text-xs text-ink-400">正在执行…</div>}
+              </div>
             </div>
 
             <form
@@ -371,63 +397,75 @@ export function AgentShell(props: AgentShellProps) {
             </form>
           </div>
 
-          <aside class="flex min-h-0 flex-col gap-4 overflow-y-auto border-t border-line bg-surface/60 p-4 text-xs lg:border-l lg:border-t-0 lg:p-5">
-            <div class="rounded-[8px] border border-line bg-surface p-3.5">
-              <p class="mb-2.5 text-[10px] uppercase tracking-[0.14em] text-ink-400">
-                已注册 WebMCP 工具
-              </p>
-              <ul class="divide-y divide-line/70">
-                {tools.map((tool) => (
-                  <li class="flex items-center justify-between py-1.5 text-[11.5px]">
-                    <span class="text-ink-700">{tool.name}</span>
-                    <span class="text-[10px] text-film">READ-ONLY</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div class="rounded-[8px] border border-line bg-surface p-3.5">
-              <p class="mb-2 text-[10px] uppercase tracking-[0.14em] text-ink-400">常用命令</p>
-              <p class="leading-6 text-ink-500">
-                ls [posts|projects|stamps|labs]
-                <br />
-                grep &lt;关键词&gt; · cat &lt;slug&gt;
-                <br />
-                mcp tools · mcp call &lt;tool&gt;
-                <br />
-                open · fortune · fish · flip
-              </p>
-            </div>
-
-            <div
-              class={cn(
-                "mt-auto flex items-center gap-3 rounded-[8px] border p-3 transition-colors",
-                stampUnlocked()
-                  ? "border-accent bg-accent-soft"
-                  : "border-dashed border-ink-200 bg-paper",
-              )}
+          <div
+            ref={(el) => {
+              asideHostRef = el;
+            }}
+            class="relative flex min-h-0 flex-col overflow-hidden border-t border-line bg-surface/60 lg:border-l lg:border-t-0"
+          >
+            <aside
+              ref={(el) => {
+                asideRef = el;
+              }}
+              class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4 text-xs lg:p-5"
             >
-              <span
-                aria-hidden="true"
-                class={cn(
-                  "grid size-12 shrink-0 place-items-center rounded-full font-serif text-[11px] font-bold leading-tight",
-                  stampUnlocked()
-                    ? "-rotate-6 border-2 border-accent text-accent"
-                    : "border border-dashed border-ink-300 text-ink-400",
-                )}
-              >
-                <span class="h-[2em] [writing-mode:vertical-rl]">终端潜行</span>
-              </span>
-              <div class="min-w-0">
-                <p class="text-xs font-medium text-ink-800">
-                  {stampUnlocked() ? "已盖章 · 终端潜行" : "彩蛋印章 · 未解锁"}
+              <div class="rounded-[8px] border border-line bg-surface p-3.5">
+                <p class="mb-2.5 text-[10px] uppercase tracking-[0.14em] text-ink-400">
+                  已注册 WebMCP 工具
                 </p>
-                <p class="mt-0.5 text-[11px] leading-4 text-ink-500">
-                  {stampUnlocked() ? "已收录进本机集章册" : "执行一次 cat 或 mcp call 解锁"}
+                <ul class="divide-y divide-line/70">
+                  {tools.map((tool) => (
+                    <li class="flex items-center justify-between py-1.5 text-[11.5px]">
+                      <span class="text-ink-700">{tool.name}</span>
+                      <span class="text-[10px] text-film">READ-ONLY</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div class="rounded-[8px] border border-line bg-surface p-3.5">
+                <p class="mb-2 text-[10px] uppercase tracking-[0.14em] text-ink-400">常用命令</p>
+                <p class="leading-6 text-ink-500">
+                  ls [posts|projects|stamps|labs]
+                  <br />
+                  grep &lt;关键词&gt; · cat &lt;slug&gt;
+                  <br />
+                  mcp tools · mcp call &lt;tool&gt;
+                  <br />
+                  open · fortune · fish · flip
                 </p>
               </div>
-            </div>
-          </aside>
+
+              <div
+                class={cn(
+                  "mt-auto flex items-center gap-3 rounded-[8px] border p-3 transition-colors",
+                  stampUnlocked()
+                    ? "border-accent bg-accent-soft"
+                    : "border-dashed border-ink-200 bg-paper",
+                )}
+              >
+                <span
+                  aria-hidden="true"
+                  class={cn(
+                    "grid size-12 shrink-0 place-items-center rounded-full font-serif text-[11px] font-bold leading-tight",
+                    stampUnlocked()
+                      ? "-rotate-6 border-2 border-accent text-accent"
+                      : "border border-dashed border-ink-300 text-ink-400",
+                  )}
+                >
+                  <span class="h-[2em] [writing-mode:vertical-rl]">终端潜行</span>
+                </span>
+                <div class="min-w-0">
+                  <p class="text-xs font-medium text-ink-800">
+                    {stampUnlocked() ? "已盖章 · 终端潜行" : "彩蛋印章 · 未解锁"}
+                  </p>
+                  <p class="mt-0.5 text-[11px] leading-4 text-ink-500">
+                    {stampUnlocked() ? "已收录进本机集章册" : "执行一次 cat 或 mcp call 解锁"}
+                  </p>
+                </div>
+              </div>
+            </aside>
+          </div>
         </div>
       </div>
     </section>

@@ -116,12 +116,33 @@ html:has([data-has-foot-bar="reader"]) {
 }
 
 .article-prose .code-block-shell {
+  --osb-stuck-ring: var(--astro-code-background);
   position: relative;
   margin-block: 1.5rem;
-  overflow: hidden;
+  /* 使用 clip 保持圆角裁切，同时允许内部吸底横向滚动条的 position: sticky 生效 */
+  overflow: clip;
   border: 1px solid var(--line);
   border-radius: 10px;
   background: var(--astro-code-background);
+}
+
+.article-prose .code-block-shell > pre[data-overlay-scroll-x] {
+  padding-bottom: 1.35rem;
+}
+
+.article-prose .table-scroll-shell {
+  --osb-stuck-ring: var(--bg);
+  position: relative;
+  margin-block: 1.5rem;
+  overflow: clip;
+}
+
+.article-prose .table-scroll-shell > table {
+  margin-block: 0;
+}
+
+.article-prose .table-scroll-shell > table[data-overlay-scroll-x] {
+  padding-bottom: 1rem;
 }
 
 .article-prose .code-block-shell > pre {
@@ -844,14 +865,6 @@ html:has([data-has-foot-bar="reader"]) {
   .article-prose :where(h2, h3) {
     scroll-margin-top: 8px;
   }
-}
-
-[data-toc-scroll] {
-  scrollbar-width: none;
-}
-
-[data-toc-scroll]::-webkit-scrollbar {
-  display: none;
 }
 
 [data-toc-scroll][data-more-above] {

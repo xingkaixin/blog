@@ -1,6 +1,7 @@
 import { formatCodeLanguage } from "@/lib/code-language";
 import { localeFromLang } from "@/lib/i18n";
 import { postsMessages } from "@/lib/messages/posts";
+import { attachStickyHorizontalBar } from "@/lib/overlay-scrollbar";
 import { acquireShellRecede, releaseShellRecede } from "@/lib/shell-recede";
 import { POST_CONTENT_CHANGED_EVENT } from "@/lib/site-events";
 import { playSound } from "@/lib/sound-engine";
@@ -53,9 +54,49 @@ class PostEnhancements extends HTMLElement {
     this.contentController = new AbortController();
     const { signal } = this.contentController;
     this.enhanceCodeBlocks(prose, signal);
+    this.enhanceStickyScrollables(prose, signal);
     this.enhanceHeadingAnchors(prose, signal);
     this.enhanceCompareSliders(prose, signal);
     this.markZoomableImages(prose);
+  }
+
+  private enhanceStickyScrollables(prose: HTMLElement, signal: AbortSignal) {
+    const cleanups: (() => void)[] = [];
+
+    for (const shell of prose.querySelectorAll<HTMLElement>(".code-block-shell")) {
+      const pre = shell.querySelector<HTMLElement>(":scope > pre");
+      if (!pre || shell.querySelector(":scope > .osb-sticky-zone")) {
+        continue;
+      }
+      const handle = attachStickyHorizontalBar(pre, shell);
+      cleanups.push(() => handle.destroy());
+    }
+
+    for (const table of prose.querySelectorAll<HTMLTableElement>("table")) {
+      let shell = table.parentElement?.classList.contains("table-scroll-shell")
+        ? table.parentElement
+        : null;
+      if (!shell) {
+        shell = document.createElement("div");
+        shell.className = "table-scroll-shell";
+        table.parentNode?.insertBefore(shell, table);
+        shell.append(table);
+      }
+      if (!shell.querySelector(":scope > .osb-sticky-zone")) {
+        const handle = attachStickyHorizontalBar(table, shell);
+        cleanups.push(() => handle.destroy());
+      }
+    }
+
+    signal.addEventListener(
+      "abort",
+      () => {
+        for (const cleanup of cleanups) {
+          cleanup();
+        }
+      },
+      { once: true },
+    );
   }
 
   private enhanceCompareSliders(prose: HTMLElement, signal: AbortSignal) {

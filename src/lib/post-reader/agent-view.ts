@@ -1,6 +1,7 @@
 import { localeFromLang } from "@/lib/i18n";
 import { estimateMarkdownTokens } from "@/lib/markdown-negotiation";
 import { postsMessages } from "@/lib/messages/posts";
+import { attachOverlayScrollbar, type OverlayScrollbarHandle } from "@/lib/overlay-scrollbar";
 import { AGENT_VIEW_TOGGLE_EVENT } from "@/lib/site-events";
 import { playSound } from "@/lib/sound-engine";
 import { prefersReducedMotion, stepDampedSpring } from "@/lib/spring-motion";
@@ -198,10 +199,12 @@ function renderMarkdown(target: HTMLElement, markdown: string) {
 class AgentView extends HTMLElement {
   private controller: AbortController | null = null;
   private markdown: Promise<string> | null = null;
+  private bodyScrollbar: OverlayScrollbarHandle | null = null;
 
   connectedCallback() {
     const toggle = this.querySelector<HTMLButtonElement>("[data-agent-toggle]");
     const pane = this.querySelector<HTMLElement>("[data-agent-pane]");
+    const bodyHost = this.querySelector<HTMLElement>("[data-agent-body-host]");
     const body = this.querySelector<HTMLElement>("[data-agent-body]");
     const meta = this.querySelector<HTMLElement>("[data-agent-meta]");
     const copy = this.querySelector<HTMLButtonElement>("[data-agent-copy]");
@@ -212,6 +215,9 @@ class AgentView extends HTMLElement {
     if (!toggle || !pane || !body || !meta || !copy || !copyLabel || !source) {
       return;
     }
+
+    this.bodyScrollbar?.destroy();
+    this.bodyScrollbar = attachOverlayScrollbar(body, { host: bodyHost ?? body.parentElement });
 
     this.controller = new AbortController();
     const { signal } = this.controller;
@@ -239,6 +245,7 @@ class AgentView extends HTMLElement {
           loaded = true;
           progressWire.complete();
           renderMarkdown(body, markdown);
+          this.bodyScrollbar?.sync(false);
           const bytes = new TextEncoder().encode(markdown).byteLength;
           meta.textContent = `text/markdown · ${(bytes / 1024).toFixed(1)} KB · ≈ ${estimateMarkdownTokens(bytes).toLocaleString(locale === "en" ? "en-US" : "zh-CN")} tokens`;
           copy.disabled = false;
@@ -279,6 +286,7 @@ class AgentView extends HTMLElement {
           void pane.getBoundingClientRect();
         }
         root.dataset.agentView = "";
+        this.bodyScrollbar?.sync(false);
         load();
         return;
       }
@@ -392,6 +400,8 @@ class AgentView extends HTMLElement {
   disconnectedCallback() {
     this.controller?.abort();
     this.controller = null;
+    this.bodyScrollbar?.destroy();
+    this.bodyScrollbar = null;
     delete document.documentElement.dataset.agentView;
   }
 }
