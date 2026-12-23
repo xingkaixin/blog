@@ -237,7 +237,7 @@ export function PhotoTimeRail(props: PhotoTimeRailProps) {
   return (
     <aside
       aria-label={t.timeline}
-      class="pointer-events-none fixed bottom-6 right-1 top-24 z-10 flex w-8 justify-center md:right-3 md:w-12 lg:right-5"
+      class="pointer-events-none fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom,0px))] right-1 top-24 z-10 flex w-8 justify-center md:right-3 md:w-12 lg:bottom-6 lg:right-5"
     >
       <div
         ref={(el) => {
