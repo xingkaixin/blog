@@ -18,9 +18,10 @@ import Sun from "@phosphor-icons/core/regular/sun.svg";
 import PostSheet from "@/components/astro/PostSheet.astro";
 import { localizedHref, type Locale } from "@/lib/i18n";
 import { chromeMessages } from "@/lib/messages/chrome";
-import { normalizeSitePath } from "@/lib/site-navigation";
+import { isSiteRouteActive, normalizeSitePath } from "@/lib/site-navigation";
+import { stamps } from "@/lib/stamps";
 
-export type FootBarKind = "reader" | "archive" | "topics";
+export type FootBarKind = "reader" | "archive" | "topics" | "page";
 type Props = { kind: FootBarKind; locale: Locale; currentPath: string };
 
 const { kind, locale, currentPath } = Astro.props;
@@ -28,38 +29,79 @@ const en = locale === "en";
 const t = chromeMessages[locale];
 const home = localizedHref("/", locale);
 const posts = localizedHref("/posts/", locale);
+const projects = localizedHref("/projects/", locale);
+const photos = localizedHref("/photos/", locale);
+const rss = localizedHref("/rss/", locale);
+const postsPath = normalizeSitePath(posts);
+const tagsPath = normalizeSitePath(localizedHref("/tags/", locale));
+const projectsPath = normalizeSitePath(projects);
+const photosPath = normalizeSitePath(photos);
+const rssPath = normalizeSitePath(rss);
 const more = en ? "More" : "更多";
+
+const postsCurrent =
+  currentPath === postsPath
+    ? ("page" as const)
+    : currentPath.startsWith(`${postsPath}/`) ||
+        currentPath === tagsPath ||
+        currentPath.startsWith(`${tagsPath}/`)
+      ? ("true" as const)
+      : undefined;
+const projectsActive = isSiteRouteActive(currentPath, projectsPath);
+const moreActive =
+  isSiteRouteActive(currentPath, photosPath) || isSiteRouteActive(currentPath, rssPath);
+
 const routes = [
-  { href: localizedHref("/projects/", locale), label: en ? "Projects" : "项目", Icon: Rocket },
-  { href: localizedHref("/photos/", locale), label: en ? "Photos" : "照片", Icon: Images },
-  { href: localizedHref("/rss/", locale), label: "RSS", Icon: RssSimple },
-  { href: `${home}#about`, label: en ? "About" : "关于", Icon: Info },
+  {
+    href: photos,
+    label: en ? "Photos" : "照片",
+    Icon: Images,
+    active: isSiteRouteActive(currentPath, photosPath),
+  },
+  {
+    href: rss,
+    label: "RSS",
+    Icon: RssSimple,
+    active: isSiteRouteActive(currentPath, rssPath),
+  },
+  {
+    href: `${home}#about`,
+    label: en ? "About" : "关于",
+    Icon: Info,
+    active: false,
+  },
 ];
 ---
 
 <div data-mobile-foot-bar class="post-dock">
   <nav aria-label={t.mobileNav}>
     <a href={home}>
-      <House width={22} height={22} aria-hidden="true" />
+      <House width={21} height={21} aria-hidden="true" />
       {en ? "Home" : "首页"}
     </a>
-    <a
-      href={posts}
-      data-posts-link
-      aria-current={currentPath === normalizeSitePath(posts) ? "page" : "true"}
-    >
-      <FileText width={22} height={22} aria-hidden="true" />
+    <a href={posts} data-posts-link aria-current={postsCurrent}>
+      <FileText width={21} height={21} aria-hidden="true" />
       {en ? "Posts" : "文章"}
     </a>
-    <button type="button" data-open-sheet aria-haspopup="dialog" aria-controls="post-more">
-      <DotsThree width={22} height={22} aria-hidden="true" />
+    <a href={projects} aria-current={projectsActive ? "page" : undefined}>
+      <Rocket width={21} height={21} aria-hidden="true" />
+      {en ? "Projects" : "项目"}
+    </a>
+    <button
+      type="button"
+      data-open-sheet
+      aria-haspopup="dialog"
+      aria-controls="post-more"
+      aria-current={moreActive ? "true" : undefined}
+    >
+      <DotsThree width={21} height={21} aria-hidden="true" />
       {more}
     </button>
   </nav>
   <div class="context">
     {kind === "archive" ? (
       <button type="button" data-archive-random>
-        <Shuffle width={22} height={22} aria-hidden="true" />
+        <Shuffle width={21} height={21} aria-hidden="true" />
         {en ? "Random" : "随机读"}
       </button>
     ) : (
@@ -74,7 +116,7 @@ const routes = [
               aria-controls="post-contents"
               aria-label={t.footBar.openToc}
             >
-              <ListBullets width={22} height={22} aria-hidden="true" />
+              <ListBullets width={21} height={21} aria-hidden="true" />
               {en ? "Contents" : "目录"}
             </button>
             <svg class="progress-ring" data-reading-ring viewBox="0 0 60 60" aria-hidden="true">
@@ -84,7 +126,7 @@ const routes = [
           </>
         )}
         <button type="button" data-back-to-top>
-          <ArrowLineUp width={22} height={22} aria-hidden="true" />
+          <ArrowLineUp width={21} height={21} aria-hidden="true" />
           {en ? "Top" : "回顶部"}
         </button>
       </>
@@ -94,9 +136,9 @@ const routes = [
 
 <PostSheet id="post-more" title={more} closeLabel={t.closeTools}>
   <nav class="more-links" aria-label={more}>
-    {routes.map(({ href, label, Icon }) => (
-      <a href={href}>
-        <Icon width={25} height={25} aria-hidden="true" />
+    {routes.map(({ href, label, Icon, active }) => (
+      <a href={href} aria-current={active ? "page" : undefined}>
+        <Icon width={24} height={24} aria-hidden="true" />
         {label}
       </a>
     ))}
@@ -104,7 +146,12 @@ const routes = [
   <button type="button" class="more-row" data-close-sheet data-open-stamps>
     <Stamp width={22} height={22} aria-hidden="true" />
     {t.stamps.title}
-    <CaretRight width={18} height={18} aria-hidden="true" />
+    <span class="more-row-end">
+      <span class="font-mono text-xs tabular-nums text-ink-500">
+        <span data-stamp-count>0</span>/{stamps.length}
+      </span>
+      <CaretRight width={18} height={18} aria-hidden="true" />
+    </span>
   </button>
   <button type="button" class="more-row" data-close-sheet data-theme-toggle>
     <span class="flex items-center gap-3.5 dark:hidden">
@@ -115,7 +162,7 @@ const routes = [
       <Sun width={22} height={22} aria-hidden="true" />
       {en ? "Light mode" : "切换到浅色"}
     </span>
-    <CaretRight width={18} height={18} aria-hidden="true" />
+    <CaretRight width={18} height={18} aria-hidden="true" class="ml-auto text-ink-500" />
   </button>
   <button
     type="button"
@@ -133,10 +180,10 @@ const routes = [
       <SpeakerSlash width={22} height={22} aria-hidden="true" />
       {t.sound.label}
     </span>
-    <span data-sound-state-on class="ml-auto font-mono text-xs text-ink-400">
+    <span data-sound-state-on class="ml-auto font-mono text-xs text-ink-500">
       {t.sound.on}
     </span>
-    <span data-sound-state-off class="ml-auto font-mono text-xs text-ink-400">
+    <span data-sound-state-off class="ml-auto font-mono text-xs text-ink-500">
       {t.sound.off}
     </span>
   </button>
@@ -156,15 +203,15 @@ const routes = [
     .post-dock {
       display: flex;
       justify-content: center;
-      gap: 12px;
+      gap: 10px;
       position: fixed;
       inset: auto 0 0;
       padding: 10px 16px calc(8px + env(safe-area-inset-bottom, 0px));
       z-index: 25;
       background: var(--bg);
       color: var(--ink-600);
-      font-size: 12px;
-      line-height: 15px;
+      font-size: 11px;
+      line-height: 14px;
       font-weight: 500;
     }
     .post-dock::before {
@@ -185,9 +232,14 @@ const routes = [
         0 2px 6px #0e26340a,
         0 5px 18px #0e263410;
     }
+    :global([data-theme="dark"]) .post-dock nav,
+    :global([data-theme="dark"]) .context {
+      border-color: color-mix(in srgb, var(--ink-800) 14%, transparent);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.34);
+    }
     .post-dock nav {
       flex: 1;
-      max-width: 280px;
+      max-width: 300px;
       padding: 4px;
     }
     .post-dock :is(a, button) {
@@ -198,20 +250,26 @@ const routes = [
       justify-content: center;
       gap: 3px;
       border-radius: 28px;
+      white-space: nowrap;
       cursor: pointer;
+    }
+    .post-dock :is(a, button):focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
     }
     .post-dock [aria-current] {
       background: color-mix(in srgb, var(--accent) 10%, var(--surface));
       color: var(--accent);
       font-weight: 600;
     }
+    :global([data-theme="dark"]) .post-dock [aria-current] {
+      background: color-mix(in srgb, var(--accent) 15%, var(--surface));
+    }
     .context {
       position: relative;
       width: 60px;
+      flex-shrink: 0;
       color: var(--ink-800);
-    }
-    :global(:lang(en)) .context button {
-      font-size: 11px;
     }
     .context button:disabled {
       opacity: 0.45;
@@ -245,20 +303,35 @@ const routes = [
       stroke-dasharray: var(--read-percent, 0) 100;
     }
   }
+  @media screen and (width < 360px) {
+    .post-dock {
+      gap: 8px;
+      padding-inline: 12px;
+    }
+  }
   .more-links {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    padding-bottom: 20px;
-    margin-inline: -8px;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    padding-bottom: 18px;
   }
   .more-links a {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 10px;
-    min-height: 72px;
+    gap: 8px;
+    min-height: 70px;
+    border-radius: 12px;
     font-size: 14px;
+    font-weight: 500;
+  }
+  .more-links a[aria-current="page"] {
+    background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+    color: var(--accent);
+  }
+  :global([data-theme="dark"]) .more-links a[aria-current="page"] {
+    background: color-mix(in srgb, var(--accent) 15%, var(--surface));
   }
   .more-row {
     display: flex;
@@ -270,8 +343,11 @@ const routes = [
     border-top: 1px solid var(--line);
     cursor: pointer;
   }
-  .more-row > :global(svg:last-child) {
+  .more-row-end {
     margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     color: var(--ink-500);
   }
   :is(.post-dock, .more-links) :is(a, button):active,
