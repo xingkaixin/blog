@@ -40,7 +40,6 @@ const SCREENSAVER_IDLE_MS = 2 * 60 * 1000;
 
 class MobileHeaderMenu extends HTMLElement {
   private controller: AbortController | null = null;
-  private isOpen = false;
 
   connectedCallback() {
     this.controller?.abort();
@@ -48,7 +47,7 @@ class MobileHeaderMenu extends HTMLElement {
     const { signal } = this.controller;
 
     const trigger = this.querySelector<HTMLButtonElement>("[data-mobile-menu-trigger]");
-    const panel = this.querySelector<HTMLElement>("[data-mobile-menu-panel]");
+    const panel = this.querySelector<HTMLDialogElement>("[data-mobile-menu-panel]");
     const firstItem = this.querySelector<HTMLElement>("[data-mobile-menu-first]");
     if (!trigger || !panel) {
       return;
@@ -56,31 +55,61 @@ class MobileHeaderMenu extends HTMLElement {
 
     const openLabel = this.dataset.openLabel ?? "打开导航";
     const closeLabel = this.dataset.closeLabel ?? "关闭导航";
+    let restoreFocusOnClose = true;
+    let silentClose = false;
 
-    const setOpen = (next: boolean, restoreFocus = true) => {
-      if (this.isOpen === next) {
+    const openDrawer = () => {
+      if (panel.open) {
         return;
       }
-      this.isOpen = next;
-      trigger.setAttribute("aria-expanded", String(next));
-      trigger.setAttribute("aria-label", next ? closeLabel : openLabel);
-      panel.setAttribute("aria-hidden", String(!next));
-      panel.inert = !next;
-      panel.classList.toggle("is-open", next);
-      this.closest("[data-site-header]")?.toggleAttribute("data-header-menu-open", next);
-
-      if (next) {
-        playSound("menu-open");
-        firstItem?.focus({ preventScroll: true });
-      } else {
-        playSound("menu-close");
-        if (restoreFocus && this.contains(document.activeElement)) {
-          trigger.focus({ preventScroll: true });
-        }
-      }
+      restoreFocusOnClose = true;
+      silentClose = false;
+      trigger.setAttribute("aria-expanded", "true");
+      trigger.setAttribute("aria-label", closeLabel);
+      playSound("menu-open");
+      panel.showModal();
+      firstItem?.focus({ preventScroll: true });
     };
 
-    trigger.addEventListener("click", () => setOpen(!this.isOpen), { signal });
+    const closeDrawer = (restoreFocus = true, silent = false) => {
+      if (!panel.open) {
+        return;
+      }
+      restoreFocusOnClose = restoreFocus;
+      silentClose = silent;
+      panel.close();
+    };
+
+    trigger.addEventListener(
+      "click",
+      () => {
+        if (panel.open) {
+          closeDrawer();
+        } else {
+          openDrawer();
+        }
+      },
+      { signal },
+    );
+
+    panel.addEventListener(
+      "close",
+      () => {
+        const shouldRestore = restoreFocusOnClose;
+        const isSilent = silentClose;
+        restoreFocusOnClose = true;
+        silentClose = false;
+        trigger.setAttribute("aria-expanded", "false");
+        trigger.setAttribute("aria-label", openLabel);
+        if (!isSilent) {
+          playSound("menu-close");
+        }
+        if (shouldRestore) {
+          trigger.focus({ preventScroll: true });
+        }
+      },
+      { signal },
+    );
 
     panel.addEventListener(
       "click",
@@ -89,13 +118,12 @@ class MobileHeaderMenu extends HTMLElement {
         if (!target) {
           return;
         }
-        if (target.closest("[data-mobile-menu-theme]")) {
-          setOpen(false);
-          window.dispatchEvent(new Event(THEME_TOGGLE_EVENT));
+        if (target === panel || target.closest("[data-mobile-menu-close]")) {
+          closeDrawer(true);
           return;
         }
         if (target.closest("[data-mobile-menu-stamps]")) {
-          setOpen(false, false);
+          closeDrawer(false, true);
           window.dispatchEvent(new Event(OPEN_STAMPS_EVENT));
           return;
         }
@@ -103,27 +131,18 @@ class MobileHeaderMenu extends HTMLElement {
           return;
         }
         if (target.closest("a")) {
-          setOpen(false, false);
+          closeDrawer(false, true);
         }
       },
       { signal },
     );
 
-    document.addEventListener(
-      "pointerdown",
+    document.addEventListener("astro:before-swap", () => closeDrawer(false, true), { signal });
+    matchMedia("(min-width: 64rem)").addEventListener(
+      "change",
       (event) => {
-        if (this.isOpen && !this.contains(event.target as Node)) {
-          setOpen(false, false);
-        }
-      },
-      { signal },
-    );
-
-    document.addEventListener(
-      "keydown",
-      (event) => {
-        if (this.isOpen && event.key === "Escape") {
-          setOpen(false);
+        if (event.matches) {
+          closeDrawer(false, true);
         }
       },
       { signal },
@@ -133,7 +152,6 @@ class MobileHeaderMenu extends HTMLElement {
   disconnectedCallback() {
     this.controller?.abort();
     this.controller = null;
-    this.isOpen = false;
   }
 }
 

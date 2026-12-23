@@ -842,73 +842,6 @@ body:has([data-command-palette]:not([data-search-source="pointer"]))
   }
 }
 
-.t-dropdown {
-  visibility: hidden;
-  transform-origin: top left;
-  transform: translateY(-4px) scale(0.97);
-  opacity: 0;
-  pointer-events: none;
-  transition:
-    transform var(--duration-quick) var(--ease-smooth-out),
-    opacity var(--duration-quick) var(--ease-smooth-out),
-    visibility 0s var(--duration-quick);
-  will-change: transform, opacity;
-}
-
-.t-dropdown[data-origin="top-right"] {
-  transform-origin: calc(100% - 17px) -10px;
-  transform: translateY(-6px) scale(0.96, 0.86);
-  transition:
-    transform 140ms var(--ease-exit),
-    opacity 120ms var(--ease-exit),
-    visibility 0s 140ms;
-}
-
-.t-dropdown.is-open {
-  visibility: visible;
-  transition-delay: 0s;
-  transform: translateY(0) scale(1, 1);
-  opacity: 1;
-  pointer-events: auto;
-}
-
-.t-dropdown[data-origin="top-right"].is-open {
-  transition:
-    transform 360ms var(--ease-elastic-menu),
-    opacity 170ms ease-out,
-    visibility 0s 0s;
-}
-
-.t-dropdown .t-dropdown-item {
-  opacity: 0;
-  transform: translateY(-4px);
-  scale: 1;
-  transition:
-    opacity 120ms var(--ease-exit) 0ms,
-    transform 120ms var(--ease-exit) 0ms,
-    scale 120ms var(--ease-smooth-out) 0ms,
-    background-color var(--duration-quick) var(--ease-smooth-out) 0ms,
-    color var(--duration-quick) var(--ease-smooth-out) 0ms;
-}
-
-.t-dropdown.is-open .t-dropdown-item {
-  opacity: 1;
-  transform: translateY(0);
-  transition:
-    opacity 170ms var(--ease-smooth-out)
-      calc(20ms + var(--item-index, 0) * var(--duration-stagger-tight)),
-    transform 170ms var(--ease-smooth-out)
-      calc(20ms + var(--item-index, 0) * var(--duration-stagger-tight)),
-    scale 120ms var(--ease-smooth-out) 0ms,
-    background-color var(--duration-quick) var(--ease-smooth-out) 0ms,
-    color var(--duration-quick) var(--ease-smooth-out) 0ms;
-}
-
-/* 微按压独立用 scale，避免松手时受入场 --item-index 延迟拖累 */
-.t-dropdown.is-open .t-dropdown-item:active {
-  scale: 0.98;
-}
-
 .project-stickers:not([data-ready]) .project-sticker {
   opacity: 0;
 }
@@ -1198,34 +1131,6 @@ html[data-darkroom-transition]::view-transition-new(root) {
 
   .stable-label > * {
     transition: none;
-  }
-
-  .t-dropdown,
-  .t-dropdown[data-origin="top-right"] {
-    transform: none;
-    transition:
-      opacity var(--duration-quick) var(--ease-smooth-out),
-      visibility 0s var(--duration-quick);
-    will-change: opacity;
-  }
-
-  .t-dropdown.is-open,
-  .t-dropdown[data-origin="top-right"].is-open {
-    transform: none;
-    transition:
-      opacity var(--duration-quick) var(--ease-smooth-out) 0s,
-      visibility 0s 0s;
-  }
-
-  .t-dropdown .t-dropdown-item,
-  .t-dropdown.is-open .t-dropdown-item,
-  .t-dropdown.is-open .t-dropdown-item:active {
-    transform: none;
-    scale: 1;
-    transition:
-      opacity var(--duration-quick) var(--ease-smooth-out) 0ms,
-      background-color var(--duration-quick) var(--ease-smooth-out) 0ms,
-      color var(--duration-quick) var(--ease-smooth-out) 0ms;
   }
 
   .dialog-backdrop,
@@ -1633,8 +1538,7 @@ html[data-darkroom-transition]::view-transition-new(root) {
     text-shadow: 0 1px 5px rgba(0, 36, 82, 0.34);
   }
 
-  .flight-header[data-header-overlay][data-header-solid],
-  .flight-header[data-header-overlay][data-header-menu-open] {
+  .flight-header[data-header-overlay][data-header-solid] {
     background: color-mix(in srgb, var(--bg) 95%, transparent);
     color: var(--ink-800);
     box-shadow: 0 1px 0 var(--line);
@@ -1671,7 +1575,7 @@ html[data-darkroom-transition]::view-transition-new(root) {
     background: #fffaf0;
   }
 
-  .flight-header:is([data-header-solid], [data-header-menu-open]) .flight-brand-seal {
+  .flight-header[data-header-solid] .flight-brand-seal {
     background: #fff;
     box-shadow: 0 0 0 1px var(--line);
   }
@@ -1706,7 +1610,7 @@ html[data-darkroom-transition]::view-transition-new(root) {
     transition: transform 250ms var(--ease-smooth-out);
   }
 
-  .flight-header:is([data-header-solid], [data-header-menu-open]) .flight-nav-link::after {
+  .flight-header[data-header-solid] .flight-nav-link::after {
     background: var(--accent);
   }
 
@@ -1800,15 +1704,6 @@ html[data-darkroom-transition]::view-transition-new(root) {
 
   :root[data-sound="off"] [data-sound-state-off] {
     display: inline-flex;
-  }
-
-  .flight-menu-btn .menu-icon-close,
-  .flight-menu-btn[aria-expanded="true"] .menu-icon-open {
-    display: none;
-  }
-
-  .flight-menu-btn[aria-expanded="true"] .menu-icon-close {
-    display: block;
   }
 
   @media (max-width: 1023px) {
