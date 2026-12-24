@@ -1,3 +1,8 @@
+import highlightAdd from "@/assets/sounds/highlight-add.mp3?inline";
+import pondRipple from "@/assets/sounds/pond-ripple.mp3?inline";
+import snowShake from "@/assets/sounds/snow-shake.mp3?inline";
+import stampBookOpen from "@/assets/sounds/stamp-book-open.mp3?inline";
+import stampCollect from "@/assets/sounds/stamp-collect.mp3?inline";
 import { SOUND_CHANGED_EVENT } from "@/lib/site-events";
 
 export const SOUND_STORAGE_KEY = "site-sound";
@@ -66,6 +71,14 @@ type NoiseSpec = {
   peakAt?: number;
   gain?: number;
   wet?: number;
+};
+
+const SAMPLES: Partial<Record<SoundId, string>> = {
+  "highlight-add": highlightAdd,
+  "pond-ripple": pondRipple,
+  "snow-shake": snowShake,
+  "stamp-book-open": stampBookOpen,
+  "stamp-collect": stampCollect,
 };
 
 const MASTER_LEVEL = 0.85;
@@ -148,6 +161,7 @@ type AudioBus = {
   master: GainNode;
   dry: GainNode;
   reverbSend: GainNode;
+  samples: Map<string, Promise<AudioBuffer>>;
   whiteBuf: AudioBuffer;
   pinkBuf: AudioBuffer;
 };
@@ -278,6 +292,7 @@ function ensureBus(): AudioBus | null {
       master,
       dry,
       reverbSend,
+      samples: new Map(),
       whiteBuf: buildWhiteNoise(ctx, 0.6),
       pinkBuf: buildPinkNoise(ctx, 0.8),
     };
@@ -285,6 +300,26 @@ function ensureBus(): AudioBus | null {
   } catch {
     return null;
   }
+}
+
+async function playSample(audio: AudioBus, url: string, bypassMute = false): Promise<void> {
+  let sample = audio.samples.get(url);
+  if (!sample) {
+    // The site's CSP blocks fetching data URLs. Decode the inlined MP3 directly.
+    const encoded = atob(url.slice(url.indexOf(",") + 1));
+    const bytes = Uint8Array.from(encoded, (char) => char.charCodeAt(0));
+    sample = audio.ctx.decodeAudioData(bytes.buffer);
+    audio.samples.set(url, sample);
+  }
+
+  const buffer = await sample;
+  if (!bypassMute && !isSoundEnabled()) {
+    return;
+  }
+  const source = audio.ctx.createBufferSource();
+  source.buffer = buffer;
+  source.connect(audio.dry);
+  source.start();
 }
 
 function jitter(amount = 0.018): number {
@@ -407,6 +442,15 @@ export function playSound(id: SoundId, options?: PlaySoundOptions): boolean {
   audio.master.gain.setTargetAtTime(level, audio.ctx.currentTime, 0.015);
 
   const reduced = prefersReducedMotion();
+  const sample = SAMPLES[id];
+  if (sample) {
+    if (id === "snow-shake" && reduced) {
+      return false;
+    }
+    void playSample(audio, sample, options?.bypassMute).catch(() => audio.samples.delete(sample));
+    return true;
+  }
+
   const j = jitter();
 
   switch (id) {
@@ -724,36 +768,6 @@ export function playSound(id: SoundId, options?: PlaySoundOptions): boolean {
       });
       break;
     }
-    case "highlight-add": {
-      playNoise(audio, {
-        pink: true,
-        freq: 1350,
-        freqTo: 2150,
-        q: 3.2,
-        dur: 0.125,
-        peakAt: 0.032,
-        gain: 0.22,
-      });
-      playNoise(audio, {
-        pink: true,
-        freq: 3100,
-        freqTo: 2600,
-        q: 2.5,
-        at: 0.01,
-        dur: 0.11,
-        peakAt: 0.03,
-        gain: 0.12,
-      });
-      playTone(audio, {
-        type: "sine",
-        freq: 740 * j,
-        at: 0.105,
-        dur: 0.038,
-        attack: 0.003,
-        gain: 0.06,
-      });
-      break;
-    }
     case "highlight-remove": {
       playNoise(audio, {
         pink: true,
@@ -850,75 +864,6 @@ export function playSound(id: SoundId, options?: PlaySoundOptions): boolean {
       });
       break;
     }
-    case "stamp-collect": {
-      playTone(audio, {
-        type: "sine",
-        freq: 160,
-        freqTo: 58,
-        dur: 0.065,
-        attack: 0.002,
-        gain: 0.34,
-      });
-      playNoise(audio, {
-        pink: true,
-        filter: "lowpass",
-        freq: 440,
-        dur: 0.045,
-        attack: 0.002,
-        gain: 0.24,
-      });
-      playNoise(audio, {
-        pink: true,
-        freq: 1650,
-        q: 2.5,
-        at: 0.056,
-        dur: 0.026,
-        attack: 0.003,
-        gain: 0.075,
-      });
-      [587.33, 739.99, 880].forEach((freq, index) => {
-        playTone(audio, {
-          type: "sine",
-          freq,
-          at: 0.082 + index * 0.036,
-          dur: 0.28,
-          attack: 0.004,
-          gain: 0.13 - index * 0.012,
-          wet: 1.0,
-        });
-        playTone(audio, {
-          type: "triangle",
-          freq: freq * 2,
-          at: 0.082 + index * 0.036,
-          dur: 0.11,
-          attack: 0.003,
-          gain: 0.032,
-          lpFreq: 3800,
-        });
-      });
-      break;
-    }
-    case "stamp-book-open": {
-      playNoise(audio, {
-        pink: true,
-        freq: 520,
-        freqTo: 1320,
-        q: 1.5,
-        dur: 0.11,
-        peakAt: 0.04,
-        gain: 0.18,
-      });
-      playTone(audio, {
-        type: "sine",
-        freq: 230,
-        freqTo: 150,
-        at: 0.075,
-        dur: 0.055,
-        attack: 0.004,
-        gain: 0.12,
-      });
-      break;
-    }
     case "plane-roll": {
       if (reduced) {
         playTone(audio, { type: "sine", freq: 587.33, dur: 0.09, attack: 0.004, gain: 0.12 });
@@ -971,32 +916,6 @@ export function playSound(id: SoundId, options?: PlaySoundOptions): boolean {
       lfo.start(t0);
       prop.stop(t0 + 0.55);
       lfo.stop(t0 + 0.55);
-      break;
-    }
-    case "snow-shake": {
-      if (reduced) {
-        break;
-      }
-      playNoise(audio, {
-        pink: true,
-        freq: 2050 * j,
-        freqTo: 720,
-        q: 1.15,
-        dur: 0.24,
-        peakAt: 0.022,
-        gain: 0.14,
-        wet: 0.35,
-      });
-      playTone(audio, {
-        type: "sine",
-        freq: 1520 * j,
-        freqTo: 1020,
-        at: 0.01,
-        dur: 0.11,
-        attack: 0.008,
-        gain: 0.028,
-        wet: 0.5,
-      });
       break;
     }
     case "sunset-on": {
@@ -1096,19 +1015,6 @@ export function playSound(id: SoundId, options?: PlaySoundOptions): boolean {
         dur: 0.012,
         attack: 0.001,
         gain: 0.08,
-      });
-      break;
-    }
-    case "pond-ripple": {
-      const base = 460 + Math.random() * 170;
-      playTone(audio, {
-        type: "sine",
-        freq: base,
-        freqTo: base * 1.88,
-        dur: 0.095,
-        attack: 0.005,
-        gain: 0.16,
-        wet: 0.85,
       });
       break;
     }
