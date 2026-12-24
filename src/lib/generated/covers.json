@@ -679,6 +679,16 @@
     "width": 1536,
     "height": 864
   },
+  "bun-claude-code-rust-rewrite.png": {
+    "mobile": "/cover/bun-claude-code-rust-rewrite-400.2d7ba567.webp",
+    "desktop": "/cover/bun-claude-code-rust-rewrite-800.2d7ba567.webp",
+    "full": "/cover/bun-claude-code-rust-rewrite.2d7ba567.webp",
+    "mobileAvif": "/cover/bun-claude-code-rust-rewrite-400.a2be1751.avif",
+    "desktopAvif": "/cover/bun-claude-code-rust-rewrite-800.a2be1751.avif",
+    "fullAvif": "/cover/bun-claude-code-rust-rewrite.a2be1751.avif",
+    "width": 1880,
+    "height": 800
+  },
   "claude-text-watermark.png": {
     "mobile": "/cover/claude-text-watermark-400.27b8d263.webp",
     "desktop": "/cover/claude-text-watermark-800.27b8d263.webp",
