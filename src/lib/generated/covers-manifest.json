@@ -749,6 +749,17 @@
         "4b89be814bd5724610ce1046917d6e49e4e41a0df2db7bf075aedfb17bd526fd"
       ]
     },
+    "bun-claude-code-rust-rewrite.png": {
+      "fingerprint": "00796f91902b148640e6917a9b2a0557404729379dac0256af899cd37e771a49",
+      "outputFingerprints": [
+        "b8b41bbbfafbd29ac50c7753021dbb9a0270206c3d50b23c302a3c355657b404",
+        "c1d312378763ec0de2b3ae2839da20ab03756abbd9bfc07d2ce65f909052d256",
+        "9892e209b57b684731243798a4c76c6789651eee7d01b1a329475b6a742b009c",
+        "760d28728ce711809091df7932bb2a2cdb501b84d468062e3939c6281bf10248",
+        "6d4024f9836d8f1b147a160d3f1d5d9fabb1e6db20044a6899b3fbf5a13eabf1",
+        "22a83f92a28f58d57ac384673631dbf843ae5938f837a48548b0a2b8bcef2259"
+      ]
+    },
     "claude-text-watermark.png": {
       "fingerprint": "c660aa65ac9137f9054bfa47eabb671c85ec10c5382e41582e53e9ff7de841b1",
       "outputFingerprints": [

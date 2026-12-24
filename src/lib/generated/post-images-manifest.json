@@ -1486,6 +1486,17 @@
         "02dd0fba6d3e6c2e15c1c3b5f0ecad9721a568204842840123a5d3e2d75020bd"
       ]
     },
+    "/posts/images/bun-claude-code-rust-rewrite/bun-claude-code-rust-rewrite-01.png": {
+      "fingerprint": "b68ce8efb4b1dded693c1a9377343608e63071b458aba326b0c5561c363751fd",
+      "outputFingerprints": [
+        "50ef68c6bf19ccf03a371223cd65268e706cf6d6168d1e2538ccf2bd72244373",
+        "dbb1ebd12a3bd0ad5a44f369ee3abbe96c0f979577936c43951d45bd5a6ffe72",
+        "47849b46a12256e4f7638d95261a1f32101ac4c523944997c33a72982d32290d",
+        "4438078ab195ca0768b3d21ea49a30abbe54d0d2d8741673c65abe240868c23f",
+        "fd98ce23d9b9464e178eec130ecac7c425518df877361d5008379d5bc7ca6b3f",
+        "1c5d92192c55f00a2464abf1eb4aea9ed2bca180c7e834001ed54c434b321e4e"
+      ]
+    },
     "/posts/images/claude-text-watermark/claude-text-watermark-01.png": {
       "fingerprint": "0b49b591a5178794905f32d8a6f9ce49aacc7816fb72abe4b608c7b0a7cf0c46",
       "outputFingerprints": [
