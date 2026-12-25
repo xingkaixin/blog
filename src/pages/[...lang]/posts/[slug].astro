@@ -146,18 +146,18 @@ const meta = {
         />
         <h1
           data-post-title
-          class="mt-4 max-w-[30ch] text-pretty font-sans text-3xl font-bold leading-[1.24] tracking-[-0.028em] text-ink-800 [overflow-wrap:anywhere] sm:text-5xl"
+          class="mt-4 text-balance font-sans text-3xl font-bold leading-[1.22] tracking-[-0.025em] text-ink-800 [overflow-wrap:anywhere] sm:text-5xl"
         >
           {postMeta.title}
         </h1>
         <p
           data-post-summary
-          class="mt-4 max-w-[70ch] text-pretty text-[15px] leading-7 text-ink-500"
+          class="mt-4 max-w-[62ch] text-pretty text-[15px] leading-7 text-ink-500"
         >
           {postMeta.summary}
         </p>
         <div class="mt-5 flex flex-col gap-3 border-t border-line pt-3 sm:flex-row sm:items-center sm:justify-between">
-          <div class="flex flex-wrap items-center gap-x-2 font-mono text-[11px] text-ink-500">
+          <div class="flex flex-wrap items-center gap-x-2 font-mono text-xs text-ink-500">
             <span>{formatCalendarDate(postMeta.date)}</span>
             <span class="text-ink-200">·</span>
             <span data-post-word-count data-word-count={String(readingMetrics.wordCount)}>
@@ -267,7 +267,7 @@ const meta = {
           </aside>
         )}
 
-        <div class="border-y border-line py-8 sm:px-2 print:border-0 print:py-0">
+        <div class="pt-2 pb-4 sm:px-2 print:py-0">
           <div
             class="article-prose"
             data-quote-scope
@@ -287,10 +287,13 @@ const meta = {
 
         {related.length > 0 && (
           <nav aria-labelledby="related-posts-heading" class="print:hidden">
-            <h2 id="related-posts-heading" class="font-display text-2xl text-ink-800">
+            <h2
+              id="related-posts-heading"
+              class="related-posts-heading font-display text-2xl text-ink-800"
+            >
               {t.relatedHeading}
             </h2>
-            <ul class="mt-4 divide-y divide-line border-y border-line">
+            <ul class="mt-4 divide-y divide-line">
               {related.map((item) => (
                 <li>
                   <a
@@ -312,7 +315,7 @@ const meta = {
 
         <nav
           aria-label={t.adjacent}
-          class="flex flex-col divide-y divide-line border-y border-line sm:flex-row sm:gap-8 sm:divide-y-0 print:hidden"
+          class="flex flex-col divide-y divide-line border-t border-line sm:flex-row sm:gap-8 sm:divide-y-0 print:hidden"
         >
           <a
             href={prevPost.href}
@@ -460,14 +463,26 @@ const meta = {
     display: none;
   }
 
+  [data-post-title]:lang(en) {
+    line-height: 1.14;
+    letter-spacing: -0.03em;
+  }
+
+  :global(:lang(en)) .related-posts-heading {
+    font-family: var(--font-sans);
+    font-size: 1.375rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+  }
+
   [data-post-grid]:has(> aside[hidden]) {
     margin-inline: auto;
-    max-width: 860px;
+    max-width: 720px;
   }
 
   @media (min-width: 64rem) {
     :where([data-post-grid]:has(> aside:not([hidden]))) {
-      grid-template-columns: minmax(0, 860px) 260px;
+      grid-template-columns: minmax(0, 720px) 260px;
     }
   }
 

@@ -474,7 +474,7 @@ export function SearchPanel(props: SearchPanelProps) {
               <div class="min-h-64 py-1.5 sm:pr-4">
                 {groups().map((group) => (
                   <section aria-label={group.label} class="flex flex-col">
-                    <p class="px-4 pb-1 pt-2.5 font-mono text-[10px] uppercase tracking-[0.2em] text-ink-400 max-sm:text-[11px] max-sm:text-ink-500">
+                    <p class="px-4 pb-1 pt-2.5 font-mono text-[11px] uppercase tracking-[0.16em] text-ink-400 max-sm:text-ink-500">
                       {group.label}
                     </p>
                     {group.items.map((item) => {

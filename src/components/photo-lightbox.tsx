@@ -985,7 +985,7 @@ export function PhotoLightbox(props: PhotoLightboxProps) {
           {albumTitles().length > 0 && (
             <p
               data-overflow-tooltip
-              class="mb-1.5 truncate font-serif text-xl font-black leading-none text-ink-800"
+              class="mb-1 truncate font-serif text-xl font-black leading-[1.3] text-ink-800"
             >
               {albumTitles().join("、")}
             </p>
