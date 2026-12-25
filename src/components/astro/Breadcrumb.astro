@@ -15,7 +15,7 @@ const { items, ariaLabel = "面包屑" } = Astro.props;
 <nav
   aria-label={ariaLabel}
   data-breadcrumb
-  class="print:hidden font-mono text-[10px] tracking-[0.06em] text-ink-400"
+  class="print:hidden font-mono text-xs tracking-[0.04em] text-ink-400"
 >
   <ol class="flex min-w-0 items-center gap-2 whitespace-nowrap">
     {items.map((item, index) => {
