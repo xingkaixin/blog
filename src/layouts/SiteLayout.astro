@@ -1,5 +1,6 @@
 ---
 import { ClientRouter } from "astro:transitions";
+import dancingScript400CoreUrl from "@/assets/fonts/dancing-script-400-core.woff2?url";
 import jetBrainsMono400CoreUrl from "@/assets/fonts/jetbrains-mono-400-core.woff2?url";
 import outfit400CoreUrl from "@/assets/fonts/outfit-400-core.woff2?url";
 import ArticleFooter from "@/components/astro/ArticleFooter.astro";
@@ -91,6 +92,7 @@ const themeToggleEvent = THEME_TOGGLE_EVENT;
 const themeChangedEvent = THEME_CHANGED_EVENT;
 const preloadFontUrls = [
   outfit400CoreUrl,
+  dancingScript400CoreUrl,
   ...(meta.type === "article" ? [jetBrainsMono400CoreUrl] : []),
 ];
 
