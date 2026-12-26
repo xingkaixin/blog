@@ -1,8 +1,8 @@
 ---
 title: "2025 State of AI Deep Research Report: Agentic Reasoning, the Reshaped Open-Source Landscape, and the Economics of Intelligence"
 summary: "This report provides a detailed macro and micro analysis for industry experts, decision-makers, and technical builders. The core findings show the market moving away from a single-dimension arms race toward structural plurality."
-coverAlt: "2025 State of AI Deep Research Report"
-sourceHash: "1be94ceae6052a4a"
+coverAlt: "Hand-drawn 2025 State of AI infographic covering agentic reasoning, open-source models, roleplay traffic, economics, and compute"
+sourceHash: "4ca4d27491a4cff3"
 ---
 
 ## **1. Executive Summary**

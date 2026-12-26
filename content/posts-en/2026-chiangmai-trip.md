@@ -1,8 +1,8 @@
 ---
 title: "2026 Chiang Mai Trip: Walking Slowly Where the Wind Blows"
 summary: "In April, Chiang Mai has gentle sunlight and a pleasant breeze. In this northern Thai city, I slowed down—wandering the Old City, feeding pigeons, drinking coffee, and watching sunsets."
-coverAlt: "2026 Chiang Mai travel journal cover"
-sourceHash: "3f8870e81554ce31"
+coverAlt: "Watercolor illustration of Chiang Mai's ancient temple, Tha Phae Gate, a Nimman cafe, and flame tree blossoms"
+sourceHash: "5f7d7d33669cc036"
 ---
 
 > In April, Chiang Mai has gentle sunlight and a pleasant breeze.

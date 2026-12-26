@@ -5,7 +5,7 @@ summary: 在weibo上看到有批评使用优酷视频的广告屏蔽助手的用
 tags:
   - 付费服务
 cover: why-i-pay.webp
-coverAlt: why-i-pay
+coverAlt: "对比优酷广告会员与 Evernote 免费增值盈利模式的手绘信息图"
 ---
 
 ## 缘起

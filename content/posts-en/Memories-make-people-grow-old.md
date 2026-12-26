@@ -1,8 +1,8 @@
 ---
 title: "Memories Make People Grow Old"
 summary: "While organizing Gmail messages, the author rediscovers emails exchanged with old friends from ten years ago, reminiscing about a younger self who loved group activities and sharing ideas over email and phone. A decade later, the pandemic has pushed most friendships online, in-person gatherings are rare, and those thoughts stay mostly confined to work."
-coverAlt: "Memories Make People Grow Old"
-sourceHash: "f63b98824dda1e77"
+coverAlt: "Hand-drawn infographic comparing Gmail memories, offline gatherings, and social habits from ten years ago to today"
+sourceHash: "17292ae0a07b048c"
 ---
 
 On the last day of the holiday, I was organizing my Gmail inbox. After clearing out a bunch of useless labels, I stumbled across some old emails chatting casually with old friends. Reading through them one by one left me with a rush of emotions.

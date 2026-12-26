@@ -1,8 +1,8 @@
 ---
 title: "Every AI Coding Session You Have Is Quietly Disappearing"
 summary: "From agent-dump to agent-view to CodeSesh, I've spent a lot of time building tools to visualize AI coding sessions. Here's why I keep working on it, what CodeSesh actually solves, and how it differs from tools like Spool."
-coverAlt: "Every AI Coding Session You Have Is Quietly Disappearing"
-sourceHash: "e99d4895bd015df5"
+coverAlt: "Black-and-white sketched filmstrip showing git status, code, test output, and tool calls fading out"
+sourceHash: "b493c6885ac9d53e"
 ---
 
 I've built several projects around visualizing AI coding sessions. It started with agent-dump—a Python CLI that exported session data from tools like Claude Code and Codex into JSON and Markdown. Later, exporting wasn't enough; I wanted to inspect sessions directly in the browser, so I built agent-view, a pure frontend session replay page.

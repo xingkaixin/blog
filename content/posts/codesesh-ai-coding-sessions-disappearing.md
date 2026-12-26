@@ -7,7 +7,7 @@ tags:
   - 开源
   - 开发工具
 cover: codesesh-ai-coding-sessions-disappearing.webp
-coverAlt: codesesh-ai-coding-sessions-disappearing
+coverAlt: "黑白手绘胶片条，展示 git 状态、代码、测试输出与工具调用记录逐渐淡出消失"
 ---
 
 我在"AI 编码 session 可视化"这个方向上已经做了好几个项目了。最早是 agent-dump——一个 Python 写的命令行工具，把 Claude Code、Codex 这些工具的 session 数据导出成 JSON 和 Markdown。后来觉得导出还不够，我想直接在浏览器里看，就做了 agent-view，一个纯前端的 session 回放页面。

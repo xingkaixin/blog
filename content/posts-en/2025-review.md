@@ -1,8 +1,8 @@
 ---
 title: "2025 Review"
 summary: "Looking back at 2025, it was a year of steady refinement and deliberately expanding my boundaries. My work shifted from data infrastructure and foundational systems in the first half to processes, standards, and driving complex projects in the second half, while crossing between system performance, data modeling, AI, and interdisciplinary reading. The year reinforced a core lesson: long-term value comes not from stacking skills, but from building abstraction and judgment."
-coverAlt: "2025 Review"
-sourceHash: "b992b508f5411d61"
+coverAlt: "Hand-drawn 2025 annual review infographic covering work, technical growth, cross-disciplinary reading, and 2026 outlook"
+sourceHash: "315f9394a6296f7a"
 ---
 
 Looking back at 2025, it was a year of **steady refinement paired with a deliberate effort to expand my cognitive boundaries**.

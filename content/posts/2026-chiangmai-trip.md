@@ -7,7 +7,7 @@ tags:
   - 清迈
   - 生活
 cover: 2026-chiangmai-trip.png
-coverAlt: 2026-chiangmai-trip
+coverAlt: "清迈古寺、塔佩门、宁曼路咖啡馆与凤凰花的水彩手绘插画"
 ---
 
 > 四月的清迈，阳光不燥，微风正好。

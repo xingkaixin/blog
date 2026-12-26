@@ -1,8 +1,8 @@
 ---
 title: "macOS Now Supports Dolby Vision on Netflix"
 summary: "This post covers macOS support for 4K and Dolby Vision. At WWDC 19, people expected macOS to support 4K, though multiple betas made it clear that wouldn't happen. In 10.15.4 beta 5, Safari can now play Netflix with the Dolby Vision badge on 2018 or newer Macs."
-coverAlt: "macOS now supports Netflix Dolby Vision"
-sourceHash: "dd9d48bdf5c636b5"
+coverAlt: "Hand-drawn diagram of Safari enabling Netflix Dolby Vision on macOS while 4K support remains pending"
+sourceHash: "759e08e785dd505d"
 ---
 
 At last year's WWDC 19, I thought macOS was getting 4K support, but after several betas, it became clear that wasn't going to happen.

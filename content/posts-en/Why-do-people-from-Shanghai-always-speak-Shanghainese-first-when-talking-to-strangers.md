@@ -1,8 +1,8 @@
 ---
 title: "Why Do People from Shanghai Always Speak Shanghainese First When Talking to Strangers?"
 summary: "As a Shanghai native who isn't exclusionary and has plenty of non-Shanghai friends, I'd like to answer this question."
-coverAlt: "Why Do People from Shanghai Always Speak Shanghainese First When Talking to Strangers?"
-sourceHash: "b6d9281b959f59a7"
+coverAlt: "Hand-drawn infographic on everyday Shanghainese usage, dialect preservation, and cross-regional misunderstandings"
+sourceHash: "106438a0b5d2ac99"
 ---
 
 [Original post published on Zhihu](http://www.zhihu.com/question/22796565/answer/22668508)

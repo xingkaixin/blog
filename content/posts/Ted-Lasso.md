@@ -6,7 +6,7 @@ tags:
   - Apple TV
   - 影视
 cover: Ted-Lasso.webp
-coverAlt: Ted-Lasso
+coverAlt: "《足球教练（Ted Lasso）》剧集信息、剧情氛围与推荐理由的手绘信息图"
 ---
 
 春节前最后一天，NiceTry 播客一连更新了 2 集播客，其中一集 cbvivi 提到了 Apple TV+上的剧集足球教练，介绍听起来，这剧还是蛮有意思的。Apple TV+推出至今，也就只看过 The Morning Show 和 Greyhound，其他剧集一些就稍微看了一点就弃了，一些则是看了网上的视频剧情解说，也没有很大动力去追。

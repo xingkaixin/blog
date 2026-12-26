@@ -7,7 +7,7 @@ tags:
   - Netflix
   - 杜比视界
 cover: macOS-now-supports-Netflix-Dolby-Vision.webp
-coverAlt: macOS-now-supports-Netflix-Dolby-Vision
+coverAlt: "Safari 点亮 Netflix 杜比视界与 macOS 4K 支持等待过程的手绘示意图"
 ---
 
 去年WWDC 19时，以为让macOS支援4K，但是多个beta后，发现这件事情没戏。

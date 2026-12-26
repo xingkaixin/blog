@@ -1,8 +1,8 @@
 ---
 title: "Why I Pay"
 summary: "I saw criticism on Weibo of people using ad blockers on Youku, calling it wrong and noting that those extensions could also pose potential privacy risks."
-coverAlt: "Why I Pay"
-sourceHash: "f6ff508e030ee00d"
+coverAlt: "Hand-drawn infographic comparing Youku's ad-supported VIP model and Evernote's freemium subscription model"
+sourceHash: "09d4bf4e38c62586"
 ---
 
 ## Origin

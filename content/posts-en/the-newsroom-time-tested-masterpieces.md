@@ -1,8 +1,8 @@
 ---
 title: "The Newsroom: A Time-Tested Masterpiece"
 summary: "Rewatching The Newsroom years later, Aaron Sorkin's drama still holds up with its sharp dialogue, deep character arcs, and idealistic defense of journalism. Though it drew mixed reviews in the US, it earned high praise in mainland China, highlighting cultural differences while reminding us why truth and ideals still matter."
-coverAlt: "The Newsroom: A Time-Tested Masterpiece"
-sourceHash: "e769e5bab3c66d68"
+coverAlt: "Hand-drawn infographic of The Newsroom covering its journalism ideals, Sorkin dialogue, character depth, and reception"
+sourceHash: "67a34ec7c5ca6304"
 ---
 
 Years after I first watched _The Newsroom_, Bilibili acquired the streaming rights and released it during the 2024 Chinese New Year. Rewatching the series, I am still struck by its sharp themes, rapid-fire dialogue, and earnest call for journalistic integrity. Crafted by Sorkin, the show is both a serious look at the news industry and a heartfelt portrait of idealism colliding with reality.

@@ -1,8 +1,8 @@
 ---
 title: "Attempt to Communicate with a Taiwanese Politician About the Violent Protests in Hong Kong"
 summary: "The author wrote an email to Taipei City Councilor Chiu Wei-chieh (Froggy) expressing concern over the violence during the Hong Kong protests and asking for his perspective. In the email, the author mentioned being from Shanghai, liking Taiwan, and following many Taiwanese YouTube channels, noting that the protests began peacefully but crossed a line as violence escalated."
-coverAlt: "Attempt to communicate with a Taiwanese politician about the violent protests in Hong Kong"
-sourceHash: "a6cd459fd448f877"
+coverAlt: "Hand-drawn summary diagram of an email to Taipei councilor Froggy Chiu on the shift in the Hong Kong protests"
+sourceHash: "6786a811b8c19d00"
 ---
 
 ## I Wrote an Email to Taipei City Councilor Chiu Wei-chieh

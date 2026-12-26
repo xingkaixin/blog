@@ -6,7 +6,7 @@ tags:
   - APP
   - 服务
 cover: Infuse-subscription-migration.webp
-coverAlt: Infuse-subscription-migration
+coverAlt: "Plex 与 Infuse 跨区订阅迁移过程及客服协助方案的手绘示意图"
 ---
 
 如果你使用Plex作为你的媒体库管理影片、剧集。那么对应的在iPhone和Apple TV上最佳的观看体验则是通过Infuse来实现。为了确认所有功能的开发，且未来的升级依然可以享用，大部分都会采取订阅的方式解锁Infuse的内购功能。

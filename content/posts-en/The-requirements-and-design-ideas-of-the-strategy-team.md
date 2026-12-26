@@ -1,8 +1,8 @@
 ---
 title: "Requirements and Design Ideas for Policy Groups"
 summary: "This post shares requirements and design ideas for proxy policy groups across apps like Surge, Clash, Quantumult, and Quantumult X. By separating nodes into direct, public relay, and private relay routes and grouping them by region, you can match each service to its required region while keeping a direct option for flexible switching."
-coverAlt: "Requirements and Design Ideas for Policy Groups"
-sourceHash: "ce9d8146c8bc167c"
+coverAlt: "Hand-drawn diagram of proxy policy group design by route type, region, and streaming app mapping"
+sourceHash: "9eb0ce6f00ef00f4"
 ---
 
 ## Introduction

@@ -6,7 +6,7 @@ tags:
   - 游戏
   - 影视
 cover: The-Last-of-Us-review.webp
-coverAlt: The-Last-of-Us-review
+coverAlt: "《最后生还者》剧集改编背景、核心故事与亮点评价的手绘信息图"
 ---
 
 美剧《最后生还者》根据2013年由Naughty Dog开发的同名动作视频游戏改编而成，由游戏的创意总监兼编剧Neil Druckmann和作家兼导演Craig Maizin（《切尔诺贝利》）担任制作人。剧集紧密围绕游戏原版的故事情节展开，许多情节和关键场景都保持不变，甚至对话和场景转换都完全照搬。对于那些熟悉这款游戏的人来说，这并不奇怪。

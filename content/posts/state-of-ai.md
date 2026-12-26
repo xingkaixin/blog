@@ -6,7 +6,7 @@ tags:
   - openrouter
   - AI
 cover: state-of-ai.webp
-coverAlt: state-of-ai
+coverAlt: "2025 AI 全景手绘信息图：代理推理、开源格局、角色扮演流量、智能经济学与算力能源"
 ---
 
 ## **1. 执行摘要**
