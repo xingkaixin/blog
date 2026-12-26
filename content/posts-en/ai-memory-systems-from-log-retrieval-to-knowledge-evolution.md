@@ -1,8 +1,8 @@
 ---
 title: "Building AI Memory Systems: From Log Retrieval to Knowledge Evolution"
 summary: "This post explores how to build long-term memory systems for AI, arguing that mainstream vector database approaches are essentially log retrieval mechanisms rather than true memory. It breaks down three core challenges: memory compression, memory evolution, and memory conflicts. Compression turns raw conversational interactions into higher-level knowledge representations to prevent unbounded growth; evolution enables systems to track changing facts and update state over time; and conflict resolution handles judging and versioning contradictory memories."
-coverAlt: "Building AI Memory Systems: From Log Retrieval to Knowledge Evolution"
-sourceHash: "7ddc9fa1ac593c8c"
+coverAlt: "Illustration of an AI memory system evolving from a vector database and memory processor to a knowledge graph"
+sourceHash: "0c69775c5d860c1d"
 ---
 
 Looking back at 2025, it was a year of **deliberately expanding my cognitive boundaries while continuing to sharpen my craft**.

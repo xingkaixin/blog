@@ -6,7 +6,7 @@ tags:
   - 生活
   - 青春
 cover: Memories-make-people-grow-old.webp
-coverAlt: Memories-make-people-grow-old
+coverAlt: "对比十年前后 Gmail 邮件、线下聚会与社交方式变化的手绘信息图"
 ---
 
 假期最后一天，整理 Gmail 邮件。清理了一堆无用的标签，找到了一些过往和旧友闲聊的邮件。一一看完，感慨万千。

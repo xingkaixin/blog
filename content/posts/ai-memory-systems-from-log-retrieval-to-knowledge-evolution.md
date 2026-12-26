@@ -5,7 +5,7 @@ summary: 本文讨论 AI 长期记忆系统的构建问题，并指出当前主�
 tags:
   - AI Memory
 cover: ai-memory-systems-from-log-retrieval-to-knowledge-evolution.png
-coverAlt: ai-memory-systems-from-log-retrieval-to-knowledge-evolution
+coverAlt: "展示 AI 记忆系统从向量数据库、记忆处理器演进到知识图谱的插画"
 ---
 
 回顾 2025 年，这是我在**持续精进的同时，有意识拓展认知边界**的一年。

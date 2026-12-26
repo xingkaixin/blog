@@ -8,7 +8,7 @@ tags:
   - Enterprise
   - AI
 cover: the-state-of-enterprise-ai_2025-report.webp
-coverAlt: the-state-of-enterprise-ai_2025-report
+coverAlt: "2025 企业 AI 报告手绘信息图：从聊天机器人转向 Agent、生产力提升、影子 AI 与竞争格局"
 ---
 
 ## **执行摘要**

@@ -1,8 +1,8 @@
 ---
 title: "The ALS Ice Bucket Challenge and Charity"
 summary: "Saw LBJ getting a bucket of ice water dumped on him on a yacht on Instagram today, accepting KD's challenge and nominating three others including Obama. Looked pretty cool, though I was out and only glanced at it."
-coverAlt: "The ALS Ice Bucket Challenge and Charity"
-sourceHash: "e13bd3b456d86545"
+coverAlt: "Hand-drawn infographic of the ALS Ice Bucket Challenge rules, celebrity nominations, and views on charity"
+sourceHash: "955e99ac9e92b5d7"
 ---
 
 I saw LBJ getting a bucket of ice water dumped on him on a yacht on Instagram today. Apparently he was accepting KD's challenge, and before doing it he named three other people to take it on next, including Obama. It looked pretty cool, though I was out at the time and only gave it a quick glance.

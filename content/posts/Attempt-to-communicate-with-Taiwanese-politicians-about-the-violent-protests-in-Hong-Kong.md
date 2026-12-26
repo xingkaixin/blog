@@ -6,7 +6,7 @@ tags:
   - 台湾
   - 香港
 cover: Attempt-to-communicate-with-Taiwanese-politicians-about-the-violent-protests-in-Hong-Kong.webp
-coverAlt: Attempt-to-communicate-with-Taiwanese-politicians-about-the-violent-protests-in-Hong-Kong
+coverAlt: "致台北市议员邱威杰邮件概要与香港运动观察演变的手绘示意图"
 ---
 
 ## 我写了一封邮件给台北市议员邱威杰

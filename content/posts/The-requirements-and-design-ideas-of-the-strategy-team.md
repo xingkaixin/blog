@@ -6,7 +6,7 @@ tags:
   - 策略组
   - 科学上网
 cover: The-requirements-and-design-ideas-of-the-strategy-team.webp
-coverAlt: The-requirements-and-design-ideas-of-the-strategy-team
+coverAlt: "按线路类型、地区分组与流媒体应用映射的策略组设计思路手绘示意图"
 ---
 
 ## 前言

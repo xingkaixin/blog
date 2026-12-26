@@ -1,8 +1,8 @@
 ---
 title: "The ReAct Pattern for LLMs"
 summary: "A prompt pattern for large language models that uses structured controls so the model can invoke external tools to solve problems."
-coverAlt: "The ReAct Pattern for LLMs"
-sourceHash: "9f5dc996acf2dad2"
+coverAlt: "Hand-drawn infographic of the LLM ReAct loop combining reasoning, tool action, and API STOP triggers"
+sourceHash: "a20db215929db2c1"
 ---
 
 Reference paper:

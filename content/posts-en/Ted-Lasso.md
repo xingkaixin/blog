@@ -1,8 +1,8 @@
 ---
 title: "Ted Lasso"
 summary: "The NiceTry podcast recently recommended the Apple TV+ series Ted Lasso. It is fast-paced and packed with jokes—and while the plot is formulaic, Ted's optimistic idealism is genuinely moving. The show has been renewed through three seasons, with the new season arriving later this year, and it is well worth watching."
-coverAlt: "Ted Lasso"
-sourceHash: "c8320a25f599e006"
+coverAlt: "Hand-drawn infographic summarizing Ted Lasso's episode format, optimistic tone, and reasons to watch"
+sourceHash: "70b64a1748d58892"
 ---
 
 On the last day before Chinese New Year, the NiceTry podcast dropped two episodes in a row. In one of them, cbvivi mentioned _Ted Lasso_ on Apple TV+, and from the way he described it, the show sounded pretty fun. Since Apple TV+ launched, I have only watched _The Morning Show_ and _Greyhound_. With the other shows, I either dropped them after a few minutes or just watched online plot recaps—nothing really motivated me to follow them.

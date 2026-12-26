@@ -5,7 +5,7 @@ summary: 作为上海土著，不排外，身边有大量非上海朋友来回�
 tags:
   - 生活
 cover: Why-do-people-from-Shanghai-always-speak-Shanghainese-first-when-talking-to-strangers.webp
-coverAlt: Why-do-people-from-Shanghai-always-speak-Shanghainese-first-when-talking-to-strangers
+coverAlt: "关于上海方言日常使用、文化传承与外地交流误解的手绘信息图"
 ---
 
 [原文发表在知乎链接](http://www.zhihu.com/question/22796565/answer/22668508)

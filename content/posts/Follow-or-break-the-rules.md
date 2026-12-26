@@ -7,7 +7,7 @@ tags:
   - 警察
   - 保安
 cover: Follow-or-break-the-rules.webp
-coverAlt: Follow-or-break-the-rules
+coverAlt: "小区单向道堵车冲突、规则意义与交警介入处理的手绘信息图"
 ---
 
 我们的身边充满了规则，一些规则我们熟知因而我们遵守，一些规则不清楚，于是在被处罚、指责之前，我们不时的唯饭。

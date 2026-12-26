@@ -6,7 +6,7 @@ tags:
   - 哲学
   - 科学
 cover: the-chicken-or-the-egg.webp
-coverAlt: the-chicken-or-the-egg
+coverAlt: "从哲学因果、生物进化与化石基因证据解析先有鸡还是先有蛋的手绘信息图"
 ---
 
 ## 1️⃣ 哲学视角：因果循环

@@ -1,8 +1,8 @@
 ---
 title: "The Last of Us Review"
 summary: "A review of HBO's The Last of Us, adapted from the video game set in a post-apocalyptic world ravaged by a parasitic fungus. While the series covers the game's story and expands on other survivor groups to forge its own identity, it leaves room for improvement in certain character arcs and in developing Joel and Ellie's bond. Overall, the HBO adaptation is an outstanding series."
-coverAlt: "The Last of Us HBO series review"
-sourceHash: "ae089a8c67d0c0d0"
+coverAlt: "Hand-drawn infographic of The Last of Us HBO adaptation, covering its game origins, story, and standout moments"
+sourceHash: "53b2d26d265d2023"
 ---
 
 HBO's _The Last of Us_ is adapted from the 2013 action video game of the same name developed by Naughty Dog, with the game's creative director and writer Neil Druckmann serving as showrunner alongside writer-director Craig Mazin (_Chernobyl_). The series stays close to the original game's storyline, keeping many plot points and key scenes intact—even lifting dialogue and scene transitions verbatim. For anyone familiar with the game, that comes as no surprise.

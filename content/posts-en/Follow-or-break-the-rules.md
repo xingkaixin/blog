@@ -1,8 +1,8 @@
 ---
 title: "Follow or Break the Rules"
 summary: "Rules keep society orderly, as shown by a one-way traffic system in my parents' residential compound. When an older driver going the wrong way refused to yield and blocked over a dozen cars, calling the police eventually resolved the standoff—even though he never admitted fault or apologized."
-coverAlt: "Follow or Break the Rules"
-sourceHash: "7147f60f7ea5c2dd"
+coverAlt: "Hand-drawn infographic of a neighborhood one-way street standoff, the role of rules, and police resolution"
+sourceHash: "5f0db611d14a4222"
 ---
 
 We are surrounded by rules. Some we know well, so we follow them; others we are unaware of, so we end up breaking them from time to time before getting fined or called out.

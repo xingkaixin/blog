@@ -6,7 +6,7 @@ tags:
   - LLM
   - Prompt
 cover: llm-react-prompt.webp
-coverAlt: llm-react-prompt
+coverAlt: "ReAct 模式将推理与行动协同循环及 API STOP 触发机制的手绘信息图"
 ---
 
 参考论文：

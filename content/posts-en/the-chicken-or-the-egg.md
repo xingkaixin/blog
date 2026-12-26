@@ -1,8 +1,8 @@
 ---
 title: "Which Came First: The Chicken or the Egg"
 summary: "Philosophically, it is an unresolvable causal loop, but evolutionary history and fossil-genetic evidence show that egg-laying ancestors existed long before chickens—so the egg came first."
-coverAlt: "Which Came First: The Chicken or the Egg"
-sourceHash: "1172a01a6d67dede"
+coverAlt: "Hand-drawn infographic examining the chicken-or-egg question through philosophy, evolutionary biology, and fossil evidence"
+sourceHash: "8a015681c04c9cde"
 ---
 
 ## 1️⃣ Philosophical Perspective: A Causal Loop
