@@ -20,7 +20,7 @@ const [allPosts, shanghaiSky, planeArt] = await Promise.all([
 ]);
 const recentPosts = allPosts.slice(0, 4).map(({ post }) => post);
 const meta = {
-  title: copy.title,
+  title: t.seoTitle,
   description: t.description,
   url: `${siteConfig.url}${localizedHref("/", locale)}`,
   type: "website" as const,

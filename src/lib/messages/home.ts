@@ -3,6 +3,7 @@ import type { FishingStatus } from "@/lib/koi-pond/fishing";
 import type { PondFailure } from "@/lib/koi-pond/pond";
 
 const zh = {
+  seoTitle: "行开心的颠倒世界 | AI 编程、Agent 工程与开发者工具",
   description:
     "XingKaiXin，坐标上海的工程师与摄影爱好者。写 AI 编程、Agent 工程与开发者工具，也记录摄影和生活。",
   agent: {
@@ -127,6 +128,7 @@ const zh = {
 export type HomeMessages = typeof zh;
 
 const en: HomeMessages = {
+  seoTitle: "XingKaiXin's Upside Down | AI Coding, Agents & Dev Tools",
   description:
     "XingKaiXin is a Shanghai-based engineer and photography enthusiast who writes about AI coding, agent engineering and developer tools, and keeps notes on photography and life.",
   agent: {

@@ -6,7 +6,8 @@ export type ProjectFilter = (typeof projectFilters)[number];
 
 const zh = {
   title: "工具箱",
-  description: "XingKaiXin 发布和维护的 iOS 应用、AI、CLI、数据库与开发者工具。",
+  description:
+    "XingKaiXin 独立开发的工具箱：包含 Lime、Yomitomo、CodeSesh、Agent Dump、DDLBuilder 等开发者工具、阅读软件与 iOS 小应用。",
   lead: "自己写、自己用的 AI 编程工具、本地桌面软件与 iOS 小应用，全部可免费体验。",
   maintained: (count: number) => `${count} 个在维护`,
   searchLabel: "搜索工具",
@@ -45,7 +46,7 @@ export type ProjectMessages = typeof zh;
 const en: ProjectMessages = {
   title: "Projects",
   description:
-    "iOS apps, AI tools, CLIs, database utilities and developer tools built and maintained by XingKaiXin.",
+    "Tools built by XingKaiXin: Lime, Yomitomo, CodeSesh, Agent Dump, DDLBuilder, and more developer tools, reading software, and iOS utilities.",
   lead: "AI coding tools, local desktop apps, and small iOS utilities I build and use myself—free to try.",
   maintained: (count) => `${count} maintained`,
   searchLabel: "Search tools",
