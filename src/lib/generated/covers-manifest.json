@@ -859,6 +859,17 @@
         "b47bf2ce48aea9c1d9db9c4d6cec4b3513abb6f8e1f6fdae813ed63c2639b002"
       ]
     },
+    "deltadb-crdt-version-control.png": {
+      "fingerprint": "85bf0b55453491081874ff7723651e51a31be58c6ca59e0d36d47d18d0d14787",
+      "outputFingerprints": [
+        "9e79c746cf5c8aaae7bcb2d8f313c826759c76a1c758c140059d9a44efd141da",
+        "15d254717c1ea0b4d801332fea3414dfcfd4d279e6058817a9136186d6a785ed",
+        "31c524c606114f5d4d50e198c1b3d79776eeb1c399a05a5d783407654d554fba",
+        "81dce2ce6ad1acd49471e91b3ad3fa3baabed4f91068fc8ca4a6df4714094b14",
+        "a9b985d36b20fce07cf8130cd3b49d82fa33e34f1047390fd07ea3f5a5f38c89",
+        "0029306800226eb2e98d0c67c8bdee77e724ea4ef579e1a6ab5fc9cb29800d65"
+      ]
+    },
     "developer-optimism-agent-code.png": {
       "fingerprint": "2f4ad643184efef20d2b04ec7df559b360f557b70242ad269508f230f745270a",
       "outputFingerprints": [
