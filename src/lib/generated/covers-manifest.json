@@ -1178,6 +1178,17 @@
         "4c1ca73fcac30475bd543f6f10a1efd73c5a927e4a870996e528d0c396dbb35d"
       ]
     },
+    "robinhood-data-pr-review.png": {
+      "fingerprint": "3389b84ffc2353f6a962e9093bd477240cd959d3ed7d5775f8baa0a4ece036fe",
+      "outputFingerprints": [
+        "10e62c3c5337d23111444cbd2485bb8b64d9d6add935452efe694e5970519ab0",
+        "4a2f83844d6c6f90b89c38c5acb8f9894cb49c2166aa9adb5d1ea4c45a73bf58",
+        "d091d26ac5c62946c349d90a17620429a4e609b7889203b3cd5aa6fe85ee258e",
+        "acf3fa899ac70bac7bdab480ac3bdd6574dee5b8e701c5e1f078192afefa2f58",
+        "998acd5fec1003da9b6e708c27711167e292c36b8068d3e28a2336265ea2cefb",
+        "4db1ac1e276e41e99b35621eafe697749e6f88bd068840255040fc2c5241bdeb"
+      ]
+    },
     "sdk-is-dying.png": {
       "fingerprint": "29f7a2b741c2966c094df33a6c150deb40235527c5d0a4ddda34b8aa1eee2db2",
       "outputFingerprints": [
