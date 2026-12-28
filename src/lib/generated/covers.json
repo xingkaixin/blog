@@ -1069,6 +1069,16 @@
     "width": 1536,
     "height": 864
   },
+  "robinhood-data-pr-review.png": {
+    "mobile": "/cover/robinhood-data-pr-review-400.293eea7f.webp",
+    "desktop": "/cover/robinhood-data-pr-review-800.293eea7f.webp",
+    "full": "/cover/robinhood-data-pr-review.293eea7f.webp",
+    "mobileAvif": "/cover/robinhood-data-pr-review-400.e332dadf.avif",
+    "desktopAvif": "/cover/robinhood-data-pr-review-800.e332dadf.avif",
+    "fullAvif": "/cover/robinhood-data-pr-review.e332dadf.avif",
+    "width": 1880,
+    "height": 800
+  },
   "sdk-is-dying.png": {
     "mobile": "/cover/sdk-is-dying-400.2ff9291a.webp",
     "desktop": "/cover/sdk-is-dying-800.2ff9291a.webp",
