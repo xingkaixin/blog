@@ -1,7 +1,7 @@
 ---
-title: "Agent 写入超时或中断，从 pi-durable 看运行时能兜住哪一半"
+title: "Agent 写入超时重试：pi-durable 能兜住哪一半？"
 date: "2026-12-01"
-summary: UndoBench 54% 的故障试验因超时盲目重试造出重复副作用。pi-durable 能靠 unsafe 与 api.memo 兜住崩溃重跑，却救不了进程存活的 HTTP 超时。
+summary: UndoBench 54% 故障因超时盲目重试产生重复副作用。拆解 pi-durable 能防崩溃重跑却救不了 HTTP 超时的边界。
 tags:
   - Agent
   - pi-durable

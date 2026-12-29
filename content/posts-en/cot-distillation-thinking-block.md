@@ -1,8 +1,8 @@
 ---
-title: "Feeding Encrypted Thinking Blocks to a Small Model to Extract the Most Valuable CoT"
-summary: "CoT distillation provides denser supervision signals to help small models learn task decomposition, but commercial APIs often wrap and hide the reasoning process. Older Claude thinking blocks lacked context binding and could be extracted cheaply; in Fable 5.1, Anthropic introduced Preserved Thinking to close cross-model and prefix-tampering distillation channels at the protocol layer."
+title: "CoT Distillation: Encrypted Thinking Blocks & Mitigation"
+summary: "How older Claude encrypted thinking blocks were cheaply extracted for CoT distillation, and how Anthropic's Preserved Thinking closes the channel."
 coverAlt: "Feeding encrypted thinking blocks to a small model to extract the most valuable CoT"
-sourceHash: "5d30826df321bfaf"
+sourceHash: "45341fb43eee2a45"
 ---
 
 A while back, I was tinkering with fine-tuning local open-source models, and what I lacked most was high-quality intermediate reasoning chains (CoT).

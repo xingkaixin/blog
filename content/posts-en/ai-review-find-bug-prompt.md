@@ -1,8 +1,8 @@
 ---
 title: "Can't Get AI Code Review to Stop? Drop \"Find Me a Bug\" First"
-summary: "AI code review, Claude Code, Codex: a PR ran through over fifty review rounds overnight, and roughly 59% of the recurring comments pointed to code already there in round one. The culprit is often the \"find me a bug\" prompt itself. Switching to neutral framing, requiring an issue count upfront, and capping review rounds helps break the loop."
+summary: "AI code reviews looping 50 rounds with 59% repeat comments often stem from \"find me a bug.\" Use neutral prompts, count issues first, and cap rounds."
 coverAlt: "Can't Get AI Code Review to Stop? Drop \"Find Me a Bug\" First"
-sourceHash: "3684c03372f1c12a"
+sourceHash: "414e75d06dea6dd5"
 ---
 
 On the morning of March 28, I had Codex review a Python CLI I wrote. It ran from 7:49 to 10:18 across 10 rounds, using the exact same prompt every time: `review代码,模块拆分不合理,单体大文件,圈复杂度高` ("review the code, unreasonable module split, monolithic large file, high cyclomatic complexity").
@@ -13,11 +13,15 @@ On October 15, the Claude Code team published a post on claude.dev about how the
 
 I went back and checked my 10-round log. `config_store.py`, which was split out in round 7, hadn't been touched in the first 6 rounds. In round 8, it noticed three formatters each duplicating query summary logic; in that earlier post, I blamed it on the first few rounds focusing only on large files and missing cross-file duplication. Neither of those can be explained by "evolving structure": one file hadn't changed at all, and the other duplication simply hadn't been looked at yet.
 
+## How "Find Me a Bug" Fuels Endless Review Loops
+
 Look at that prompt again. "Unreasonable module split, monolithic large file, high cyclomatic complexity"—I had already handed it three conclusions, leaving it with nothing to do but go find evidence. By round 9, it flagged that `where`/`cond` parsing was implemented separately in the command layer and the service layer. By that prompt's standard, you can always pick out some corner of a repo that looks a little bigger or more convoluted than the rest.
 
 In March, systematicls published a long essay on agentic engineering. In the section on sycophancy, it noted: say "Find me a bug" and it will find you one, even if it has to invent one. My prompt asked the exact same kind of question, just swapping "bug" for "unreasonable split."
 
 Things get worse when the PR author is also an agent. As the Claude Code team noted, a human glances at a nit and moves on in seconds, while an agent goes and fixes it—adding another commit and triggering yet another round of review. In my 10 rounds, Codex was the one editing the code too. In round 1, it added a timezone hook to stay compatible with tests; in round 2, splitting files tripped over that hook, breaking 1 out of 210 tests with a `RecursionError`, which then had to be fixed first.
+
+## Cap Review Rounds and Switch to Neutral Prompts
 
 The Claude Code team later added a few rules for re-reviews. The one I most want to copy is the first: by round three, the reviewer stops and asks the author to step back and rethink the approach. The other rules: after the first few rounds, only look at new diffs, flag similar issues all at once, and don't repost comments already made.
 

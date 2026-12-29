@@ -1,7 +1,7 @@
 ---
-title: "Code Mode 对比：Codex、Claude Code、Pi 与 OpenCode 怎么做"
+title: "Code Mode 对比：Codex、Claude Code、Pi 与 OpenCode"
 date: "2026-11-16"
-summary: 对比 Codex、Claude Code、Pi 与 OpenCode 的 Code Mode：用脚本编排 MCP 工具依赖与容错，省去中间 JSON 上下文，拆解宿主边界与写入代价。
+summary: 对比 Codex、Claude Code、Pi 与 OpenCode 的 Code Mode：用脚本编排 MCP 省上下文，拆解宿主边界与写入风险。
 tags:
   - Coding Agent
   - MCP
@@ -29,9 +29,13 @@ await tools.mcp__sentry__find_projects({
 
 把工具声明改成按需查询也能压低初始开销。[Cloudflare 今年 2 月发布的 MCP Server](https://blog.cloudflare.com/code-mode-mcp/) 只留 `search` 和 `execute` 两个入口，模型写 JS 去查 OpenAPI 定义，官方文章称入口说明约 1000 token，全量展开则是 117 万 token。这组数字没有复现，只比较了初始接口说明，不能当作完整任务的总用量；普通工具调用同样可以做延迟加载。
 
+## 四家 Coding Agent 的落地进展
+
 让模型生成可执行代码调工具，2024 年的 [CodeAct 论文](https://arxiv.org/abs/2402.01030)做过实验，2025 年 9 月 [Cloudflare 博客](https://blog.cloudflare.com/code-mode/)提出 Code Mode 这个叫法，两个月后 [Anthropic](https://www.anthropic.com/research/code-execution-with-mcp) 也发文讨论用代码执行调 MCP。到了 2026 年，四家主流 Coding Agent 陆续跟进。Codex 在 3 月 [0.114.0](https://github.com/openai/codex/releases/tag/rust-v0.114.0) 放出实验版 `code_mode`，到 [0.163.0 源码](https://github.com/openai/codex/blob/83086188ae0614bd882818ff1aa23f3194962012/codex-rs/features/src/lib.rs#L1160)仍标着开发中。Pi 在 9 月底 [0.99.0](https://github.com/earendil-works/pi/blob/1402973a9dbe8c627341e04c9744c54953e285ca/packages/coding-agent/CHANGELOG.md#L391) 加入 Codemode，OpenCode 10 月发 [2.0](https://anoma.ly/notes/opencode-2-0/) 时也把它列为重要变化，Claude Code 则在 11 月 12 日（UTC）发布的 [v2.1.323](https://github.com/anthropics/claude-code/releases/tag/v2.1.323) 中新增实验性 [Code Mode](https://code.claude.com/docs/en/code-mode)。
 
 Claude Code 默认关闭该功能，需通过 `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1` 在终端交互会话中开启（项目配置里的该变量会被忽略）。它通过 `REPL` 工具执行模型编写的 JS，官方示例在同一段脚本里搜索文件、调用 `edit` 修改并跑测试，最后只返回文件路径与测试输出；对话界面默认只展示 `edit` diff 等工具结果，按 `Ctrl+O` 展开 `Code` 行才能看到源码。
+
+## 宿主边界、权限与执行引擎
 
 把 MCP 包装成 CLI 交给 Bash 调用是另一条路，[mcporter](https://github.com/openclaw/mcporter) 就是这样让 Agent 用 Shell 调服务。但 CLI 的 `--help` 只给模型看用法，不会自动变成宿主可校验的工具定义。
 
@@ -48,6 +52,8 @@ Claude Code 的脚本调用同样经过宿主 `deny`/`ask` 规则与 `PreToolUse
 多次脚本调用之间的状态保留，Codex、Pi、OpenCode 三家各有做法。Codex 和 Pi 都提供显式的 `store/load` 保存可序列化值，其中 Pi 会把成功脚本的存储写入会话记录以支持恢复，Codex 只承诺在当前会话运行时内保留；OpenCode 每次执行都会新建解释状态，核查的版本里没有对应的内建 `store/load`。由于没有跑三家同任务对比测试，不能凭 V8、QuickJS 或子集解释器的名称排出速度名次。
 
 Claude Code 文档未披露 `REPL` 底层 JS 引擎与跨调用 `store/load` 接口，主要标明了会话与耗时边界：前台最长 10 分钟（含权限确认），`auto` 或 `bypassPermissions` 模式下可转后台最长跑 2 小时，且开启过 Code Mode 的会话后续 `--resume` 或 `--continue` 只能在保持开启的终端里恢复。
+
+## 接口稳定性、嵌套与写入风险
 
 把编排逻辑交给脚本后，工具接口的稳定性反而更关键。Armin 提到过一种容易让脚本出错的设计，工具在小批量查询时返回一种结构，到了最大批次为了省 token 又换成另一种结构。模型先试几个条目时脚本能跑通，扩大查询范围就可能在按字段取值时报错。脚本按字段读数据，工具就得保持返回结构稳定，不能让调用方猜这次拿到的是文本还是对象。
 

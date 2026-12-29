@@ -1,6 +1,6 @@
 ---
-title: "Skills Over MCP Is Useful, But Don't Rush to Move Your SKILL.md"
-summary: "Skills Over MCP keeps usage instructions in sync with remote services, but on-demand loading already exists and auto-updates still require trust checks. Here is which skills belong over the wire and which should stay in your repo."
+title: "Skills Over MCP: Useful, But Don't Move SKILL.md Yet"
+summary: "Skills Over MCP syncs instructions with remote services, but on-demand loading exists and auto-updates still need trust checks. What to move vs. keep."
 coverAlt: "The remote service has updated while the local Skill stays on an old version"
 sourceHash: "b0c37d7dec6c871e"
 ---

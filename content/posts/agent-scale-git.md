@@ -1,7 +1,7 @@
 ---
 title: "Anthropic 一天合并 3 万次代码，先撑不住的是 Git"
 date: "2026-11-02"
-summary: "Git、CI 和合并队列：Anthropic 日均合并从 2,500 涨到 3 万次，最后把 monorepo 迁出了 Git；GitHub 9 月的 commit 是一年前的五倍多。普通团队不必迁出 Git，但有三处可以先改。"
+summary: "Anthropic 日均合并从 2,500 涨到 3 万次并迁出 Git。普通团队不必换工具，先从 CI、合并队列与拆分策略三处改起。"
 tags:
   - Git
   - CI
@@ -15,6 +15,8 @@ Anthropic 的 monorepo 9 月每天合并超过 30,000 个代码改动，5 月还
 
 他们换上的新系统叫 Scion，七个人做了五个月就迁完了。博客说迁移期间合并量涨了 10 倍，可 2,500 到 30,000 算下来是 12 倍，两处统计的时间段大概不一样。他们自己也说，Scion 只适合几万名工程师或大量 agent 共用的超大 monorepo，一般用途别拿它替 Git。
 
+## Agent 高频提交如何压垮 Git
+
 GitHub 10 月 6 日也发了一篇，标题是 Building Git infrastructure for agent-scale development。9 月 GitHub 上有 73.8 亿次 commit，是一年前的五倍多，push 和 Actions 运行也都超过了 30 亿次。
 
 GitHub 那篇还写了 agent 怎么用 Git：在循环里几乎每做一个动作就 commit 或打 checkpoint。这种跑法下 agent 的速度卡在单次 push 的耗时上。GitHub 每个仓库默认存 5 份副本，每次写入所有副本都要参与，push 的速度由最慢的那份决定。
@@ -25,9 +27,13 @@ Anthropic 的客户端几乎全是 agent 和 CI 任务。Git 让每个 clone 都
 
 迁移前，他们靠几百个内部 Git 镜像扛这个量。
 
+## Scion 怎么绕开全量克隆与全局锁
+
 Scion 的客户端只留一个有上限的对象缓存，用到哪些文件才去取。要查 blame、翻历史，或者做合并和 rebase，都是调服务端。举的例子是，CI 要拿某个 commit 和 merge base 之间的 diff，问服务端就行，不少 CI 任务因此用不着本地仓库。迁移后，按 CPU 和内存算，这套基础设施的占用只剩原来 Git 镜像的两百分之一，CI 那边另外腾出了 25% 的 CPU。
 
 合并队列的常规做法是加一把全局仓库锁，Anthropic 说他们没法照着做，因为一轮测试还没跑完，几百上千个改动可能已经合进去了。他们改成合并后、部署前跑自动化测试。并发改动会冲突，他们的说法是，Claude 修好这些冲突，通常比人发现冲突还快。他们预计 6 到 12 个月内，会有更多团队碰上这类问题。
+
+## 普通团队不迁出 Git，可以先改哪三处
 
 **普通团队的仓库和 agent 数量离这个规模很远，我不建议迁出 Git。** Scion 有几处做法可以借，都是我从它的设计里推的，没实测过。
 

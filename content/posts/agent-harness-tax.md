@@ -1,7 +1,7 @@
 ---
-title: "同一模型换套 Harness，Coding Agent 账单最高差 5 倍"
+title: "同模型换 Harness，Coding Agent 账单差 5 倍"
 date: "2026-11-23"
-summary: Coding Agent 中途降档会触发 Prompt Cache 重算并静默丢弃高档思考块。7 个模型与 3 套 Harness 实测显示，按单次解决成本选型并在新会话换档才省钱。
+summary: 7 模型与 3 套 Harness 实测：中途降档会触发 Prompt Cache 重算并丢弃思考块，按单次解决成本选型并在新会话换档才省钱。
 tags:
   - Coding Agent
   - 上下文工程
