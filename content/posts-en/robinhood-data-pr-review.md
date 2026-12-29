@@ -2,7 +2,7 @@
 title: "Robinhood's Data PRs: Three-Layer Review Catches Unregistered Downstream Jobs"
 summary: "Robinhood auto-merges about 60% of its data pipeline PRs and cuts manual review workload by 75%. Scripts enforce deterministic rules, an agent catches lineage gaps, and humans decide on sensitive or uncertain changes."
 coverAlt: "A green CI check doesn't guarantee downstream compatibility—writes still fail when an unregistered table has a narrower column type"
-sourceHash: "7951eeefc79b4690"
+sourceHash: "761168ca4b9fafbf"
 ---
 
 A data pipeline PR widened a table column from `INT` to `BIGINT`. CI was completely green, and none of the registered downstream dependencies reported errors.
@@ -18,6 +18,17 @@ Searching the repo only proves the logic exists in code—it cannot confirm the 
 What makes 60% auto-merge possible without letting this failure slip through is splitting review into three layers: scripts verify deterministic facts, an agent searches the repository to catch lineage gaps, and humans always make the call on production status checks plus sensitive or uncertain changes.
 
 ## Splitting Review into Three Layers: Scripts, Agent, and Humans
+
+```mermaid caption="Robinhood's three-layer data pipeline PR review routing"
+flowchart LR
+  S["1. Script Hard Checks<br/>Fields · Owner · Lineage"] -.->|Any check fails| BLK["Blocked Outright"]
+  S -->|All pass| A["2. Agent Repo Search<br/>Trace Unregistered Jobs"]
+  A -.->|Sensitive / Meaning / Unsure| HUM["3. Human Sign-Off<br/>Verify Live Prod Status"]
+  A -->|Compatible Routine PR| AUTO["Auto-Merge<br/>~60% of PRs"]
+  class BLK reject
+  class HUM warn
+  class AUTO pass
+```
 
 Everything with a deterministic answer from an authoritative system goes to scripts. Whether a new column exists, whether a table has an owner and sensitive-data tags, and whether registered downstream consumers remain compatible are all hard checks. These facts have one unambiguous answer: fail any of them and the PR is blocked outright, with no need to let a model guess.
 

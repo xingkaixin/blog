@@ -47,6 +47,18 @@ Worker 挂载完整工具、上下文彼此隔离，专注把单个任务干完�
 
 因为单次决策常含多轮模型调用，合批后单次请求耗时虽从 2.5 秒涨到 3.9 秒，摊薄到单个决策的累计推理耗时反而从 6.4 秒降到 1.6 秒。
 
+```mermaid caption="Super-agent 事件路由与硬隔离链路：白名单过滤、Router 合批派活与同线程直通"
+flowchart LR
+  FLT["确定性过滤<br/>群聊 · GitHub CI 白名单"] -.->|无关消息| DROP["直接丢弃"]
+  FLT -->|新请求 · 需语义判断| RTR["Router 协调层<br/>无 Bash · 突发合批"]
+  RTR -->|首次派活| WRK["隔离 Worker<br/>完整工具 · 独立上下文"]
+  FLT -->|已订阅同线程| WRK
+  WRK -.->|完成后汇报结论| RTR
+  class DROP reject
+  class RTR warn
+  class WRK pass
+```
+
 ## 把耗时执行改成异步，不再卡住对话
 
 单会话另一个卡点，是经典 ReAct Loop 的“半双工”模式。模型调用同步 `run()` 工具时，整条会话会阻塞等待命令跑完，期间用户发来的新消息插不进去。

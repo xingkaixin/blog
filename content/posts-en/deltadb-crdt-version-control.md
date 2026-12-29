@@ -2,7 +2,7 @@
 title: "DeltaDB Layers CRDTs Over Git for Concurrent Sync and Attribution"
 summary: "Zed's new design keeps Git snapshots intact while using a causal graph to align real-time multi-agent edits, and pairs a fragment index with structural sharing to trace every character back to its agent and prompt."
 coverAlt: "A person and an agent inserting text at the same position in a shared document, sorting concurrent edits by the same deterministic rule"
-sourceHash: "b83ceba19978bac0"
+sourceHash: "b8e537af97e36eb5"
 ---
 
 Docs have Google Docs saving as you type, and design has Figma syncing in real time, yet software development still relies on manual `git add`, `git commit`, and `git push`.
@@ -30,6 +30,17 @@ You insert `C` at position 0, while your teammate simultaneously inserts `REA` a
 When two concurrent deltas anchored to the same base revision arrive on each machine, the system immediately spots the collision—what the other person calls "position 0 of `git-aaa`" has already shifted locally.
 
 As long as both sides follow the same deterministic rule (for example, sorting by participant ID, where your teammate is `a` and you are `b`, so `a` comes before `b`), both machines converge on `REACTIVITY` regardless of which message arrives first.
+
+```mermaid caption="Git commit as causal anchor: concurrent deltas converge deterministically"
+flowchart LR
+  BASE["Anchor git-aaa<br/>Base: TIVITY"] --> A["Teammate (a)<br/>Insert REA @ 0"]
+  BASE --> B["You (b)<br/>Insert C @ 0"]
+  A & B --> RULE["Same-Anchor Collision<br/>Sort by ID: a before b"]
+  RULE --> RES["Converged Text<br/>REACTIVITY"]
+  class BASE teal
+  class RULE warn
+  class RES pass
+```
 
 ## Fragment Index and Structural Sharing: Solving Where to Insert After Hours Offline
 

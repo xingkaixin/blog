@@ -58,6 +58,19 @@ const build = await ci.trigger({ ref, idempotencyKey: runId });
 
 模型下一轮读到报错后若再调一次建单工具，生成的是全新的 `ToolCall` 和 `taskId`；因为 `TaskRecord.memos` 绑在单次任务记录上，新任务里的 `api.memo` 也会生成另一把键，远端依然会建出第二张工单。
 
+```mermaid caption="pi-durable 两条故障路径：进程中断可按策略兜底，存活态 HTTP 超时不走 replay"
+flowchart LR
+  CALL["写工具执行<br/>checkpoint: execute"] --> CRASH["进程崩溃 / 实例回收<br/>触发 harness.resume()"]
+  CALL --> TO["进程存活 · HTTP 超时<br/>按 tool_error 结单"]
+  CRASH -->|默认 replay: unsafe| STOP["拒绝静默重跑<br/>回写中断提示交人/模型"]
+  CRASH -->|replay: safe + api.memo| K1["读回原键 K1<br/>同任务重放"]
+  TO -->|模型下轮重调| K2["新建 ToolCall / taskId<br/>生成新键 K2 · 重复建单"]
+  class STOP warn
+  class K1 pass
+  class TO warn
+  class K2 risk
+```
+
 **持久化运行时能拦住进程重启后的盲目重跑，却替不了工具层面对超时未决状态的幂等键传递与远端反查。**
 
 ![允许重放且已存键时，恢复同一任务会读回 K1；HTTP 超时后重新调用会创建新任务，未跨任务传键时会生成 K2](/posts/images/agent-timeout-retry/agent-timeout-retry-01.png)
