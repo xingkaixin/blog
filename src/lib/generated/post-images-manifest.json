@@ -2465,6 +2465,17 @@
         "cde6520b3d3bf4e19a153db105dd6ab4afc64726a704c6ecb87c69dbc141c55b"
       ]
     },
+    "/posts/images/rust-type-system-agent-guardrails/rust-type-system-agent-guardrails-01.png": {
+      "fingerprint": "26346cbf649b7b8eee78305bad5b290c6fd1e0b4eb4d39175da3cb362df4047d",
+      "outputFingerprints": [
+        "a518ddb4bc5fee37b13fedaf604bbe2a34e40d34b9f5e16f901789115036a243",
+        "3aed87a9541eddff896976e5fcfdce57ca19452d17fa30c7fd16bc98d1d219cd",
+        "40878983e232d57097b24fab2e79ec88542e8fe4b833e8bd482de74886b0fd7a",
+        "f11f03b1f72c39204986d49ddb8051386c12cf29caadf896acde1d5856de4295",
+        "a04edc6779977ffbbff08bafce2f17c9a096b2adc4e3f823e7662fa16b8380c4",
+        "1b171bb50ba1b7a341371ee09c9df0bb8f6995151cf70597232882c44190e701"
+      ]
+    },
     "/posts/images/sdk-is-dying/sdk-is-dying-01.png": {
       "fingerprint": "7805c4d85020a1c2dbec8da382805803f6a10eb7fe56fb52498f43dc6fd679d1",
       "outputFingerprints": [
