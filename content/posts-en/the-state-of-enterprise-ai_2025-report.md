@@ -1,8 +1,8 @@
 ---
-title: "OpenAI 2025 Enterprise AI Report: Saving 1 Hour a Day, 320x Reasoning Surge, and the Pilot Divide"
-summary: "A breakdown of OpenAI's inaugural 2025 State of Enterprise AI report: employees save 40–60 minutes a day and organizational reasoning token usage jumped 320x, yet only the top 5% of frontier firms capture compounding returns while most remain stuck in pilot purgatory and shadow AI risks."
+title: "OpenAI 2025 Enterprise AI Report: Key Numbers & Divide"
+summary: "Inside OpenAI's 2025 Enterprise AI report: 40–60 minutes saved daily and 320x more reasoning tokens—yet only the top 5% of firms capture compounding gains."
 coverAlt: "Hand-drawn 2025 Enterprise AI report infographic covering the shift from chatbots to agents, productivity gains, shadow AI, and competition"
-sourceHash: "f6675cdcb95179cf"
+sourceHash: "9752831a6cf8f520"
 ---
 
 ## **Executive Summary**

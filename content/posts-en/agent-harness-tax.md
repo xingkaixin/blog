@@ -1,8 +1,8 @@
 ---
-title: "Same Model, Different Harness: Coding Agent Bills Can Differ by 5x"
-summary: "Downgrading models mid-session in a coding agent triggers Prompt Cache recomputation and silently drops higher-tier thinking blocks. Benchmarks across 7 models and 3 harnesses show you save money by choosing based on cost per resolved task and switching models only at new session boundaries."
+title: "Same Model, Different Harness: 5x Coding Agent Cost Gap"
+summary: "Across 7 models and 3 harnesses, mid-session downgrades bust Prompt Cache and drop thinking blocks. Pick by cost per resolved task and switch per session."
 coverAlt: "Same Model, Different Harness: Coding Agent Bills Can Differ by 5x"
-sourceHash: "5743ae592d72488d"
+sourceHash: "844266965cf7d5dd"
 ---
 
 On September 17, the Arena.ai team published the [HarnessTax benchmark](https://arena.ai/blog/coding-agents-harness-tax), testing 21 combinations of 7 models paired with Claude Code, Codex, and Pi. Each combination ran 3 times across 30 tasks each from SWE-bench Lite and Terminal-Bench 2.0, with costs calculated uniformly using direct API pricing as of September 1.

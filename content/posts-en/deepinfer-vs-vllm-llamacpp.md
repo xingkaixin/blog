@@ -1,8 +1,8 @@
 ---
 title: "DeepInfer vs. vLLM, llama.cpp, and MLX: How to Choose"
-summary: "DeepInfer targets SM100 and Ascend 950 clusters for offline inference, vLLM serves APIs, and llama.cpp/MLX run local quantized models. Here is how to choose."
+summary: "DeepInfer targets SM100/Ascend 950 clusters for offline inference, vLLM serves APIs, and llama.cpp/MLX run local models. Here is how to choose."
 coverAlt: "DeepSeek's Open-Source DeepInfer: How It Differs from vLLM and llama.cpp"
-sourceHash: "12cb31e88f6ef5e1"
+sourceHash: "bc5839cb3d43bac0"
 ---
 
 In April 2025, DeepSeek published a [short note](https://github.com/deepseek-ai/open-infra-index/blob/main/OpenSourcing_DeepSeek_Inference_Engine/README.md) on GitHub explaining why it would not open-source its internal inference engine directly. They gave three reasons: the engine was forked from vLLM over a year earlier and heavily modified for their own models; it was tightly coupled to internal cluster management tools; and the team was too small to maintain a large open-source project. Instead, they chose to extract standalone libraries or contribute back to existing open-source projects.

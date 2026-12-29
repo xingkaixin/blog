@@ -1,8 +1,8 @@
 ---
-title: "Yomitomo: An AI Reading Companion Because Summaries Kill Reading"
-summary: "Most AI reading tools help you skip articles instead of reading them. I built Yomitomo, a local-first AI reading companion that turns reading into judgment."
+title: "Yomitomo: Local-First AI Reading Companion vs. Summaries"
+summary: "Most AI reading tools help you skip articles. I built Yomitomo, a local-first desktop app that keeps web reading, notes, and AI discussion together."
 coverAlt: "Yomitomo reading interface"
-sourceHash: "6bd842e269843075"
+sourceHash: "3b38c4210b287270"
 ---
 
 One evening in April, I was reading a long article in Readwise Reader that I had saved three weeks earlier. Three paragraphs in, a thought popped up. I switched to my notes app, typed two lines, and switched back. Another thought came up, so I switched out again. After a few rounds of that, I closed the article.

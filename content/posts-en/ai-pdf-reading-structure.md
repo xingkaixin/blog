@@ -1,8 +1,8 @@
 ---
 title: "Why Does AI Still Misread Tables When You Hand It a PDF?"
-summary: "When AI misreads a PDF table, extraction order, column boundaries, or units outside the table are often already off at input time. Check one key number's header group, unit, and footnote on the source page first, then decide whether to clean up the input or redo the math."
+summary: "AI misreads PDF tables when extraction order, column bounds, or external units break at input. Check one key number's headers, unit, and footnote first."
 coverAlt: "Why Does AI Still Misread Tables When You Hand It a PDF?"
-sourceHash: "db570829a03a81c8"
+sourceHash: "b3020315206c2dc3"
 ---
 
 A PDF with only three lines of text clearly renders the header at the very top of the page, yet default text extraction puts the header after the body.

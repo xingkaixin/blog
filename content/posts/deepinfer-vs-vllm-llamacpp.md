@@ -1,7 +1,7 @@
 ---
-title: "DeepInfer 对比 vLLM、llama.cpp 与 MLX：各自适用什么场景"
+title: "DeepInfer vs vLLM、llama.cpp 与 MLX 怎么选"
 date: "2026-10-21"
-summary: "DeepInfer 面向 SM100 与昇腾 950 集群离线推理，vLLM/SGLang 负责在线 API，llama.cpp/MLX 主打单机量化。拆解开源现状与硬件选型。"
+summary: "DeepInfer 主打集群离线推理，vLLM/SGLang 负责在线 API，llama.cpp/MLX 面向单机量化。拆解开源现状与硬件选型。"
 tags:
   - DeepSeek
   - 大模型

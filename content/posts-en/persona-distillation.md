@@ -1,6 +1,6 @@
 ---
 title: "Stop Calling It Persona Distillation — It's a Character Card"
-summary: "GitHub's viral persona distillation is not knowledge distillation—no training or weight updates, just text summarized into a prompt. Here is why the label misleads."
+summary: "GitHub's viral persona distillation isn't knowledge distillation—no training or weight updates, just text summarized into a prompt. Why it misleads."
 coverAlt: "Stop Calling It Distillation — You Just Wrote a Character Card"
 sourceHash: "cc4055594d43ee98"
 ---

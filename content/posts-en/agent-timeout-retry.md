@@ -1,8 +1,8 @@
 ---
-title: "Agent Write Timeouts and Interruptions: Which Half Can pi-durable Protect?"
-summary: "In UndoBench, naive retries on timeouts caused duplicate side effects in 54% of failure trials. pi-durable can guard against crash-and-rerun with unsafe replay and api.memo, but it cannot catch HTTP timeouts while the process stays alive."
+title: "Agent Timeout Retries: Which Half Can pi-durable Guard?"
+summary: "In UndoBench, 54% of failure trials caused duplicate side effects via blind timeout retries. Where pi-durable stops crash reruns—and misses HTTP timeouts."
 coverAlt: "Agent Write Timeouts and Interruptions: Which Half Can pi-durable Protect?"
-sourceHash: "52b647c204b32db2"
+sourceHash: "fa3f2bc89c897ca8"
 ---
 
 The server had already created ticket 781, but the confirmation receipt headed back to the Agent got lost on the wire. The Agent waited until it timed out, submitted the creation request again, and ended up with an extra ticket for the exact same task.
