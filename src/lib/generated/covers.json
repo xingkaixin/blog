@@ -1079,6 +1079,16 @@
     "width": 1880,
     "height": 800
   },
+  "rust-type-system-agent-guardrails.png": {
+    "mobile": "/cover/rust-type-system-agent-guardrails-400.4591e80a.webp",
+    "desktop": "/cover/rust-type-system-agent-guardrails-800.4591e80a.webp",
+    "full": "/cover/rust-type-system-agent-guardrails.4591e80a.webp",
+    "mobileAvif": "/cover/rust-type-system-agent-guardrails-400.4c583d6e.avif",
+    "desktopAvif": "/cover/rust-type-system-agent-guardrails-800.4c583d6e.avif",
+    "fullAvif": "/cover/rust-type-system-agent-guardrails.4c583d6e.avif",
+    "width": 1880,
+    "height": 800
+  },
   "sdk-is-dying.png": {
     "mobile": "/cover/sdk-is-dying-400.2ff9291a.webp",
     "desktop": "/cover/sdk-is-dying-800.2ff9291a.webp",
