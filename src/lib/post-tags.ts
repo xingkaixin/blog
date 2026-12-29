@@ -64,7 +64,7 @@ export function buildPostTaxonomy<T extends TaggedPost>(
   const tags: TagSummary[] = [];
   const archives: TagArchive<T>[] = [];
   for (const [tag, taggedPosts] of [...groups].toSorted(([left], [right]) =>
-    left.localeCompare(right, "zh-CN"),
+    left.localeCompare(right, locale === "en" ? "en" : "zh-CN"),
   )) {
     const count = taggedPosts.length;
     const href = count >= MIN_ARCHIVE_POSTS ? tagHref(tag, locale) : null;
