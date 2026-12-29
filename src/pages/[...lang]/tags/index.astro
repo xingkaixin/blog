@@ -14,13 +14,18 @@ const copy = siteCopy[locale];
 const homeHref = localizedHref("/", locale);
 const postsHref = localizedHref("/posts/", locale);
 const tagsHref = localizedHref("/tags/", locale);
+const isEn = locale === "en";
 const posts = (await getLocalizedPublishedPosts(locale)).map((entry) => entry.post);
 const archives = buildPostTaxonomy(posts, locale)
-  .archives.map(({ tag, href, posts: taggedPosts }) => ({ tag, href, count: taggedPosts.length }))
+  .archives.map(({ tag, href, posts: taggedPosts }) => ({
+    tag,
+    href,
+    count: taggedPosts.length,
+  }))
   .toSorted(
-    (left, right) => right.count - left.count || left.tag.localeCompare(right.tag, "zh-CN"),
+    (left, right) =>
+      right.count - left.count || left.tag.localeCompare(right.tag, isEn ? "en" : "zh-CN"),
   );
-const isEn = locale === "en";
 const meta = {
   title: isEn ? "Tag Index" : "标签索引",
   description: isEn
@@ -35,7 +40,7 @@ const meta = {
 };
 ---
 
-<SiteLayout meta={meta} headerOverlay footBar="topics">
+<SiteLayout meta={meta} noindex headerOverlay footBar="topics">
   <FlightMast
     scene="writing"
     title={isEn ? "Topics" : "文章标签"}

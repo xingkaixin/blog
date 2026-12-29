@@ -2,6 +2,7 @@ import { createMarkdownProcessor } from "@astrojs/markdown-remark";
 import { resolveCover } from "@/lib/covers";
 import { htmlLang, type Locale } from "@/lib/i18n";
 import { resolvePostImage } from "@/lib/post-images";
+import { localizeTags } from "@/lib/post-tag";
 import { postHref, type PublishedPost } from "@/lib/published-post";
 import { siteConfig, siteCopy } from "@/lib/site";
 import { escapeXml } from "@/lib/xml-escaping";
@@ -14,9 +15,20 @@ export type FeedPost = PublishedPost & {
 const FEED_ITEM_LIMIT = 20;
 
 const AI_ENGINEERING_TAG_PATTERN =
-  /(^ai|agent|llm|大模型|人工智能|mcp|claude|codex|cursor|openai|deepseek|vibe|prompt|karpathy|benchmark|swe-bench|蒸馏|推理引擎|模型评测|多智能体|skill|编程|代码|工程|架构|测试|ci|git|cli|rust|前端|可观测|cloudflare|运维|系统设计|软件|开发)/i;
+  /(^ai|agent|llm|大模型|人工智能|mcp|claude|codex|cursor|openai|deepseek|vibe|prompt|karpathy|benchmark|swe-bench|蒸馏|distillation|推理引擎|inference engine|模型评测|model eval|多智能体|skill|编程|coding|programming|代码|code|refactoring|工程|engineer|架构|architecture|测试|testing|\bci\b|\bgit\b|\bcli\b|\brust\b|前端|frontend|可观测|observability|cloudflare|运维|aiops|系统设计|system design|软件|software|开发|\bdev\b|developer)/i;
 
-const LIFE_TAGS = new Set(["生活", "旅行", "影视", "摄影", "年终回顾"]);
+const LIFE_TAGS = new Set([
+  "生活",
+  "旅行",
+  "影视",
+  "摄影",
+  "年终回顾",
+  "Life",
+  "Travel",
+  "Film & TV",
+  "Photography",
+  "Year in Review",
+]);
 
 export type FeedChannelId = "all" | "ai" | "life";
 
@@ -147,7 +159,9 @@ export function normalizeFeedHtml(html: string, cover?: { filename: string; alt:
 
 function buildItem(post: FeedPost, locale: Locale) {
   const url = `${siteConfig.url}${postHref(post.slug, locale)}`;
-  const categories = post.tags.map((tag) => `      <category>${escapeXml(tag)}</category>`);
+  const categories = localizeTags(post.tags, locale).map(
+    (tag) => `      <category>${escapeXml(tag)}</category>`,
+  );
   const contentLines = post.contentHtml
     ? [`      <content:encoded><![CDATA[${escapeCdata(post.contentHtml)}]]></content:encoded>`]
     : [];

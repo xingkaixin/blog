@@ -3,9 +3,10 @@ import FlightMast from "@/components/astro/FlightMast.astro";
 import PostConsole from "@/components/astro/PostConsole.astro";
 import SiteLayout from "@/layouts/SiteLayout.astro";
 import { getLocalizedPublishedPosts } from "@/lib/astro-posts";
-import { locales, localizedHref, type Locale } from "@/lib/i18n";
+import { localizedHref, type Locale } from "@/lib/i18n";
 import type { PostConsoleItem } from "@/lib/post-console";
-import { buildPostTaxonomy, tagSlug, type TagArchive } from "@/lib/post-tags";
+import { tagLabel } from "@/lib/post-tag";
+import { buildPostTaxonomy, tagHref, tagSlug, type TagArchive } from "@/lib/post-tags";
 import { estimateReadingMetrics } from "@/lib/reading-metrics";
 import { siteConfig, siteCopy } from "@/lib/site";
 
@@ -14,37 +15,68 @@ type Props = {
   posts: PostConsoleItem[];
   totalPostsCount: number;
   locale: Locale;
+  switchHref: string;
 };
 
 export async function getStaticPaths() {
-  const byLocale = await Promise.all(
-    locales.map(async (locale) => ({
-      locale,
-      entries: await getLocalizedPublishedPosts(locale),
-    })),
+  const [zhEntries, enEntries] = await Promise.all([
+    getLocalizedPublishedPosts("zh"),
+    getLocalizedPublishedPosts("en"),
+  ]);
+  const zhTaxonomy = buildPostTaxonomy(
+    zhEntries.map((entry) => entry.post),
+    "zh",
   );
+  const enTaxonomy = buildPostTaxonomy(
+    enEntries.map((entry) => entry.post),
+    "en",
+  );
+  const enArchiveTags = new Set(enTaxonomy.archives.map(({ tag }) => tag));
+  const enToZhHref = new Map<string, string>();
+  for (const zhArchive of [...zhTaxonomy.archives].toSorted(
+    (left, right) => right.posts.length - left.posts.length,
+  )) {
+    const enTag = tagLabel(zhArchive.tag, "en");
+    if (!enToZhHref.has(enTag)) {
+      enToZhHref.set(enTag, zhArchive.href);
+    }
+  }
 
-  return byLocale.flatMap(({ locale, entries }) => {
-    const items = entries.map((entry) => entry.post);
+  return (
+    [
+      { locale: "zh" as const, entries: zhEntries, taxonomy: zhTaxonomy },
+      { locale: "en" as const, entries: enEntries, taxonomy: enTaxonomy },
+    ] as const
+  ).flatMap(({ locale, entries, taxonomy }) => {
     const metricsBySlug = new Map(
       entries.map((entry) => [entry.slug, estimateReadingMetrics(entry.body)]),
     );
-    return buildPostTaxonomy(items, locale).archives.map((archive) => ({
-      params: { lang: locale === "en" ? "en" : undefined, tag: tagSlug(archive.tag) },
-      props: {
-        archive,
-        posts: archive.posts.map((post) => ({
-          ...post,
-          ...(metricsBySlug.get(post.slug) ?? { wordCount: 0, readingMinutes: 1 }),
-        })),
-        totalPostsCount: items.length,
-        locale,
-      },
-    }));
+    return taxonomy.archives.map((archive) => {
+      const enTag = tagLabel(archive.tag, "en");
+      const switchHref =
+        locale === "zh"
+          ? enArchiveTags.has(enTag)
+            ? tagHref(enTag, "en")
+            : "/en/tags/"
+          : (enToZhHref.get(archive.tag) ?? "/tags/");
+      return {
+        params: { lang: locale === "en" ? "en" : undefined, tag: tagSlug(archive.tag) },
+        props: {
+          archive,
+          posts: archive.posts.map((post) => ({
+            ...post,
+            ...(metricsBySlug.get(post.slug) ?? { wordCount: 0, readingMinutes: 1 }),
+          })),
+          totalPostsCount: entries.length,
+          locale,
+          switchHref,
+        },
+      };
+    });
   });
 }
 
-const { archive, posts, totalPostsCount, locale } = Astro.props as Props;
+const { archive, posts, totalPostsCount, locale, switchHref } = Astro.props as Props;
 const { tag } = archive;
 const isEn = locale === "en";
 const homeHref = localizedHref("/", locale);
@@ -65,7 +97,7 @@ const meta = {
 };
 ---
 
-<SiteLayout meta={meta} noindex headerOverlay footBar="archive">
+<SiteLayout meta={meta} noindex switchHref={switchHref} headerOverlay footBar="archive">
   <FlightMast
     scene="writing"
     title={tag}

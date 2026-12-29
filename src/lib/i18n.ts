@@ -12,7 +12,7 @@ export const ORIGINAL_CONTENT_PARAM = "original";
 
 export const bilingualPaths = new Set(["/", "/posts/", "/projects/", "/photos/", "/rss/"]);
 const postDetailPathPattern = /^\/posts\/[A-Za-z0-9_-]+\/$/;
-const tagPathPattern = /^\/tags\/(?:[^/]+\/)?$/;
+const tagIndexPath = "/tags/";
 
 function withTrailingSlash(pathname: string) {
   return pathname.endsWith("/") ? pathname : `${pathname}/`;
@@ -34,11 +34,7 @@ export function localeFromLang(lang: string): Locale {
 /** 页面在目标语言下的地址；首页、文章、标签、工具箱、照片墙和 RSS 页有英文版，其余返回 null。 */
 export function translatedPath(pathname: string, locale: Locale): string | null {
   const base = basePath(pathname);
-  if (
-    !bilingualPaths.has(base) &&
-    !postDetailPathPattern.test(base) &&
-    !tagPathPattern.test(base)
-  ) {
+  if (!bilingualPaths.has(base) && !postDetailPathPattern.test(base) && base !== tagIndexPath) {
     return null;
   }
   return locale === "en" ? `/en${base}` : base;
@@ -51,30 +47,6 @@ export function localizedHref(href: string, locale: Locale): string {
 
 export function hasEnglishVersion(href: string): boolean {
   return translatedPath(href, "en") !== null;
-}
-
-/** 浏览器的首选语言；没有可用的语言偏好时返回 null，不替访客做决定。 */
-export function preferredLocale(acceptLanguage: string | null): Locale | null {
-  const ranges = (acceptLanguage ?? "")
-    .split(",")
-    .map((part, order) => {
-      const [tag = "", ...parameters] = part.split(";").map((value) => value.trim());
-      const quality = parameters
-        .map((parameter) => /^q=([01](?:\.\d{0,3})?)$/iu.exec(parameter)?.[1])
-        .find((value) => value !== undefined);
-      return {
-        tag: tag.toLowerCase(),
-        quality: quality === undefined ? 1 : Number(quality),
-        order,
-      };
-    })
-    .filter((range) => range.tag && range.tag !== "*" && range.quality > 0)
-    .toSorted((left, right) => right.quality - left.quality || left.order - right.order);
-  const first = ranges[0];
-  if (!first) {
-    return null;
-  }
-  return first.tag === "zh" || first.tag.startsWith("zh-") ? "zh" : "en";
 }
 
 export function cookieLocale(cookie: string | null): Locale | null {

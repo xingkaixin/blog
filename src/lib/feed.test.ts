@@ -50,6 +50,16 @@ describe("RSS feed", () => {
     expect(all).toEqual(posts);
     expect(ai.map((item) => item.slug)).toEqual(["post-0", "post-2", "post-4"]);
     expect(life.map((item) => item.slug)).toEqual(["post-1", "post-3"]);
+
+    const enPosts = [
+      post(0, ["AI Coding", "Agent"]),
+      post(1, ["Travel", "Life"]),
+      post(2, ["Engineering", "Code Review"]),
+      post(3, ["Film & TV", "Apple TV"]),
+      post(4, ["Science", "Society"]),
+    ];
+    expect(filterFeedPosts(enPosts, "ai").map((item) => item.slug)).toEqual(["post-0", "post-2"]);
+    expect(filterFeedPosts(enPosts, "life").map((item) => item.slug)).toEqual(["post-1", "post-3"]);
   });
 
   it("builds channel-specific feeds with dedicated self links and filtered items", () => {

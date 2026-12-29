@@ -2,6 +2,7 @@ import type { MarkdownHeading } from "astro";
 import { getCollection, type CollectionEntry } from "astro:content";
 import type { Locale } from "@/lib/i18n";
 import { isPublishedFrontmatter } from "@/lib/post-schema";
+import { localizeTags } from "@/lib/post-tag";
 import { tocFromHeadings, type TocItem } from "@/lib/post-toc";
 import {
   comparePublishedPostsNewestFirst,
@@ -87,6 +88,7 @@ export async function getLocalizedPublishedPosts(
         ...entry.data,
         title: translation.data.title,
         summary: translation.data.summary,
+        tags: localizeTags(entry.data.tags, "en"),
         coverAlt: translation.data.coverAlt,
       }),
       body: translation.body ?? "",

@@ -8,6 +8,7 @@ import {
   parseFrontmatter,
   POST_FILE_PATTERN,
 } from "../../src/lib/post-schema";
+import { localizeTags } from "../../src/lib/post-tag";
 import { parseTranslationFrontmatter } from "../../src/lib/post-translation-schema";
 import {
   comparePublishedPostsNewestFirst,
@@ -103,6 +104,7 @@ export function readEnglishPublishedPostDocuments(
         ...post,
         title: translation.title,
         summary: translation.summary,
+        tags: localizeTags(post.tags, "en"),
         coverAlt: translation.coverAlt,
       },
       body: parsed.content,
