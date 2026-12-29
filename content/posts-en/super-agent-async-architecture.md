@@ -2,7 +2,7 @@
 title: "DeepSeek Super-agent: Splitting Out Asynchronous Multi-Tasking"
 summary: "In synthetic experiments, a single-session agent handled everything in the main session across all 5 runs, dragging p95 completion time to 29.5 minutes. This prototype uses hard Router/Worker isolation to cut it down to 15.7 minutes."
 coverAlt: "DeepSeek Super-agent: Splitting Out Asynchronous Multi-Tasking"
-sourceHash: "b543d237ac9189c5"
+sourceHash: "c7e10a5b5c52cc6a"
 ---
 
 When you open multiple Coding Agent windows at once, progress bottlenecks on human attention switching. In an October 31 [architecture post](https://mp.weixin.qq.com/s/zoS7GlReWPhfCjENGxXCdg), the DeepSeek Harness team noted that in single-session mode, one person can usually keep up with only 3 to 5 active sessions.
@@ -40,6 +40,18 @@ To handle sudden bursts of events, the Router also batches incoming traffic: eve
 In load tests with a real model for the Router and mocked Workers, the trigger rate rose from roughly 1 per minute to about 40 per minute, and the average batch size climbed from 1.0 to 2.8.
 
 Because a single decision often involves multiple model-call rounds, batching raised per-request latency from 2.5 seconds to 3.9 seconds, yet amortized cumulative inference time per decision dropped from 6.4 seconds to 1.6 seconds.
+
+```mermaid caption="Super-agent routing and hard isolation: allowlist filter, Router batching, and thread bypass"
+flowchart LR
+  FLT["Deterministic Filter<br/>Chat · GitHub CI Allowlist"] -.->|Irrelevant| DROP["Dropped"]
+  FLT -->|New Request| RTR["Router Layer<br/>No Bash · Batching"]
+  RTR -->|Initial Dispatch| WRK["Isolated Worker<br/>Full Tools · Isolated Context"]
+  FLT -->|Subscribed Thread| WRK
+  WRK -.->|Report Result| RTR
+  class DROP reject
+  class RTR warn
+  class WRK pass
+```
 
 ## Making Long-Running Execution Asynchronous So It Never Blocks the Conversation
 

@@ -2,7 +2,7 @@
 title: "Agent Write Timeouts and Interruptions: Which Half Can pi-durable Protect?"
 summary: "In UndoBench, naive retries on timeouts caused duplicate side effects in 54% of failure trials. pi-durable can guard against crash-and-rerun with unsafe replay and api.memo, but it cannot catch HTTP timeouts while the process stays alive."
 coverAlt: "Agent Write Timeouts and Interruptions: Which Half Can pi-durable Protect?"
-sourceHash: "151f1440f9da8f56"
+sourceHash: "52b647c204b32db2"
 ---
 
 The server had already created ticket 781, but the confirmation receipt headed back to the Agent got lost on the wire. The Agent waited until it timed out, submitted the creation request again, and ended up with an extra ticket for the exact same task.
@@ -51,6 +51,19 @@ Even when a write tool wires up `api.memo` and sets `replay: "safe"`, `pi-durabl
 When the host process is still alive and an HTTP request inside a tool times out and throws, `ToolTask` catches the exception and settles the task directly as [`tool_error`](https://github.com/earendil-works/pi/blob/747c217b81980206063a89e46645b362de7ac8b1/packages/durable/src/harness/tool.ts#L571-L581); the tool itself has no built-in retry loop.
 
 If the model reads the error on the next turn and calls the ticket-creation tool again, it generates a brand-new `ToolCall` and `taskId`. Because `TaskRecord.memos` is scoped to a single task record, `api.memo` inside the new task generates a different key, and the remote server still creates a second ticket.
+
+```mermaid caption="Two failure paths in pi-durable: crash recovery is guarded, live HTTP timeouts bypass replay"
+flowchart LR
+  CALL["Write Tool Call<br/>checkpoint: execute"] --> CRASH["Crash / Isolate Eviction<br/>Triggers harness.resume()"]
+  CALL --> TO["Live Process · HTTP Timeout<br/>Settles as tool_error"]
+  CRASH -->|Default replay: unsafe| STOP["Block Silent Rerun<br/>Flag Partial-Run Risk"]
+  CRASH -->|replay: safe + api.memo| K1["Reuse Stored Key K1<br/>Replay Same Task"]
+  TO -->|Model retries next turn| K2["New ToolCall / taskId<br/>Fresh Key K2 · Duplicate Write"]
+  class STOP warn
+  class K1 pass
+  class TO warn
+  class K2 risk
+```
 
 **A durable runtime can block blind reruns after a process restart, but it cannot replace idempotency-key propagation and remote state lookup at the tool layer for unresolved timeouts.**
 

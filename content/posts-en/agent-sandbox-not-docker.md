@@ -2,7 +2,7 @@
 title: "Agent Sandboxes on Traditional Docker: Where Is the Mismatch?"
 summary: "Traditional Docker pulls full images, yet agent sandboxes read only 4.2%–13.3%. About 90% use under 5% of requested CPU, calling for layered on-demand loading, memory sharing, and microVMs."
 coverAlt: "Agent Sandboxes on Traditional Docker: Where Is the Mismatch?"
-sourceHash: "43fdcb1094c7fcbb"
+sourceHash: "985bb6f81d5d7d0f"
 ---
 
 On September 29, 2026, DeepSeek published [DSec](https://arxiv.org/abs/2609.22978) (DeepSeek Elastic Compute), a sandbox platform built for large-scale agent training.
@@ -26,6 +26,19 @@ In one week of production stats published by DeepSeek, the container backend alo
 With the default web workflow—baking the OS, project code, and agent tools into a monolithic image, then pulling and unpacking the whole package at startup—updating a single toolkit forces a full rebuild, and about 90% of those gigabytes or tens of gigabytes of data are never read.
 
 DSec splits the base image, workspace, and toolkit into three layers, storing them on 3FS in EROFS format with metadata separated from data. At startup, OverlayFS stitches them together by fetching only metadata, pulling large data blocks on demand as processes access them.
+
+```chart
+type: stack
+caption: "DSec three-layer image split and on-demand assembly: metadata at boot, data blocks on access"
+groups:
+  - { from: 0, to: 2, title: "3FS · EROFS", subtitle: "Metadata split", tone: teal }
+  - { from: 3, to: 3, title: "Boot Mount", subtitle: "OverlayFS view", tone: accent }
+layers:
+  - { code: "01", title: "Base Image", description: "11,266 base images shared across runs", tone: teal, status: "● Shared" }
+  - { code: "02", title: "Workspace", description: "102,171 workspaces mounted per task", tone: neutral, status: "◐ Per task" }
+  - { code: "03", title: "Toolkits", description: "Hundreds of toolkits updated separately", tone: neutral, status: "◐ Modular" }
+  - { code: "04", title: "OverlayFS", description: "Metadata at boot; read blocks on demand", tone: accent, status: "○ On-demand", dividerAbove: true }
+```
 
 In a benchmark launching 8,192 containers in a burst, on-demand loading cut total startup time from over 60 minutes to about 35 minutes and reduced disk writes by roughly 57%.
 

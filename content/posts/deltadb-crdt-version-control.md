@@ -37,6 +37,17 @@ Conrad 举了一个例子：你和同事都基于 Git 版本 `git-aaa` 里的单
 
 只要两端采用同一条确定性规则（例如按参与者 ID 排序，同事是 `a`、你是 `b`，`a` 排在 `b` 前），不管消息先到哪一端，最终都会收敛成同一个结果 `REACTIVITY`。
 
+```mermaid caption="Git 提交作因果锚点：并发增量按确定性规则收敛"
+flowchart LR
+  BASE["锚点 git-aaa<br/>原文本 TIVITY"] --> A["同事 (a)<br/>位置 0 插 REA"]
+  BASE --> B["你 (b)<br/>位置 0 插 C"]
+  A & B --> RULE["同锚点冲突<br/>按 ID 排序：a 在 b 前"]
+  RULE --> RES["两端收敛<br/>REACTIVITY"]
+  class BASE teal
+  class RULE warn
+  class RES pass
+```
+
 ## 碎片索引和结构共享，解决“离线几小时后往哪插”
 
 实时结对编程时，大多数按键按顺序到达、并发极少，新增量直接插进当前文本几乎没有额外开销。

@@ -33,6 +33,19 @@ DeepSeek 公布了一周的生产统计，仅容器后端就用到了 11,266 个
 
 DSec 把基础镜像、工作区和工具包拆成三层，存成元数据与数据分离的 EROFS 格式放在 3FS 上；启动时用 OverlayFS 拼装，只拉元数据，大块数据等进程访问时再按需读取。
 
+```chart
+type: stack
+caption: DSec 镜像三层拆层与按需拼装：元数据先行，数据块访问时再读
+groups:
+  - { from: 0, to: 2, title: 3FS · EROFS, subtitle: 元数据与数据分离, tone: teal }
+  - { from: 3, to: 3, title: 启动拼装, subtitle: OverlayFS 视图, tone: accent }
+layers:
+  - { code: "01", title: 基础镜像, description: "11,266 个基础镜像，跨任务共享复用", tone: teal, status: "● 跨任务共享" }
+  - { code: "02", title: 工作区层, description: "102,171 个代码工作区，按任务挂载", tone: neutral, status: "◐ 按任务挂载" }
+  - { code: "03", title: 工具包层, description: "数百个工具包，升级无需全量重打镜像", tone: neutral, status: "◐ 独立升级" }
+  - { code: "04", title: OverlayFS, description: "启动只拉元数据，大块数据访问时再读", tone: accent, status: "○ 按需读块", dividerAbove: true }
+```
+
 在集中创建 8,192 个容器的对比实验里，按需加载把总耗时从 60 多分钟压到约 35 分钟，磁盘写入减少约 57%。
 
 云端开发机与 CI 厂商 Namespace 在 9 月 15 日的[工程文章](https://x.com/namespacelabs/status/2099871861379113222)里用了同类方案：预烘焙磁盘镜像，启动时经 NBD/Ublk 按需加载并预读 ext4 元数据，几十 GB 环境不用下完就能启动。
