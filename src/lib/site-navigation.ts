@@ -86,7 +86,7 @@ const routes: SiteRoute[] = [
     reload: false,
     desktop: true,
     mobile: true,
-    sitemap: { changefreq: "yearly", priority: "0.3" },
+    sitemap: null,
   },
 ];
 

@@ -46,9 +46,12 @@ describe("post catalog", () => {
       { slug: "oldest-post", date: "2026-07-09", tags: ["archive-only"] },
     ];
     const sitemap = buildSitemap(posts);
-    for (const pathname of ["/", "/en/", "/posts/", "/en/posts/", "/photos/"]) {
-      expect(sitemapEntry(sitemap, pathname)).not.toContain("<lastmod>");
+    for (const pathname of ["/", "/en/", "/posts/", "/en/posts/"]) {
+      expect(sitemapEntry(sitemap, pathname)).toContain("<lastmod>2026-07-15</lastmod>");
     }
+    expect(sitemapEntry(sitemap, "/photos/")).not.toContain("<lastmod>");
+    expect(sitemap).not.toContain("/rss/");
+    expect(sitemap).not.toContain("/en/rss/");
     expect(sitemapEntry(sitemap, "/posts/new-post/")).toContain("<lastmod>2026-07-11</lastmod>");
     expect(sitemapEntry(sitemap, "/en/posts/new-post/")).toContain("<lastmod>2026-07-11</lastmod>");
     expect(sitemapEntry(sitemap, "/posts/older-post/")).toContain("<lastmod>2026-07-15</lastmod>");

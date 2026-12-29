@@ -22,7 +22,10 @@ describe("built bilingual route validator", () => {
       }
       touchRoute(distDir, "/posts/demo-post/");
       touchRoute(distDir, "/en/posts/demo-post/");
-      touchRoute(distDir, "/tags/ai/");
+      touchRoute(distDir, "/tags/");
+      touchRoute(distDir, "/en/tags/");
+      touchRoute(distDir, "/tags/AI编程/");
+      touchRoute(distDir, "/en/tags/AI Coding/");
 
       expect(validateBuiltBilingualRoutes(distDir)).toEqual([]);
     } finally {
@@ -41,12 +44,14 @@ describe("built bilingual route validator", () => {
       }
       touchRoute(distDir, "/archive/");
       touchRoute(distDir, "/en/archive/");
+      touchRoute(distDir, "/en/tags/AI编程/");
 
       const issues = validateBuiltBilingualRoutes(distDir);
       expect(issues).toEqual(
         expect.arrayContaining([
           expect.stringContaining("/en/rss/"),
           expect.stringContaining("/en/archive/"),
+          expect.stringContaining("/en/tags/AI编程/"),
         ]),
       );
     } finally {

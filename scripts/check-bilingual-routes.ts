@@ -26,7 +26,6 @@ export function validateBuiltBilingualRoutes(distDirectory = path.resolve("dist"
   const routes = collectHtmlRoutes(distDirectory);
   const issues: string[] = [];
 
-  const sitemapHrefs = new Set(sitemapNavigation().map(({ href }) => href));
   for (const zhRoute of bilingualPaths) {
     if (!routes.has(zhRoute)) {
       issues.push(`bilingualPaths entry missing Chinese page in dist: ${zhRoute}`);
@@ -35,15 +34,31 @@ export function validateBuiltBilingualRoutes(distDirectory = path.resolve("dist"
     if (!enRoute || !routes.has(enRoute)) {
       issues.push(`bilingualPaths entry missing English page in dist: ${enRoute ?? zhRoute}`);
     }
-    if (!sitemapHrefs.has(zhRoute)) {
+  }
+
+  for (const { href } of sitemapNavigation()) {
+    if (!bilingualPaths.has(href)) {
       issues.push(
-        `bilingualPaths entry "${zhRoute}" is missing from sitemapNavigation() in src/lib/site-navigation.ts`,
+        `sitemapNavigation() entry "${href}" is missing from bilingualPaths in src/lib/i18n.ts`,
       );
     }
   }
 
   for (const route of routes) {
     if (!route.startsWith("/en/")) {
+      continue;
+    }
+    if (route.startsWith("/en/tags/") && route !== "/en/tags/") {
+      const slug = route.slice("/en/tags/".length, -1);
+      let decodedSlug = slug;
+      try {
+        decodedSlug = decodeURIComponent(slug);
+      } catch {
+        // Keep raw slug if percent-decoding fails
+      }
+      if (/\p{Script=Han}/u.test(decodedSlug)) {
+        issues.push(`English tag archive still contains Chinese characters in route: ${route}`);
+      }
       continue;
     }
     const zhRoute = route === "/en/" ? "/" : route.slice(3);

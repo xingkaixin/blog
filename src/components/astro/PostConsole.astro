@@ -96,7 +96,7 @@ const items = posts.map((post) => {
           />
         </picture>
         <div class="fpa-body">
-          <h3>{item.title}</h3>
+          <h2>{item.title}</h2>
           <div class="fpa-meta">
             <time datetime={item.date}>{item.dottedDate}</time>
             <span>{item.minutes} min</span>
@@ -238,7 +238,7 @@ const items = posts.map((post) => {
     object-fit: contain;
   }
 
-  .fpa-body h3 {
+  .fpa-body h2 {
     margin: 0;
     font-size: clamp(18px, 1.55vw, 24px);
     line-height: 1.45;
@@ -290,7 +290,7 @@ const items = posts.map((post) => {
   @media (hover: hover) and (pointer: fine) {
     .fpa-tab:hover,
     .fpa-random:enabled:hover,
-    .fpa-entry:hover h3,
+    .fpa-entry:hover h2,
     .fpa-entry:hover .fpa-arrow {
       color: var(--accent);
     }
@@ -357,7 +357,7 @@ const items = posts.map((post) => {
       display: none;
     }
 
-    .fpa-body h3 {
+    .fpa-body h2 {
       font-size: 16px;
       text-wrap: balance;
     }

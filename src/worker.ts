@@ -1,11 +1,4 @@
-import {
-  bilingualPaths,
-  cookieLocale,
-  localeFromPath,
-  ORIGINAL_CONTENT_PARAM,
-  preferredLocale,
-  translatedPath,
-} from "./lib/i18n";
+import { cookieLocale, localeFromPath, ORIGINAL_CONTENT_PARAM, translatedPath } from "./lib/i18n";
 import {
   estimateMarkdownTokens,
   markdownPathForPage,
@@ -31,7 +24,7 @@ type EdgeCache = {
 };
 
 const siteHost = new URL(siteConfig.url).host;
-const contentSignal = "ai-train=no, search=yes, ai-input=no";
+const contentSignal = "ai-train=no, search=yes, ai-input=yes";
 const htmlBrowserCacheControl = "public, max-age=60, must-revalidate";
 const edgeCacheControl = "public, max-age=86400";
 const workerBuildId = typeof WORKER_BUILD_ID === "string" ? WORKER_BUILD_ID : "dev";
@@ -86,9 +79,7 @@ function addVary(headers: Headers, ...fields: string[]) {
 
 function addVaryAccept(headers: Headers, pathname: string) {
   addVary(headers, "Accept");
-  if (isAutoLocaleRedirectPage(pathname)) {
-    addVary(headers, "Accept-Language", "Cookie");
-  } else if (isChineseBilingualPage(pathname)) {
+  if (isChineseBilingualPage(pathname)) {
     addVary(headers, "Cookie");
   }
 }
@@ -97,12 +88,7 @@ function isChineseBilingualPage(pathname: string) {
   return localeFromPath(pathname) === "zh" && translatedPath(pathname, "en") !== null;
 }
 
-/** 仅站点枢纽页跟随浏览器 Accept-Language 自动跳英文；文章深链尊重点击的具体语言 URL，只认手动 cookie。 */
-function isAutoLocaleRedirectPage(pathname: string) {
-  const normalized = pathname.endsWith("/") ? pathname : `${pathname}/`;
-  return isChineseBilingualPage(pathname) && bilingualPaths.has(normalized);
-}
-
+/** 仅尊重用户手动设置的 lang=en cookie，不做 Accept-Language 自动跳转，避免影响搜索抓取与语言意图。 */
 function englishRedirect(request: Request, url: URL) {
   if (url.searchParams.get(ORIGINAL_CONTENT_PARAM) === "1") {
     return null;
@@ -111,18 +97,14 @@ function englishRedirect(request: Request, url: URL) {
   if (!isChineseBilingualPage(url.pathname) || !englishPath) {
     return null;
   }
-  const autoLocale = isAutoLocaleRedirectPage(url.pathname);
-  const locale =
-    cookieLocale(request.headers.get("Cookie")) ??
-    (autoLocale ? preferredLocale(request.headers.get("Accept-Language")) : null);
-  if (locale !== "en") {
+  if (cookieLocale(request.headers.get("Cookie")) !== "en") {
     return null;
   }
   return new Response(null, {
     status: 302,
     headers: {
       Location: new URL(`${englishPath}${url.search}`, siteConfig.url).href,
-      Vary: autoLocale ? "Accept, Accept-Language, Cookie" : "Accept, Cookie",
+      Vary: "Accept, Cookie",
     },
   });
 }
