@@ -10,7 +10,12 @@ const env = {
           headers: { "Content-Type": "text/plain", "Cache-Control": "max-age=0" },
         });
       }
-      if (pathname === "/" || pathname === "/about/" || pathname === "/posts/demo-post/") {
+      if (
+        pathname === "/" ||
+        pathname === "/about/" ||
+        pathname === "/projects/" ||
+        pathname === "/posts/demo-post/"
+      ) {
         return new Response("<h1>博客</h1>", {
           headers: { "Content-Type": "text/html", Vary: "Accept-Encoding" },
         });
@@ -28,10 +33,10 @@ describe("Worker content negotiation", () => {
     const response = await worker.fetch(new Request("https://xingkaixin.me/"), env);
 
     expect(await response.text()).toBe("<h1>博客</h1>");
-    expect(response.headers.get("Vary")).toBe("Accept-Encoding, Accept, Accept-Language, Cookie");
+    expect(response.headers.get("Vary")).toBe("Accept-Encoding, Accept, Cookie");
     expect(response.headers.get("Link")).toContain('rel="alternate"; type="text/markdown"');
     expect(response.headers.get("Link")).toContain('rel="api-catalog"');
-    expect(response.headers.get("Content-Signal")).toBe("ai-train=no, search=yes, ai-input=no");
+    expect(response.headers.get("Content-Signal")).toBe("ai-train=no, search=yes, ai-input=yes");
   });
 
   it.each(["GET"])("serves Markdown for %s on the same page URL", async (method) => {
@@ -81,15 +86,26 @@ describe("Worker content negotiation", () => {
 });
 
 describe("Worker language redirect", () => {
-  it("sends English browsers to the English page and keeps the query", async () => {
+  it("keeps English browsers on Chinese hub pages without a lang cookie", async () => {
     const request = new Request("https://xingkaixin.me/projects/?ref=x", {
       headers: { "Accept-Language": "en-US,en;q=0.9" },
     });
     const response = await worker.fetch(request, env);
 
+    expect(response.status).toBe(200);
+    expect(await response.text()).toBe("<h1>博客</h1>");
+    expect(response.headers.get("Vary")).toBe("Accept-Encoding, Accept, Cookie");
+  });
+
+  it("redirects hub pages to English when lang=en cookie is explicitly set", async () => {
+    const request = new Request("https://xingkaixin.me/projects/?ref=x", {
+      headers: { Cookie: "lang=en" },
+    });
+    const response = await worker.fetch(request, env);
+
     expect(response.status).toBe(302);
     expect(response.headers.get("Location")).toBe("https://xingkaixin.me/en/projects/?ref=x");
-    expect(response.headers.get("Vary")).toBe("Accept, Accept-Language, Cookie");
+    expect(response.headers.get("Vary")).toBe("Accept, Cookie");
   });
 
   it("keeps English browsers on the Chinese post URL when clicked directly", async () => {
@@ -193,7 +209,7 @@ describe("Worker edge cache", () => {
       const second = await worker.fetch(new Request("https://xingkaixin.me/"), trackedEnv, ctx);
       expect(second.status).toBe(200);
       expect(await second.text()).toBe("<h1>博客</h1>");
-      expect(second.headers.get("Vary")).toBe("Accept-Encoding, Accept, Accept-Language, Cookie");
+      expect(second.headers.get("Vary")).toBe("Accept-Encoding, Accept, Cookie");
       expect(assetFetches).toBe(1);
 
       const notModified = await worker.fetch(

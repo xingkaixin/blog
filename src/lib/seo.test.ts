@@ -62,4 +62,32 @@ describe("SEO metadata", () => {
       pageTitle({ ...base, title: "DeepInfer vs. vLLM, llama.cpp, and MLX: How to Choose" }, "en"),
     ).toBe("DeepInfer vs. vLLM, llama.cpp, and MLX: How to Choose");
   });
+
+  it("emits standard mainEntity, bilingual WebSite language, url, and wordCount for articles", () => {
+    const jsonLd = buildJsonLd(
+      {
+        title: "Sample Post",
+        description: "Summary",
+        url: "https://xingkaixin.me/en/posts/demo/",
+        type: "article",
+        publishedTime: "2026-12-01",
+        wordCount: 1200,
+        tags: ["AI Coding"],
+      },
+      "en",
+    );
+
+    const graph = jsonLd["@graph"] as Array<Record<string, unknown>>;
+    const website = graph.find((node) => node["@type"] === "WebSite");
+    const webpage = graph.find((node) => node["@type"] === "WebPage");
+    const article = graph.find((node) => node["@type"] === "BlogPosting");
+
+    expect(website?.inLanguage).toEqual(["zh-CN", "en"]);
+    expect(webpage?.mainEntity).toEqual({
+      "@id": "https://xingkaixin.me/en/posts/demo/#article",
+    });
+    expect(webpage?.primaryEntity).toBeUndefined();
+    expect(article?.url).toBe("https://xingkaixin.me/en/posts/demo/");
+    expect(article?.wordCount).toBe(1200);
+  });
 });

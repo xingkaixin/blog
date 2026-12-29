@@ -38,6 +38,7 @@ type ArticleMeta = BasePageMeta & {
   type: "article";
   publishedTime: string;
   modifiedTime?: string;
+  wordCount?: number;
   tags: string[];
   breadcrumb?: BreadcrumbItem[];
 };
@@ -89,7 +90,7 @@ function websiteSchema() {
     alternateName: siteCopy.en.title,
     url: siteConfig.url,
     description: siteConfig.description,
-    inLanguage: siteConfig.language,
+    inLanguage: [siteConfig.language, "en"],
     author: { "@id": `${siteConfig.url}/#person` },
     publisher: { "@id": `${siteConfig.url}/#person` },
   };
@@ -209,16 +210,18 @@ function buildGraph(meta: PageMeta, locale: Locale) {
   }
 
   const articleId = `${meta.url}#article`;
-  graph.push({ ...webpageNode, primaryEntity: { "@id": articleId } });
+  graph.push({ ...webpageNode, mainEntity: { "@id": articleId } });
   graph.push({
     "@type": "BlogPosting",
     "@id": articleId,
+    url: meta.url,
     name: meta.title,
     headline: meta.title,
     description: meta.description,
     inLanguage: htmlLang[locale],
     datePublished: meta.publishedTime,
     ...(meta.modifiedTime ? { dateModified: meta.modifiedTime } : {}),
+    ...(meta.wordCount ? { wordCount: meta.wordCount } : {}),
     author: { "@id": `${siteConfig.url}/#person` },
     publisher: { "@id": `${siteConfig.url}/#person` },
     image: {

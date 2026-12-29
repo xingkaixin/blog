@@ -52,7 +52,7 @@ export async function getStaticPaths() {
 
   return byLocale.flatMap(({ locale, entries }) => {
     const items = entries.map((entry) => entry.post);
-    const archivedTags = buildPostTaxonomy(items).archives.map(({ tag }) => tag);
+    const archivedTags = buildPostTaxonomy(items, locale).archives.map(({ tag }) => tag);
     const total = entries.length;
     return entries.map((entry, index) => {
       const prevEntry = entries[(index - 1 + total) % total];
@@ -110,6 +110,7 @@ const meta = {
   type: "article" as const,
   publishedTime: postMeta.date,
   ...(postMeta.updated ? { modifiedTime: postMeta.updated } : {}),
+  wordCount: readingMetrics.wordCount,
   tags: postMeta.tags,
   breadcrumb: [
     { name: t.home, url: `${siteConfig.url}${homeHref}` },

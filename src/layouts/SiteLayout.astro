@@ -52,6 +52,7 @@ type CompactHeaderProps = {
 type Props = {
   meta: PageMeta;
   noindex?: boolean;
+  switchHref?: string;
   smartHeader?: boolean;
   headerOverlay?: boolean;
   hideFooter?: boolean;
@@ -64,6 +65,7 @@ type Props = {
 const {
   meta,
   noindex = false,
+  switchHref,
   smartHeader,
   headerOverlay = false,
   hideFooter = false,
@@ -85,7 +87,7 @@ const alternates = locales.flatMap((target) => {
 });
 const defaultAlternate = alternates.find((alternate) => alternate.locale === "zh");
 const switchLocale: Locale = locale === "zh" ? "en" : "zh";
-const switchPath = translatedPath(Astro.url.pathname, switchLocale);
+const switchPath = switchHref ?? translatedPath(Astro.url.pathname, switchLocale);
 const image = pageImage(meta, locale);
 const title = pageTitle(meta, locale);
 const themeToggleEvent = THEME_TOGGLE_EVENT;
@@ -190,10 +192,13 @@ const pageTransition = {
     <meta name="description" content={meta.description} />
     {noindex && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={meta.url} />
-    {alternates.map((alternate) => (
-      <link rel="alternate" hreflang={hrefLang[alternate.locale]} href={alternate.href} />
-    ))}
-    {defaultAlternate && <link rel="alternate" hreflang="x-default" href={defaultAlternate.href} />}
+    {!noindex &&
+      alternates.map((alternate) => (
+        <link rel="alternate" hreflang={hrefLang[alternate.locale]} href={alternate.href} />
+      ))}
+    {!noindex && defaultAlternate && (
+      <link rel="alternate" hreflang="x-default" href={defaultAlternate.href} />
+    )}
     {feedChannels.map((item) => {
       const channel = getFeedChannel(item.id, locale);
       return (

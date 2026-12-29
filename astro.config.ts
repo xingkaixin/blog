@@ -62,7 +62,7 @@ export default defineConfig({
   output: "static",
   trailingSlash: "always",
   build: {
-    inlineStylesheets: "always",
+    inlineStylesheets: "auto",
   },
   prefetch: {
     defaultStrategy: "hover",
