@@ -9,8 +9,9 @@ import { readPublishedPosts } from "./post-catalog";
 
 it("builds tag archives whose paths and canonical URLs match encoded links", () => {
   const project = process.cwd();
-  fs.mkdirSync(path.join(project, ".astro"), { recursive: true });
-  const root = fs.mkdtempSync(path.join(project, ".astro", "tag-routes-test-"));
+  fs.mkdirSync(path.join(project, ".cache"), { recursive: true });
+  // Keep scratch builds out of .astro so parallel astro sync runs never race on it.
+  const root = fs.mkdtempSync(path.join(project, ".cache", "tag-routes-test-"));
   const tags = ["100%", "%25", "C/C++", "中文", "Claude Code", "A?#", ".", "..", "~31303025"];
   try {
     const pages = path.join(root, "src", "pages", "[...lang]", "tags");
@@ -51,7 +52,13 @@ it("builds tag archives whose paths and canonical URLs match encoded links", () 
     };
     fs.writeFileSync(
       config,
-      `import config from ${JSON.stringify(pathToFileURL(path.join(project, "astro.config.ts")).href)};\nexport default {...config, ...${JSON.stringify(directories)}, vite: {...config.vite, resolve: {alias: {"@/lib/astro-posts": ${JSON.stringify(postsFile)}, "@": ${JSON.stringify(path.join(root, "src"))}}}}};\n`,
+      [
+        'import solid from "@astrojs/solid-js";',
+        'import { passthroughImageService } from "astro/config";',
+        `import config from ${JSON.stringify(pathToFileURL(path.join(project, "astro.config.ts")).href)};`,
+        // Skip AVIF transcoding and agentMarkdown; this test only verifies tag archive routes and HTML metadata.
+        `export default {...config, ...${JSON.stringify(directories)}, image: {service: passthroughImageService()}, integrations: [solid()], vite: {...config.vite, resolve: {alias: {"@/lib/astro-posts": ${JSON.stringify(postsFile)}, "@": ${JSON.stringify(path.join(root, "src"))}}}}};`,
+      ].join("\n"),
     );
     const build = spawnSync(
       process.execPath,

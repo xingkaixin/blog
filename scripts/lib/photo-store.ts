@@ -78,11 +78,20 @@ function resolveObjectPath(rootDirectory: string, key: string): string {
   return target;
 }
 
+export type FilePhotoStoreOptions = {
+  lockRetryDelayMs?: number;
+  lockMaximumAttempts?: number;
+};
+
 export class FilePhotoObjectStore implements PhotoObjectStore {
   readonly rootDirectory: string;
+  private readonly lockRetryDelayMs: number;
+  private readonly lockMaximumAttempts: number;
 
-  constructor(rootDirectory: string) {
+  constructor(rootDirectory: string, options?: FilePhotoStoreOptions) {
     this.rootDirectory = path.resolve(rootDirectory);
+    this.lockRetryDelayMs = options?.lockRetryDelayMs ?? 20;
+    this.lockMaximumAttempts = options?.lockMaximumAttempts ?? 250;
   }
 
   async *list(prefix: string): AsyncIterable<PhotoStoredObject> {
@@ -160,15 +169,20 @@ export class FilePhotoObjectStore implements PhotoObjectStore {
 
   async put(key: string, body: PhotoObjectBody, options: PutPhotoObjectOptions): Promise<string> {
     const target = await resolveSafeObjectPath(this.rootDirectory, key, true);
-    return withObjectLock(target, async () => {
-      const currentTarget = await resolveSafeObjectPath(this.rootDirectory, key, true);
-      const currentVersion = await readFileVersion(currentTarget);
-      if (currentVersion !== options.expectedVersion) {
-        throw new PhotoStoreConflictError(key);
-      }
-      await writeAtomic(this.rootDirectory, currentTarget, body);
-      return objectVersion(body);
-    });
+    return withObjectLock(
+      target,
+      async () => {
+        const currentTarget = await resolveSafeObjectPath(this.rootDirectory, key, true);
+        const currentVersion = await readFileVersion(currentTarget);
+        if (currentVersion !== options.expectedVersion) {
+          throw new PhotoStoreConflictError(key);
+        }
+        await writeAtomic(this.rootDirectory, currentTarget, body);
+        return objectVersion(body);
+      },
+      this.lockRetryDelayMs,
+      this.lockMaximumAttempts,
+    );
   }
 
   async delete(key: string): Promise<void> {
@@ -280,10 +294,13 @@ async function readFileVersion(target: string): Promise<string | null> {
   }
 }
 
-async function withObjectLock<T>(target: string, operation: () => Promise<T>): Promise<T> {
+async function withObjectLock<T>(
+  target: string,
+  operation: () => Promise<T>,
+  retryDelayMs: number,
+  maximumAttempts: number,
+): Promise<T> {
   const lock = `${target}.lock`;
-  const retryDelayMs = 20;
-  const maximumAttempts = 250;
 
   for (let attempt = 0; attempt < maximumAttempts; attempt += 1) {
     const handle = await fs.open(lock, "wx").catch((error: unknown) => {

@@ -53,6 +53,7 @@ function stripAgentTemplates(): AstroIntegration {
 
 const configuredPhotoUrl = process.env.PUBLIC_PHOTO_BASE_URL?.trim() || siteConfig.photoUrl;
 const previewDirectory = process.env.PHOTO_PREVIEW_DIRECTORY?.trim();
+const skipAgentMarkdown = process.env.SKIP_AGENT_MARKDOWN === "1";
 const photoProxyTarget = configuredPhotoUrl.startsWith("http")
   ? configuredPhotoUrl
   : siteConfig.photoUrl;
@@ -69,11 +70,15 @@ export default defineConfig({
   },
   integrations: [
     solid(),
-    agentMarkdown({
-      cloudflareHeaders: false,
-      llmsTxt: { title: siteConfig.title, summary: siteConfig.description },
-      routeMigrationWarnings: false,
-    }),
+    ...(skipAgentMarkdown
+      ? []
+      : [
+          agentMarkdown({
+            cloudflareHeaders: false,
+            llmsTxt: { title: siteConfig.title, summary: siteConfig.description },
+            routeMigrationWarnings: false,
+          }),
+        ]),
     stripAgentTemplates(),
   ],
   markdown: {

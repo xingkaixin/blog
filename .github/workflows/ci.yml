@@ -10,8 +10,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   validate:
@@ -24,7 +24,26 @@ jobs:
           bun-version-file: package.json
       - name: Install dependencies
         run: bun install --frozen-lockfile
+      - name: Cache OG images
+        uses: actions/cache@v6
+        with:
+          path: |
+            public/og
+            .cache/og-manifest.json
+          key: og-${{ runner.os }}-${{ hashFiles('content/posts/*.md', 'content/posts-en/*.md', 'src/assets/cover/**', 'src/assets/og/**', 'public/logo.svg', 'scripts/generate-og-images.ts', 'scripts/assets/fonts/**', 'src/lib/site.ts', 'src/lib/calendar-date.ts', 'bun.lock') }}
+          restore-keys: |
+            og-${{ runner.os }}-
+      - name: Cache Astro optimized images
+        uses: actions/cache@v6
+        with:
+          path: node_modules/.astro/assets
+          key: astro-assets-${{ runner.os }}-${{ hashFiles('src/assets/about/**', 'src/assets/flight/**', 'src/assets/footer/**', 'src/assets/home-stage/**', 'src/assets/page-backgrounds/**', 'src/assets/photo-backgrounds/**', 'src/assets/pond/**', 'src/assets/travel-window/**', 'src/lib/flight-images.ts', 'bun.lock') }}
+          restore-keys: |
+            astro-assets-${{ runner.os }}-
       - name: Audit dependencies
         run: bun audit
       - name: Validate source and production output
+        env:
+          # Deployment runs locally via `bun run deploy`; skip the ~15s HTML->Markdown pass in CI.
+          SKIP_AGENT_MARKDOWN: "1"
         run: bun run isok
