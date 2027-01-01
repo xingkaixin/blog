@@ -17,7 +17,7 @@ media/<photo-id>/<media-revision>/960.avif
 media/<photo-id>/<media-revision>/2048.avif
 ```
 
-同一公开 bucket 的 `audio/` 路径用于首页唱片机的音乐，见 [首页唱片机与音乐](music.md)。照片发布和回收只处理照片路径，不管理音乐。
+同一公开 bucket 的 `audio/` 路径用于首页唱片机的音乐，见 [首页唱片机与音乐](music.md)；`cover/` 与 `posts/images/` 路径用于文章封面与正文插图的 WebP / AVIF 变体（由 `posts:publish-images` 与 `migrate-mp-wexin` 上传，不存原始 PNG）。照片发布和回收只处理 `media/` 与 `catalog/` 路径，不管理音乐或文章图片。
 
 私有 bucket（`R2_PHOTO_CONTROL_BUCKET`）只保存 `catalog/control.json`，不绑定公开域名、
 不开启 `r2.dev`，也不通过 Worker 暴露。后台控制状态包含待回收对象路径，不属于公开数据。

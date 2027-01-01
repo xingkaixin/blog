@@ -1,11 +1,13 @@
 #!/usr/bin/env bun
 
+import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import satori, { type SatoriOptions } from "satori";
 import sharp from "sharp";
 import { formatCalendarDate } from "../src/lib/calendar-date";
+import { resolveCover } from "../src/lib/covers";
 import type { Locale } from "../src/lib/i18n";
 import type { PublishedPost } from "../src/lib/published-post";
 import { siteConfig, siteCopy } from "../src/lib/site";
@@ -20,12 +22,12 @@ import { readEnglishPublishedPostDocuments, readPublishedPosts } from "./lib/pos
 const ROOT = process.cwd();
 const POSTS_DIR = path.join(ROOT, "content", "posts");
 const POSTS_EN_DIR = path.join(ROOT, "content", "posts-en");
-const COVER_DIR = path.join(ROOT, "src", "assets", "cover");
 const OUTPUT_DIR = path.join(ROOT, "public", "og");
 const LOGO_PATH = path.join(ROOT, "public", "logo.svg");
 const SITE_ART_PATH = path.join(ROOT, "src", "assets", "og", "living-room-v2.webp");
 const FONT_DIR = path.join(ROOT, "scripts", "assets", "fonts");
 const CACHE_FILE = path.join(ROOT, ".cache", "og-manifest.json");
+const COVER_CACHE_DIR = path.join(ROOT, ".cache", "og-covers");
 // 每张 OG 图要经 satori 渲染 1200x630 SVG 再由 sharp 编码 PNG。冷缓存下全量并发的
 // 峰值内存随文章数线性增长，固定窗口把它压成常量。66 篇冷构建实测（10 核）：
 // 无上限 5.6s/900MB，8 并发 5.7s/656MB，6 并发 6.1s/546MB，4 并发 8.7s/501MB。
@@ -71,7 +73,7 @@ function text(content: string, style: Record<string, unknown>) {
 function postFingerprintParts(
   post: Post,
   rendererFingerprint: string,
-  coverSource: Buffer,
+  coverSourceUrl: string,
   locale: Locale,
 ): Array<string | Buffer> {
   const renderInput = {
@@ -81,9 +83,10 @@ function postFingerprintParts(
     summary: post.summary,
     tags: post.tags,
     cover: post.cover,
+    coverSourceUrl,
     siteTitle: siteCopy[locale].title,
   };
-  return [rendererFingerprint, JSON.stringify(renderInput), coverSource];
+  return [rendererFingerprint, JSON.stringify(renderInput)];
 }
 
 const siteTaglines: Record<Locale, [string, string]> = {
@@ -122,12 +125,44 @@ function logoDataUri() {
   return logoDataUriPromise;
 }
 
-async function coverDataUri(file: string) {
-  const buffer = await sharp(path.join(COVER_DIR, path.basename(file)))
-    .resize(COVER.w, COVER.h, { fit: "contain", background: colors.paper })
-    .png()
-    .toBuffer();
-  return `data:image/png;base64,${buffer.toString("base64")}`;
+const coverDataUriCache = new Map<string, Promise<string>>();
+
+async function loadCoverBuffer(coverUrl: string): Promise<Buffer> {
+  const filename = path.basename(new URL(coverUrl).pathname);
+  const cachedFile = path.join(COVER_CACHE_DIR, filename);
+  if (fs.existsSync(cachedFile)) {
+    return fs.readFileSync(cachedFile);
+  }
+  const response = await fetch(coverUrl);
+  if (!response.ok) {
+    throw new Error(`无法拉取封面图用于生成 OG (${response.status}): ${coverUrl}`);
+  }
+  const buffer = Buffer.from(await response.arrayBuffer());
+  fs.mkdirSync(COVER_CACHE_DIR, { recursive: true });
+  const temporary = path.join(COVER_CACHE_DIR, `.${filename}.${randomUUID()}.tmp`);
+  try {
+    fs.writeFileSync(temporary, buffer);
+    fs.renameSync(temporary, cachedFile);
+  } finally {
+    fs.rmSync(temporary, { force: true });
+  }
+  return buffer;
+}
+
+function coverDataUri(coverUrl: string): Promise<string> {
+  let pending = coverDataUriCache.get(coverUrl);
+  if (!pending) {
+    pending = loadCoverBuffer(coverUrl)
+      .then((source) =>
+        sharp(source)
+          .resize(COVER.w, COVER.h, { fit: "contain", background: colors.paper })
+          .png()
+          .toBuffer(),
+      )
+      .then((buffer) => `data:image/png;base64,${buffer.toString("base64")}`);
+    coverDataUriCache.set(coverUrl, pending);
+  }
+  return pending;
 }
 
 function background(...content: Child[]) {
@@ -316,8 +351,8 @@ async function renderToFile(layout: VNode, output: string) {
     .toFile(output);
 }
 
-async function renderPost(post: Post, output: string, locale: Locale) {
-  const [cover, logoSrc] = await Promise.all([coverDataUri(post.cover), logoDataUri()]);
+async function renderPost(post: Post, coverUrl: string, output: string, locale: Locale) {
+  const [cover, logoSrc] = await Promise.all([coverDataUri(coverUrl), logoDataUri()]);
   await renderToFile(postLayout(post, cover, logoSrc, locale), output);
 }
 
@@ -354,19 +389,13 @@ async function generateOgImages() {
         locale === "en"
           ? path.join(OUTPUT_DIR, "en", `${post.slug}.png`)
           : path.join(OUTPUT_DIR, `${post.slug}.png`);
+      const coverUrl = resolveCover(post.cover).desktop;
       return {
         key: `post:${locale}:${post.slug}`,
         fingerprint: () =>
-          fingerprint(
-            postFingerprintParts(
-              post,
-              rendererFingerprint,
-              fs.readFileSync(path.join(COVER_DIR, path.basename(post.cover))),
-              locale,
-            ),
-          ),
+          fingerprint(postFingerprintParts(post, rendererFingerprint, coverUrl, locale)),
         outputs: [output],
-        generate: () => renderPost(post, output, locale),
+        generate: () => renderPost(post, coverUrl, output, locale),
       };
     });
 

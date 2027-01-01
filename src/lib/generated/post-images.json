@@ -169,16 +169,6 @@
     "width": 1600,
     "height": 900
   },
-  "/posts/images/agent-blast-radius/agent-blast-radius-cover.png": {
-    "webp": "/posts/images/agent-blast-radius/agent-blast-radius-cover.2f73f6b9.webp",
-    "mobile": "/posts/images/agent-blast-radius/agent-blast-radius-cover-800w.2f73f6b9.webp",
-    "desktop": "/posts/images/agent-blast-radius/agent-blast-radius-cover-1200w.2f73f6b9.webp",
-    "avif": "/posts/images/agent-blast-radius/agent-blast-radius-cover.1e85618b.avif",
-    "mobileAvif": "/posts/images/agent-blast-radius/agent-blast-radius-cover-800w.1e85618b.avif",
-    "desktopAvif": "/posts/images/agent-blast-radius/agent-blast-radius-cover-1200w.1e85618b.avif",
-    "width": 1880,
-    "height": 800
-  },
   "/posts/images/agent-blindspot-pass/agent-blindspot-pass-01.png": {
     "webp": "/posts/images/agent-blindspot-pass/agent-blindspot-pass-01.df3b23bb.webp",
     "mobile": "/posts/images/agent-blindspot-pass/agent-blindspot-pass-01-800w.df3b23bb.webp",
@@ -509,16 +499,6 @@
     "width": 1672,
     "height": 941
   },
-  "/posts/images/agent-restates-goal/agent-restates-goal-cover.png": {
-    "webp": "/posts/images/agent-restates-goal/agent-restates-goal-cover.cacbf2bb.webp",
-    "mobile": "/posts/images/agent-restates-goal/agent-restates-goal-cover-800w.cacbf2bb.webp",
-    "desktop": "/posts/images/agent-restates-goal/agent-restates-goal-cover-1200w.cacbf2bb.webp",
-    "avif": "/posts/images/agent-restates-goal/agent-restates-goal-cover.34fe56fa.avif",
-    "mobileAvif": "/posts/images/agent-restates-goal/agent-restates-goal-cover-800w.34fe56fa.avif",
-    "desktopAvif": "/posts/images/agent-restates-goal/agent-restates-goal-cover-1200w.34fe56fa.avif",
-    "width": 1923,
-    "height": 818
-  },
   "/posts/images/agent-restates-goal/source-systematicls-agentic-engineering.png": {
     "webp": "/posts/images/agent-restates-goal/source-systematicls-agentic-engineering.5822d4ad.webp",
     "mobile": "/posts/images/agent-restates-goal/source-systematicls-agentic-engineering-800w.5822d4ad.webp",
@@ -589,16 +569,6 @@
     "width": 1672,
     "height": 941
   },
-  "/posts/images/agent-stop-conditions/agent-stop-conditions-cover.png": {
-    "webp": "/posts/images/agent-stop-conditions/agent-stop-conditions-cover.43258e63.webp",
-    "mobile": "/posts/images/agent-stop-conditions/agent-stop-conditions-cover-800w.43258e63.webp",
-    "desktop": "/posts/images/agent-stop-conditions/agent-stop-conditions-cover-1200w.43258e63.webp",
-    "avif": "/posts/images/agent-stop-conditions/agent-stop-conditions-cover.dc835e15.avif",
-    "mobileAvif": "/posts/images/agent-stop-conditions/agent-stop-conditions-cover-800w.dc835e15.avif",
-    "desktopAvif": "/posts/images/agent-stop-conditions/agent-stop-conditions-cover-1200w.dc835e15.avif",
-    "width": 1923,
-    "height": 818
-  },
   "/posts/images/agent-stop-conditions/source-eric-human-in-loop.png": {
     "webp": "/posts/images/agent-stop-conditions/source-eric-human-in-loop.ad332688.webp",
     "mobile": "/posts/images/agent-stop-conditions/source-eric-human-in-loop-800w.ad332688.webp",
@@ -668,16 +638,6 @@
     "desktopAvif": "/posts/images/agent-swarm-context/agent-swarm-context-03-1200w.f5ef55c4.avif",
     "width": 1600,
     "height": 900
-  },
-  "/posts/images/agent-swarm-context/agent-swarm-context-cover.png": {
-    "webp": "/posts/images/agent-swarm-context/agent-swarm-context-cover.6409023a.webp",
-    "mobile": "/posts/images/agent-swarm-context/agent-swarm-context-cover-800w.6409023a.webp",
-    "desktop": "/posts/images/agent-swarm-context/agent-swarm-context-cover-1200w.6409023a.webp",
-    "avif": "/posts/images/agent-swarm-context/agent-swarm-context-cover.38e76233.avif",
-    "mobileAvif": "/posts/images/agent-swarm-context/agent-swarm-context-cover-800w.38e76233.avif",
-    "desktopAvif": "/posts/images/agent-swarm-context/agent-swarm-context-cover-1200w.38e76233.avif",
-    "width": 1923,
-    "height": 818
   },
   "/posts/images/agent-team-babel/agent-team-babel-01.png": {
     "webp": "/posts/images/agent-team-babel/agent-team-babel-01.7e3b33f3.webp",
@@ -1289,16 +1249,6 @@
     "width": 1600,
     "height": 900
   },
-  "/posts/images/benchmark-noise/benchmark-noise-cover.png": {
-    "webp": "/posts/images/benchmark-noise/benchmark-noise-cover.0202a1c3.webp",
-    "mobile": "/posts/images/benchmark-noise/benchmark-noise-cover-800w.0202a1c3.webp",
-    "desktop": "/posts/images/benchmark-noise/benchmark-noise-cover-1200w.0202a1c3.webp",
-    "avif": "/posts/images/benchmark-noise/benchmark-noise-cover.aa6adffd.avif",
-    "mobileAvif": "/posts/images/benchmark-noise/benchmark-noise-cover-800w.aa6adffd.avif",
-    "desktopAvif": "/posts/images/benchmark-noise/benchmark-noise-cover-1200w.aa6adffd.avif",
-    "width": 1921,
-    "height": 819
-  },
   "/posts/images/best-ai-users-need-it-least/best-ai-users-need-it-least-01.png": {
     "webp": "/posts/images/best-ai-users-need-it-least/best-ai-users-need-it-least-01.204a3ed5.webp",
     "mobile": "/posts/images/best-ai-users-need-it-least/best-ai-users-need-it-least-01-800w.204a3ed5.webp",
@@ -1399,16 +1349,6 @@
     "width": 1600,
     "height": 900
   },
-  "/posts/images/coding-agent-almost-1-year/illustration-01.png": {
-    "webp": "/posts/images/coding-agent-almost-1-year/illustration-01.6c9b05f4.webp",
-    "mobile": "/posts/images/coding-agent-almost-1-year/illustration-01-800w.6c9b05f4.webp",
-    "desktop": "/posts/images/coding-agent-almost-1-year/illustration-01-1200w.6c9b05f4.webp",
-    "avif": "/posts/images/coding-agent-almost-1-year/illustration-01.f212827b.avif",
-    "mobileAvif": "/posts/images/coding-agent-almost-1-year/illustration-01-800w.f212827b.avif",
-    "desktopAvif": "/posts/images/coding-agent-almost-1-year/illustration-01-1200w.f212827b.avif",
-    "width": 1584,
-    "height": 672
-  },
   "/posts/images/coding-agent-almost-1-year/illustration-02.png": {
     "webp": "/posts/images/coding-agent-almost-1-year/illustration-02.489a36df.webp",
     "mobile": "/posts/images/coding-agent-almost-1-year/illustration-02-800w.489a36df.webp",
@@ -1439,16 +1379,6 @@
     "width": 1672,
     "height": 941
   },
-  "/posts/images/coding-joy-stolen/coding-joy-stolen-cover.png": {
-    "webp": "/posts/images/coding-joy-stolen/coding-joy-stolen-cover.bf8ecd52.webp",
-    "mobile": "/posts/images/coding-joy-stolen/coding-joy-stolen-cover-800w.bf8ecd52.webp",
-    "desktop": "/posts/images/coding-joy-stolen/coding-joy-stolen-cover-1200w.bf8ecd52.webp",
-    "avif": "/posts/images/coding-joy-stolen/coding-joy-stolen-cover.495b634a.avif",
-    "mobileAvif": "/posts/images/coding-joy-stolen/coding-joy-stolen-cover-800w.495b634a.avif",
-    "desktopAvif": "/posts/images/coding-joy-stolen/coding-joy-stolen-cover-1200w.495b634a.avif",
-    "width": 1916,
-    "height": 821
-  },
   "/posts/images/control-ideas-not-code/control-ideas-not-code-01.png": {
     "webp": "/posts/images/control-ideas-not-code/control-ideas-not-code-01.03b23e1f.webp",
     "mobile": "/posts/images/control-ideas-not-code/control-ideas-not-code-01-800w.03b23e1f.webp",
@@ -1468,16 +1398,6 @@
     "desktopAvif": "/posts/images/control-ideas-not-code/control-ideas-not-code-02-1200w.5dd0f338.avif",
     "width": 1600,
     "height": 900
-  },
-  "/posts/images/control-ideas-not-code/control-ideas-not-code-cover.png": {
-    "webp": "/posts/images/control-ideas-not-code/control-ideas-not-code-cover.2e92a7f9.webp",
-    "mobile": "/posts/images/control-ideas-not-code/control-ideas-not-code-cover-800w.2e92a7f9.webp",
-    "desktop": "/posts/images/control-ideas-not-code/control-ideas-not-code-cover-1200w.2e92a7f9.webp",
-    "avif": "/posts/images/control-ideas-not-code/control-ideas-not-code-cover.5b0200b0.avif",
-    "mobileAvif": "/posts/images/control-ideas-not-code/control-ideas-not-code-cover-800w.5b0200b0.avif",
-    "desktopAvif": "/posts/images/control-ideas-not-code/control-ideas-not-code-cover-1200w.5b0200b0.avif",
-    "width": 1880,
-    "height": 800
   },
   "/posts/images/cot-distillation-thinking-block/cot-distillation-thinking-block-01.png": {
     "webp": "/posts/images/cot-distillation-thinking-block/cot-distillation-thinking-block-01.09dcdd03.webp",
@@ -1788,16 +1708,6 @@
     "desktopAvif": "/posts/images/judgment-needs-a-deadline/judgment-needs-a-deadline-03-1200w.ddb58021.avif",
     "width": 1672,
     "height": 941
-  },
-  "/posts/images/judgment-needs-a-deadline/judgment-needs-a-deadline-cover.png": {
-    "webp": "/posts/images/judgment-needs-a-deadline/judgment-needs-a-deadline-cover.26af48fb.webp",
-    "mobile": "/posts/images/judgment-needs-a-deadline/judgment-needs-a-deadline-cover-800w.26af48fb.webp",
-    "desktop": "/posts/images/judgment-needs-a-deadline/judgment-needs-a-deadline-cover-1200w.26af48fb.webp",
-    "avif": "/posts/images/judgment-needs-a-deadline/judgment-needs-a-deadline-cover.ddf93ee6.avif",
-    "mobileAvif": "/posts/images/judgment-needs-a-deadline/judgment-needs-a-deadline-cover-800w.ddf93ee6.avif",
-    "desktopAvif": "/posts/images/judgment-needs-a-deadline/judgment-needs-a-deadline-cover-1200w.ddf93ee6.avif",
-    "width": 1921,
-    "height": 819
   },
   "/posts/images/karpathy-join-anthropic/karpathy-join-anthropic-01.png": {
     "webp": "/posts/images/karpathy-join-anthropic/karpathy-join-anthropic-01.066815a6.webp",
@@ -2298,16 +2208,6 @@
     "desktopAvif": "/posts/images/search-before-create/search-before-create-02-1200w.a32be823.avif",
     "width": 1672,
     "height": 941
-  },
-  "/posts/images/search-before-create/search-before-create-cover.png": {
-    "webp": "/posts/images/search-before-create/search-before-create-cover.68a84f16.webp",
-    "mobile": "/posts/images/search-before-create/search-before-create-cover-800w.68a84f16.webp",
-    "desktop": "/posts/images/search-before-create/search-before-create-cover-1200w.68a84f16.webp",
-    "avif": "/posts/images/search-before-create/search-before-create-cover.6c136a59.avif",
-    "mobileAvif": "/posts/images/search-before-create/search-before-create-cover-800w.6c136a59.avif",
-    "desktopAvif": "/posts/images/search-before-create/search-before-create-cover-1200w.6c136a59.avif",
-    "width": 1923,
-    "height": 818
   },
   "/posts/images/search-before-create/source-tldraw-isrecord.png": {
     "webp": "/posts/images/search-before-create/source-tldraw-isrecord.e5dd1898.webp",

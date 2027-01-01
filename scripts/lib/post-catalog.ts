@@ -17,9 +17,19 @@ import {
   type PublishedPost,
 } from "../../src/lib/published-post";
 
-const postFrontmatterSchema = createPostFrontmatterSchema(
-  fileURLToPath(new URL("../../src/assets/cover/", import.meta.url)),
+const coversManifestPath = fileURLToPath(
+  new URL("../../src/lib/generated/covers.json", import.meta.url),
 );
+
+function hasPublishedCover(cover: string): boolean {
+  const manifest = JSON.parse(fs.readFileSync(coversManifestPath, "utf8")) as Record<
+    string,
+    unknown
+  >;
+  return Object.hasOwn(manifest, cover);
+}
+
+const postFrontmatterSchema = createPostFrontmatterSchema(hasPublishedCover);
 
 export type PublishedPostDocument = {
   post: PublishedPost;

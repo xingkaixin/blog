@@ -1,5 +1,3 @@
-import fs from "node:fs";
-import path from "node:path";
 import { z } from "astro/zod";
 import { isCalendarDate } from "./calendar-date";
 import { canonicalTag } from "./post-tag";
@@ -31,13 +29,13 @@ const postFrontmatterFieldsSchema = z.object({
 export type PostFrontmatter = z.infer<typeof postFrontmatterFieldsSchema>;
 export type PostFrontmatterSchema = ReturnType<typeof createPostFrontmatterSchema>;
 
-export function createPostFrontmatterSchema(coverDirectory: string) {
+export function createPostFrontmatterSchema(hasCover: (cover: string) => boolean) {
   return postFrontmatterFieldsSchema
     .refine(({ date, updated }) => !updated || updated >= date, {
       message: "updated must be on or after date",
       path: ["updated"],
     })
-    .refine(({ cover }) => fs.existsSync(path.join(coverDirectory, cover)), {
+    .refine(({ cover }) => hasCover(cover), {
       message: COVER_MISSING_MESSAGE,
       path: ["cover"],
     });

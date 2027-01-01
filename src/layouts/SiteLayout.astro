@@ -23,6 +23,7 @@ import {
   translatedPath,
   type Locale,
 } from "@/lib/i18n";
+import { mediaOrigin } from "@/lib/media-url";
 import { chromeMessages } from "@/lib/messages/chrome";
 import {
   buildJsonLd,
@@ -97,6 +98,7 @@ const preloadFontUrls = [
   dancingScript400CoreUrl,
   ...(meta.type === "article" ? [jetBrainsMono400CoreUrl] : []),
 ];
+const postMediaOrigin = mediaOrigin();
 
 const homeHref = localizedHref("/", locale);
 const postsHref = localizedHref("/posts/", locale);
@@ -333,6 +335,7 @@ const pageTransition = {
     <meta name="twitter:description" content={meta.description} />
     <meta name="twitter:image" content={image} />
     <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    {postMediaOrigin && <link rel="preconnect" href={postMediaOrigin} />}
     {preloadFontUrls.map((href) => (
       <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />
     ))}

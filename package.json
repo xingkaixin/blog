@@ -4,11 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "bun run build:config && bun run check:translations && bun run build:search && bun run build:covers && bun run build:post-images && bun run build:og && astro build --force && bun run check:bilingual && bun run build:redirects && bun run build:worker",
+    "build": "bun run build:config && bun run check:translations && bun run build:search && bun run build:og && astro build --force && bun run check:bilingual && bun run build:redirects && bun run build:worker",
     "build:config": "bun scripts/validate-deployment-config.ts",
-    "build:covers": "bun scripts/generate-covers.ts",
     "build:og": "bun scripts/generate-og-images.ts",
-    "build:post-images": "bun scripts/generate-post-images.ts",
     "build:redirects": "bun scripts/generate-redirects.ts",
     "build:search": "bun scripts/generate-search-index.ts",
     "build:worker": "bun scripts/build-worker.ts",
@@ -31,6 +29,7 @@
     "photos:migrate": "bun scripts/migrate-photo-catalog.ts",
     "photos:publish": "bun scripts/publish-photos.ts",
     "photos:verify": "bun scripts/verify-photo-catalog.ts",
+    "posts:publish-images": "bun scripts/publish-post-images.ts",
     "preview": "astro preview",
     "test": "bun --bun vitest run",
     "typecheck": "astro sync && bun check -b --no-pretty --runExternalCode"

@@ -1,4 +1,5 @@
 import coverData from "./generated/covers.json";
+import { resolveMediaUrl } from "./media-url";
 
 export type ResponsiveCover = {
   full: string;
@@ -16,12 +17,24 @@ export const POST_COVER_SIZES =
 
 const covers: Record<string, ResponsiveCover> = coverData;
 
+export function hasGeneratedCover(filename: string): boolean {
+  return Object.hasOwn(covers, filename);
+}
+
 export function resolveCover(filename: string): ResponsiveCover {
   const cover = covers[filename];
   if (!cover) {
     throw new Error(`Cover image has no generated variants: ${filename}`);
   }
-  return cover;
+  return {
+    ...cover,
+    full: resolveMediaUrl(cover.full),
+    desktop: resolveMediaUrl(cover.desktop),
+    mobile: resolveMediaUrl(cover.mobile),
+    fullAvif: resolveMediaUrl(cover.fullAvif),
+    desktopAvif: resolveMediaUrl(cover.desktopAvif),
+    mobileAvif: resolveMediaUrl(cover.mobileAvif),
+  };
 }
 
 export function buildCoverSrcSet(

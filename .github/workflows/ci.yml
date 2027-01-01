@@ -30,7 +30,8 @@ jobs:
           path: |
             public/og
             .cache/og-manifest.json
-          key: og-${{ runner.os }}-${{ hashFiles('content/posts/*.md', 'content/posts-en/*.md', 'src/assets/cover/**', 'src/assets/og/**', 'public/logo.svg', 'scripts/generate-og-images.ts', 'scripts/assets/fonts/**', 'src/lib/site.ts', 'src/lib/calendar-date.ts', 'bun.lock') }}
+            .cache/og-covers
+          key: og-${{ runner.os }}-${{ hashFiles('content/posts/*.md', 'content/posts-en/*.md', 'src/lib/generated/covers.json', 'src/assets/og/**', 'public/logo.svg', 'scripts/generate-og-images.ts', 'scripts/assets/fonts/**', 'src/lib/site.ts', 'src/lib/calendar-date.ts', 'bun.lock') }}
           restore-keys: |
             og-${{ runner.os }}-
       - name: Cache Astro optimized images

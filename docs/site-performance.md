@@ -4,7 +4,7 @@
 
 ## 缓存与 Workers 验收
 
-- `/_astro/`、`/cover/`、`/posts/images/` 使用一年 `immutable` 缓存：修改内容必须生成新文件名，不得覆盖同一 URL。
+- `/_astro/`（Workers Static Assets）以及 R2 公开域名下的 `cover/`、`posts/images/` 使用一年 `immutable` 缓存：修改内容必须生成新文件名，不得覆盖同一 URL。
 - 不启用 Worker 整体响应缓存或全站 Cache Everything，避免 HTML 与 Markdown（`Vary: Accept`）混用。
 - Astro 开发服务器和 `bun run preview` 不模拟 Worker、`_headers` 或 `_redirects`；部署后必须在线上验证 HTML/Markdown 内容协商、HEAD、旧文章重定向、404 与缓存头。
 - R2 公开目录的 Cache Rule 与 Smart Tiered Cache 见 [照片墙](photo-wall.md#配置-r2)。

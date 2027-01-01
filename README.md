@@ -22,7 +22,7 @@
 ├── public/                 # 静态资源与生成产物
 ├── scripts/                # 构建、校验与照片发布脚本
 ├── src/
-│   ├── assets/             # 非公开图片母版（封面与文章插图）
+│   ├── assets/             # 站点内嵌图片母版（首页、背景、OG 底图等）
 │   ├── components/         # Solid islands
 │   │   ├── astro/          # Astro 展示组件
 │   │   └── ui/             # Solid UI 基础组件
@@ -78,15 +78,17 @@ bun run format:check  # 仅检查格式
 bun run photos:publish -- <照片或目录...>  # 发布照片到 R2
 bun run photos:delete -- <照片或目录...> --confirm  # 从 R2 移除照片
 bun run photos:gc -- --confirm  # 回收超过缓存宽限期的照片对象
+bun run posts:publish-images -- --slug <slug> [--cover <封面>] [插图...]  # 转码并上传文章封面与插图到 R2
 uv run scripts/subset-fonts.py  # 按 dist/ 实际用字重新裁剪网页字体（先 build）
 ```
 
 照片存储、CORS、本地预览与发布参数见
 [照片墙文档](docs/photo-wall.md)。
 
-文章插图母版放在 `src/assets/post-images/<文章 slug>/`，Markdown 仍使用
-`/posts/images/<文章 slug>/<文件名>`。构建只会把响应式 AVIF 与 WebP 写入
-`public/posts/images/`，不会公开母版。
+文章封面与插图通过 `bun run posts:publish-images` 或 `scripts/migrate-mp-wexin.ts`
+在本地转码为响应式 WebP / AVIF 并上传到 R2 公开 bucket 的 `cover/` 与 `posts/images/`
+路径（不上传原始 PNG，不提交进 Git）；仓库仅记录 `src/lib/generated/covers.json`
+与 `src/lib/generated/post-images.json`，Markdown 仍使用 `/posts/images/<文章 slug>/<文件名>`。
 
 ## 部署
 

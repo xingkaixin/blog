@@ -1,4 +1,5 @@
 import postImageData from "./generated/post-images.json";
+import { resolveMediaUrl } from "./media-url";
 
 export type ResponsivePostImage = {
   webp: string;
@@ -14,5 +15,17 @@ export type ResponsivePostImage = {
 const postImages: Record<string, ResponsivePostImage> = postImageData;
 
 export function resolvePostImage(sourceUrl: string): ResponsivePostImage | null {
-  return postImages[sourceUrl] ?? null;
+  const image = postImages[sourceUrl];
+  if (!image) {
+    return null;
+  }
+  return {
+    ...image,
+    webp: resolveMediaUrl(image.webp),
+    mobile: resolveMediaUrl(image.mobile),
+    desktop: resolveMediaUrl(image.desktop),
+    avif: resolveMediaUrl(image.avif),
+    mobileAvif: resolveMediaUrl(image.mobileAvif),
+    desktopAvif: resolveMediaUrl(image.desktopAvif),
+  };
 }
