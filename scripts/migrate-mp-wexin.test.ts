@@ -1,10 +1,28 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import sharp from "sharp";
 import { describe, expect, it } from "vitest";
+import { readCoverManifest, readPostImageManifest } from "./lib/post-media-publisher";
 import { migrateWechatPost } from "./migrate-mp-wexin";
 
-function createFixture(root: string): string {
+async function writeImage(
+  file: string,
+  background: string,
+  format: "jpeg" | "png",
+  dimensions = { width: 32, height: 18 },
+) {
+  const image = sharp({
+    create: {
+      ...dimensions,
+      channels: 3,
+      background,
+    },
+  });
+  await (format === "jpeg" ? image.jpeg() : image.png()).toFile(file);
+}
+
+async function createFixture(root: string): Promise<string> {
   const sourceDir = path.join(root, "source-article");
   fs.mkdirSync(sourceDir, { recursive: true });
   fs.writeFileSync(
@@ -12,9 +30,13 @@ function createFixture(root: string): string {
     `title: "测试迁移文章"\nstatus: published\ncreated: 2026-10-01\npublished_date: 2026-11-15\n`,
   );
   fs.writeFileSync(path.join(sourceDir, "abstract.md"), "核心结论一句话。\n补充一句。");
-  fs.writeFileSync(path.join(sourceDir, "cover-hero.jpg"), "COVER-JPEG-BYTES");
-  fs.writeFileSync(path.join(sourceDir, "dup-cover.jpg"), "COVER-JPEG-BYTES");
-  fs.writeFileSync(path.join(sourceDir, "diagram.png"), "DIAGRAM-PNG-BYTES");
+  const coverPath = path.join(sourceDir, "cover-hero.jpg");
+  await writeImage(coverPath, "#225588", "jpeg", { width: 40, height: 22 });
+  fs.copyFileSync(coverPath, path.join(sourceDir, "dup-cover.jpg"));
+  await writeImage(path.join(sourceDir, "diagram.png"), "#aa4422", "png", {
+    width: 28,
+    height: 20,
+  });
   fs.writeFileSync(
     path.join(sourceDir, "README.md"),
     [
@@ -35,32 +57,46 @@ function createFixture(root: string): string {
 }
 
 describe("migrate-mp-wexin helper", () => {
-  it("preserves cover ext, uses published_date, deduplicates cover by hash, rewrites images, and leaves source untouched", () => {
+  it("publishes WebP/AVIF variants, deduplicates cover by hash, rewrites images, and leaves source and repo assets clean", async () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "migrate-wechat-test-"));
     try {
-      const sourceDir = createFixture(tmp);
+      const sourceDir = await createFixture(tmp);
       const repoDir = path.join(tmp, "repo");
+      const mediaDir = path.join(tmp, "media-out");
       const beforeSource = fs.readFileSync(path.join(sourceDir, "README.md"), "utf8");
 
-      const result = migrateWechatPost({
+      const result = await migrateWechatPost({
         sourceDir,
         slug: "test-migration",
         cover: "cover-hero.jpg",
         tags: ["AI", "Engineering"],
         rootDir: repoDir,
+        outputDir: mediaDir,
       });
 
       expect(result.publishedDate).toBe("2026-11-15");
       expect(result.removedCoverRefs).toBe(1);
       expect(result.strippedDuplicateH1).toBe(true);
-      expect(path.basename(result.coverPath)).toBe("test-migration.jpg");
-      expect(fs.existsSync(result.coverPath)).toBe(true);
-      expect(
-        fs.existsSync(path.join(repoDir, "src/assets/post-images/test-migration/diagram.png")),
-      ).toBe(true);
-      expect(
-        fs.existsSync(path.join(repoDir, "src/assets/post-images/test-migration/dup-cover.jpg")),
-      ).toBe(false);
+      expect(result.coverFilename).toBe("test-migration.jpg");
+      expect(result.publishedImages).toEqual(["/posts/images/test-migration/diagram.png"]);
+      expect(result.uploadedObjects).toBe(12);
+
+      // No raw or derived image files written into the git repository.
+      expect(fs.existsSync(path.join(repoDir, "src/assets/cover"))).toBe(false);
+      expect(fs.existsSync(path.join(repoDir, "src/assets/post-images"))).toBe(false);
+      expect(fs.existsSync(path.join(repoDir, "public/cover"))).toBe(false);
+      expect(fs.existsSync(path.join(repoDir, "public/posts"))).toBe(false);
+
+      const covers = readCoverManifest(path.join(repoDir, "src/lib/generated/covers.json"));
+      const postImages = readPostImageManifest(
+        path.join(repoDir, "src/lib/generated/post-images.json"),
+      );
+      expect(covers["test-migration.jpg"]).toMatchObject({ width: 40, height: 22 });
+      expect(postImages["/posts/images/test-migration/diagram.png"]).toMatchObject({
+        width: 28,
+        height: 20,
+      });
+      expect(postImages["/posts/images/test-migration/dup-cover.jpg"]).toBeUndefined();
 
       const post = fs.readFileSync(result.postPath, "utf8");
       expect(post).toContain('date: "2026-11-15"');
@@ -72,36 +108,39 @@ describe("migrate-mp-wexin helper", () => {
       expect(fs.readFileSync(path.join(sourceDir, "README.md"), "utf8")).toBe(beforeSource);
 
       // Refuses overwriting an existing post.
-      expect(() =>
+      await expect(
         migrateWechatPost({
           sourceDir,
           slug: "test-migration",
           cover: "cover-hero.jpg",
           tags: ["AI"],
           rootDir: repoDir,
+          outputDir: mediaDir,
         }),
-      ).toThrow("Target post already exists");
+      ).rejects.toThrow("Target post already exists");
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }
   });
 
-  it("keeps non-duplicate leading H1 untouched for human/agent judgment", () => {
+  it("keeps non-duplicate leading H1 untouched for human/agent judgment", async () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "migrate-wechat-h1-"));
     try {
-      const sourceDir = createFixture(tmp);
+      const sourceDir = await createFixture(tmp);
       fs.writeFileSync(
         path.join(sourceDir, "README.md"),
         "# 不同的章节标题\n\n![架构图](diagram.png)\n",
       );
       const repoDir = path.join(tmp, "repo");
+      const mediaDir = path.join(tmp, "media-out");
 
-      const result = migrateWechatPost({
+      const result = await migrateWechatPost({
         sourceDir,
         slug: "keep-h1",
         cover: "cover-hero.jpg",
         tags: ["AI"],
         rootDir: repoDir,
+        outputDir: mediaDir,
       });
 
       expect(result.strippedDuplicateH1).toBe(false);

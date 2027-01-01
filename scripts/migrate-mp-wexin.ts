@@ -6,6 +6,15 @@ import path from "node:path";
 import { parseFrontmatter as parseAstroFrontmatter } from "@astrojs/internal-helpers/frontmatter";
 import { parsePostSlug } from "../src/lib/published-post";
 import { parsePublishedPostDocument } from "./lib/post-catalog";
+import {
+  createR2PostMediaStore,
+  defaultPostMediaPaths,
+  FilePostMediaStore,
+  publishPostMedia,
+  readCoverManifest,
+  readPostImageManifest,
+  type PostMediaStore,
+} from "./lib/post-media-publisher";
 
 export type MigrateWechatOptions = {
   sourceDir: string;
@@ -15,13 +24,17 @@ export type MigrateWechatOptions = {
   summary?: string;
   coverAlt?: string;
   rootDir?: string;
+  mediaStore?: PostMediaStore;
+  outputDir?: string;
 };
 
 export type MigrateWechatResult = {
   slug: string;
   postPath: string;
-  coverPath: string;
-  copiedImages: string[];
+  coverFilename: string;
+  publishedImages: string[];
+  uploadedObjects: number;
+  skippedObjects: number;
   removedCoverRefs: number;
   strippedDuplicateH1: boolean;
   publishedDate: string;
@@ -129,7 +142,9 @@ function yamlDoubleQuoted(value: string): string {
   return JSON.stringify(value);
 }
 
-export function migrateWechatPost(options: MigrateWechatOptions): MigrateWechatResult {
+export async function migrateWechatPost(
+  options: MigrateWechatOptions,
+): Promise<MigrateWechatResult> {
   const rootDir = path.resolve(options.rootDir ?? process.cwd());
   const sourceDir = path.resolve(options.sourceDir);
   const slug = parsePostSlug(options.slug, "slug");
@@ -145,26 +160,26 @@ export function migrateWechatPost(options: MigrateWechatOptions): MigrateWechatR
   }
 
   const postsDir = path.join(rootDir, "content", "posts");
-  const coverDir = path.join(rootDir, "src", "assets", "cover");
-  const postImagesDir = path.join(rootDir, "src", "assets", "post-images", slug);
   const postPath = path.join(postsDir, `${slug}.md`);
+  const { coversFile, postImagesFile } = defaultPostMediaPaths(rootDir);
 
   if (fs.existsSync(postPath)) {
     throw new Error(`Target post already exists: ${postPath}`);
   }
 
-  if (fs.existsSync(coverDir)) {
-    const existingCovers = fs
-      .readdirSync(coverDir)
-      .filter((name) => name.slice(0, -path.extname(name).length) === slug);
-    if (existingCovers.length > 0) {
-      throw new Error(`Target cover already exists: ${existingCovers.join(", ")}`);
-    }
+  const existingCovers = Object.keys(readCoverManifest(coversFile)).filter(
+    (name) => name.slice(0, -path.extname(name).length) === slug,
+  );
+  if (existingCovers.length > 0) {
+    throw new Error(`Target cover already exists in covers manifest: ${existingCovers.join(", ")}`);
   }
 
-  if (fs.existsSync(postImagesDir) && fs.readdirSync(postImagesDir).length > 0) {
+  const existingPostImages = Object.keys(readPostImageManifest(postImagesFile)).filter((key) =>
+    key.startsWith(`/posts/images/${slug}/`),
+  );
+  if (existingPostImages.length > 0) {
     throw new Error(
-      `Target post-images directory already exists and is non-empty: ${postImagesDir}`,
+      `Target post images already exist in post-images manifest: ${existingPostImages.join(", ")}`,
     );
   }
 
@@ -175,7 +190,6 @@ export function migrateWechatPost(options: MigrateWechatOptions): MigrateWechatR
   }
   const coverHash = sha256File(coverSourcePath);
   const coverFilename = `${slug}${coverExt}`;
-  const coverDestPath = path.join(coverDir, coverFilename);
 
   const abstractPath = path.join(sourceDir, "abstract.md");
   const summarySource =
@@ -303,18 +317,32 @@ export function migrateWechatPost(options: MigrateWechatOptions): MigrateWechatR
   ];
   const finalContent = `${frontmatterLines.join("\n")}\n\n${normalizedBody}\n`;
 
-  fs.mkdirSync(coverDir, { recursive: true });
-  fs.copyFileSync(coverSourcePath, coverDestPath);
+  const ownedStore: PostMediaStore | null = options.mediaStore
+    ? null
+    : options.outputDir
+      ? new FilePostMediaStore(options.outputDir)
+      : createR2PostMediaStore();
+  const store = options.mediaStore ?? ownedStore!;
 
-  const copiedImages: string[] = [];
-  if (stagedCopies.size > 0) {
-    fs.mkdirSync(postImagesDir, { recursive: true });
-    for (const [baseName, { source }] of stagedCopies) {
-      const dest = path.join(postImagesDir, baseName);
-      fs.copyFileSync(source, dest);
-      copiedImages.push(dest);
-    }
+  let mediaResult;
+  try {
+    mediaResult = await publishPostMedia({
+      covers: [{ sourceFile: coverSourcePath, coverFilename }],
+      postImages: [...stagedCopies.entries()].map(([filename, { source }]) => ({
+        sourceFile: source,
+        slug,
+        filename,
+      })),
+      store,
+      rootDir,
+    });
+  } finally {
+    ownedStore?.close?.();
   }
+
+  const publishedImages = [...stagedCopies.keys()].map(
+    (baseName) => `/posts/images/${slug}/${baseName}`,
+  );
 
   fs.mkdirSync(postsDir, { recursive: true });
   fs.writeFileSync(postPath, finalContent, "utf8");
@@ -327,8 +355,10 @@ export function migrateWechatPost(options: MigrateWechatOptions): MigrateWechatR
   return {
     slug,
     postPath,
-    coverPath: coverDestPath,
-    copiedImages,
+    coverFilename,
+    publishedImages,
+    uploadedObjects: mediaResult.uploadedObjects,
+    skippedObjects: mediaResult.skippedObjects,
     removedCoverRefs,
     strippedDuplicateH1,
     publishedDate,
@@ -358,7 +388,7 @@ function parseCliArgs(argv: string[]): MigrateWechatOptions {
   const tagsRaw = values.get("tags") ?? "";
   if (!sourceDir || !slug || !cover) {
     throw new Error(
-      "Usage: bun scripts/migrate-mp-wexin.ts --source <dir> --slug <slug> --cover <file> --tags <a,b> [--summary <text>] [--cover-alt <text>]",
+      "Usage: bun scripts/migrate-mp-wexin.ts --source <dir> --slug <slug> --cover <file> --tags <a,b> [--summary <text>] [--cover-alt <text>] [--output <dir>]",
     );
   }
 
@@ -372,12 +402,13 @@ function parseCliArgs(argv: string[]): MigrateWechatOptions {
       .filter(Boolean),
     summary: values.get("summary"),
     coverAlt: values.get("cover-alt"),
+    outputDir: values.get("output"),
   };
 }
 
 if (import.meta.main) {
-  const result = migrateWechatPost(parseCliArgs(process.argv.slice(2)));
+  const result = await migrateWechatPost(parseCliArgs(process.argv.slice(2)));
   console.log(
-    `✅ 已迁移 ${result.slug}（date=${result.publishedDate}, cover=${path.basename(result.coverPath)}, 插图=${result.copiedImages.length}, 移除重复封面引用=${result.removedCoverRefs}, 移除重复首行H1=${result.strippedDuplicateH1}）`,
+    `✅ 已迁移 ${result.slug}（date=${result.publishedDate}, cover=${result.coverFilename}, 插图=${result.publishedImages.length}, R2 上传=${result.uploadedObjects}/跳过=${result.skippedObjects}, 移除重复封面引用=${result.removedCoverRefs}, 移除重复首行H1=${result.strippedDuplicateH1}）`,
   );
 }

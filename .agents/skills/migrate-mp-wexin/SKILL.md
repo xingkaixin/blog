@@ -2,7 +2,7 @@
 name: migrate-mp-wexin
 description: 将 mp-wexin/2026 中标记为 published 的公众号文章迁移到博客。支持单篇迁移或按发布日期批量迁移。当用户说"迁移文章"、"migrate"、"导入"，或提到某篇文章的目录/slug 时触发。
 metadata:
-  version: "2.2.0"
+  version: "3.0.0"
 ---
 
 # migrate-mp-wexin
@@ -18,7 +18,7 @@ metadata:
 3. **准备摘要与标签**：
    - 源目录有 `abstract.md` 时脚本自动读取；否则由当前 Agent 总结 1–3 句直白中文摘要（50–150 字）。
    - 根据正文选择 2–5 个标签。
-4. **运行机械迁移脚本**（自动完成目标冲突检查、封面复制与按内容哈希移除正文重复封面、其余插图复制与路径改写、移除与标题完全重复的首行 H1、生成规范 frontmatter）：
+4. **运行机械迁移脚本**（自动完成目标冲突检查、按内容哈希移除正文重复封面、本地转码封面与插图为 WebP/AVIF 变体并上传 R2、更新 `src/lib/generated/covers.json` 与 `post-images.json`、改写正文图片逻辑路径、移除与标题完全重复的首行 H1、生成规范 frontmatter；不向仓库写入任何 PNG/原图或 `public/` 图片产物，需要 `.env` 中的 R2 凭据）：
    ```bash
    bun scripts/migrate-mp-wexin.ts \
      --source "<SOURCE_DIR>" \
@@ -49,4 +49,4 @@ metadata:
    - **代码块语言与重点行**：为漏写语言标识的真实代码补全语言名；如需强调某关键行或改法对照，可使用围栏行高亮（如 ` ```ts {3} `）或行尾 `// [!code ++]` / `// [!code --]`。文件名无需强求，不虚构文件名。
    - **红线**：严禁编造原文没有的数字、步骤或架构细节；已有清晰信息图/数据图覆盖同一逻辑时不重复画；纯观点或简单清单文不硬画。
 7. **同步生成英文译文**：按 `docs/post-translation.md` 创建 `content/posts-en/<slug>.md`（`sourceHash` 必须在第 5–6 步定稿后通过 `bun scripts/validate-post-translations.ts hash <slug>` 获取），并同步翻译 `mermaid` / `chart` / `compare` 内的标签与图注（`beforeLabel`、`afterLabel`、`caption` 等），最后运行 `bun scripts/validate-post-translations.ts check <slug>`。
-8. **构建验证**：全部迁移完成后运行 `bun run build`（或 `bun run isok`），确认封面、插图、图表 SVG、双语搜索索引与两语页面产物正常，再汇总成功/跳过/失败列表。
+8. **构建验证**：全部迁移完成后运行 `bun run build`（或 `bun run isok`），确认 R2 封面/插图映射、OG 图、图表 SVG、双语搜索索引与两语页面产物正常，再汇总成功/跳过/失败列表。
